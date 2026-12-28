@@ -493,7 +493,7 @@ nav{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:7px}
 </div>
 <svg class="sound07" viewBox="0 0 640 80" preserveAspectRatio="none" role="img" aria-label="Avklingning och fallande tonhöjd"><path id="envelope07" fill="#77f6cd20" stroke="#77f6cd" stroke-width="2"/><path id="pitch07" stroke="#ffbd75" stroke-width="2" fill="none"/></svg>
 <p id="voiceInfo" class="hint07"></p>
-<div class="pick"><button id="storeVoice">Spara instrument</button><button id="timbre07">Forma ett ljud i 03</button></div>
+<div class="pick"><button id="storeVoice">Spara instrument</button><button id="timbre07">Forma och lyssna i 03</button></div>
 </div>
 </div>
 <div class="lesson"><div><div class="small" id="mission07"></div><h2 id="goal07"></h2><p id="help07" class="text"></p></div><button id="check07">Kontrollera</button></div>
@@ -1377,7 +1377,7 @@ function populate(selected){
   bank03.forEach((p,i)=>{
     const label=(i+1)+' · '+desc03(p);
     const pos=add(p,label), btn=document.createElement('button');
-    btn.textContent=label;btn.onclick=()=>load03(pos);el('library03').append(btn);
+    btn.textContent=label;btn.onclick=()=>selectSource03(pos);el('library03').append(btn);
   });
   const match=selected?sourceList.findIndex(p=>JSON.stringify(p)===JSON.stringify(selected)):0;
   el('source').value=String(match<0?add(selected,'Aktuell · '+desc03(selected)):match);
@@ -1520,7 +1520,12 @@ el('vol03').oninput=()=>{
 };
 el('compareA').onclick=()=>{stopBeat();listenTo('A')};
 el('compareB').onclick=()=>{stopBeat();listenTo('B')};
-el('source').onchange=()=>load03(el('source').value);
+function selectSource03(index){
+  const keepPlaying=!!instrument;
+  load03(index);
+  if(keepPlaying)return start03(false);
+}
+el('source').onchange=()=>selectSource03(el('source').value);
 el('revert').onclick=()=>{edit=patchFor(base);refresh03()};
 for(const f of forms.slice(1))el(f).onclick=()=>{edit.form=f;edit.partials=fresh();refresh03()};
 el('width03').oninput=()=>{edit.width=Number(el('width03').value);edit.partials=fresh();refresh03()};
@@ -1593,8 +1598,10 @@ for(const g of ['OR','XOR'])el('guess'+g).onclick=()=>{
 el('gateWidth').oninput=()=>{stopBeat();showGate()};
 el('studioTab').onclick=()=>chapter('studio');
 el('toShape').onclick=()=>{
+  const keepPlaying=!!voice&&volume()>0;
   chapter('studio');const p=patchFor(recipe(hz));populate(p);load03(el('source').value);
   el('studioTab').focus();
+  if(keepPlaying)return start03(false);
 };
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop03()});
 populate();load03(0,true);task03();
@@ -2125,7 +2132,14 @@ function envelope07(){
   el('pitch07').setAttribute('d','M'+draw(x=>.16+.8*Math.log2(p.start/p.end)/3*(1-Math.min(1,x/p.bend))));
   el('voiceInfo').textContent='Tonhöjd · '+fmt(p.start)+' → '+fmt(p.end)+' Hz · '+v.decay+' ms';
 }
+function soundLink07(){
+  const v=song.tracks[lane];
+  const listen=!quiet07&&!v.mute&&v.level>0&&Number(el('master07').value)>0&&level03()>0;
+  el('timbre07').textContent=listen?'Forma och lyssna i 03':'Forma utan ljud i 03';
+  return listen;
+}
 function editor07(){
+  soundLink07();
   const v=song.tracks[lane];
   el('tempo07').value=song.bpm;
   el('instrumentTitle').textContent=names07[lane]+' · '+desc03(v.patch);
@@ -2225,6 +2239,7 @@ el('quiet07').onclick=()=>{
   quiet07=!quiet07;silenceBus(previewBus);previewBus=null;
   el('quiet07').textContent=quiet07?'Ljud av':'Ljud på';
   el('quiet07').setAttribute('aria-pressed',String(quiet07));
+  soundLink07();
   if(transport)return start07();
 };
 el('preview07').onclick=async()=>{
@@ -2237,7 +2252,7 @@ el('preview07').onclick=async()=>{
     strike07(song.tracks[lane],audio.currentTime+.02,previewBus);
   }catch{el('status07').textContent='Ljud saknas'}
 };
-el('master07').oninput=()=>{for(const bus of [masterBus,previewBus])if(bus)bus.gain.setTargetAtTime(Number(el('master07').value)/100,audio.currentTime,.01)};
+el('master07').oninput=()=>{soundLink07();for(const bus of [masterBus,previewBus])if(bus)bus.gain.setTargetAtTime(Number(el('master07').value)/100,audio.currentTime,.01)};
 el('tempo07').oninput=()=>{song.bpm=Number(el('tempo07').value);paint07()};
 for(const r of ['a','b'])for(let j=0;j<8;j++)el('pad'+r+j).onclick=()=>{song[r]=flip06(song[r],j);paint07()};
 for(let i=0;i<3;i++)el('lane'+i).onclick=()=>{lane=i;editor07()};
@@ -2254,7 +2269,7 @@ el('src07').onchange=()=>{
   v.patch=patchFor(src.patch);editor07();
 };
 for(const k of ['drop','decay','noise','level'])el(k+'07').oninput=()=>{
-  song.tracks[lane][k]=+el(k+'07').value;envelope07();
+  song.tracks[lane][k]=+el(k+'07').value;envelope07();soundLink07();
 };
 el('mute07').onclick=()=>{song.tracks[lane].mute=!song.tracks[lane].mute;editor07()};
 function bring07(){
@@ -2301,7 +2316,16 @@ el('composeTab').onclick=()=>chapter('compose');
 el('from06').onclick=()=>{chapter('compose');bring07()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop07()});
 slots07();lesson07();
-el('timbre07').onclick=()=>chapter('studio');
+el('timbre07').onclick=()=>{
+  const listen=soundLink07(),patch=patchFor(song.tracks[lane].patch);
+  chapter('studio');
+  populate(patch);load03(el('source').value);
+  // A phone speaker can lose the kick fundamental. Transpose the monitor only.
+  if(patch.hz<100){monitor03=true;status03()}
+  el('play03').scrollIntoView?.({block:'center'});
+  if(listen)return start03(false);
+  if(level03())el('warn03').textContent='Tyst läge från 07. Tryck på Spela ljud för att lyssna.';
+};
 el('send07').onclick=()=>{
   song.tracks[lane].patch=patchFor(edit);chapter('compose');
   el('instrumentTitle').scrollIntoView?.({block:'nearest'});
@@ -2913,7 +2937,9 @@ const EN07={
   "Från början": "Start with",
   "Nästa": "Next",
 
-  "Forma ett ljud i 03": "Shape a sound in 03",
+  "Forma och lyssna i 03": "Shape and listen in 03",
+  "Forma utan ljud i 03": "Shape silently in 03",
+  "Tyst läge från 07. Tryck på Spela ljud för att lyssna.": "Silent mode from 07. Press Play sound to listen.",
   "Använd klangen i 07": "Use timbre in 07",
 
   "Svenska": "Svenska",

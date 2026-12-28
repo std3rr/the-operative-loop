@@ -304,3 +304,39 @@ test('03 explains a failed audio resume and does not claim playback',async()=>{
   await n.play03.onclick();assert.match(n.warn03.textContent,/egen flik/);
   assert.equal(n.play03['aria-pressed'],'false');
 });
+test('07 to 03 opens and auditions the actual drum patch, follows edits and stops on return',async()=>{
+  const notes=[];let stops=0,waves=0;
+  class Context {
+    currentTime=0;state='running';
+    createPeriodicWave(){waves++;return {}}
+    createGain(){return {gain:{setTargetAtTime(){}},connect(){}}}
+    createOscillator(){return {frequency:{},setPeriodicWave(){},connect(){},start(){notes.push(this.frequency.value)},stop(){stops++}}}
+  }
+  const {nodes:n,hide}=harness(false,{},Context);
+  n.composeTab.click();await n.timbre07.onclick();
+  assert.equal(n.hz03.textContent,'62 Hz');assert.equal(n.sine['aria-pressed'],'true');
+  assert.deepEqual(notes,[220]);assert.equal(n.play03['aria-pressed'],'true');
+  n.triangle.click();assert.equal(waves,2);
+  n.send07.click();assert.equal(stops,1);assert.match(n.instrumentTitle.textContent,/62 Hz/);
+  n.lane1.click();await n.timbre07.onclick();
+  assert.equal(n.hz03.textContent,'185 Hz');assert.deepEqual(notes,[220,185]);
+  n.source.value='2';await n.source.onchange();assert.deepEqual(notes,[220,185,440]);
+  hide();assert.equal(stops,3);
+  assert.equal(n.play03['aria-pressed'],'false');
+});
+test('07 to 03 honors silent mode, master volume, track mute, track level and studio volume',async()=>{
+  let contexts=0;
+  class Context {constructor(){contexts++}}
+  const n=harness(false,{},Context).nodes;
+  n.composeTab.click();n.lane2.click();
+  const silent=async()=>{
+    assert.doesNotMatch(n.timbre07.textContent,/lyssna/);
+    await n.timbre07.onclick();assert.equal(n.hz03.textContent,'660 Hz');
+    assert.equal(contexts,0);assert.equal(n.play03['aria-pressed'],'false');n.composeTab.click();
+  };
+  n.quiet07.click();await silent();n.quiet07.click();
+  n.master07.value='0';n.master07.oninput();await silent();n.master07.value='40';n.master07.oninput();
+  n.mute07.click();await silent();n.mute07.click();
+  n.level07.value='0';n.level07.oninput();await silent();n.level07.value='40';n.level07.oninput();
+  n.vol03.value='0';n.composeTab.click();await silent();
+});

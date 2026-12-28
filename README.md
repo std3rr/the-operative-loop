@@ -16,7 +16,7 @@ The game opens in **08 · Space**. Predict the next orange row by marking the ce
 In **07 · Composition**, choose a tempo. Press Play or follow the bits silently. Select the kick and change its gate from A to AND. Four hits become two. Now flip B at step 3. Which instrument gains a hit? Try XOR on the snare with zero offset. A shared 1 triggers AND while XOR rests.
 
 - 01 builds an alternating bit. Its steps per second control the simulator. In 07 each beat has two steps.
-- Select a drum and choose a saved block from 02 or 03. You can also open 03, shape a sound and send it back to the selected drum. Adjust pitch drop, decay and noise. Preview a hit before saving an instrument.
+- Select a drum and choose a saved block from 02 or 03. Select **Shape and listen in 03** to hear the selected drum’s underlying waveform while editing. Noise, pitch drop and decay remain in 07. The kick previews at 220 Hz while its source stays at 62 Hz. Use **Använd klangen i 07** to apply your changes. Muted tracks and zero levels open the editor silently. Adjust pitch drop, decay and noise. Preview a hit before saving an instrument.
 - Import the current A and B tracks from 06. If you saved an XOR, the selected drum receives its wiring and starts at zero offset.
 - Save in one of four song slots. The six most recent instruments and song slots live in this browser on this origin. Keep the same address and browser profile to reuse earlier work. A separate local copy has its own storage.
 

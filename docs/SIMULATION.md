@@ -124,3 +124,5 @@ A rule change starts again at the seed. Editing a cell replaces the seed with th
 ## Timbre monitoring · 03
 
 The audition path uses a shared audio context with a bounded resume attempt. At source frequencies below 20 Hz the default playback transposes A and B to 220 Hz. In this mode the oscillator uses the existing coefficients up to 15 kHz at the preview pitch with browser normalization. The model, shape display, saved block and downstream instruments retain the original frequency. The independent 440 Hz beep bypasses the selected waveform and chapter volume.
+
+When entering through the 07 editor button, copy the selected track patch. For this handoff only, preview fundamentals below 100 Hz at 220 Hz to make the kick easier to hear. The selected track, master and studio levels must all be positive and the track and transport unmuted to start playback. Source switching in 03 continues an active tone. The 02 handoff continues an audible pulse. Ordinary chapter navigation stays silent.

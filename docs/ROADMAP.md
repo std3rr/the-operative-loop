@@ -2,7 +2,7 @@
 
 ## Playback follow-up · 03
 
-Check the 440 Hz tone, a 2 Hz block at its source pitch and the 220 Hz audition on a phone. Automated checks cover both oscillator frequencies, zero volume, browser refusal and stopping on hide. Speaker output remains a device check.
+Test **Shape and listen in 03** from each track in 07 with sound enabled and muted. Check the 440 Hz tone, a 2 Hz block at its source pitch and the 220 Hz audition on a phone. Automated checks cover both oscillator frequencies, zero volume, browser refusal and stopping on hide. Speaker output remains a device check.
 
 ## Implemented · 0.8 · Space
 
