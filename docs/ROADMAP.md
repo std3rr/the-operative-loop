@@ -1,8 +1,18 @@
 # From a distinction to a learning agent
 
-## Ready · 0.4 · Resonance and phase
+## Ready · 0.6 · Patterns
 
-Open a saved block twice. Shift the second copy by a fraction of a period. Show the two signals, their pointwise sum and the corresponding digital threshold masks. For equal-amplitude sinusoids, verify reinforcement at zero phase and cancellation at half a period. Compare the sum with XOR of the two masks and explain why these answer different questions. Plot paired samples as a Lissajous curve. Keep both inputs recoverable.
+Rebuild XOR with OR, NAND and AND. Supply two independent input tracks and a shared four-corner truth mask at every block. Compare filtered rhythms with an exhaustive test of the four possible input pairs. Let players collapse the construction, reuse it in a half adder and reopen it. Compare the sum bit with the carry bit. Extend to a full adder with eight cases.
+
+## Implemented · 0.5 · Build a Memory
+
+Players close two independent paths, step or run the loop, and write both bits at once. The challenges require an alternating run followed by the two stable states. Each must last eight consecutive connected transitions. Writes, disconnections and resets clear the run counter. An open input simply holds its value.
+
+## Implemented · 0.4 · Phase, interference and resonance
+
+The scope compares two copies of a block, their sum and the paired samples in an XY diagram. The resonance experiment models twelve impulses in a damped oscillator. The optional 04b interlude carries the selected source and phase into eight sampled comparisons. Its two-angle test distinguishes XOR from OR. Players can enter each chapter directly.
+
+[Signal and state tests](../tests/phase-memory.test.cjs) · [Control tests](../tests/controls.test.cjs). Physical audio, touch and narrow-screen layout still need device checks.
 
 ## Implemented · 0.3 · The Shape of Sound
 
@@ -47,8 +57,6 @@ The first stage unlocks an opposite-phase challenge. Physical touch, audio and l
 
 | Version | Player builds | Evidence of success |
 | --- | --- | --- |
-| 0.5 · Memory | Two cross-coupled inverters | With atomic writes, 01 and 10 hold for eight steps while 00 and 11 alternate. |
-| 0.6 · Patterns | Boolean filters, arithmetic and rhythms | Match XOR masks across a grid and a beat sequence. Exhaust all eight full-adder cases. |
 | 0.7 · Composition | A sequencer and reusable instruments | Build a kick from oscillation, pitch decay and an envelope. Reopen its recipe from a beat. |
 | 0.8 · Space | A field of local connections | Compare spatial zoom, time window and execution rate independently on the same recorded events. |
 | 0.9 · Emergence | An editable cellular world | Replay a seed. Detect a translating pattern by state comparison without hard-coding a particle. |

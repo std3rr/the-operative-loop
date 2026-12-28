@@ -10,10 +10,11 @@ function harness(lab=false, storage={}, AudioContext){
     style:{},children:[],replaceChildren(){this.children=[]},append(b){this.children.push(b)},classList:{toggle(){}},setAttribute(k,v){this[k]=v},removeAttribute(k){delete this[k]},
     click(){this.onclick({detail:0})},focus(){},value:'2'
   };
-  const doc={createElement:()=>({}),getElementById:id=>nodes[id],addEventListener:(k,fn)=>handlers[k]=[...(handlers[k]||[]),fn]};
+  const doc={createElement:()=>({style:{}}),getElementById:id=>nodes[id],addEventListener:(k,fn)=>handlers[k]=[...(handlers[k]||[]),fn]};
   const source=[...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)].map(m=>m[1]).join('\n');
   const store={getItem:k=>storage[k],setItem:(k,v)=>storage[k]=v};
   Function('document','setInterval','clearInterval','localStorage','AudioContext','requestAnimationFrame','cancelAnimationFrame',source)(doc,fn=>timer=fn,()=>timer=null,store,AudioContext,()=>1,()=>{});
+  if(lab==='studio')nodes.studioTab.click();
   if(lab==='studio')return {nodes,hide:()=>{doc.hidden=true;handlers.visibilitychange.forEach(fn=>fn())}};
   if(lab)nodes.labTab.click();else nodes.clockTab.click();
   return {nodes,press:key=>handlers.keydown[0]({key,target:{tagName:'BODY'},preventDefault(){}}),
@@ -135,4 +136,36 @@ test('hidden gate requires evidence before a guess counts',()=>{
   if(y==='11101110')n.guessOR.click();else n.guessXOR.click();
   assert.match(n.gateHint.textContent,/✓/);
   n.mystery.click();assert.equal(n.visibleGates.hidden,false);
+});
+test('phase tasks, comparison bridge and three eight-step memory runs',()=>{
+  const {nodes:n,advance,hide}=harness();
+  n.phaseTab.click();
+  for(const d of [0,90,180]){n['at'+d].click();n.phaseCheck.click()}
+  assert.match(n.phaseLevel.textContent,/Klart/);
+  n.goGate.click();n.useXOR.click();n.testGate.click();
+  assert.match(n.gateResult.textContent,/Rätt/);
+  assert.equal(n.maskCount.textContent,'8/8 ettor');
+  n.goMemory.click();n.linkA.click();n.linkB.click();n.memRun.click();
+  advance(3);hide();advance(3);
+  assert.equal(n.memCount.textContent,'3 / 8');
+  n.memRun.click();advance(5);assert.match(n.memGoal.textContent,/01/);
+  n.put01.click();n.memRun.click();advance(9);assert.match(n.memGoal.textContent,/10/);
+  n.put10.click();for(let i=0;i<8;i++)n.memStep.click();
+  assert.match(n.memMission.textContent,/lagrad/);
+  n.memReset.click();assert.equal(n.linkA['aria-pressed'],'false');
+});
+test('phase player silences the sum, restores A and releases on navigation',async()=>{
+  let gain=0,stops=0;
+  class Context {
+    currentTime=0;
+    resume(){}
+    createPeriodicWave(){return {}}
+    createGain(){return {gain:{setTargetAtTime(v){gain=v}},connect(){}}}
+    createOscillator(){return {frequency:{},setPeriodicWave(){},connect:g=>g,start(){},stop(){stops++}}}
+  }
+  const {nodes:n}=harness(false,{},Context);
+  n.phaseTab.click();n.at0.click();await n.phaseSound.onclick();
+  assert.ok(gain>0);n.at180.click();assert.equal(gain,0);
+  n.hearA.click();assert.ok(gain>0);
+  n.goGate.click();assert.equal(stops,1);
 });

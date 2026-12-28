@@ -33,3 +33,7 @@ The key `operative-loop.shapes.03` stores the latest eight distinct patches in t
 ```
 
 Forms are `legacy`, `pulse`, `sine`, `triangle` and `saw`. Width is an integer percent from 10 to 90. The seven entries refer to partials 2–8. Null inherits the preset. An integer from 0 to 100 overrides the magnitude in percent of the fundamental. Versions and ranges are validated on load. The stored recipe excludes transient gain, playback and puzzle state. Clearing site data removes local blocks.
+
+## Phase and memory · v0.4–0.5
+
+The phase lab reads v0.2 and v0.3 banks without writing them. It also accepts the in-progress chapter 03 edit. The second voice is a phase-shifted copy calculated in memory. Curves, threshold cells and circuit diagrams are generated locally. Phase, gate probes and memory circuit state last for the current page session only. No external media or storage migration is required.

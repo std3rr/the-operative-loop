@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#090f17">
-<title>The Shape of Sound · The Operative Loop</title>
+<title>Phase &amp; Memory · The Operative Loop</title>
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark;--mint:#77f6cd;--orange:#ffbd75;--dim:#a1b4c8;--edge:#2b3b4c;--mono:ui-monospace,Consolas,monospace}
@@ -193,6 +193,86 @@ nav button{padding:.35rem .15rem;font-size:.875rem}
 #logicGrid .lag{background:var(--gold);color:#241e19}
 #studio .gates{display:flex;gap:6px;flex-wrap:wrap}
 #studio .gates button{padding:.5rem .75rem}
+nav{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
+nav button{padding:.45rem .15rem;font-size:.9rem}
+#gateTab{border-style:dashed;border-color:#976d43;color:var(--orange)}
+#gateTab[aria-pressed=true]{background:#37261b}
+.new h1{font-size:clamp(2rem,5vw,3rem)}
+.new .intro{margin:18px 0}
+.new .board{background:radial-gradient(ellipse at 60% 0%,#13333777,transparent 58%),#0b1521}
+.nrow,.nplay,.pick{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.nrow{justify-content:space-between}
+.new .pad{padding:16px 18px}
+.new button{padding:.55rem .85rem}
+.new button[aria-pressed=true]{border-color:var(--mint);background:#173932;color:var(--mint)}
+.new .action,#shapeNext{background:var(--mint);color:#082720;border-color:transparent}
+.new .small{color:var(--dim)}
+.new .sourcePick{flex:1 1 200px;min-width:0}
+.sourcePick select{width:100%;margin-top:5px}
+.new .number{font:500 clamp(1.6rem,4vw,2.4rem) var(--mono);color:var(--mint)}
+.new .dials{display:grid;grid-template-columns:1fr 30%;gap:12px;background:#08121c;border-block:1px solid var(--edge);padding:10px 16px}
+.dials svg{width:100%;display:block}
+.dials path{stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke;fill:none;stroke-width:2}
+.dials .axis{stroke:#334a5d;stroke-width:1}
+#xy05{margin:auto;max-width:208px}
+#lines05{height:clamp(164px,24vh,240px)}
+.xybox{align-self:center;text-align:center;min-width:0}
+.new .track{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font: .9rem var(--mono)}
+.new .track span:first-child,.bitA{color:var(--mint)}
+.new .track span:nth-child(2),.bitB{color:var(--orange)}
+.new .track span:nth-child(3){color:#beaaff}
+.new input[type=range]{accent-color:var(--mint);min-width:0;height:44px;width:100%;margin:0}
+.new .gain{display:flex;align-items:center;gap:6px;max-width:175px;font-size:.9rem;color:var(--dim)}
+.new .lesson{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap;background:#251f1a;border:1px solid #5b4530;padding:16px;margin:14px 0;border-radius:14px}
+.lesson>div{flex:1 1 285px}
+.lesson h2{font-size:1.08rem;margin:5px 0}
+.lesson .small{color:var(--orange)}
+.new .text{font-size:.92rem;color:#c1d0dd}
+#mask05,#memHistory{display:grid;gap:5px;align-items:center;text-align:center;font: .94rem var(--mono);margin:15px 0}
+#mask05{grid-template-columns:40px repeat(8,1fr)}
+#memHistory{grid-template-columns:20px repeat(9,1fr)}
+.new .cell{padding:9px 0;border-radius:5px;background:#1a293a;color:#a6bdd0}
+.new .cell.one{background:var(--mint);color:#07261d}
+.new .cell.bone{background:var(--orange);color:#372614}
+.new .cell.answer{background:#beaaff;color:#211738}
+#logicPlay .track{margin:14px 0}
+#logicPlay .preview{font:500 1.1rem var(--mono);color:#beaaff}
+#ramSvg{display:block;width:min(100%,520px);margin:auto}
+#ramSvg .open{stroke-dasharray:6 6;stroke:#506376}
+#ramSvg .live{stroke:var(--mint)}
+#ramSvg text{font:600 16px var(--mono)}
+#ramSvg .value{font-size:27px}
+#ramSvg .lit{fill:var(--mint)}
+#ramSvg .litText{fill:#052a21}
+#memory .board{background:radial-gradient(circle,#3c526750 1px,transparent 1.4px) center/18px 18px,#0b1521}
+#memory .strip{background:#0d1926;border-top:1px solid var(--edge)}
+#memory .pick button{flex:1}
+#memory .pick{flex-wrap:nowrap}
+#memory .pick.wires button{padding:7px 3px;font-size:.94rem}
+#memory .nplay{margin-top:12px}
+#memory .nplay button{flex:1}
+.new .jump{margin-top:12px}
+#phaseWarning{color:var(--orange)}
+@media(max-width:740px){
+nav{grid-template-columns:repeat(3,1fr)}
+.new .pad{padding:12px}
+.new .dials{padding:6px;gap:4px}
+.new .small{font-size:.75rem;letter-spacing:0}
+.new button{font-size:.9rem;padding:.5rem .65rem}
+.new .gain{flex:1 1 116px}
+.new .lesson{padding:12px}
+#memHistory,#mask05{gap:3px}
+#memory .pick.wires button{font-size:.86rem}
+#memory .nplay button{padding:.5rem .25rem}
+#phaseStops{flex-wrap:nowrap;gap:4px}
+#phaseStops button{padding:5px;flex:1}
+#ramSvg text{font-size:18px}
+}
+#pushBars{height:94px;display:grid;grid-template-columns:repeat(12,1fr);align-items:end;gap:5px;border-bottom:1px solid var(--edge);margin:14px 0 8px}
+#pushBars span{background:linear-gradient(#77f6cd,#288a82);border-radius:4px 4px 0 0}
+#resonator{margin:16px 0}
+#resonator h2{margin:4px 0;font-size:1.15rem}
+@media(max-width:390px){nav button{font-size:.81rem}#memory .nplay button{font-size:.84rem}}
 </style>
 <main>
 <header>
@@ -202,9 +282,95 @@ nav button{padding:.35rem .15rem;font-size:.875rem}
 <nav aria-label="Kapitel">
 <button id="clockTab" aria-pressed="false">01 · Klocka</button>
 <button id="labTab" aria-pressed="false">02 · Frekvens</button>
-<button id="studioTab" aria-pressed="true">03 · Klang</button>
+<button id="studioTab" aria-pressed="false">03 · Klang</button>
+<button id="phaseTab" aria-pressed="true">04 · Fas</button>
+<button id="gateTab" aria-pressed="false">04b · Grindar</button>
+<button id="memoryTab" aria-pressed="false">05 · Minne</button>
 </nav>
-<section id="studio">
+<section id="phaseLab" class="new">
+<div class="intro"><h1>Phase &amp; Interference</h1><p>En ton möter en fördröjd kopia av sig själv. Kan du skapa tystnad utan att sänka volymen?</p></div>
+<div class="board">
+<div class="pad nrow"><label class="sourcePick"><span class="small">En källa · två kopior</span><select id="src05"></select></label>
+<div><output class="number" id="deg05"></output><p class="text" id="lag05"></p></div></div>
+<div class="dials">
+<div><div class="track"><span>━ A</span><span>┄ B</span><span>━ A + B</span></div>
+<svg id="lines05" viewBox="0 0 640 200" preserveAspectRatio="none" role="img" aria-label="Två perioder av originalet och kopian överst, summan i halv skala under">
+<path class="axis" d="M0 49H640M0 151H640M0 100H640M160 0V200M320 0V200M480 0V200"/>
+<path id="lineA" stroke="#77f6cd"/><path id="lineB" stroke="#ffbd75" stroke-dasharray="6 5"/><path id="lineSum" stroke="#beaaff"/>
+</svg></div>
+<div class="xybox"><svg id="xy05" viewBox="0 0 210 210" role="img" aria-label="Lissajousfigur med A vågrätt och B lodrätt"><path class="axis" d="M105 4V206M4 105H206M7 7H203V203H7Z"/><path id="orbit" stroke="#77f6cd"/></svg><div class="small">A, B · XY</div></div>
+</div>
+<div class="pad">
+<div class="nrow"><label for="phaseDial">Fasförskjutning</label><span id="strength" class="text"></span></div>
+<input type="range" min="0" max="360" step="1" value="60" id="phaseDial">
+<div class="pick" id="phaseStops"><button id="at0">0°</button><button id="at90">90°</button><button id="at180">180°</button><button id="at270">270°</button><button id="at360">360°</button></div>
+<div class="nrow jump"><div class="pick"><button id="hearA">Enbart A</button><button id="hearSum">A + B</button></div><button class="action" id="phaseSound">Spela ljud</button><label class="gain">Volym<input id="phaseGain" type="range" min="0" max="100" value="22"></label></div>
+<p id="phaseWarning" role="status"></p></div></div>
+<div class="lesson"><div><div class="small" id="phaseLevel"></div><h2 id="phaseTask"></h2><p id="phaseTip" class="text" role="status"></p></div><button id="phaseCheck">Kontrollera</button></div>
+<button id="goGate">Mellanbana · Från våg till bit</button>
+<section id="resonator" class="board pad">
+<div class="small">Extra experiment · Resonans</div>
+<h2>Ge en gunga tolv lika stora knuffar</h2>
+<p class="text">Varje stapel visar svängningens storlek efter en knuff. Gungan tappar 14 % av amplituden per varv. När bygger knuffarna vidare på varandra?</p>
+<div id="pushBars" role="img"></div>
+<div class="nrow text"><span>Första knuffen</span><output id="pushEnd"></output></div>
+<label class="nrow jump" for="spacing">Tid mellan knuffar <output id="pushInterval"></output></label>
+<input id="spacing" type="range" min="50" max="150" value="65" step="1">
+<div class="pick"><button id="halfPush">½ varv</button><button id="wholePush">1 varv</button></div>
+<p class="text jump" id="pushExplanation"></p>
+</section>
+<details><summary>Hur läser jag bilderna?</summary>
+<p>Överst ser du två perioder av A och B. Under dem syns summan i halv skala så att även dubbla toppar får plats. Toppvärdet jämför summans största belopp med A:s. Det mäter inte upplevd ljudstyrka.</p>
+<p>I XY-figuren ger varje tidpunkt en punkt med A som x-värde och B som y-värde. Två rena sinustoner med samma amplitud och ett kvarts varvs förskjutning ritar en cirkel.</p>
+<p>Prova sedan en sågtand vid 180°. Varför försvinner inte allt? Den andra deltonen hinner ett helt varv medan grundtonen går ett halvt. Jämna deltoner förstärks.</p></details>
+</section>
+<section id="logicPlay" class="new" hidden>
+<div class="intro"><h1>Från våg till bit</h1><p>Summan kan vara noll samtidigt som en logisk grind släpper igenom allt.</p></div>
+<div class="board pad">
+<div class="nrow"><span id="probeSource" class="text"></span><button id="makeProbe">Prova sinus vid 180°</button></div>
+<div class="track"><span>A · original</span><span>B · kopia</span><span>Y · utgång</span></div>
+<p class="text">Vi läser av åtta punkter under en period. Positiva värden blir 1. Resten blir 0.</p>
+<div id="mask05"></div>
+<div class="nrow"><div class="pick"><button id="useAND">AND</button><button id="useOR">OR</button><button id="useXOR">XOR</button></div><output class="preview" id="maskCount"></output></div>
+<p class="text jump" id="rule05"></p>
+<label class="nrow jump" for="probeDial">Fasförskjutning <output id="probeDegrees"></output></label>
+<input id="probeDial" type="range" min="0" max="360" step="1">
+<p id="probeSum"></p>
+</div>
+<div class="lesson"><div><div class="small">Grindpussel</div><h2>Vilken grind ger åtta ettor i motfas och åtta nollor i fas?</h2><p id="gateResult" class="text" role="status">Välj en grind. Testet använder samma sinuston vid 180° och 0°.</p></div><button id="testGate">Testa båda</button></div>
+<p>Vid 180° är B motsatsen till A i varje prov. Då kan vi ersätta den andra källan med en NOT-grind. Vad händer om också A beror på B?</p>
+<button class="action jump" id="goMemory">Bygg ett minne</button>
+</section>
+<section id="memory" class="new" hidden>
+<div class="intro"><h1>Build a Memory</h1><p>Två inverterare. En regel per ledning. Kan du få kretsen att minnas en bit?</p></div>
+<div class="board">
+<div class="pad">
+<div class="nrow"><span class="small" id="memStatus"></span><span class="small" id="memNext"></span></div>
+<svg id="ramSvg" viewBox="0 0 400 184" role="img" aria-label="Återkoppling mellan A och B genom två inverterare">
+<g stroke-width="3" stroke-linejoin="round" fill="none">
+<path id="wireBA" d="M345 68V47Q345 30 328 30H243M158 30H72Q55 30 55 47V67M46 57L55 67L64 57"/>
+<path id="wireAB" d="M55 116V137Q55 154 72 154H157M242 154H328Q345 154 345 137V117M336 127L345 117L354 127"/>
+<g stroke="#c2d7e9" fill="#192b3f"><path d="M242 7L173 30L242 53Z"/><circle cx="165" cy="30" r="7"/><path d="M158 131L227 154L158 177Z"/><circle cx="235" cy="154" r="7"/></g>
+<circle id="memA" cx="55" cy="92" r="24" stroke="#77f6cd" fill="#102331"/>
+<circle id="memB" cx="345" cy="92" r="24" stroke="#ffbd75" fill="#102331"/>
+</g>
+<text x="217" y="36">NOT</text><text x="184" y="160">NOT</text>
+<text id="aValue" class="value" x="55" y="101"></text><text id="bValue" class="value" x="345" y="101"></text>
+<text x="99" y="98">A</text><text x="301" y="98">B</text><text x="200" y="98" id="memKind"></text>
+</svg>
+<div class="pick wires"><button id="linkA" aria-pressed="false">Koppla B till A</button><button id="linkB" aria-pressed="false">Koppla A till B</button></div>
+</div>
+<div class="strip pad">
+<div class="nrow"><label class="small">Skriv AB samtidigt</label><div class="pick"><button id="put00">00</button><button id="put01">01</button><button id="put10">10</button><button id="put11">11</button></div></div>
+<div id="memHistory"></div>
+<div class="nrow"><span class="text">Start och åtta steg</span><output id="memCount"></output></div>
+<div class="nplay"><button id="memRun" class="action">Starta</button><button id="memStep">Stega</button><button id="memReset">Börja om</button></div>
+</div></div>
+<div class="lesson"><div><div class="small" id="memMission"></div><h2 id="memGoal"></h2><p class="text" id="memHint" role="status"></p></div></div>
+<details><summary>Vad är det som minns?</summary><p>En frikopplad ingång behåller värdet eftersom motorn håller det åt oss. Uppdragen kräver därför två slutna vägar. I slingan får A nästa värde från NOT B och B från NOT A. Båda använder värdena före steget.</p><p>01 och 10 bevarar sig själva. Kretsen kan alltså lagra ett av två alternativ, en bit. 00 och 11 växlar i den här modellen eftersom vi uppdaterar exakt samtidigt. Fysiska kretsar kan bete sig annorlunda.</p></details>
+</section>
+
+<section id="studio" hidden>
 <div class="intro"><h1>The Shape of Sound</h1>
 <p>Behåll frekvensen. Forma klangen och jämför med originalet.</p></div>
 <div class="board">
@@ -248,7 +414,7 @@ nav button{padding:.35rem .15rem;font-size:.875rem}
 </div>
 <div class="task03 sbar"><div><div class="small" id="mission"></div><h2 id="question"></h2><p class="tiny" id="hint03" role="status"></p></div><button id="verify03">Kontrollera</button></div>
 <div class="sbar" style="padding:0"><button id="save03">Spara som nytt block</button><span id="saved03" class="tiny" role="status"></span></div>
-<div id="library03" class="saved"></div>
+<div id="library03" class="saved"></div><button id="shapeNext" class="jump">Prova klangen i faslabbet</button>
 <details><summary>Hur blir formen till en klang?</summary>
 <p>Du ser två perioder. A är det valda blocket. B är en kopia du kan ändra. Lyssna på A och B eller jämför den streckade linjen med den heldragna. Välj ett nytt utgångsblock för att byta frekvens. Spara först om du vill behålla dina ändringar.</p>
 <p>En puls med 25 % bredd är hög under en fjärdedel av perioden. Vid 50 % försvinner de jämna deltonerna i den rena pulsen. Våra fyra vågformer byggs av högst 16 deltoner, så branta kanter blir avrundade och kan få små krusningar.</p>
@@ -374,7 +540,7 @@ nav button{padding:.35rem .15rem;font-size:.875rem}
 <p>Ljudet markerar varje steg där biten går från 0 till 1. Hastigheten ändrar hur fort du ser stegen. Mönstret förblir detsamma.</p>
 <p>Tangenter · B växlar biten, K kopplar slingan, S stegar, mellanslag startar eller pausar, R börjar om. Du kan också dra från UT till BIT.</p></details>
 <button hidden id="continue">Fortsätt till frekvens</button></section>
-<footer><span>v0.3 · The Shape of Sound</span><a href="https://github.com/std3rr/the-operative-loop">GitHub</a></footer>
+<footer><span>v0.5 · Phase &amp; Memory</span><a href="https://github.com/std3rr/the-operative-loop">GitHub</a></footer>
 </main>
 <script id="engine">
 function start(q=0) {
@@ -482,6 +648,45 @@ function gateMask(width,gate){
   const Y=A.map((a,i)=>gate==='AND'?a&B[i]:gate==='OR'?a|B[i]:a^B[i]);
   return {A,B,Y};
 }
+// Delay the whole waveform by a fraction of a cycle, including every overtone.
+function interfere(a,degrees){
+  const b={re:[],im:[]},sum={re:[],im:[]};
+  for(let k=0;k<a.re.length;k++){
+    const angle=k*degrees*Math.PI/180,c=Math.cos(angle),s=Math.sin(angle);
+    const clean=x=>Math.abs(x)<1e-12?0:x;
+    b.re.push(clean(a.re[k]*c-a.im[k]*s));
+    b.im.push(clean(a.re[k]*s+a.im[k]*c));
+    sum.re.push(clean(a.re[k]+b.re[k]));
+    sum.im.push(clean(a.im[k]+b.im[k]));
+  }
+  return {b,sum};
+}
+function probe(a,b){
+  return Array.from({length:8},(_,i)=>{
+    const x=(i+.5)/8,A=Number(sampleShape(a,x)>1e-10),B=Number(sampleShape(b,x)>1e-10);
+    return {a:A,b:B,xor:A^B,and:A&B,or:A|B};
+  });
+}
+function memStart(){return {pair:'00',links:[false,false],history:['00'],streak:0,tick:0}}
+function memWrite(s,pair){return {...s,pair,history:[pair],streak:0,tick:0}}
+function connectMem(s,i){
+  const links=s.links.map((v,j)=>j===i?!v:v);
+  return memWrite({...s,links},s.pair);
+}
+function memTick(s){
+  const [a,b]=s.pair;
+  const pair=String(s.links[0]?1-b:a)+String(s.links[1]?1-a:b);
+  return {...s,pair,history:[...s.history.slice(-8),pair],tick:s.tick+1,streak:s.links.every(Boolean)?s.streak+1:0};
+}
+// Free rotation and decay between identical impulses, measured in natural periods.
+function pushes(interval){
+  let x=0,y=0;
+  const r=.86**interval, a=2*Math.PI*interval, c=r*Math.cos(a),s=r*Math.sin(a);
+  return Array.from({length:12},()=>{
+    [x,y]=[c*x-s*y+1,s*x+c*y];
+    return Math.hypot(x,y);
+  });
+}
 </script>
 <script>
 const el=id=>document.getElementById(id);
@@ -580,7 +785,7 @@ out.onpointerup=e=>{
 };
 out.onclick=e=>{if(!dragged||!e.detail)act('wire');dragged=false};
 document.addEventListener('keydown',e=>{
-  if(studioOpen||labOpen||e.ctrlKey||e.altKey||e.metaKey||e.repeat||e.target.tagName==='SELECT')return;
+  if(page!=='clock'||e.ctrlKey||e.altKey||e.metaKey||e.repeat||e.target.tagName==='SELECT')return;
   if(e.key===' '&&['BUTTON','SUMMARY'].includes(e.target.tagName))return;
   const id={b:'bit',k:'wire',s:'step',r:'reset',' ':'run'}[e.key.toLowerCase()];
   if(id){e.preventDefault();el(id).click()}
@@ -731,7 +936,15 @@ el('saveBlock').onclick=()=>{
   bank();
 };
 function chapter(lab){
-  pause();stopVoice();stop03();
+  pause();stopVoice();stop03();stop04();pause05();
+  page=lab===true?'lab':lab||'clock';
+  for(const [key,panel,tab] of [['phase','phaseLab','phaseTab'],['bridge','logicPlay','gateTab'],['memory','memory','memoryTab']]){
+    el(panel).hidden=page!==key;
+    el(tab).setAttribute('aria-pressed',String(page===key));
+  }
+  if(page==='phase'){addSources();choose04(chosen)}
+  if(page==='bridge')renderBridge();
+  if(page==='memory')render05();
   studioOpen=lab==='studio';labOpen=lab===true;
   el('studio').hidden=!studioOpen;
   el('studioTab').setAttribute('aria-pressed',String(studioOpen));
@@ -960,6 +1173,203 @@ el('toShape').onclick=()=>{
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop03()});
 populate();load03(0,true);task03();
 challenge();setHz(1);bank();
-draw();
+let page='phase',sources=[],chosen=0,angle=60,round04=0,maskGate='and',listenSum=true;
+let original04,shift04,peak04=0,sound04=null,ticket04=0,mem=memStart(),timer05=null,goal05=0;
+function addSources(){
+  const previous=sources[chosen];
+  const sine={...patchFor(recipe(220)),form:'sine'};
+  sources=[sine,{...sine,form:'saw'},...bank03.map(patchFor),...blocks.map(patchFor),patchFor(edit)];
+  const select=el('src05');select.replaceChildren();
+  sources.forEach((p,i)=>{
+    const opt=document.createElement('option');
+    opt.value=String(i);
+    opt.textContent=(i<2?'Demo':i===sources.length-1?'Redigering':i<2+bank03.length?'Klang '+(i-1):'Puls')+' · '+desc03(p);
+    select.append(opt);
+  });
+  const found=previous?sources.findIndex(p=>JSON.stringify(p)===JSON.stringify(previous)):0;
+  chosen=Math.max(0,found);select.value=String(chosen);
+}
+function stop04(){
+  ticket04++;
+  release03(sound04);sound04=null;
+  el('phaseSound').textContent='Spela ljud';el('phaseSound').setAttribute('aria-pressed','false');
+}
+function gain04(){return .09*(Number(el('phaseGain').value)/100)**1.4}
+function apply04(){
+  if(!sound04)return;
+  const w=listenSum?shift04.sum:original04;
+  // Do not hand an all-zero PeriodicWave to an implementation that normalizes it.
+  const silent=listenSum&&peak04<1e-8;
+  if(!silent)setWave(sound04.osc,w);
+  sound04.gain.gain.setTargetAtTime(silent?0:gain04(),audio.currentTime,.009);
+}
+el('phaseSound').onclick=async()=>{
+  if(sound04){stop04();return}
+  const ticket=++ticket04;
+  try{
+    audio??=new AudioContext();await audio.resume();
+    if(ticket!==ticket04||page!=='phase'||document.hidden)return;
+    const osc=audio.createOscillator(),gain=audio.createGain();
+    gain.gain.value=0;osc.frequency.value=sources[chosen].hz;
+    osc.connect(gain).connect(audio.destination);sound04={osc,gain};apply04();osc.start();
+    el('phaseSound').textContent='Pausa ljud';el('phaseSound').setAttribute('aria-pressed','true');
+  }catch{stop04();el('phaseWarning').textContent='Ljud saknas. Prova uppdragen med kurvorna.'}
+};
+el('phaseGain').oninput=apply04;
+function hear04(sum){
+  listenSum=sum;
+  el('hearA').setAttribute('aria-pressed',String(!sum));
+  el('hearSum').setAttribute('aria-pressed',String(sum));apply04();
+}
+el('hearA').onclick=()=>hear04(false);el('hearSum').onclick=()=>hear04(true);
+const tasks04=['Få två kopior av en sinus att förstärka varandra maximalt.','Forma en cirkel i XY-rutan.','Släck ut sinustonen med dess egen kopia.','Du har styrt ljudet med en fördröjning.'];
+const tips04=['Använd demo Sinus. Lägg topp på topp.','Prova ett kvarts varv.','Förskjut kopian en halv period.','Prova en sågtand i motfas. Vilka deltoner finns kvar?'];
+function task04(){
+  el('phaseLevel').textContent=round04===3?'✓ Klart':'Uppdrag '+(round04+1)+' / 3';
+  el('phaseTask').textContent=tasks04[round04];
+  el('phaseTip').textContent=tips04[round04];
+  el('phaseCheck').textContent=round04===3?'Börja om':'Kontrollera';
+}
+function render04(){
+  const f=sources[chosen].hz;
+  shift04=interfere(original04,angle);
+  const a=[],b=[],sum=[],xy=[];
+  let peakA=0,peakSum=0;
+  const points=original04.re.length>400?1200:480;
+  for(let i=0;i<=points;i++){
+    const p=i/points,x=sampleShape(original04,p),y=sampleShape(shift04.b,p);
+    peakA=Math.max(peakA,Math.abs(x));peakSum=Math.max(peakSum,Math.abs(x+y));
+    xy.push((105+95*x).toFixed(2)+','+(105-95*y).toFixed(2));
+    a.push(49-43*x);b.push(49-43*y);sum.push(151-21.5*(x+y));
+  }
+  peak04=peakSum/peakA;
+  function plot(id,data){
+    const both=data.slice(0,-1).concat(data);
+    el(id).setAttribute('d','M'+both.map((y,i)=>(320*i/points).toFixed(2)+','+y.toFixed(2)).join('L'));
+  }
+  plot('lineA',a);plot('lineB',b);plot('lineSum',sum);
+  el('orbit').setAttribute('d','M'+xy.join('L'));
+  el('deg05').textContent=angle+'°';
+  el('lag05').textContent=fmt(angle/360*1000/f)+' ms';
+  el('strength').textContent='Topp ≈ '+peak04.toFixed(2).replace('.',',')+' × A';
+  el('phaseWarning').textContent=peak04<1e-8?'A + B är tyst. Växla till Enbart A för att jämföra.':f<20?'Låg frekvens. Prova demo Sinus om du inte hör tonen.':'';
+  el('phaseDial').value=angle;el('phaseDial').setAttribute('aria-valuetext',angle+' grader');
+  for(const d of [0,90,180,270,360])el('at'+d).setAttribute('aria-pressed',String(angle===d));
+  apply04();task04();
+  if(page==='bridge')renderBridge();
+}
+function choose04(i){
+  stop04();chosen=i;el('src05').value=String(i);
+  original04=spectrum(sources[i]);render04();
+}
+el('src05').onchange=()=>choose04(Number(el('src05').value));
+el('phaseDial').oninput=()=>{angle=Number(el('phaseDial').value);render04()};
+for(const d of [0,90,180,270,360])el('at'+d).onclick=()=>{angle=d;render04()};
+el('phaseCheck').onclick=()=>{
+  if(round04===3){round04=0;angle=60;choose04(0);return}
+  if(sources[chosen].form!=='sine'||sources[chosen].partials.some(Boolean)){
+    el('phaseTip').textContent='Välj demo Sinus eller en ren sinus utan övertoner.';return;
+  }
+  if([[0,360],[90,270],[180]][round04].includes(angle)){round04++;task04()}
+  else el('phaseTip').textContent='Prova igen. '+tips04[round04];
+};
+function cells(id,rows,marked){
+  const grid=el(id);grid.replaceChildren();
+  for(const [label,values] of rows){
+    const title=document.createElement('b');title.textContent=label;grid.append(title);
+    for(const v of values){
+      const cell=document.createElement('span');
+      cell.textContent=v;
+      cell.className='cell'+(String(v)==='1'?' '+(label==='B'?'bone':label===marked?'answer':'one'):'');
+      grid.append(cell);
+    }
+  }
+}
+function renderBridge(){
+  const data=probe(original04,shift04.b);
+  el('probeSource').textContent=desc03(sources[chosen]);
+  el('probeDegrees').textContent=angle+'°';el('probeDial').value=angle;
+  const out=data.map(row=>row[maskGate]);
+  cells('mask05',[['A',data.map(row=>row.a)],['B',data.map(row=>row.b)],['Y',out]],'Y');
+  el('maskCount').textContent=out.reduce((a,b)=>a+b)+'/8 ettor';
+  for(const g of ['and','or','xor'])el('use'+g.toUpperCase()).setAttribute('aria-pressed',String(g===maskGate));
+  el('rule05').textContent={and:'AND ger 1 när båda är 1.',or:'OR ger 1 när minst en är 1.',xor:'XOR ger 1 när värdena skiljer sig.'}[maskGate];
+  el('probeSum').textContent=peak04<1e-8?'Ljudsumman är noll. Grinden jämför tecknen.':'Ljudsummans topp ≈ '+peak04.toFixed(2).replace('.',',')+' × A';
+}
+el('probeDial').oninput=()=>{angle=Number(el('probeDial').value);render04()};
+el('makeProbe').onclick=()=>{angle=180;choose04(0)};
+for(const g of ['and','or','xor'])el('use'+g.toUpperCase()).onclick=()=>{
+  maskGate=g;renderBridge();el('gateResult').textContent='Testa '+g.toUpperCase()+' vid båda vinklarna.';
+};
+el('testGate').onclick=()=>{
+  const a=spectrum(sources[0]);
+  const counts=[180,0].map(d=>probe(a,interfere(a,d).b).reduce((s,r)=>s+r[maskGate],0));
+  el('gateResult').textContent=(counts[0]===8&&counts[1]===0?'✓ Rätt! ':'Försök igen. ')+maskGate.toUpperCase()+' ger '+counts[0]+' ettor vid 180° och '+counts[1]+' vid 0°.';
+};
+function pause05(){clearInterval(timer05);timer05=null}
+function render05(){
+  const [a,b]=mem.pair,both=mem.links.every(Boolean),equal=a===b;
+  const kind=both?(equal?'Växlar':'Stabil'):'Öppen';
+  el('memKind').textContent=kind;el('memStatus').textContent=(timer05?'Kör':'Pausad')+' · Steg '+mem.tick;
+  el('memNext').textContent='Nästa AB · '+memTick(mem).pair;
+  el('memRun').textContent=timer05?'Pausa':'Starta';
+  for(const [i,name] of ['A','B'].entries()){
+    const bit=mem.pair[i],connected=mem.links[i];
+    el(name.toLowerCase()+'Value').textContent=bit;
+    el('mem'+name).setAttribute('class',bit==='1'?'lit':'');
+    el(name.toLowerCase()+'Value').setAttribute('class',bit==='1'?'value litText':'value');
+    el('wire'+(i?'AB':'BA')).setAttribute('class',connected?'live':'open');
+    el('link'+name).textContent=(connected?'Bryt ':'Koppla ')+(i?'A till B':'B till A');
+    el('link'+name).setAttribute('aria-pressed',String(connected));
+  }
+  for(const pair of ['00','01','10','11'])el('put'+pair).setAttribute('aria-pressed',String(pair===mem.pair));
+  const history=mem.history.concat(Array(9-mem.history.length).fill('··'));
+  cells('memHistory',[['A',history.map(x=>x[0])],['B',history.map(x=>x[1])]]);
+  const match=[both&&equal,both&&mem.pair==='01',both&&mem.pair==='10'][goal05];
+  el('memMission').textContent=goal05===3?'✓ En bit lagrad':'Uppdrag '+(goal05+1)+' / 3';
+  el('memGoal').textContent=['Koppla båda vägarna och få 00 och 11 att växla.','Bevara 01 i åtta steg.','Skriv över minnet och bevara 10 i åtta steg.','Samma krets kan minnas två olika värden.'][goal05];
+  el('memCount').textContent=goal05===3?'✓ 3/3':(match?Math.min(8,mem.streak):0)+' / 8';
+  el('memHint').textContent=goal05===3?'Prova att skriva ett annat värde. Bara 01 och 10 bevarar sig själva i den slutna slingan.':
+    !both?'Koppla in båda ledningarna. Varje NOT läser den andra bitens tidigare värde.':
+    !match?['Skriv 00 för att börja växla.','Skriv 01. Varför slutar bitarna växla?','Skriv 10 för att lagra det andra värdet.'][goal05]:
+    timer05?'Båda bitarna uppdateras samtidigt.':'Välj Starta eller Stega åtta gånger utan att skriva igen.';
+  el('ramSvg').setAttribute('aria-label','A '+a+', B '+b+', '+kind);
+}
+function step05(){
+  mem=memTick(mem);
+  if(mem.streak>=8&&[mem.pair[0]===mem.pair[1],mem.pair==='01',mem.pair==='10'][goal05]){
+    goal05++;pause05();
+  }
+  render05();
+}
+for(const [i,key] of ['linkA','linkB'].entries())el(key).onclick=()=>{pause05();mem=connectMem(mem,i);render05()};
+for(const pair of ['00','01','10','11'])el('put'+pair).onclick=()=>{pause05();mem=memWrite(mem,pair);render05()};
+el('memStep').onclick=()=>{pause05();step05()};
+el('memRun').onclick=()=>{if(timer05)pause05();else timer05=setInterval(step05,500);render05()};
+el('memReset').onclick=()=>{pause05();mem=memStart();goal05=0;render05()};
+el('phaseTab').onclick=()=>chapter('phase');
+el('gateTab').onclick=el('goGate').onclick=()=>chapter('bridge');
+el('memoryTab').onclick=el('goMemory').onclick=()=>chapter('memory');
+el('shapeNext').onclick=()=>{chapter('phase');choose04(sources.length-1)};
+document.addEventListener('visibilitychange',()=>{if(document.hidden){stop04();pause05();render05()}});
+addSources();choose04(0);hear04(true);render05();chapter('phase');
+function renderPush(interval){
+  const values=pushes(interval),bars=el('pushBars');
+  bars.replaceChildren();
+  for(const size of values){
+    const bar=document.createElement('span');
+    bar.style.height=(100*size/7)+'%';bars.append(bar);
+  }
+  bars.setAttribute('aria-label','Amplituder efter knuffarna: '+values.map(v=>v.toFixed(2)).join(', '));
+  el('spacing').value=Math.round(interval*100);
+  el('pushInterval').textContent=fmt(interval)+' varv';
+  el('pushEnd').textContent='Efter tolv · '+fmt(values[11])+' × första';
+  el('pushExplanation').textContent=interval===1?'Resonans! Varje knuff kommer i samma fas. Dämpningen begränsar hur stor svängningen blir.':
+    interval===.5||interval===1.5?'Varannan knuff motverkar den förra. Jämför med ett helt varv.':'Ändra intervallet och försök få den sista stapeln över fem gånger den första.';
+}
+el('spacing').oninput=()=>renderPush(Number(el('spacing').value)/100);
+el('halfPush').onclick=()=>renderPush(.5);el('wholePush').onclick=()=>renderPush(1);
+renderPush(.65);
+
 </script>
 </html>

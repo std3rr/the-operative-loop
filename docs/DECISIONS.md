@@ -41,3 +41,11 @@ Identifier and title · status · question · choice · alternative considered �
 ## 008 · A gate as a playable experiment
 
 **Adopted in v0.3.** Apply logic to two short binary timing masks. A high output opens a brief gain envelope for the selected sound. This makes truth tables inspectable without conflating a gate with addition of audio samples. Randomly choose OR or XOR once per mystery round and keep it fixed as the player intervenes. Require at least one simultaneous high in the current probe before scoring.
+
+## 009 · Gates as interludes
+
+**Adopted in v0.4–0.5.** Keep auditory gate experiments in the timbre lab. Give the transferable Boolean rule a short independent interlude before it becomes a building block. Carry the waveform and phase into the interlude, label any standardized probe and allow direct navigation. One sound question can motivate a logic experiment without making hearing a prerequisite.
+
+## 010 · Separate resonance, superposition and storage
+
+**Adopted in v0.5.** Summing delayed copies demonstrates interference. Repeated forcing of a damped oscillator demonstrates resonance. Crossed NOT gates with an explicit one-step delay demonstrate bistability. Avoid implying that resonance or a property of the audio renderer is required for memory.

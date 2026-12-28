@@ -29,3 +29,7 @@ Keep simulation step order, visual time window and playback rate independent. Te
 ## When extending the sound bank or logic puzzles
 
 Preserve the previous version's storage keys and test old and new fixtures after reload. Snapshots must not mutate their source. Keep a silent solution for every sound puzzle. For gate experiments, test the exact input rows and the output mask before listening. Record which observations would distinguish competing explanations. Keep audio mixing, binary decisions and simulation time separate.
+
+## Chapter transitions
+
+For a new gate, show a concrete use in the current lab, isolate the rule in a short interlude, then reuse it in the next construction. Reuse the player's signal wherever possible. Make standardized test inputs explicit. Verify entry from both the prior chapter and direct navigation. Stop active playback and simulation timers when leaving a chapter or hiding the page.

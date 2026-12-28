@@ -3,11 +3,17 @@
 
 A browser puzzle game about building a clock, memory and eventually a learning agent from small local operations. The central question is what a player can construct from rules they can inspect.
 
-**v0.3 · The Shape of Sound** is playable in Swedish. Download [index.html](index.html) and open it directly in a modern browser. It works offline and requires no installation. For a local web server run `python3 -m http.server 8000` in the repository root and visit http://localhost:8000.
+**v0.5 · Phase & Memory** is playable in Swedish. Download [index.html](index.html) and open it directly in a modern browser. It works offline and requires no installation. For a local web server run `python3 -m http.server 8000` in the repository root and visit http://localhost:8000.
 
 ## Play
 
-The game opens in **03 · Klang** with sound off. Pick a saved pulse or a demo. The dashed amber curve is A, the reference. The solid green curve is B, the edit. The initial comparison uses a square pulse as B. Select **Återställ B** for an exact copy of A. Compare A and B at low volume or work silently.
+The game opens in **04 · Fas** with sound off. Try the sine demo at 0°, 90° and 180°. Compare the upper pair of traces, the lower sum and the XY figure. Use **Enbart A** and **A + B** to compare without changing the level. Try a saved timbre or pass the current edit from chapter 03. The swing experiment below the puzzle explores resonance separately.
+
+**04b · Grindar** is a short interlude. Read the signs of the same two signals at eight points. Find a gate that gives eight ones in opposition and eight zeros in phase. The challenge checks a pure sine at both angles even when the lab contains a different sound.
+
+In **05 · Minne**, connect both wires and run eight steps. Then write 01 and later 10, running again after each write. Use **Stega** to inspect a single update. The two paths each read the previous state. **Börja om** clears the circuit and lesson progress.
+
+In **03 · Klang**, pick a saved pulse or a demo. The dashed amber curve is A, the reference. The solid green curve is B, the edit. The initial comparison uses a square pulse as B. Select **Återställ B** for an exact copy of A. Compare A and B at low volume or work silently.
 
 1. Choose **Puls** and narrow it to a quarter of a period. Check your answer.
 2. Select **Sinus**. Set the third partial to half the amplitude of the fundamental and check again.
@@ -35,6 +41,8 @@ Run `node --test tests/*.cjs` with Node.js 22 or later. These dependency-free te
 For GitHub Pages, the repository owner can select **Deploy from a branch**, **main**, **/ (root)** in [Pages settings](https://github.com/std3rr/the-operative-loop/settings/pages). The game needs no build step.
 
 For chapter 03, verify that a saved 02 block survives the upgrade on the same origin. Check that the A/B switch keeps pitch stable, pulse width affects only the pulse preset, and a custom mix survives reload. Listen to a gate mask and compare it with Y. Hide the tab mid-pattern and check that sound stops.
+
+For chapters 04–05, test audio comparison and silence at 180°, then move to the interlude during playback. Check the inherited masks. Test all four writes, a broken connection, interruption by hiding the page and restart. Include touch and keyboard at 320 px. See [phase and memory tests](tests/phase-memory.test.cjs) for numeric expectations.
 
 ## First experiment
 

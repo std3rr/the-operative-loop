@@ -68,3 +68,21 @@ Sample the high fraction at the centers of four equal time slots per cycle for t
 | 50% | 11001100 | 01100110 | 01000100 | 11101110 | 10101010 |
 
 The first observation leaves OR and XOR indistinguishable. At 50 percent the second and sixth columns contain 11. OR returns 1 and XOR returns 0. This distinguishes the two candidate rules under the assumed wiring. It does not uniquely identify the internal circuitry.
+
+## Phase and interference · 0.4
+
+The two inputs are copies of one patch. A delay of θ degrees equals θ/(360f) seconds. For partial k rotate the coefficient pair (cosine, sine) by kθ. Add the resulting coefficients to the original ones. Do not normalize the sum separately. The lower trace uses half scale so that a doubled amplitude fits. The peak indicator estimates the ratio of peak absolute values over one sampled cycle. This is not a loudness meter. An exactly cancelled sum is muted. The XY curve plots simultaneous A and B values.
+
+At zero delay an identical sine doubles. At quarter-cycle delay equal sinusoids form a circle in XY. At half-cycle delay every odd harmonic cancels and every even harmonic doubles. This explains the residual signal in a sawtooth.
+
+### Resonant forcing
+
+The swing is a separate linear model in normalized phase coordinates. Between impulses rotate by 2π times the interval measured in natural periods and scale the state by 0.86 raised to that interval. Each impulse adds one unit along the first axis. Plot the magnitude immediately after each impulse. Whole-period spacing reinforces each push. Half-period spacing alternates reinforcement and opposition. The damping and impulse strength are supplied by the model.
+
+### Interlude 04b
+
+Sample at (i + 0.5)/8 of one period. Values above 1e-10 count as 1, all others as 0. Evaluate AND, OR or XOR on the resulting bits. For the sine probe at 180° the sum is zero but XOR gives 11111111. OR also passes that test. At 0° OR produces four ones and XOR produces zero. The test only distinguishes the available gates. The live display follows the user's chosen waveform.
+
+## Cross-coupled state · 0.5
+
+The first link drives A from NOT B. The second drives B from NOT A. Both read a snapshot and commit simultaneously. A write sets both bits without advancing time. Trace position zero is the initial pair. After eight ticks the trace becomes a rolling window of nine states. A partial connection holds its undriven destination and cannot complete a challenge. See the reference table above for the four fully connected trajectories.
