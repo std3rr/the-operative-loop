@@ -126,3 +126,21 @@ A rule change starts again at the seed. Editing a cell replaces the seed with th
 The audition path uses a shared audio context with a bounded resume attempt. At source frequencies below 20 Hz the default playback transposes A and B to 220 Hz. In this mode the oscillator uses the existing coefficients up to 15 kHz at the preview pitch with browser normalization. The model, shape display, saved block and downstream instruments retain the original frequency. The independent 440 Hz beep bypasses the selected waveform and chapter volume.
 
 When entering through the 07 editor button, copy the selected track patch. For this handoff only, preview fundamentals below 100 Hz at 220 Hz to make the kick easier to hear. The selected track, master and studio levels must all be positive and the track and transport unmuted to start playback. Source switching in 03 continues an active tone. The 02 handoff continues an audible pulse. Ordinary chapter navigation stays silent.
+
+## Emergence · 09
+
+The only detector inputs are a sequence of 64-bit frames and the edge policy. Each numbered trial starts with 64 draws from x ← (1664525x + 1013904223) mod 2³², initialized with the displayed seed. A cell starts alive if x < 2³⁰. Run 32 simultaneous B3/S23 updates on the wrapped 8 × 8 grid. The example seeds were selected after simulation. They never enter the detection rule.
+
+Scan frames in time order. Skip empty frames, then prefer an identical earlier field. A gap of one means persistence, a larger gap means periodic return. On wrapped grids only, test the 63 remaining translations when a previous live count matches. Compare all cells exactly. Stop at the first return. Several matching offsets make movement ambiguous. The coordinates represent displacement modulo eight, written from −3 to +4, with right and down positive. A half-width shift cannot identify a physical direction of travel.
+
+For a match F(t+p) = shift(F(t), d), test F(t+2p) = shift(F(t+p), d). Extend a short recording with the copied rule when needed. This is a consistency check of deterministic dynamics. Arbitrary manual comparisons may span several periods. An exact whole-field comparison can miss local recurrence among independently changing structures.
+
+| Seed | First pair | Observation |
+| --- | --- | --- |
+| 3210 | 2 → 6 | (+1,+1) every four updates, confirmed again at 10 |
+| 5 | 8 → 9 | Fixed |
+| 4 | 7 → 9 | Period two |
+| 2 | None | Empty by step 32 |
+| 1 | None | Still populated at step 32 |
+
+The 08 transfer copies the prefix ending at the cursor. At zero it uses the start field to generate 32 updates under the original rules. Review retains up to twelve recipes or snapshots in page memory. A failed search is evidence about the observed window only.

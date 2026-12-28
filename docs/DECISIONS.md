@@ -73,3 +73,9 @@ The player closes a feedback path in 01. The simulator supplies step duration. T
 ## 016 · Turn order into adjacency
 
 The same eight bits identify successive moments in 07 and neighboring positions in 08. Keep the source row orange, label its time trace and let the player predict one update. The grid and its neighborhood are assumptions supplied by the game. A returning pattern is an observation within that model.
+
+## 017 · Make a claim about identity inspectable
+
+Start with equivalence of complete fields under translation. This needs no shape library, bounding boxes or hand-assigned particle labels. It deliberately misses some local motion. Distinguish a unique offset from a symmetry and exclude empty frames. A recurring configuration cannot establish continuity of an individual.
+
+Let the player align two frames, see residual differences and test the offset on a third. Keep examples of failure alongside successful runs. If local tracking is added later, require explicit rules for splits, mergers, boundaries and occlusion.

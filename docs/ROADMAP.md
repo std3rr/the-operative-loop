@@ -8,9 +8,13 @@ Test **Shape and listen in 03** from each track in 07 with sound enabled and mut
 
 A hit row from 07 seeds an editable 8 × 8 field. Predict row four, then inspect the recorded steps. Change birth and survival counts or edge behavior. A three-cell example works without a song. Zoom, history window and playback speed are independent. Verify touch and narrow-screen layout on real devices.
 
-## Ready · 0.9 · Emergence
+## Implemented · 0.9 · Emergence
 
-Use recorded fields to detect persistence, periodic return and movement. First compare exact states, then test offsets on a wrapped field. Report the displacement and period. Reject the empty field as evidence of motion and test a stationary pattern. Keep a reproducible random seed and allow inspection of failed runs.
+Import the observed prefix of an 08 run or simulate a numbered start field. Align two frames, then predict the next recurrence. Exact repeats, translations, symmetry, empty fields and negative results are covered by [detector tests](../tests/emergence.test.cjs). Touch and browser layout checks remain open.
+
+## Ready · Review the learning path
+
+Treat the chapters as experiments. Observe a first playthrough before redesigning the whole sequence. Can someone say what they built, what the simulator supplied and what carries over? Try 01 → 02, 07 → 03 → 07 and 07 → 08 → 09 without verbal instructions. Record the first unclear action, any unexpected silence and whether the visual feedback explains the result. Compare direct entry with the guided route in both languages. Keep population experiments on the horizon until the path is clearer.
 
 ## Implemented · 0.7 · Composition
 

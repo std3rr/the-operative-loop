@@ -340,3 +340,29 @@ test('07 to 03 honors silent mode, master volume, track mute, track level and st
   n.level07.value='0';n.level07.oninput();await silent();n.level07.value='40';n.level07.oninput();
   n.vol03.value='0';n.composeTab.click();await silent();
 });
+test('09 verifies a player shift against a third frame, recovers no-match trials and pauses',()=>{
+  const {nodes:n,advance,hide}=harness();
+  n.emergeTab.click();
+  assert.equal(n.then09.textContent,'t = 2');assert.equal(n.now09.textContent,'t = 6');
+  assert.equal(n.verify09.hidden,true);
+  n.right09.click();assert.equal(n.verify09.hidden,true);n.down09.click();
+  assert.equal(n.verify09.hidden,false);
+  assert.equal(n.b09.children.filter(c=>c.className==='both09').length,5);
+  n.verify09.click();assert.equal(n.now09.textContent,'t = 10');
+  assert.match(n.result09.textContent,/stämde/);
+  n.case4.click();assert.match(n.guide09.textContent,/Ingen återkomst/);
+  n.case3.click();assert.match(n.diff09.textContent,/Tomt/);
+  n.log09.value='1';n.review09.click();assert.match(n.guide09.textContent,/Ingen återkomst/);
+  n.run09.click();advance(3);hide();advance(2);assert.equal(n.now09.textContent,'t = 3');
+  n.run09.click();advance(2);n.clockTab.click();advance(3);assert.equal(n.now09.textContent,'t = 2');
+});
+test('08 sends only the visible history to 09, which can extend it without mutating 08',()=>{
+  const n=harness().nodes;n.spaceTab.click();n.three08.click();n.step08.click();n.step08.click();
+  n.next07.click();assert.equal(n.emerge09.hidden,false);
+  assert.equal(n.pos09.textContent,'2 / 2');assert.match(n.diff09.textContent,/återkommer/);
+  n.verify09.click();assert.equal(n.pos09.textContent,'4 / 4');
+  n.spaceTab.click();assert.equal(n.pos08.textContent,'2 / 2');
+  n.seek08.value='1';n.seek08.oninput();n.to09.click();
+  assert.equal(n.pos09.textContent,'1 / 1');assert.equal(n.verify09.hidden,true);
+  n.spaceTab.click();n.reset08.click();n.to09.click();assert.equal(n.pos09.textContent,'2 / 32');
+});

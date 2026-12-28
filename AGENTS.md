@@ -45,3 +45,7 @@ Keep each chapter handoff short. Show what changes in the trace before explainin
 ## Local rules and replay
 
 Name what the player constructs and what the simulator supplies. Explain any conversion between chapter units at the point of transfer. For field changes, test all 512 binary neighborhoods, both boundary modes, simultaneous commits and a known two-step return. Confirm that replay, display speed, history depth and zoom leave recorded states unchanged. Keep a silent, direct-entry example.
+
+## Interpreting emergence
+
+Keep trial selection independent of detection. Detectors should accept recorded states without a seed number or a known shape name. Include negative results, ambiguous symmetries and a third-frame check. Name the spatial scope and observation window for every claim. During the learning-path review, collect concrete points of confusion before changing the chapter order.

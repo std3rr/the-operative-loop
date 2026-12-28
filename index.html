@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#090f17">
-<title>Space · The Operative Loop</title>
+<title>Emergence · The Operative Loop</title>
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark;--mint:#77f6cd;--orange:#ffbd75;--dim:#a1b4c8;--edge:#2b3b4c;--mono:ui-monospace,Consolas,monospace}
@@ -416,6 +416,46 @@ nav{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:7px}
 #guess08{max-width:380px}
 #answer08{color:var(--mint)}
 @media(max-width:740px){.layout08{grid-template-columns:1fr;padding:12px;gap:12px}#view08{max-height:min(100vw,650px)}#space08 button,#space08 select{padding:5px 7px}.bits08,#grid08{gap:3px}}
+@media(min-width:841px){nav{grid-template-columns:repeat(11,minmax(0,1fr))}nav button{font-size:.77rem;overflow-wrap:anywhere}}
+#emerge09 h1{font-size:clamp(1.7rem,4vw,2.65rem);letter-spacing:-.04em}
+#emerge09 h2{font-size:1.28rem;line-height:1.25;margin:6px 0}
+#emerge09 p{color:#c1d3e2;line-height:1.5;margin:6px 0 12px}
+#emerge09 p:empty{display:none}
+#emerge09 .board{background:radial-gradient(ellipse at 10% 5%,#173337 0%,transparent 55%),#0c1826}
+.stage09{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(240px,1fr);gap:22px;padding:20px;align-items:center}
+.pair09{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.cap09,.legend09,.source09,.scrub09,.controls09{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cap09,.source09{justify-content:space-between}
+.cap09{font:500 .9rem var(--mono);margin-bottom:8px;color:var(--dim)}
+.cap09 strong,.legend09 span:first-child{color:var(--orange)}
+.pair09>div+div strong,.legend09 span:nth-child(2){color:var(--mint)}
+.tiles09{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;aspect-ratio:1;padding:6px;background:#050e19;border-radius:12px;border:1px solid #334956}
+.tiles09 i{position:relative;background:#182a3b;border-radius:18%;display:grid;place-items:center}
+.tiles09 .past09,.tiles09 .ghost09{background:#ffbd75;color:#432910}
+.tiles09 .live09{background:#77f6cd;box-shadow:0 0 14px #77f6cd33}
+.tiles09 .ghost09{background:#382921;border:2px dashed #ffbd75}
+.tiles09 .both09{background:#77f6cd}
+.tiles09 .both09:after{content:'';position:absolute;inset:15%;border-radius:50%;border:2px solid #073737;background:#ffcd8b}
+.legend09{justify-content:center;color:#fff4d4;font-size:.84rem;margin:10px 0 16px}
+#emerge09 button,#emerge09 select,#emerge09 input[type=number]{min-height:44px;font-size:.92rem;padding:8px 11px;max-width:100%}
+#emerge09 .controls09{margin:8px 0}
+.scrub09{flex-wrap:nowrap;font:.86rem var(--mono)}
+#seek09{accent-color:var(--mint);height:32px;min-width:50px;flex:1}
+.proof09{background:#111f30;padding:16px;border:1px solid #294156;border-radius:14px}
+#emerge09 .proof09 p{font-size:.93rem}
+#badge09,#emerge09 #result09{color:var(--mint)}
+.arrows09{display:grid;grid-template-columns:48px 80px 48px;justify-content:center;align-items:center;text-align:center;gap:4px}
+#emerge09 .arrows09 button{font-size:1.25rem;padding:2px}
+#up09,#down09{grid-column:2}
+#left09{grid-column:1}
+#vector09{font:600 .94rem var(--mono);color:var(--orange)}
+#tools09 .controls09{justify-content:center}
+.source09{padding:10px 20px;border-top:1px solid #263d50;background:#08121b;color:#b8cbdd;font:.88rem var(--mono)}
+.experiments09{margin:22px 0;display:grid;gap:4px}
+#seed09{width:7.6em;background:#0d1926;color:white;border:1px solid #44576a;border-radius:8px}
+#log09{min-width:0}
+#emerge09 button:disabled{opacity:.5;cursor:default}
+@media(max-width:760px){.stage09{grid-template-columns:minmax(0,1fr);gap:8px;padding:12px}.pair09{gap:7px}.tiles09{gap:2px;padding:4px}.proof09{padding:12px}.source09{padding:10px}#emerge09 button,#emerge09 select{font-size:.86rem;padding:6px 9px}.legend09{font-size:.76rem;margin:6px 0}.cap09{font-size:.78rem}.tiles09 .both09:after{border-width:1px}}
 </style>
 <main>
 <header>
@@ -433,15 +473,61 @@ nav{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:7px}
 <button id="buildTab" aria-pressed="false">06 · Bygg</button>
 <button id="composeTab" aria-pressed="false">07 · Spela</button>
 <button id="spaceTab">08 · Rum</button>
+<button id="emergeTab">09 · Emergens</button>
 </nav>
 <div id="story07"><span id="thread07"></span><button id="next07"></button></div>
+<section id="emerge09" class="new" hidden>
+<div class="intro"><h1>Är det samma mönster?</h1><p id="prompt09"></p></div>
+<div class="board">
+<div class="stage09">
+<div>
+<div class="pair09">
+<div><div class="cap09"><strong id="then09"></strong><span id="nThen09"></span></div><div class="tiles09" id="a09" role="img"></div></div>
+<div><div class="cap09"><strong id="now09"></strong><span id="nNow09"></span></div><div class="tiles09" id="b09" role="img"></div></div>
+</div>
+<div class="legend09"><span>● Tidigare</span><span>● Senare</span><span>◎ Båda</span></div>
+<div class="controls09"><button class="action" id="run09">Spela förloppet</button><button id="prev09" aria-label="Ett steg bakåt">←</button><button id="step09">Stega</button><button id="match09">Visa fynd</button></div>
+<div class="scrub09"><input type="range" min="0" max="32" id="seek09" aria-label="Tidpunkt"><output id="pos09"></output></div>
+</div>
+<div class="proof09">
+<div class="small" id="badge09"></div>
+<h2 id="diff09" role="status"></h2>
+<p id="guide09"></p>
+<div id="tools09">
+<div class="arrows09">
+<button id="up09" aria-label="Flytta uppåt">↑</button>
+<button id="left09" aria-label="Flytta åt vänster">←</button><output id="vector09"></output><button id="right09" aria-label="Flytta åt höger">→</button>
+<button id="down09" aria-label="Flytta nedåt">↓</button>
+</div>
+<div class="controls09"><button id="zero09">Nollställ</button><button id="solve09">Visa lösning</button></div>
+</div>
+<button id="verify09">Testa nästa period</button>
+<p id="result09" role="status"></p>
+</div>
+</div>
+<div class="source09"><span id="info09"></span><button id="pin09">Jämför från detta steg</button></div>
+</div>
+<div class="experiments09">
+<h2>Nytt försök</h2>
+<div class="controls09"><label for="seed09">Frö</label><input id="seed09" type="number" inputmode="numeric" min="0" max="999999" value="3210"><button id="open09">Kör frö</button><button id="random09">Slumpa</button><button id="from09">Hämta från 08</button></div>
+<p id="error09" role="status"></p>
+<div class="controls09"><span>Prova även</span><button id="case0">#5</button><button id="case1">#4</button><button id="case2">#3210</button><button id="case3">#2</button><button id="case4">#1</button></div>
+<div class="controls09"><label for="log09">Tidigare försök</label><select id="log09"></select><button id="review09">Öppna</button></div>
+</div>
+<details><summary>Hur känner spelet igen ett mönster?</summary>
+<p>Spelet jämför alla 64 rutor. En fylld figur som är oförändrad efter ett steg står still. Om hela bilden återkommer efter flera steg har den en period.</p>
+<p>När kanterna möts provar spelet även att flytta hela bilden i sidled och höjdled. Den första träffen visas. Flera möjliga förskjutningar gör rörelsen tvetydig. Ett tomt fält räknas aldrig som en träff.</p>
+<p>Likhet här betyder samma form. Två bilder kan inte visa om det är samma individ. Rör sig flera former oberoende av varandra kan jämförelsen missa dem.</p>
+<p>Varje frö ger ett eget startfält med samma regler. Från 08 hämtas historiken fram till markören. Vid steg noll kör vi i stället 32 steg från startfältet.</p>
+</details>
+</section>
 <section id="space08" class="new" hidden>
 <div class="intro"><h1>Från rytm till rum</h1><p>Åtta steg blir åtta platser. Vad händer med tre ettor i rad?</p></div>
 <div class="board layout08">
 <div>
 <div class="bar08"><strong id="tick08"></strong><span id="live08"></span><button id="zoom08" aria-pressed="false">Zoom ×2</button></div>
 <div id="view08"><div id="grid08" aria-label="Spelfält"></div></div>
-<div class="bar08"><button id="run08" class="action">Starta</button><button id="step08">Stega</button><button id="reset08">Till start</button>
+<div class="bar08"><button id="run08" class="action">Starta</button><button id="step08">Stega</button><button id="reset08">Till start</button><button id="to09">Undersök i 09</button>
 <select id="rate08" aria-label="Visningshastighet"><option value="1">1 steg/s</option><option value="2" selected>2 steg/s</option><option value="4">4 steg/s</option><option value="8">8 steg/s</option></select></div>
 <div class="bar08"><label for="seek08">Historik</label><input id="seek08" type="range" min="0" max="0" value="0"><output id="pos08"></output></div>
 <p class="hint07">Tryck på en ruta för att ändra den. Då blir fältet en ny start.</p>
@@ -1073,6 +1159,57 @@ function count08(field,i,wrap){
 function next08(field,birth,stay,wrap){
   return Array.from(field,(bit,i)=>Number((bit==='1'?stay:birth).includes(String(count08(field,i,wrap))))).join('');
 }
+// No object library. The detector sees only ordered binary frames and the edge policy.
+function random09(seed){
+  let x=seed;
+  return Array.from({length:64},()=>{
+    x=(Math.imul(x,1664525)+1013904223)>>>0;
+    return x<0x40000000?'1':'0';
+  }).join('');
+}
+function shift09(field,dx,dy){
+  let out='';
+  for(let y=0;y<8;y++){
+    const i=((y-dy)&7)*8,row=field.slice(i,i+8),cut=(-dx)&7;
+    out+=row.slice(cut)+row.slice(0,cut);
+  }
+  return out;
+}
+function compare09(a,b){
+  let n=0;
+  for(let i=0;i<64;i++)if(a[i]!==b[i])n++;
+  return n;
+}
+function detect09(frames,wrap){
+  const seen=new Map(),counts=new Set();
+  for(let to=0;to<frames.length;to++){
+    const field=frames[to],count=field.split('1').length-1;
+    if(!count)continue;
+    if(seen.has(field)){
+      const from=seen.get(field);
+      return {from,to,period:to-from,kind:to-from===1?'fixed':'cycle',dx:0,dy:0};
+    }
+    if(wrap&&counts.has(count)){
+      const matches=[];
+      for(let y=-3;y<=4;y++)for(let x=-3;x<=4;x++){
+        if(!x&&!y)continue;
+        const from=seen.get(shift09(field,-x,-y));
+        if(from!==undefined)matches.push({from,to,period:to-from,dx:x,dy:y});
+      }
+      if(matches.length){
+        const m=matches[0];
+        return {...m,kind:matches.length===1?'move':'ambiguous',ways:matches.length};
+      }
+    }
+    counts.add(count);seen.set(field,to);
+  }
+  return null;
+}
+function record09(start,birth,stay,wrap,steps){
+  const frames=[start];
+  while(frames.length<=steps)frames.push(next08(frames[frames.length-1],birth,stay,wrap));
+  return frames;
+}
 </script>
 <script>
 const el=id=>document.getElementById(id);
@@ -1324,9 +1461,9 @@ el('saveBlock').onclick=()=>{
   bank();
 };
 function chapter(lab){
-  pause();stopVoice();stop03();stop04();pause05();end06();stop07();lab08.pause();
+  pause();stopVoice();stop03();stop04();pause05();end06();stop07();lab08.pause();lab09.stop();
   page=lab===true?'lab':lab||'clock';
-  for(const [key,panel,tab] of [['phase','phaseLab','phaseTab'],['bridge','logicPlay','gateTab'],['memory','memory','memoryTab'],['past','past','pastTab'],['build','builder','buildTab'],['compose','composer','composeTab'],['space','space08','spaceTab']]){
+  for(const [key,panel,tab] of [['phase','phaseLab','phaseTab'],['bridge','logicPlay','gateTab'],['memory','memory','memoryTab'],['past','past','pastTab'],['build','builder','buildTab'],['compose','composer','composeTab'],['space','space08','spaceTab'],['emerge','emerge09','emergeTab']]){
     el(panel).hidden=page!==key;
     el(tab).setAttribute('aria-pressed',String(page===key));
   }
@@ -2422,7 +2559,155 @@ const lab08=(()=>{
     el('answer08').textContent=i<0?'Rätt! Stega och jämför.':'Titta igen på kolumn '+(i+1)+' · Grannar · '+count08(field(),24+i,el('edge08').value==='1');
   };
   document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
-  render();return {pause,bring};
+  function snapshot(){
+    return {recording:frames.slice(0,at+1),steps:at,birth:rules[0],stay:rules[1],wrap:el('edge08').value==='1'};
+  }
+  render();return {pause,bring,snapshot};
+})();
+
+const lab09=(()=>{
+  let frames,run,hit,at,anchor,x,y,timer=null,pinned=false,history=[];
+  const sides=['a09','b09'].map(id=>Array.from({length:64},()=>{
+    const tile=document.createElement('i');el(id).append(tile);return tile;
+  }));
+  const count=f=>f.split('1').length-1;
+  const signed=n=>n>0?'+'+n:String(n);
+  const coord=n=>((n+3)&7)-3;
+  const label=r=>r.seed===undefined?'08 · t='+r.steps:'#'+r.seed;
+  const source=()=>label(run)+' · B'+run.birth+'/S'+run.stay+' · '+(run.wrap?'Kanter möts':'Utanför är 0');
+  function stop(){
+    clearInterval(timer);timer=null;
+    el('run09').textContent='Spela förloppet';
+    el('run09').setAttribute('aria-pressed','false');
+  }
+  function draw(){
+    const a=frames[anchor],b=frames[at],overlay=shift09(a,x,y);
+    const diff=compare09(overlay,b),match=!diff&&count(b)>0&&at>anchor;
+    const pair=hit&&anchor===hit.from&&at===hit.to;
+    const empty=!count(b),gap=at-anchor;
+    const moved=x!==0||y!==0;
+    const ambiguous=match&&moved&&(a===b||detect09([a,b],true)?.kind==='ambiguous');
+    for(let i=0;i<64;i++){
+      sides[0][i].className=a[i]==='1'?'past09':'';
+      sides[1][i].className=overlay[i]==='1'?(b[i]==='1'?'both09':'ghost09'):(b[i]==='1'?'live09':'');
+    }
+    for(const [id,f,time] of [['a09',a,anchor],['b09',b,at]]){
+      el(id).setAttribute('aria-label','t = '+time+' · '+f.match(/.{8}/g).join(' / '));
+    }
+    el('then09').textContent='t = '+anchor;
+    el('now09').textContent='t = '+at;
+    el('nThen09').textContent=count(a)+' ●';
+    el('nNow09').textContent=count(b)+' ●';
+    el('seek09').value=at;
+    el('pos09').textContent=at+' / '+(frames.length-1);
+    el('prev09').disabled=at===0;
+    el('step09').disabled=at===frames.length-1;
+    el('vector09').textContent='x '+signed(x)+'  y '+signed(y);
+    el('tools09').hidden=!run.wrap||empty||!count(a)||!gap;
+    el('solve09').hidden=!pair||!['move','ambiguous'].includes(hit.kind)||match;
+    el('verify09').hidden=!match||!pair;
+    el('match09').textContent=hit?'Visa fynd':'Visa slutet';
+    el('pin09').disabled=at===frames.length-1;
+    el('badge09').textContent=gap?'Δt = '+gap:'Startbild';
+    el('diff09').textContent=empty?'Tomt fält':!gap?'Samma tidpunkt':match?
+      (ambiguous?'Flera lösningar':moved?'Formen har flyttat sig':gap===1?'Mönstret står still':'Formen återkommer'):
+      'Olika rutor · '+diff;
+    let hint=!gap?'Stega framåt för att jämföra.':
+      empty?'En tom bild räknas inte som ett mönster.':
+      match?'Alla 64 rutor stämmer.':
+      !hit&&at===run.steps?'Ingen återkomst i den här serien. Prova fler steg eller ett annat frö.':
+      count(a)!==count(b)?'Olika antal levande rutor. En förflyttning räcker inte.':
+      run.wrap?'Flytta den orange konturen med pilarna tills den täcker de gröna rutorna.':
+      'Kanterna är fasta. Vi jämför samma platser.';
+    if(match&&pair){
+      hint+=' '+(ambiguous?'Flera riktningar passar.':'Period · '+gap);
+      if(moved&&!ambiguous)hint+=' · Δx '+signed(x)+' · Δy '+signed(y);
+    }
+    el('guide09').textContent=hint;
+    el('prompt09').textContent=pair&&hit.kind==='move'&&!match?'Kan du få de två bilderna att passa ihop?':'Vänster bild är din referens. Höger bild visar vad som ändrats.';
+    el('result09').textContent='';
+  }
+  function seek(t){
+    at=t;
+    if(!pinned)anchor=hit&&at>hit.from?hit.from:0;
+    if(at<anchor){anchor=0;pinned=false}
+    x=y=0;draw();
+  }
+  function focusMatch(){
+    stop();pinned=false;seek(hit?hit.to:run.steps);
+  }
+  function load(r,remember=true){
+    stop();run=r;
+    frames=r.recording?r.recording.slice():record09(r.initial,r.birth,r.stay,r.wrap,r.steps);
+    hit=detect09(frames,r.wrap);
+    el('error09').textContent='';
+    if(history.length)el('emerge09').scrollIntoView?.({block:'start'});
+    el('info09').textContent=source();
+    el('seek09').max=frames.length-1;
+    el('seed09').value=r.seed??'';
+    if(remember){
+      history=[r,...history.filter(v=>r.seed===undefined||v.seed!==r.seed)].slice(0,12);
+      el('log09').replaceChildren();
+      history.forEach((v,i)=>{
+        const opt=document.createElement('option');opt.value=String(i);
+        opt.textContent=label(v)+' · B'+v.birth+'/S'+v.stay+' · '+(v.wrap?'Kanter möts':'Utanför är 0');
+        el('log09').append(opt);
+      });
+      el('log09').value='0';
+    }
+    focusMatch();
+  }
+  function seeded(seed){
+    load({seed,initial:random09(seed),birth:'3',stay:'23',wrap:true,steps:32});
+  }
+  function take08(){
+    const r=lab08.snapshot();
+    if(!r.steps){r.steps=32;r.initial=r.recording[0];delete r.recording}
+    load(r);
+  }
+  el('from09').onclick=take08;
+  el('to09').onclick=()=>{chapter('emerge');take08()};
+  el('emergeTab').onclick=()=>chapter('emerge');
+  el('open09').onclick=()=>{
+    const val=String(el('seed09').value);
+    if(!/^\d{1,6}$/.test(val)){el('error09').textContent='Välj ett heltal mellan 0 och 999999.';return}
+    seeded(Number(val));
+  };
+  el('random09').onclick=()=>seeded(Math.floor(Math.random()*1000000));
+  [5,4,3210,2,1].forEach((seed,i)=>el('case'+i).onclick=()=>seeded(seed));
+  el('review09').onclick=()=>load(history[Number(el('log09').value)],false);
+  el('match09').onclick=focusMatch;
+  el('pin09').onclick=()=>{
+    stop();pinned=true;anchor=at;seek(at+1);
+  };
+  el('seek09').oninput=()=>{stop();seek(Number(el('seek09').value))};
+  el('step09').onclick=()=>{stop();seek(Math.min(at+1,frames.length-1))};
+  el('prev09').onclick=()=>{stop();seek(Math.max(0,at-1))};
+  el('run09').onclick=()=>{
+    if(timer){stop();return}
+    pinned=true;anchor=0;seek(0);
+    el('run09').textContent='Pausa';el('run09').setAttribute('aria-pressed','true');
+    timer=setInterval(()=>{
+      seek(at+1);if(at===frames.length-1)stop();
+    },350);
+  };
+  for(const [id,dx,dy] of [['left',-1,0],['right',1,0],['up',0,-1],['down',0,1]]){
+    el(id+'09').onclick=()=>{stop();x=coord(x+dx);y=coord(y+dy);draw()};
+  }
+  el('zero09').onclick=()=>{stop();x=y=0;draw()};
+  el('solve09').onclick=()=>{stop();x=hit.dx;y=hit.dy;draw()};
+  el('verify09').onclick=()=>{
+    stop();
+    const target=at+hit.period;
+    while(frames.length<=target)frames.push(next08(frames[frames.length-1],run.birth,run.stay,run.wrap));
+    el('seek09').max=frames.length-1;
+    anchor=at;at=target;pinned=true;draw();
+    const ok=shift09(frames[anchor],x,y)===frames[at];
+    el('result09').textContent=ok?'Förutsägelsen stämde även en period senare.':'Förutsägelsen stämde inte.';
+  };
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+  seeded(3210);
+  return {stop};
 })();
 
 const journeys=[
@@ -2435,17 +2720,72 @@ const journeys=[
   ['past','Historik','Minnet ger oss gårdagens bit. Jämför den med dagens så hör du förändringen.'],
   ['build','Bygg','Ge jämförelsen en egen krets. Samma XOR kan både räkna och spela.'],
   ['compose','Komposition','I 01 byggde du en växling. Här väljer du tempo i BPM. Grindarna väljer slagen.'],
-  ['space','Rum','I 07 läste du bitarna efter varandra. Här ligger de bredvid varandra på rad 4.']
+  ['space','Rum','I 07 läste du bitarna efter varandra. Här ligger de bredvid varandra på rad 4.'],
+  ['emerge','Emergens','I 08 valde du reglerna. Nu letar vi efter former som återkommer.']
 ];
 function journey07(){
   const idx=journeys.findIndex(r=>r[0]===page);
   const next=journeys[(idx+1)%journeys.length];
   el('thread07').textContent=journeys[idx][2];
   el('next07').textContent=(idx===journeys.length-1?'Från början':'Nästa')+' · '+next[1];
-  el('next07').onclick=()=>next[0]==='space'?el('toSpace08').click():chapter(next[0]==='clock'?false:next[0]==='lab'?true:next[0]);
+  el('next07').onclick=()=>next[0]==='emerge'?el('to09').click():next[0]==='space'?el('toSpace08').click():chapter(next[0]==='clock'?false:next[0]==='lab'?true:next[0]);
 }
 // Canonical Swedish text is kept per node. Translating a label never changes a recipe or a control value.
 const EN07={
+  "Emergens": "Emergence",
+  "I 08 valde du reglerna. Nu letar vi efter former som återkommer.": "In 08 you chose the rules. Now we look for shapes that return.",
+  "Undersök i 09": "Inspect in 09",
+  "Är det samma mönster?": "Is it the same pattern?",
+  "Tidigare": "Earlier",
+  "Senare": "Later",
+  "Båda": "Both",
+  "Spela förloppet": "Play from start",
+  "Ett steg bakåt": "One step back",
+  "Visa fynd": "Show match",
+  "Tidpunkt": "Time",
+  "Flytta uppåt": "Move up",
+  "Flytta åt vänster": "Move left",
+  "Flytta åt höger": "Move right",
+  "Flytta nedåt": "Move down",
+  "Nollställ": "Reset",
+  "Visa lösning": "Show solution",
+  "Testa nästa period": "Test next period",
+  "Jämför från detta steg": "Compare from here",
+  "Nytt försök": "New experiment",
+  "Frö": "Seed",
+  "Kör frö": "Run seed",
+  "Hämta från 08": "Import from 08",
+  "Prova även": "Also try",
+  "Tidigare försök": "Recent runs",
+  "Öppna": "Open",
+  "Hur känner spelet igen ett mönster?": "How does the game recognize a pattern?",
+  "Spelet jämför alla 64 rutor. En fylld figur som är oförändrad efter ett steg står still. Om hela bilden återkommer efter flera steg har den en period.": "The game compares all 64 cells. A nonempty pattern that stays unchanged for one step is stationary. If the entire image returns after several steps, it has a period.",
+  "När kanterna möts provar spelet även att flytta hela bilden i sidled och höjdled. Den första träffen visas. Flera möjliga förskjutningar gör rörelsen tvetydig. Ett tomt fält räknas aldrig som en träff.": "With wrapping edges the game also tries shifting the entire image horizontally and vertically. It shows the first match. Several possible shifts make movement ambiguous. An empty field never counts as a match.",
+  "Likhet här betyder samma form. Två bilder kan inte visa om det är samma individ. Rör sig flera former oberoende av varandra kan jämförelsen missa dem.": "Here, a match means the same shape. Two images cannot establish individual identity. The comparison can miss shapes that move independently.",
+  "Varje frö ger ett eget startfält med samma regler. Från 08 hämtas historiken fram till markören. Vid steg noll kör vi i stället 32 steg från startfältet.": "Each seed generates a starting field under the same rules. Importing from 08 uses the history up to the cursor. At step zero we run 32 steps from the starting field.",
+  "Visa slutet": "Show end",
+  "Startbild": "Starting frame",
+  "Tomt fält": "Empty field",
+  "Samma tidpunkt": "Same instant",
+  "Flera lösningar": "Multiple solutions",
+  "Formen har flyttat sig": "The shape has shifted",
+  "Mönstret står still": "Stationary pattern",
+  "Formen återkommer": "The shape returns",
+  "Olika rutor": "Different cells",
+  "Stega framåt för att jämföra.": "Step forward to compare.",
+  "En tom bild räknas inte som ett mönster.": "An empty image does not count as a pattern.",
+  "Alla 64 rutor stämmer.": "All 64 cells match.",
+  "Ingen återkomst i den här serien. Prova fler steg eller ett annat frö.": "No return in this recording. Try more steps or another seed.",
+  "Olika antal levande rutor. En förflyttning räcker inte.": "Different live cell counts. A shift alone cannot align them.",
+  "Flytta den orange konturen med pilarna tills den täcker de gröna rutorna.": "Use the arrows to move the orange outline onto the green cells.",
+  "Kanterna är fasta. Vi jämför samma platser.": "Edges are fixed. We compare the same positions.",
+  "Flera riktningar passar.": "Several directions fit.",
+  "Period": "Period",
+  "Kan du få de två bilderna att passa ihop?": "Can you align the two images?",
+  "Vänster bild är din referens. Höger bild visar vad som ändrats.": "The left image is your reference. The right image shows what changed.",
+  "Välj ett heltal mellan 0 och 999999.": "Choose an integer from 0 to 999999.",
+  "Förutsägelsen stämde även en period senare.": "The prediction held one period later.",
+  "Förutsägelsen stämde inte.": "The prediction failed.",
   "Förlyssna vid 220 Hz": "Preview at 220 Hz",
   "Återgå till originaltonhöjd": "Return to original pitch",
   "Volymen i Klang är noll.": "Timbre volume is zero.",
@@ -3005,6 +3345,6 @@ function initLanguage07(){
   switchTo();
 }
 
-addSources();choose04(0);hear04(true);render05();chapter('space');initLanguage07();
+addSources();choose04(0);hear04(true);render05();chapter('emerge');initLanguage07();
 </script>
 </html>

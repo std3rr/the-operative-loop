@@ -3,11 +3,19 @@
 
 A browser puzzle game about building a clock, memory and eventually a learning agent from small local operations. The central question is what a player can construct from rules they can inspect.
 
-**v0.8 · Space** is playable in Swedish and English. Choose SV or EN in the header. The browser remembers the choice when storage is available. Download [index.html](index.html) and open it directly in a modern browser. It works offline and requires no installation. For a local web server run `python3 -m http.server 8000` in the repository root and visit http://localhost:8000.
+**v0.9 · Emergence** is playable in Swedish and English. Choose SV or EN in the header. The browser remembers the choice when storage is available. Download [index.html](index.html) and open it directly in a modern browser. It works offline and requires no installation. For a local web server run `python3 -m http.server 8000` in the repository root and visit http://localhost:8000.
 
 ## Play
 
-The game opens in **08 · Space**. Predict the next orange row by marking the cells you expect to live. Press Check, then Step. Three horizontal cells become a vertical line. Step again to see the starting row return. Try removing 3 from the birth rule. Which two cells stop appearing?
+The game opens in **09 · Emergence**. Can a shape return even when every step changes it? The orange cells on the left show an earlier frame. The right grid overlays its outline on the later mint cells. Use the four arrows to align them. Rings mark overlap. When all cells agree, choose **Test next period** to check a third frame.
+
+- **Play from start** shows how seed 3210 evolved. **Show match** returns to the first detected pair. Scrub or pin another reference to test your own comparison.
+- Try seeds 5, 4, 3210, 2 and 1. They demonstrate a stationary state, periodic return, displacement, extinction and no match within 32 steps, respectively. Recent runs keeps twelve trials in the current page session.
+- For your own experiment, choose a track in 07, open it in 08, then select **Inspect in 09**. At step zero the game simulates 32 updates. Otherwise it copies only the recorded history through the cursor, including the rule and boundary choice.
+
+The detector compares entire fields. A match establishes a repeating configuration under the selected comparison. Whether we call that the same object is an open question.
+
+In **08 · Space**, try three cells in a row. Predict the next orange row by marking the cells you expect to live. Press Check, then Step. Three horizontal cells become a vertical line. Step again to see the starting row return. Try removing 3 from the birth rule. Which two cells stop appearing?
 
 - Select a drum in **07** and open its row in **08**. The first step becomes the leftmost cell of row four. You can also import any current track directly in 08. To start from a saved song, load it in 07 first.
 - Tap any cell to start a new experiment from the edited field. Compare empty surroundings with wraparound edges. Rewind or scrub through recorded generations. Zoom, history window and playback speed change only the view. A run pauses at 2,048 updates. The field lasts for this session.
@@ -74,6 +82,8 @@ For 05b and 06, solve both starting states with sound off. Check a deliberately 
 For 07, inspect [composition tests](tests/composition.test.cjs) and [language tests](tests/language.test.cjs). Switch language during playback, check new hints and reload a song after editing the original timbre. Verify silent playback, speaker output and touch targets on a phone.
 
 For 08, run the [neighborhood tests](tests/space.test.cjs) and [control tests](tests/controls.test.cjs). Check the orange row against the source drum pattern. Try editing and scrolling the enlarged grid on a phone. Compare both languages, narrow screens and keyboard navigation.
+
+For 09, run the [detector tests](tests/emergence.test.cjs) and compare #3210 at steps 2, 6 and 10. Check the arrow controls, pause, narrow screens and the English and Swedish labels. Verify that #1 remains inspectable after opening another seed.
 
 ## First experiment
 

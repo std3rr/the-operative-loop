@@ -51,3 +51,7 @@ The kick, snare and hi-hat use the existing oscillator and a seeded noise buffer
 ## 08 · Space
 
 Grid cells and row traces use browser controls and CSS. The starting pattern is a copy of eight logic results or a locally generated field. No audio sample, external artwork or network service is required.
+
+## 09 · Emergence
+
+Both views use the same binary field data. Orange outlines, mint cells and overlap rings are CSS. Numbered examples are generated locally from seeds. The code includes no imported sprites or predefined object templates.

@@ -24,3 +24,9 @@ test('switch languages, update live labels, restore Swedish and remember selecti
   assert.equal(label.data,'Nästa · Komposition');
   assert.equal(doc.documentElement.lang,'sv');
 });
+test('09 localizes the player hint and the live period result',()=>{
+ const translate=Function('localStorage',lang+';return translated07;')({getItem:()=>null});
+ assert.equal(translate('09 · Emergens'),'09 · Emergence');
+ assert.equal(translate('Alla 64 rutor stämmer. Period · 4 · Δx +1 · Δy +1'),'All 64 cells match. Period · 4 · Δx +1 · Δy +1');
+ assert.equal(translate('Flytta den orange konturen med pilarna tills den täcker de gröna rutorna.'),'Use the arrows to move the orange outline onto the green cells.');
+});
