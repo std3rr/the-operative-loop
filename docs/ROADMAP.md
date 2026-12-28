@@ -1,6 +1,14 @@
 # From a distinction to a learning agent
 
-## Ready · 01 · Build a clock
+## Ready · 02 · Memory
+
+Build two cross-coupled inverters with a simultaneous write and one tick of delay. Show both node traces. Verify 01 and 10 hold for eight steps, and 00 and 11 alternate. Preserve the clock as a playable first stage.
+
+## Implemented · 01 · Build a clock
+
+[Play source](../index.html) · [Logic tests](../tests/clock.test.cjs) · [Control tests](../tests/controls.test.cjs)
+
+The first stage unlocks an opposite-phase challenge. Stage 02 remains a design. Physical touch, audio and layout checks in a browser remain open.
 
 **Player challenge** — Make one light blink by connecting a wire. No oscillator block is available.
 
@@ -15,7 +23,6 @@
 
 | Stage | Player builds | Evidence of success |
 | --- | --- | --- |
-| 02 · Memory | Two cross-coupled inverters | Both complementary states survive eight updates without input. Equal states expose the update rule. |
 | 03 · Filters | XOR from OR, NAND and AND | All four inputs agree with the diagonal mask. Collapse and reopen the circuit without changing its outputs. |
 | 04 · Arithmetic | A full adder | Verify all eight combinations of A, B and carry in. |
 | 05 · Sound | A divided clock and a sequencer | The same event indices trigger a flash and an optional synthesized hit. Package the pattern as one block. |

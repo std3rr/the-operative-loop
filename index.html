@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="sv">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090f17">
+<title>Build a Clock · The Operative Loop</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--mint:#77f6cd;--orange:#ffbd75;--dim:#a1b4c8;--edge:#2b3b4c;--mono:ui-monospace,Consolas,monospace}
+body{margin:0;background:radial-gradient(ellipse at 48% 35%,#112035,transparent 70%),#080e16;color:#f1f6fc;font:1rem/1.45 system-ui,sans-serif;min-height:100svh}
+button,select{font:inherit;color:inherit;cursor:pointer;min-height:46px;background:#152233;border:1px solid #354759;padding:.6rem 1rem;border-radius:10px;font-weight:600;touch-action:manipulation}
+button:hover,select:hover{border-color:var(--mint)}
+button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
+button:active{transform:translateY(1px)}
+main{max-width:970px;padding:0 clamp(12px,4vw,36px) 25px;margin:auto}
+header,.row,.controls,.brand,.scope,.meta{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{height:76px;border-bottom:1px solid var(--edge)}
+.brand,.meta,.small,footer{font:600 .8rem/1.4 var(--mono);letter-spacing:.09em;text-transform:uppercase}
+.brand svg{width:37px;color:var(--mint)}
+#sound{background:transparent;font: .875rem var(--mono);padding:.5rem .7rem}
+#sound[aria-pressed=true]{color:var(--mint)}
+.intro{margin:clamp(16px,3.8vh,38px) 0 20px}
+.meta{color:var(--mint);flex-wrap:wrap}
+h1{font-size:clamp(2rem,6.6vw,3.8rem);letter-spacing:-.055em;line-height:1.04;margin:10px 0}
+p{margin:0;color:#bdccdb}
+#goal{font-size:clamp(1rem,2vw,1.15rem)}
+#progress{color:var(--dim);letter-spacing:0}
+.board{border-radius:20px;overflow:hidden;border:1px solid #314356;background:#0b1521;box-shadow:0 20px 60px #0003}
+.field{background:radial-gradient(circle,#3c526750 1px,transparent 1.4px) center/18px 18px,radial-gradient(ellipse at 70% 40%,#142c36,transparent 60%);position:relative;padding:14px 0 16px}
+.status{padding:0 20px;color:var(--dim);font:.875rem var(--mono)}
+#mode{color:var(--orange)}
+.circuit{position:relative;width:min(100%,680px);margin:0 auto}
+.circuit svg{width:100%;display:block;overflow:visible}
+.circuit button{position:absolute;transform:translate(-50%,-50%);white-space:nowrap}
+#bit,#out{top:32%;border-radius:50%;width:14%;aspect-ratio:1;min-width:44px;min-height:44px;padding:0;font:600 clamp(1.4rem,4vw,2.4rem) var(--mono);background:#101b28;border:2px solid #637990;box-shadow:0 0 0 6px #7f9bbb13,inset 0 0 20px #0006}
+#bit{left:16%}#out{left:84%;touch-action:none}
+#bit.lit,#out.lit{background:var(--mint);border-color:#b4ffed;color:#0a302c;box-shadow:0 0 0 7px #77f6cd14,0 0 38px #77f6cd59,inset 0 -7px 20px #29b69566}
+#wire{left:50%;top:78%;border:1px dashed var(--orange);color:var(--orange);background:#241f1d;font-size:.94rem}
+#wire[aria-pressed=true]{border:1px solid var(--mint);color:var(--mint);background:#0e2728}
+svg text{font:600 16px var(--mono);text-anchor:middle;fill:#bdcfe0}
+#feedback{stroke:#bd8654;stroke-dasharray:6 6}
+#feedback.closed{stroke:#61798b;stroke-dasharray:none}
+#feedback.closed.high,.high{stroke:var(--mint)}
+.scope{border-top:1px solid var(--edge);background:#0c141f;padding:14px 20px;gap:26px}
+.scope .small{color:var(--dim);white-space:nowrap}
+#values{font:1.05rem var(--mono);letter-spacing:.15em;margin-top:5px;color:var(--mint)}
+#trace{width:100%;min-width:0;height:64px;display:block}
+.controls{margin:16px 0;flex-wrap:wrap;gap:9px}
+.controls button{flex:1}
+#run,#bonus{background:var(--mint);border-color:var(--mint);color:#082720}
+select{font:1rem var(--mono);padding:.55rem}
+#note{display:flex;align-items:center;justify-content:space-between;gap:14px;color:#c6d6e5;border-left:3px solid #526b82;padding:6px 0 6px 15px;min-height:56px}
+#note.win{border-color:var(--mint);color:var(--mint)}
+#bonus{flex-shrink:0}
+details{margin-top:20px;color:var(--dim);border-top:1px solid var(--edge);padding-top:14px}
+summary{cursor:pointer;color:#d4e4f2;padding:6px 0}
+details p{margin:10px 0}
+footer{color:#92a6ba;margin-top:20px;display:flex;justify-content:space-between}
+footer a{color:inherit}
+@media(max-width:600px){
+header{height:64px}.brand{font-size:.75rem;letter-spacing:0;gap:7px}.brand svg{width:27px}
+.meta,.small{font-size:.75rem;letter-spacing:.03em}
+.status{padding:0 12px}.circuit{margin:10px auto 16px}
+.scope{padding:10px;gap:8px}.scope .small{font-size:.75rem}#values{font-size:.875rem;letter-spacing:.05em}
+.controls{display:grid;grid-template-columns:1fr 1fr}.controls>*{padding:.55rem .4rem}
+#note{flex-wrap:wrap}#wire{font-size:.875rem;padding:.45rem .65rem}
+}
+@media(max-width:450px){svg text{font-size:23px}.brand{max-width:160px}#sound{font-size:.8rem}#gateLabel{font-size:21px}}
+</style>
+<main>
+<header>
+<div class="brand"><svg viewBox="0 0 44 32" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M22 16C-4-17-4 49 22 16S48 49 22 16Z"/><circle cx="22" cy="16" r="3" fill="currentColor"/></svg>The Operative Loop</div>
+<button id="sound" aria-pressed="false">Ljud av</button>
+</header>
+<section class="intro">
+<div class="meta"><span id="level">01 / Förändring</span><span id="progress"></span></div>
+<h1>Build a Clock</h1>
+<p id="goal"></p>
+</section>
+<section class="board" aria-label="Klockans krets">
+<div class="field">
+<div class="row status"><span id="mode"></span><span id="time"></span></div>
+<div class="circuit">
+<svg viewBox="0 0 600 270" aria-hidden="true">
+<g fill="none" stroke="#546980" stroke-width="3" stroke-linejoin="round">
+<path id="inputLine" d="M96 86.4H264"/>
+<path id="outputLine" d="M344 86.4H504"/>
+<path id="feedback" d="M504 119V183Q504 211 476 211H124Q96 211 96 183V129"/>
+<path d="M87 148L96 137L105 148" stroke="#ffbd75"/>
+<path d="M260 44L329 86.4L260 129Z" fill="#192d3d" stroke="#ccdeeb"/>
+<circle cx="338" cy="86.4" r="9" stroke="#ccdeeb" fill="#132434"/>
+<path d="M186 80L195 86L186 92M405 80L414 86L405 92" stroke="#bbd1df"/>
+<path id="drag" stroke="#ffbd75" stroke-dasharray="6 6"/>
+</g>
+<text x="96" y="24">BIT</text><text x="504" y="24">UT</text>
+<text id="gateLabel" x="289" y="94">NOT</text>
+<text x="300" y="158" style="fill:#ffbd75">1 stegs fördröjning</text>
+</svg>
+<button id="bit" aria-label="Växla bit">0</button>
+<button id="out" aria-label="Koppla utgången till biten">1</button>
+<button id="wire" aria-pressed="false">Koppla ihop</button>
+</div>
+</div>
+<div class="scope">
+<div><div class="small">Bitens spår</div><div id="values"></div></div>
+<svg id="trace" viewBox="0 0 400 64" preserveAspectRatio="none" aria-hidden="true">
+<path d="M0 10H400M0 54H400M50 0V64M100 0V64M150 0V64M200 0V64M250 0V64M300 0V64M350 0V64" stroke="#263949" fill="none"/>
+<path id="wave" stroke="#77f6cd" stroke-width="3" vector-effect="non-scaling-stroke" fill="none"/>
+</svg>
+</div>
+</section>
+<div class="controls">
+<button id="run">Starta</button><button id="step">Stega</button>
+<select id="speed" aria-label="Steg per sekund"><option value="1">1 steg/s</option><option value="2" selected>2 steg/s</option><option value="4">4 steg/s</option><option value="8">8 steg/s</option></select>
+<button id="reset">Börja om</button>
+</div>
+<div id="note"><span id="message" role="status"></span><button id="bonus" hidden>Byt fas</button></div>
+<details><summary>Hur fungerar klockan?</summary>
+<p>Tryck på biten till vänster. NOT ger alltid motsatt värde. När slingan är sluten blir värdet till höger bitens nya värde vid nästa steg. Utan slingan står biten kvar.</p>
+<p>Ett helt varv från 0 till 1 och tillbaka till 0 är en period. Spelet ger dig fördröjningen och ordningen mellan stegen. Med återkopplingen bygger du en regelbunden puls.</p>
+<p>Ljudet markerar varje steg där biten går från 0 till 1. Hastigheten ändrar hur fort du ser stegen. Mönstret förblir detsamma.</p>
+<p>Tangenter · B växlar biten, K kopplar slingan, S stegar, mellanslag startar eller pausar, R börjar om. Du kan också dra från UT till BIT.</p></details>
+<footer><span>v0.1 · Build a Clock</span><a href="https://github.com/std3rr/the-operative-loop">GitHub</a></footer>
+</main>
+<script id="engine">
+function start(q=0) {
+  return {q, wired:false, tick:0, history:[q], count:0, rises:0, won:false};
+}
+function change(s,action) {
+  if(action==='reset') return start();
+  if(action==='toggle') return {...s,q:1-s.q,history:[1-s.q],count:0};
+  if(action==='wire') return {...s,wired:!s.wired,count:0};
+  if(action!=='step') throw Error('Unknown action');
+  const q=s.wired ? 1-s.q : s.q;
+  const count=s.wired ? s.count+1 : 0;
+  return {...s,q,tick:s.tick+1,history:[...s.history.slice(-7),q],
+    count,rises:s.rises+Number(q>s.q),won:s.won||count>=4};
+}
+</script>
+<script>
+const el=id=>document.getElementById(id);
+let state=start(), timer=null, audio=null, enabled=false, phase=null, first=null;
+const running=()=>timer!==null;
+function pause(){
+  clearInterval(timer);timer=null;
+}
+function schedule(){
+  pause();timer=setInterval(()=>act('step'),1000/Number(el('speed').value));
+}
+function pulse(){
+  if(!enabled || audio.state!=='running')return;
+  const t=audio.currentTime, tone=audio.createOscillator(), vol=audio.createGain();
+  tone.frequency.setValueAtTime(640,t);
+  tone.frequency.exponentialRampToValueAtTime(260,t+.045);
+  vol.gain.setValueAtTime(.09,t);vol.gain.exponentialRampToValueAtTime(.0001,t+.06);
+  tone.connect(vol).connect(audio.destination);tone.start(t);tone.stop(t+.065);
+}
+function act(action){
+  if(action!=='step')pause();
+  if(action==='reset'){phase=null;first=null}
+  const before=state;
+  state=change(state,action);
+  if(action==='step' && state.rises>before.rises)pulse();
+  if(!before.won && state.won){
+    if(phase===null){first=state.q;pause()}
+    else if(phase===(state.q^(state.count%2)))pause();
+    else state={...state,won:false};
+  }
+  draw();
+}
+function draw(){
+  const {q,history,wired,tick,count,won}=state;
+  const bonus=phase!==null;
+  const correct=!bonus || (q^(count%2))===phase;
+  const text=(id,value)=>{if(el(id).textContent!==String(value))el(id).textContent=String(value)};
+  text('level',bonus?'01 / Fasbyte':'01 / Förändring');
+  text('goal',bonus?'Starta på '+phase+' och bygg två perioder i motsatt fas.':'Få biten att blinka i två hela perioder.');
+  text('progress',won?'✓ 2 / 2 perioder':Math.min(2,Math.floor((correct?count:0)/2))+' / 2 perioder');
+  text('mode',running()?'Kör':won?'Klar · pausad':'Pausad');
+  text('time','Steg '+tick);
+  text('bit',q);text('out',1-q);
+  el('bit').setAttribute('aria-label','Bit '+q+', växla värde');
+  el('out').setAttribute('aria-label','Utgång '+(1-q)+(wired?', koppla isär':', koppla ihop'));
+  el('bit').classList.toggle('lit',!!q);el('out').classList.toggle('lit',!q);
+  el('inputLine').classList.toggle('high',!!q);el('outputLine').classList.toggle('high',!q);
+  el('feedback').setAttribute('class',wired?'closed'+(!q?' high':''):'');
+  el('wire').setAttribute('aria-pressed',String(wired));
+  text('wire',wired?'Koppla isär':'Koppla ihop');
+  text('run',running()?'Pausa':'Starta');
+  text('values',history.join('')+'·'.repeat(8-history.length));
+  el('wave').setAttribute('d',history.map((v,i)=>(i?'V':'M0 ')+(v?10:54)+'h50').join(''));
+  el('note').classList.toggle('win',won);
+  el('bonus').hidden=!won||bonus;
+  text('message',won?(bonus?'Båda faserna klara! Samma period, olika startvärden.':'Du byggde en klocka! Fördröjningen gör att biten växlar en gång per steg.')
+    :!correct?'Växla biten till '+phase+' innan du startar slingan.'
+    :!wired?(bonus?'Koppla ihop slingan.':'Koppla UT tillbaka till BIT. Dra mellan punkterna eller välj Koppla ihop.')
+    :running()?'Följ kurvan. Två växlingar ger en hel period.':'Slingan är sluten. Välj Starta eller ta ett steg i taget.');
+}
+el('bit').onclick=()=>act('toggle');
+el('wire').onclick=()=>act('wire');
+el('step').onclick=()=>{pause();act('step')};
+el('run').onclick=()=>{if(running())pause();else schedule();draw()};
+el('speed').onchange=()=>{if(running())schedule()};
+el('reset').onclick=()=>act('reset');
+el('bonus').onclick=()=>{pause();phase=1-first;state=start(first);draw();el('bit').focus()};
+el('sound').onclick=async()=>{
+  try{
+    if(!enabled){audio??=new AudioContext();await audio.resume()}
+    enabled=!enabled;
+    el('sound').setAttribute('aria-pressed',String(enabled));
+    el('sound').textContent=enabled?'Ljud på':'Ljud av';
+  }catch{el('sound').textContent='Ljud saknas'}
+};
+let origin=null,dragged=false;
+const out=el('out');
+out.onpointerdown=e=>{
+  if(!e.isPrimary||e.button!==0)return;
+  origin=[e.clientX,e.clientY];dragged=false;out.setPointerCapture(e.pointerId);
+};
+out.onpointermove=e=>{
+  if(!origin||!e.isPrimary)return;
+  if(Math.hypot(e.clientX-origin[0],e.clientY-origin[1])<6&&!dragged)return;
+  dragged=true;
+  const box=el('drag').ownerSVGElement.getBoundingClientRect();
+  el('drag').setAttribute('d','M504 86L'+(e.clientX-box.left)*600/box.width+' '+(e.clientY-box.top)*270/box.height);
+};
+out.onpointercancel=()=>{origin=null;el('drag').removeAttribute('d')};
+out.onpointerup=e=>{
+  if(!origin||!e.isPrimary)return;
+  out.onpointercancel();
+  const b=el('bit').getBoundingClientRect();
+  if(dragged&&e.clientX>=b.left-8&&e.clientX<=b.right+8&&e.clientY>=b.top-8&&e.clientY<=b.bottom+8)act('wire');
+};
+out.onclick=e=>{if(!dragged||!e.detail)act('wire');dragged=false};
+document.addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.altKey||e.metaKey||e.repeat||e.target.tagName==='SELECT')return;
+  if(e.key===' '&&['BUTTON','SUMMARY'].includes(e.target.tagName))return;
+  const id={b:'bit',k:'wire',s:'step',r:'reset',' ':'run'}[e.key.toLowerCase()];
+  if(id){e.preventDefault();el(id).click()}
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();draw()}});
+draw();
+</script>
+</html>

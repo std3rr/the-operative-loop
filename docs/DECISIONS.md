@@ -12,10 +12,14 @@
 
 **Initial design.** A compact block retains its implementation. Test every input of small combinational blocks and replay sequences for stateful ones. Output equivalence alone cannot establish that two circuits share an internal mechanism.
 
+## 004 · Portable first release
+
+**Adopted in v0.1.** Keep CSS, the pure state transition functions and the browser controller in separate sections of one HTML file. This supports offline play and direct static hosting. Node tests read the same code. Reconsider separate modules as soon as the memory stage needs reusable components. Sound is a short synthesized click triggered by a rising edge. No recorded assets are required.
+
 ## Open choices
 
 - Select a code license separately from permissions for media.
-- Choose the smallest browser stack that supports the first puzzle and headless logic tests. Evaluate 3D when it improves a specific task.
+- Evaluate 3D when it improves a specific task.
 - Specify neighborhood, boundary and update order before comparing cellular worlds.
 
 ## Entry template
