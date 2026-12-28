@@ -151,8 +151,9 @@ nav button[aria-pressed=true],.rates button[aria-pressed=true]{color:var(--mint)
 .presets button{padding:9px 0 7px;font-size:.875rem}
 .presets svg{display:block;margin:auto auto 5px;width:42px;height:24px;stroke:currentColor;fill:none;stroke-width:2}
 .widthrow,.hrow{display:grid;align-items:center;gap:8px;grid-template-columns:auto 1fr 48px;font-size:.875rem}
-.hrow{grid-template-columns:54px minmax(0,1fr) 46px;gap:7px}
-#studio .hrow input,#studio .widthrow input{height:44px}
+.hrow small{display:block;color:var(--dim);font-size:.72rem;line-height:1.2}
+.hrow{grid-template-columns:74px minmax(0,1fr) 46px;gap:7px}
+#studio .hrow input,#studio .widthrow input{height:44px;min-width:0;width:100%;margin:0}
 #studio output{font-family:var(--mono);text-align:right;color:var(--mint)}
 #studio h2{font-size:1.04rem;line-height:1.3;margin:4px 0}
 #studio .tiny{font-size:.875rem;color:var(--dim);line-height:1.45}
@@ -790,8 +791,27 @@ nav{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:7px}
 <div class="sbar" style="padding:0"><span class="small">Deltoner</span><button class="linkbtn" id="clearMix">Återställ mix</button></div>
 <div id="bars" role="img"><span id="bar1"></span><span id="bar2"></span><span id="bar3"></span><span id="bar4"></span><span id="bar5"></span><span id="bar6"></span><span id="bar7"></span><span id="bar8"></span><span id="bar9"></span><span id="bar10"></span><span id="bar11"></span><span id="bar12"></span><span id="bar13"></span><span id="bar14"></span><span id="bar15"></span><span id="bar16"></span></div>
 <div class="sfoot"><span>1 · Grundton</span><span>16</span></div>
-<div id="mixMain"><label class="hrow">2 × f<input type="range" id="part2" aria-label="Delton 2" min="0" max="100" step="1"><output id="v2"></output></label><label class="hrow">3 × f<input type="range" id="part3" aria-label="Delton 3" min="0" max="100" step="1"><output id="v3"></output></label></div>
-<details class="expand"><summary>Fler deltoner · 4–8</summary><div id="mixExtra"><label class="hrow">4 × f<input type="range" id="part4" aria-label="Delton 4" min="0" max="100" step="1"><output id="v4"></output></label><label class="hrow">5 × f<input type="range" id="part5" aria-label="Delton 5" min="0" max="100" step="1"><output id="v5"></output></label><label class="hrow">6 × f<input type="range" id="part6" aria-label="Delton 6" min="0" max="100" step="1"><output id="v6"></output></label><label class="hrow">7 × f<input type="range" id="part7" aria-label="Delton 7" min="0" max="100" step="1"><output id="v7"></output></label><label class="hrow">8 × f<input type="range" id="part8" aria-label="Delton 8" min="0" max="100" step="1"><output id="v8"></output></label></div></details>
+<div id="mixMain">
+<label class="hrow"><span>2 × f<small id="hzPart2"></small></span><input type="range" id="part2" aria-label="Delton 2" min="0" max="100" step="1"><output id="v2"></output></label>
+<label class="hrow"><span>3 × f<small id="hzPart3"></small></span><input type="range" id="part3" aria-label="Delton 3" min="0" max="100" step="1"><output id="v3"></output></label>
+</div>
+<details class="expand"><summary>Fler deltoner · 4–8</summary><div id="mixExtra">
+<label class="hrow"><span>4 × f<small id="hzPart4"></small></span><input type="range" id="part4" aria-label="Delton 4" min="0" max="100" step="1"><output id="v4"></output></label>
+<label class="hrow"><span>5 × f<small id="hzPart5"></small></span><input type="range" id="part5" aria-label="Delton 5" min="0" max="100" step="1"><output id="v5"></output></label>
+<label class="hrow"><span>6 × f<small id="hzPart6"></small></span><input type="range" id="part6" aria-label="Delton 6" min="0" max="100" step="1"><output id="v6"></output></label>
+<label class="hrow"><span>7 × f<small id="hzPart7"></small></span><input type="range" id="part7" aria-label="Delton 7" min="0" max="100" step="1"><output id="v7"></output></label>
+<label class="hrow"><span>8 × f<small id="hzPart8"></small></span><input type="range" id="part8" aria-label="Delton 8" min="0" max="100" step="1"><output id="v8"></output></label>
+</div></details>
+<details class="expand"><summary>Höga deltoner · 9–16</summary><div id="mixHigh">
+<label class="hrow"><span>9 × f<small id="hzPart9"></small></span><input type="range" id="part9" aria-label="Delton 9" min="0" max="100" step="1"><output id="v9"></output></label>
+<label class="hrow"><span>10 × f<small id="hzPart10"></small></span><input type="range" id="part10" aria-label="Delton 10" min="0" max="100" step="1"><output id="v10"></output></label>
+<label class="hrow"><span>11 × f<small id="hzPart11"></small></span><input type="range" id="part11" aria-label="Delton 11" min="0" max="100" step="1"><output id="v11"></output></label>
+<label class="hrow"><span>12 × f<small id="hzPart12"></small></span><input type="range" id="part12" aria-label="Delton 12" min="0" max="100" step="1"><output id="v12"></output></label>
+<label class="hrow"><span>13 × f<small id="hzPart13"></small></span><input type="range" id="part13" aria-label="Delton 13" min="0" max="100" step="1"><output id="v13"></output></label>
+<label class="hrow"><span>14 × f<small id="hzPart14"></small></span><input type="range" id="part14" aria-label="Delton 14" min="0" max="100" step="1"><output id="v14"></output></label>
+<label class="hrow"><span>15 × f<small id="hzPart15"></small></span><input type="range" id="part15" aria-label="Delton 15" min="0" max="100" step="1"><output id="v15"></output></label>
+<label class="hrow"><span>16 × f<small id="hzPart16"></small></span><input type="range" id="part16" aria-label="Delton 16" min="0" max="100" step="1"><output id="v16"></output></label>
+</div></details>
 </div>
 </div>
 </div>
@@ -978,15 +998,16 @@ function fromBlock(b){
 }
 // Each null inherits its preset. Explicit values are percentages of partial 1.
 const forms=['legacy','pulse','sine','triangle','saw'];
+const fresh=()=>Array(15).fill(null);
 function patchFor(b){
-  if(validPatch(b))return {...b,partials:b.partials.slice()};
+  if(validPatch(b))return {...b,partials:Object.assign(fresh(),b.partials)};
   if(fromBlock(b)===null)throw Error('Unknown pulse');
-  return {version:3,hz:b.hz,form:'legacy',width:50,partials:Array(7).fill(null)};
+  return {version:3,hz:b.hz,form:'legacy',width:50,partials:fresh()};
 }
 function validPatch(p){
   return p?.version===3&&Number.isFinite(p.hz)&&limit(p.hz)===p.hz&&forms.includes(p.form)
     &&Number.isInteger(p.width)&&p.width>=10&&p.width<=90
-    &&Array.isArray(p.partials)&&p.partials.length===7&&p.partials.every(v=>v===null||(Number.isInteger(v)&&v>=0&&v<=100));
+    &&Array.isArray(p.partials)&&[7,15].includes(p.partials.length)&&Array.from(p.partials).every(v=>v===null||(Number.isInteger(v)&&v>=0&&v<=100));
 }
 function spectrum(p){
   const legacy=p.form==='legacy'?shapeFor(p.hz):null;
@@ -1507,14 +1528,14 @@ try{
   const list=JSON.parse(localStorage.getItem(shapeKey)||'[]');
   if(Array.isArray(list))bank03=list.filter(validPatch).slice(-8).map(patchFor);
 }catch{}
-const fresh=()=>Array(7).fill(null);
+
 const desc03=p=>labels[p.form]+(p.form==='pulse'?' '+p.width+'%':'')+' · '+fmt(p.hz)+' Hz';
 function populate(selected){
   sourceList=[];el('source').replaceChildren();el('library03').replaceChildren();
-  function add(p,label){
+  function add(p,label,startPulse=fromBlock(p)!==null){
     const option=document.createElement('option');
     option.value=String(sourceList.length);option.textContent=label;
-    sourceList.push(patchFor(p));el('source').append(option);
+    sourceList.push({patch:patchFor(p),startPulse});el('source').append(option);
     return option.value;
   }
   for(const b of blocks.slice().reverse())add(b,'02 · '+fmt(b.hz)+' Hz');
@@ -1524,13 +1545,13 @@ function populate(selected){
     const pos=add(p,label), btn=document.createElement('button');
     btn.textContent=label;btn.onclick=()=>selectSource03(pos);el('library03').append(btn);
   });
-  const match=selected?sourceList.findIndex(p=>JSON.stringify(p)===JSON.stringify(selected)):0;
-  el('source').value=String(match<0?add(selected,'Aktuell · '+desc03(selected)):match);
+  const match=selected?sourceList.findIndex(s=>JSON.stringify(s.patch)===JSON.stringify(selected)):0;
+  el('source').value=String(match<0?add(selected,'Aktuell · '+desc03(selected),selected.form==='legacy'):match);
 }
-function load03(i,demo=false){
+function load03(i,startPulse=sourceList[Number(i)].startPulse){
   stop03();el('source').value=String(i);
-  base=patchFor(sourceList[Number(i)]);edit=patchFor(base);reference=spectrum(base);
-  if(demo)edit.form='pulse';
+  base=patchFor(sourceList[Number(i)].patch);edit=patchFor(base);reference=spectrum(base);
+  if(startPulse)edit.form='pulse';
   monitor03=base.hz<20;
   el('hz03').textContent=fmt(base.hz)+' Hz';
   el('period03').textContent=fmt(1000/base.hz)+' ms / period';
@@ -1566,7 +1587,8 @@ function refresh03(){
     const amp=mixValue(k);
     ratios.push(amp);
     el('bar'+k).style.height=amp+'%';
-    if(k>=2&&k<=8){
+    if(k>=2){
+      el('hzPart'+k).textContent=fmt(edit.hz*k)+' Hz';
       el('part'+k).value=amp;
       el('v'+k).textContent=amp+' %';
       el('part'+k).setAttribute('aria-valuetext',amp+' procent vid '+fmt(edit.hz*k)+' Hz');
@@ -1675,7 +1697,7 @@ el('revert').onclick=()=>{edit=patchFor(base);refresh03()};
 for(const f of forms.slice(1))el(f).onclick=()=>{edit.form=f;edit.partials=fresh();refresh03()};
 el('width03').oninput=()=>{edit.width=Number(el('width03').value);edit.partials=fresh();refresh03()};
 el('clearMix').onclick=()=>{edit.partials=fresh();refresh03()};
-for(let k=2;k<=8;k++)el('part'+k).oninput=()=>{
+for(let k=2;k<=16;k++)el('part'+k).oninput=()=>{
   edit.partials[k-2]=Number(el('part'+k).value);refresh03();
 };
 function task03(){
@@ -1741,10 +1763,10 @@ for(const g of ['OR','XOR'])el('guess'+g).onclick=()=>{
   else el('gateHint').textContent='Prova igen. OR släpper igenom 11. XOR stoppar 11.';
 };
 el('gateWidth').oninput=()=>{stopBeat();showGate()};
-el('studioTab').onclick=()=>chapter('studio');
+el('studioTab').onclick=()=>page==='lab'?el('toShape').onclick():chapter('studio');
 el('toShape').onclick=()=>{
   const keepPlaying=!!voice&&volume()>0;
-  chapter('studio');const p=patchFor(recipe(hz));populate(p);load03(el('source').value);
+  chapter('studio');const p=patchFor(recipe(hz));populate(p);load03(el('source').value,true);
   el('studioTab').focus();
   if(keepPlaying)return start03(false);
 };
@@ -2541,7 +2563,7 @@ slots07();lesson07();
 el('timbre07').onclick=()=>{
   const listen=soundLink07(),patch=patchFor(song.tracks[lane].patch);
   chapter('studio');
-  populate(patch);load03(el('source').value);
+  populate(patch);load03(el('source').value,false);
   // A phone speaker can lose the kick fundamental. Transpose the monitor only.
   if(patch.hz<100){monitor03=true;status03()}
   el('play03').scrollIntoView?.({block:'center'});
@@ -2813,10 +2835,20 @@ function journey07(){
   const next=journeys[(idx+1)%journeys.length];
   el('thread07').textContent=journeys[idx][2];
   el('next07').textContent=(idx===journeys.length-1?'Från början':'Nästa')+' · '+next[1];
-  el('next07').onclick=()=>next[0]==='emerge'?el('to09').click():next[0]==='space'?el('toSpace08').click():chapter(next[0]==='clock'?false:next[0]==='lab'?true:next[0]);
+  el('next07').onclick=()=>next[0]==='studio'?el('toShape').onclick():next[0]==='emerge'?el('to09').click():next[0]==='space'?el('toSpace08').click():chapter(next[0]==='clock'?false:next[0]==='lab'?true:next[0]);
 }
 // Canonical Swedish text is kept per node. Translating a label never changes a recipe or a control value.
 const EN07={
+  "Höga deltoner · 9–16": "High harmonics · 9–16",
+  "Delton 9": "Harmonic 9",
+  "Delton 10": "Harmonic 10",
+  "Delton 11": "Harmonic 11",
+  "Delton 12": "Harmonic 12",
+  "Delton 13": "Harmonic 13",
+  "Delton 14": "Harmonic 14",
+  "Delton 15": "Harmonic 15",
+  "Delton 16": "Harmonic 16",
+
   "Tryck på Spela knuffarna för att höra staplarna.": "Press Play pushes to hear the bars.",
   "Spela knuffarna": "Play pushes",
   "Spela enbart A": "Play A only",

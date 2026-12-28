@@ -404,3 +404,48 @@ test('04 resonance follows the 12 bars, changes the live tone and respects phase
   n.wholePush.click();assert.equal(n.pushPlay['aria-pressed'],'true');
   hide();assert.equal(n.pushPlay['aria-pressed'],'false');assert.equal(n.pushPosition.textContent,'');
 });
+test('02 opens a variable-width B at the selected frequency via all three routes',()=>{
+  for(const id of ['toShape','next07','studioTab']){
+    const n=harness(true).nodes;
+    n.freq.value='330';n.freq.onchange();n[id].click();
+    assert.equal(n.hz03.textContent,'330 Hz');assert.equal(n.width03.disabled,false);
+    const original=n.original.d,square=n.edited.d;
+    assert.equal(n.v2.textContent,'0 %');
+    n.width03.value='25';n.width03.oninput();
+    assert.equal(n.duty.textContent,'25 %');assert.notEqual(n.edited.d,square);
+    assert.equal(n.original.d,original);assert.equal(n.v2.textContent,'71 %');
+    assert.equal(n.gateWidth.value,25);
+    n.verify03.click();assert.match(n.hint03.textContent,/Sinus/);
+  }
+});
+test('saved 02 frequency reopens with width control, high partials survive saving, reload and 07',()=>{
+  const storage={},n=harness(true,storage).nodes;
+  n.freq.value='110';n.freq.onchange();n.saveBlock.click();n.toShape.click();
+  n.sine.click();n.source.value='0';n.source.onchange();assert.equal(n.width03.disabled,false);
+  n.width03.value='30';n.width03.oninput();
+  const before=n.edited.d;
+  n.part16.value='65';n.part16.oninput();
+  assert.notEqual(n.edited.d,before);assert.equal(n.bar16.style.height,'65%');
+  assert.equal(n.hzPart16.textContent.replace(/\s/g,''),'1760Hz');n.save03.click();
+  const copy=harness('studio',storage).nodes;
+  copy.library03.children[0].onclick();assert.equal(copy.v16.textContent,'65 %');
+  assert.equal(copy.duty.textContent,'30 %');assert.equal(copy.edited.d,n.edited.d);
+  copy.send07.click();copy.write07.click();
+  assert.equal(JSON.parse(storage['operative-loop.songs.07'])[0].tracks[0].patch.partials[14],65);
+});
+test('live width and harmonic 16 change the periodic wave without restarting playback',async()=>{
+  const waves=[],notes=[];
+  class Context {
+    currentTime=0;state='running';
+    createPeriodicWave(re){waves.push(re);return {}}
+    createGain(){return {gain:{setTargetAtTime(){}},connect(){}}}
+    createOscillator(){return {frequency:{},setPeriodicWave(){},connect(){},start(){notes.push(this.frequency.value)},stop(){}}}
+  }
+  const {nodes:n,hide}=harness(true,{},Context);
+  n.freq.value='220';n.freq.onchange();n.toShape.click();await n.play03.onclick();
+  assert.ok(Math.abs(waves.at(-1)[2])<1e-8);
+  n.width03.value='25';n.width03.oninput();assert.ok(waves.at(-1)[2]>.1);
+  n.part16.value='70';n.part16.oninput();
+  assert.ok(Math.abs(waves.at(-1)[16]/waves.at(-1)[1]-.7)<1e-6);
+  assert.deepEqual(notes,[220]);hide();
+});

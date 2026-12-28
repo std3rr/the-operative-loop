@@ -1,5 +1,9 @@
 # From a distinction to a learning agent
 
+## Timbre editor · 02 to 03
+
+The three routes from 02 preserve the selected frequency and open B as a variable-width pulse. All fifteen upper partials in the spectrum have controls. The [shape tests](../tests/shape.test.cjs) verify older mixes and the [control tests](../tests/controls.test.cjs) exercise live waveform updates, saving and reuse in 07. Check the two expanded slider groups on a phone.
+
 ## Playback follow-up · 03
 
 Test **Shape and listen in 03** from each track in 07 with sound enabled and muted. Check the 440 Hz tone, a 2 Hz block at its source pitch and the 220 Hz audition on a phone. Automated checks cover both oscillator frequencies, zero volume, browser refusal and stopping on hide. Speaker output remains a device check.

@@ -56,7 +56,7 @@ Hold f fixed. Over phase x in cycles, add a cosine term and a sine term for each
 | Sawtooth | Sine k has weight 1/k |
 | Legacy | Original adaptive pulse spectrum from chapter 02 |
 
-The four new presets omit the DC component and stop at k = 16. The displayed width describes the ideal pulse before truncation. For a 50 percent pulse, even components vanish. Overrides for k = 2 through 8 specify magnitude relative to k = 1. Preserve the preset sign for nonzero terms. An added component at a zero starts positive. Shape or width changes clear overrides. Scale new forms to the peak on a 2048-point phase grid. Legacy edits use the sum of absolute weights. The chart shows only the first 16 terms even if an old pulse has more.
+The four new presets omit the DC component and stop at k = 16. The displayed width describes the ideal pulse before truncation. For a 50 percent pulse, even components vanish. Overrides for k = 2 through 16 specify magnitude relative to k = 1. Preserve the preset sign for nonzero terms. An added component at a zero starts positive. Shape or width changes clear overrides. Scale new forms to the peak on a 2048-point phase grid. Legacy edits use the sum of absolute weights. The chart shows only the first 16 terms even if an old pulse has more.
 
 ## Logic bonus
 

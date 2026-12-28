@@ -57,3 +57,14 @@ test('logic bonus computes every sample for all widths and gates',()=>{
   }
   assert.equal(gateMask(50,'XOR').Y.join(''),'10101010');
 });
+test('old seven-value mixes retain their exact spectrum and add independent controls through 16',()=>{
+ const old={...patchFor(recipe(440)),form:'triangle',partials:[null,50,null,null,null,null,0]};
+ assert.ok(validPatch(old));const p=patchFor(old);
+ assert.equal(p.partials.length,15);assert.deepEqual(spectrum(p),spectrum(old));
+ assert.equal(old.partials.length,7);
+ for(let k=9;k<=16;k++)p.partials[k-2]=k;
+ const w=spectrum(p);
+ for(let k=9;k<=16;k++)assert.ok(Math.abs(w.re[k]/w.re[1]-k/100)<1e-8);
+ assert.ok(validPatch(p));assert.equal(validPatch({...p,partials:Array(14).fill(null)}),false);
+ p.partials[14]=101;assert.equal(validPatch(p),false);
+});

@@ -44,7 +44,7 @@ In **04 · Fas**, try the sine demo at 0°, 90° and 180°. Compare the upper pa
 
 In **05 · Minne**, connect both wires and run eight steps. Then write 01 and later 10, running again after each write. Use **Stega** to inspect a single update. The two paths each read the previous state. **Börja om** clears the circuit and lesson progress.
 
-In **03 · Klang**, pick a saved pulse or a demo. The dashed amber curve is A, the reference. The solid green curve is B, the edit. The initial comparison uses a square pulse as B. Select **Återställ B** for an exact copy of A. Compare A and B at low volume or work silently.
+In **03 · Klang**, pick a saved pulse or a demo. The dashed amber curve is A, the reference. The solid green curve is B, the edit. When you enter 03 from 02 through Shape, Next or the chapter tab, A keeps the original waveform and B starts as a 50% pulse at the same frequency. Adjust the width immediately. Try 25% and compare the even harmonics. Expand the two groups under the spectrum to edit harmonics 4–8 and 9–16. Each slider shows its source frequency. Set the width before mixing, since changing width restores the pulse preset. Select **Återställ B** for an exact copy of A. Compare A and B at low volume or work silently.
 
 If Klang seems silent, press **Testton · 440 Hz** for an independent beep. Press **Spela ljud** for the selected waveform. Blocks below 20 Hz start in 220 Hz preview mode. The monitor switch plays the alternate pitch. It leaves the original display and saved recipe intact. Check the volume and audio status before changing system volume.
 
