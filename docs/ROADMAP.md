@@ -38,7 +38,7 @@ Players close two independent paths, step or run the loop, and write both bits a
 
 ## Implemented · 0.4 · Phase, interference and resonance
 
-The scope compares two copies of a block, their sum and the paired samples in an XY diagram. The resonance experiment models twelve impulses in a damped oscillator. The optional 04b interlude carries the selected source and phase into eight sampled comparisons. Its two-angle test distinguishes XOR from OR. Players can enter each chapter directly.
+The scope compares two copies of a block, their sum and the paired samples in an XY diagram. The resonance experiment models twelve impulses in a damped oscillator. Its twelve magnitudes now control the selected phase sound. Check half and whole cycles, phase cancellation, the highlighted bar and steady playback on a phone. The optional 04b interlude carries the selected source and phase into eight sampled comparisons. Its two-angle test distinguishes XOR from OR. Players can enter each chapter directly.
 
 [Signal and state tests](../tests/phase-memory.test.cjs) · [Control tests](../tests/controls.test.cjs). Physical audio, touch and narrow-screen layout still need device checks.
 

@@ -366,3 +366,41 @@ test('08 sends only the visible history to 09, which can extend it without mutat
   assert.equal(n.pos09.textContent,'1 / 1');assert.equal(n.verify09.hidden,true);
   n.spaceTab.click();n.reset08.click();n.to09.click();assert.equal(n.pos09.textContent,'2 / 32');
 });
+test('04 resonance follows the 12 bars, changes the live tone and respects phase cancellation',async()=>{
+  let ctx,starts=0;
+  class Context {
+    currentTime=0;state='running';gains=[];
+    constructor(){ctx=this}
+    createPeriodicWave(){return {}}
+    createGain(){
+      const events=[];
+      const node={events,connect(){},gain:{setTargetAtTime(v,t){events.push([v,t])},cancelScheduledValues(){events.length=0}}};
+      this.gains.push(node);return node;
+    }
+    createOscillator(){return {connect:g=>g,frequency:{},setPeriodicWave(){},start(){starts++},stop(){}}}
+  }
+  const {nodes:n,advance,hide}=harness(false,{},Context);
+  n.phaseTab.click();n.at0.click();n.wholePush.click();assert.equal(starts,0);
+  await n.pushPlay.onclick();assert.equal(starts,1);
+  const [main,envelope]=ctx.gains;
+  const peaks=()=>envelope.events.filter((_,i)=>!(i%2)).slice(0,12);
+  assert.equal(peaks().length,12);assert.ok(peaks()[11][0]>5*peaks()[0][0]);
+  assert.ok(Math.abs(peaks()[1][1]-peaks()[0][1]-.3)<1e-6);
+  ctx.currentTime=3.62;advance(1);assert.equal(envelope.events[24][0],peaks()[0][0]);
+  assert.match(n.pushPosition.textContent,/^1 .*12/);
+  ctx.currentTime=3.94;advance(1);assert.match(n.pushPosition.textContent,/2 .*12/);
+  n.halfPush.click();assert.equal(starts,1);
+  assert.ok(peaks()[0][0]<.05);
+  assert.ok(Math.abs(peaks()[1][1]-peaks()[0][1]-.15)<1e-6);
+  n.at180.click();assert.equal(main.events.at(-1)[0],0);
+  assert.match(n.pushStatus.textContent,/motfas/);
+  n.pushOnlyA.click();assert.ok(main.events.at(-1)[0]>0);
+  n.phaseGain.value='0';n.phaseGain.oninput();assert.equal(main.events.at(-1)[0],0);
+  n.steadyPush.click();assert.equal(envelope.events.at(-1)[0],1);
+  n.spacing.value='100';n.spacing.oninput();assert.equal(n.pushPlay['aria-pressed'],'true');
+  n.gateTab.click();assert.equal(n.pushPlay['aria-pressed'],'false');
+  n.phaseTab.click();n.phaseGain.value='40';n.at0.click();await n.phaseSound.onclick();
+  assert.equal(n.pushPlay['aria-pressed'],'false');
+  n.wholePush.click();assert.equal(n.pushPlay['aria-pressed'],'true');
+  hide();assert.equal(n.pushPlay['aria-pressed'],'false');assert.equal(n.pushPosition.textContent,'');
+});

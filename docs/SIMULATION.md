@@ -79,6 +79,8 @@ At zero delay an identical sine doubles. At quarter-cycle delay equal sinusoids 
 
 The swing is a separate linear model in normalized phase coordinates. Between impulses rotate by 2π times the interval measured in natural periods and scale the state by 0.86 raised to that interval. Each impulse adds one unit along the first axis. Plot the magnitude immediately after each impulse. Whole-period spacing reinforces each push. Half-period spacing alternates reinforcement and opposition. The damping and impulse strength are supplied by the model.
 
+For listening, one model cycle maps to 300 ms. A second gain stage after the selected phase signal targets half of each plotted magnitude. A fixed scale preserves the contrast between trials. Each pulse approaches its target with a 6 ms time constant and releases after 45% of its interval. The twelve values repeat in order. The audio clock drives the bar marker. Moving the spacing control reschedules the sounding pulse and the following ones without restarting the carrier. Exact cancellation stays silent. The steady tone bypasses this envelope.
+
 ### Interlude 04b
 
 Sample at (i + 0.5)/8 of one period. Values above 1e-10 count as 1, all others as 0. Evaluate AND, OR or XOR on the resulting bits. For the sine probe at 180° the sum is zero but XOR gives 11111111. OR also passes that test. At 0° OR produces four ones and XOR produces zero. The test only distinguishes the available gates. The live display follows the user's chosen waveform.

@@ -271,6 +271,10 @@ nav{grid-template-columns:repeat(3,1fr)}
 #pushBars{height:94px;display:grid;grid-template-columns:repeat(12,1fr);align-items:end;gap:5px;border-bottom:1px solid var(--edge);margin:14px 0 8px}
 #pushBars span{background:linear-gradient(#77f6cd,#288a82);border-radius:4px 4px 0 0}
 #resonator{margin:16px 0}
+#pushBars span.nowPush{background:var(--orange);box-shadow:0 0 12px #ffbd7566;outline:1px solid var(--orange)}
+#pushPosition{font:600 1rem var(--mono);color:var(--orange)}
+#pushStatus{color:var(--mint);font-size:.9rem}
+#pushStatus:empty{display:none}
 #resonator h2{margin:4px 0;font-size:1.15rem}
 @media(max-width:390px){nav button{font-size:.81rem}#memory .nplay button{font-size:.84rem}}
 nav{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -677,11 +681,14 @@ nav{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:7px}
 <div class="small">Extra experiment · Resonans</div>
 <h2>Ge en gunga tolv lika stora knuffar</h2>
 <p class="text">Varje stapel visar svängningens storlek efter en knuff. Gungan tappar 14 % av amplituden per varv. När bygger knuffarna vidare på varandra?</p>
+<div class="nrow jump"><div class="pick"><button class="action" id="pushPlay" aria-pressed="false">Spela knuffarna</button><button id="steadyPush" aria-pressed="true">Jämn ton</button><button id="pushOnlyA" hidden>Enbart A</button></div><output id="pushPosition" aria-live="off"></output></div>
+<p id="pushStatus" role="status"></p>
 <div id="pushBars" role="img"></div>
 <div class="nrow text"><span>Första knuffen</span><output id="pushEnd"></output></div>
 <label class="nrow jump" for="spacing">Tid mellan knuffar <output id="pushInterval"></output></label>
 <input id="spacing" type="range" min="50" max="150" value="65" step="1">
 <div class="pick"><button id="halfPush">½ varv</button><button id="wholePush">1 varv</button></div>
+<p class="text jump">Varje stapel styr styrkan på en ljudpuls. Ett varv tar 0,3 sekunder i förlyssningen. Prova först ett halvt varv, sedan ett helt.</p>
 <p class="text jump" id="pushExplanation"></p>
 </section>
 <details><summary>Hur läser jag bilderna?</summary>
@@ -1463,6 +1470,7 @@ el('saveBlock').onclick=()=>{
 function chapter(lab){
   pause();stopVoice();stop03();stop04();pause05();end06();stop07();lab08.pause();lab09.stop();
   page=lab===true?'lab':lab||'clock';
+  if(page!=='phase')pushMode=false;
   for(const [key,panel,tab] of [['phase','phaseLab','phaseTab'],['bridge','logicPlay','gateTab'],['memory','memory','memoryTab'],['past','past','pastTab'],['build','builder','buildTab'],['compose','composer','composeTab'],['space','space08','spaceTab'],['emerge','emerge09','emergeTab']]){
     el(panel).hidden=page!==key;
     el(tab).setAttribute('aria-pressed',String(page===key));
@@ -1760,14 +1768,15 @@ function addSources(){
   chosen=Math.max(0,found);select.value=String(chosen);
 }
 function stop04(){
+  clearPush();
   if(sound04)el(page==='bridge'?'gateAudio':'phaseWarning').textContent='';
   ticket04++;
-  release03(sound04);sound04=null;
+  release03(sound04);sound04=null;pushUI();
   el('bridgeTone').textContent='Spela A + B';el('phaseSound').textContent='Spela ljud';el('phaseSound').setAttribute('aria-pressed','false');
 }
 function gain04(){return .16*(Number(el('phaseGain').value)/100)**1.4}
 function apply04(){
-  if(!sound04)return;
+  if(!sound04){pushUI();return}
   const w=listenSum?shift04.sum:original04;
   // Do not hand an all-zero PeriodicWave to an implementation that normalizes it.
   const silent=listenSum&&peak04<1e-8;
@@ -1775,6 +1784,7 @@ function apply04(){
   sound04.gain.gain.setTargetAtTime(silent?0:gain04(),audio.currentTime,.009);
   el(page==='bridge'?'gateAudio':'phaseWarning').textContent=silent?'A + B är tyst i motfas. Prova Testton.':
     gain04()===0?'Volymen i Fas är noll.':sources[chosen].hz<20?'Mycket låg frekvens. Prova demo Sinus.':'Spelar '+(listenSum?'A + B':'A')+' · '+fmt(sources[chosen].hz)+' Hz';
+  pushUI();
 }
 el('phaseSound').onclick=async()=>{
   end06();
@@ -1787,10 +1797,19 @@ el('phaseSound').onclick=async()=>{
     if(ticket!==ticket04||!['phase','bridge'].includes(page)||document.hidden)return;
     const osc=audio.createOscillator(),gain=audio.createGain();
     gain.gain.value=0;osc.frequency.value=sources[chosen].hz;
-    osc.connect(gain).connect(audio.destination);sound04={osc,gain};apply04();osc.start();
+    const mod=audio.createGain();
+    const pulse=page==='phase'&&pushMode;
+    mod.gain.value=pulse?0:1;
+    osc.connect(gain);gain.connect(mod);mod.connect(audio.destination);
+    sound04={osc,gain,mod};apply04();osc.start();
+    if(pulse)beginPush();
     el('bridgeTone').textContent='Pausa A + B';
     el('phaseSound').textContent='Pausa ljud';el('phaseSound').setAttribute('aria-pressed','true');
-  }catch{stop04();msg.textContent='Ljudet kunde inte starta. Tryck igen eller prova en egen webbläsarflik.'}
+  }catch{
+    if(ticket!==ticket04)return;
+    stop04();msg.textContent='Ljudet kunde inte starta. Tryck igen eller prova en egen webbläsarflik.';
+    if(page==='phase'&&pushMode)el('pushStatus').textContent=msg.textContent;
+  }
 };
 el('phaseGain').oninput=apply04;
 function hear04(sum){
@@ -1931,7 +1950,69 @@ el('memoryTab').onclick=el('goMemory').onclick=()=>chapter('memory');
 el('shapeNext').onclick=()=>{chapter('phase');choose04(sources.length-1)};
 document.addEventListener('visibilitychange',()=>{if(document.hidden){stop04();pause05();render05()}});
 
-function renderPush(interval){
+// The same twelve magnitudes drive the bars and the second gain stage.
+let pushMode=false,pushLoop=null,pushInterval=.65;
+function pushUI(){
+  const active=!!pushLoop;
+  el('pushPlay').textContent=active?'Pausa ljud':'Spela knuffarna';
+  el('pushPlay').setAttribute('aria-pressed',String(active));
+  el('steadyPush').setAttribute('aria-pressed',String(!pushMode));
+  el('pushStatus').textContent=active?el('phaseWarning').textContent:
+    pushMode&&!sound04?'Tryck på Spela knuffarna för att höra staplarna.':'';
+  el('pushOnlyA').hidden=!(page==='phase'&&listenSum&&peak04<1e-8);
+  el('pushOnlyA').textContent=sound04?'Enbart A':'Spela enbart A';
+}
+function markPush(i){
+  Array.from(el('pushBars').children).forEach((bar,j)=>bar.classList.toggle('nowPush',i===j));
+  el('pushPosition').textContent=i<0?'':(i+1)+' / 12';
+}
+function clearPush(){
+  if(pushLoop){
+    clearInterval(pushLoop.timer);
+    const p=pushLoop.param,t=audio.currentTime;
+    p.cancelScheduledValues(t);
+    p.setTargetAtTime(1,t,.012);
+    pushLoop=null;
+  }
+  markPush(-1);pushUI();
+}
+function pumpPush(){
+  const r=pushLoop;
+  if(!r)return;
+  const now=audio.currentTime;
+  const elapsed=Math.max(0,Math.floor((now-r.origin)/r.dt));
+  const index=(r.first+elapsed)%12;
+  if(index!==r.lit){r.lit=index;markPush(index)}
+  // Schedule an entire cycle ahead. The UI timer never sets the beat length.
+  if(r.next<elapsed)r.next=elapsed;
+  while(r.next<elapsed+12){
+    const j=(r.first+r.next)%12,at=Math.max(now,r.origin+r.next*r.dt);
+    r.param.setTargetAtTime(r.sizes[j]/2,at,.006);
+    r.param.setTargetAtTime(0,at+.45*r.dt,.09*r.dt);
+    r.next++;
+  }
+}
+function beginPush(){
+  const first=pushLoop?.lit??0;
+  if(pushLoop)clearInterval(pushLoop.timer);
+  const t=audio.currentTime,param=sound04.mod.gain;
+  param.cancelScheduledValues(t);
+  pushLoop={first,origin:t+.012,dt:.30*pushInterval,sizes:pushes(pushInterval),param,next:0,lit:-1};
+  pumpPush();pushLoop.timer=setInterval(pumpPush,25);pushUI();
+}
+el('pushPlay').onclick=()=>{
+  if(pushLoop){stop04();return}
+  pushMode=true;
+  if(sound04)beginPush();else return el('phaseSound').onclick();
+};
+el('steadyPush').onclick=()=>{pushMode=false;clearPush()};
+el('pushOnlyA').onclick=()=>{
+  hear04(false);pushMode=true;
+  if(!sound04)return el('phaseSound').onclick();
+  if(!pushLoop)beginPush();
+};
+function renderPush(interval,activate=true){
+  pushInterval=interval;
   const values=pushes(interval),bars=el('pushBars');
   bars.replaceChildren();
   for(const size of values){
@@ -1944,10 +2025,14 @@ function renderPush(interval){
   el('pushEnd').textContent='Efter tolv · '+fmt(values[11])+' × första';
   el('pushExplanation').textContent=interval===1?'Resonans! Varje knuff kommer i samma fas. Dämpningen begränsar hur stor svängningen blir.':
     interval===.5||interval===1.5?'Varannan knuff motverkar den förra. Jämför med ett helt varv.':'Ändra intervallet och försök få den sista stapeln över fem gånger den första.';
+  if(activate){
+    pushMode=true;
+    if(sound04&&page==='phase')beginPush();else pushUI();
+  }
 }
 el('spacing').oninput=()=>renderPush(Number(el('spacing').value)/100);
 el('halfPush').onclick=()=>renderPush(.5);el('wholePush').onclick=()=>renderPush(1);
-renderPush(.65);
+renderPush(.65,false);
 // One short, audible carrier per high step. Audio time determines playback.
 let run06=null,ticket06=0;
 function end06(){
@@ -2732,6 +2817,11 @@ function journey07(){
 }
 // Canonical Swedish text is kept per node. Translating a label never changes a recipe or a control value.
 const EN07={
+  "Tryck på Spela knuffarna för att höra staplarna.": "Press Play pushes to hear the bars.",
+  "Spela knuffarna": "Play pushes",
+  "Spela enbart A": "Play A only",
+  "Jämn ton": "Steady tone",
+  "Varje stapel styr styrkan på en ljudpuls. Ett varv tar 0,3 sekunder i förlyssningen. Prova först ett halvt varv, sedan ett helt.": "Each bar sets the level of one pulse. One cycle takes 0.3 seconds in the preview. Try half a cycle, then a full cycle.",
   "Emergens": "Emergence",
   "I 08 valde du reglerna. Nu letar vi efter former som återkommer.": "In 08 you chose the rules. Now we look for shapes that return.",
   "Undersök i 09": "Inspect in 09",
