@@ -43,3 +43,28 @@ Chapter 02 starts at 1 Hz with a closed loop. Continuing from chapter 01 transfe
 The renderer sums cosines with harmonic indices 1 through ceil(16d), where d = max(1, 64/f). Weight k is proportional to 0.78 raised to (k−1)/d. Normalize the weights to sum to one. At slow rates this adds higher harmonics so that distinct events remain audible. At high rates the same relative spectrum repeats faster. This design does not assert that a listener hears a sub-audio fundamental directly. Perceptual thresholds vary.
 
 Four periods always occupy the normalized view. Fixed 10 ms and 1 s windows instead contain f times the duration in seconds. Above 24 periods show a density field and the count. The oscillator keeps its rate when the player zooms. Separate time and spatial views can later show the same indexed pattern as rhythm or stripes. A mapping between views is not a derivation of physical spacetime.
+
+## The Shape of Sound · 0.3
+
+Hold f fixed. Over phase x in cycles, add a cosine term and a sine term for each positive harmonic k at phase 2πkx. Both the two-period plot and the Web Audio periodic wave receive the same coefficients. The graph is an idealized signal before hardware filtering and volume gain. A very slow sinusoid may be inaudible.
+
+| Preset | Nonzero weights before scaling |
+| --- | --- |
+| Sine | First cosine only, equivalent to a phase-shifted sine |
+| Pulse | Cosine k has weight sin(πkd)/k, where d is the high fraction from 0.10 to 0.90 |
+| Triangle | Odd cosines have weight 1/k² |
+| Sawtooth | Sine k has weight 1/k |
+| Legacy | Original adaptive pulse spectrum from chapter 02 |
+
+The four new presets omit the DC component and stop at k = 16. The displayed width describes the ideal pulse before truncation. For a 50 percent pulse, even components vanish. Overrides for k = 2 through 8 specify magnitude relative to k = 1. Preserve the preset sign for nonzero terms. An added component at a zero starts positive. Shape or width changes clear overrides. Scale new forms to the peak on a 2048-point phase grid. Legacy edits use the sum of absolute weights. The chart shows only the first 16 terms even if an old pulse has more.
+
+## Logic bonus
+
+Sample the high fraction at the centers of four equal time slots per cycle for two cycles. For index i from 0 through 7, A is 1 when ((i mod 4) + 0.5) / 4 is less than d. B copies the preceding A with wraparound. Here A and B label gate inputs, separate from the timbre comparison. Compute Y one column at a time. Each high opens a short envelope on the edited timbre at that slot. Slots last 250 ms regardless of pitch.
+
+| Width | A | B | AND | OR | XOR |
+| --- | --- | --- | --- | --- | --- |
+| 25% | 10001000 | 01000100 | 00000000 | 11001100 | 11001100 |
+| 50% | 11001100 | 01100110 | 01000100 | 11101110 | 10101010 |
+
+The first observation leaves OR and XOR indistinguishable. At 50 percent the second and sixth columns contain 11. OR returns 1 and XOR returns 0. This distinguishes the two candidate rules under the assumed wiring. It does not uniquely identify the internal circuitry.

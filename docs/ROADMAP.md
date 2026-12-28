@@ -1,8 +1,22 @@
 # From a distinction to a learning agent
 
-## Ready · 0.3 · The Shape of Sound
+## Ready · 0.4 · Resonance and phase
 
-Recall a pulse created in 0.2. Change its pulse width and harmonic weights while keeping frequency fixed. Overlay the old and new waveforms. Save a versioned block that reopens with the same settings. Verify the period stays fixed and old recipes still load. Give silent players a way to compare both shapes.
+Open a saved block twice. Shift the second copy by a fraction of a period. Show the two signals, their pointwise sum and the corresponding digital threshold masks. For equal-amplitude sinusoids, verify reinforcement at zero phase and cancellation at half a period. Compare the sum with XOR of the two masks and explain why these answer different questions. Plot paired samples as a Lissajous curve. Keep both inputs recoverable.
+
+## Implemented · 0.3 · The Shape of Sound
+
+[Shape and gate tests](../tests/shape.test.cjs) · [Control tests](../tests/controls.test.cjs)
+
+Players can open a pulse, hold the rate fixed and edit the waveform, duty cycle and partials. The original and edited curves share a phase scale. Eight versioned sound blocks are available locally. A bonus gate selects which of eight steps trigger the edited sound. A mystery gate requires a discriminating observation before accepting an answer.
+
+## Learning path · from sound to logic
+
+1. **Hear a rule.** Use the 0.3 bonus to compare AND, OR and XOR at fixed pitch. Point to a specific step where the outputs differ.
+2. **Design a probe.** Change duty cycle to distinguish a hidden OR from XOR. Require evidence at input 11. Keep a silent path through the puzzle.
+3. **Build the rule.** In Patterns, remove the XOR block. Ask players to reconstruct its rhythm from OR, NAND and AND. Reveal the four-cell mask alongside the timeline so they can test every input pair.
+4. **Remember a pattern.** After Memory, use the previous bit as an input and compare two runs that share current inputs but differ in history.
+5. **Teach a machine.** Label examples, let a learner propose a rule and ask which missing input would falsify it. Hold out 11 when training on OR and XOR. A perfect fit on the three other cases cannot choose between them.
 
 ## Implemented · 0.2 · From Time to Sound
 
@@ -33,7 +47,6 @@ The first stage unlocks an opposite-phase challenge. Physical touch, audio and l
 
 | Version | Player builds | Evidence of success |
 | --- | --- | --- |
-| 0.4 · Resonance | Two phase-shifted sources | Predict reinforcement and cancellation for matching sine waves. Plot paired samples as a Lissajous curve. |
 | 0.5 · Memory | Two cross-coupled inverters | With atomic writes, 01 and 10 hold for eight steps while 00 and 11 alternate. |
 | 0.6 · Patterns | Boolean filters, arithmetic and rhythms | Match XOR masks across a grid and a beat sequence. Exhaust all eight full-adder cases. |
 | 0.7 · Composition | A sequencer and reusable instruments | Build a kick from oscillation, pitch decay and an envelope. Reopen its recipe from a beat. |

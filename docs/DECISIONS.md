@@ -33,3 +33,11 @@ Identifier and title · status · question · choice · alternative considered �
 ## 006 · Assets as recipes
 
 **Adopted in v0.2.** Store pulse parameters rather than rendered audio. A player can inspect and reconstruct the rate. Retain four local recipes with a memory-only fallback. Future waveform editors should version their recipe and preserve the ability to load this one. Spatial patterns and procedural instruments follow the same principle when feasible.
+
+## 007 · Fixed pitch and editable timbre
+
+**Adopted in v0.3.** A reference and an editable snapshot share the same frequency. Use the same signed Fourier coefficients for the ideal scope and Web Audio. Keep the current oscillator running during A/B comparisons. Peak scaling reduces clipping risk but does not guarantee equal perceived loudness. Keep v0.2 records intact in their own bank.
+
+## 008 · A gate as a playable experiment
+
+**Adopted in v0.3.** Apply logic to two short binary timing masks. A high output opens a brief gain envelope for the selected sound. This makes truth tables inspectable without conflating a gate with addition of audio samples. Randomly choose OR or XOR once per mystery round and keep it fixed as the player intervenes. Require at least one simultaneous high in the current probe before scoring.

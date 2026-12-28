@@ -3,11 +3,18 @@
 
 A browser puzzle game about building a clock, memory and eventually a learning agent from small local operations. The central question is what a player can construct from rules they can inspect.
 
-**v0.2 · From Time to Sound** is playable in Swedish. Download [index.html](index.html) and open it directly in a modern browser. It works offline and requires no installation. For a local web server run `python3 -m http.server 8000` in the repository root and visit http://localhost:8000.
+**v0.3 · The Shape of Sound** is playable in Swedish. Download [index.html](index.html) and open it directly in a modern browser. It works offline and requires no installation. For a local web server run `python3 -m http.server 8000` in the repository root and visit http://localhost:8000.
 
 ## Play
 
-The game opens in **02 · Frekvens**. Sound starts off. Select **Spela ljud** at a low volume or work silently. Set one pulse per beat at 120 BPM. Use the slider or type a value in Hz, then press **Kontrollera**. Find A3 and double its frequency to discover the octave. Compare the four-period view with a fixed 10 ms window.
+The game opens in **03 · Klang** with sound off. Pick a saved pulse or a demo. The dashed amber curve is A, the reference. The solid green curve is B, the edit. The initial comparison uses a square pulse as B. Select **Återställ B** for an exact copy of A. Compare A and B at low volume or work silently.
+
+1. Choose **Puls** and narrow it to a quarter of a period. Check your answer.
+2. Select **Sinus**. Set the third partial to half the amplitude of the fundamental and check again.
+3. Save the sound. Select the new block to make it an editable reference. The last eight distinct timbres are kept separately from chapter 02.
+4. In **Logisk rytm**, try the three gates and play the eight-step pattern. Open **Avslöja en dold grind** and find an input that distinguishes OR from XOR.
+
+To design a different source, open **02 · Frekvens** and choose **Forma klangen** after tuning. Select **Spela ljud** at a low volume or work silently. Set one pulse per beat at 120 BPM. Use the slider or type a value in Hz, then press **Kontrollera**. Find A3 and double its frequency to discover the octave. Compare the four-period view with a fixed 10 ms window.
 
 **Spara puls** keeps up to four local recipes. Select a saved frequency to recall it. Nothing is uploaded. If browser storage is blocked, blocks last for this session only.
 
@@ -26,6 +33,8 @@ For the original circuit, open **01 · Klocka**. Select **Koppla ihop** or drag 
 Run `node --test tests/*.cjs` with Node.js 22 or later. These dependency-free tests exercise the engine and simulated controls. For browser QA, test at 320 px and desktop width with sound off. Check drag and tap, both start values, pause on tab switch, restart and the bonus. Enable sound and check that only rising edges click in chapter 01. In chapter 02 check 0.5, 2, 220 and 440 Hz, pause, adjust volume and change chapters. Check stored blocks after reloading. The automated tests mock the browser and audio graph. They cannot establish output quality on a device.
 
 For GitHub Pages, the repository owner can select **Deploy from a branch**, **main**, **/ (root)** in [Pages settings](https://github.com/std3rr/the-operative-loop/settings/pages). The game needs no build step.
+
+For chapter 03, verify that a saved 02 block survives the upgrade on the same origin. Check that the A/B switch keeps pitch stable, pulse width affects only the pulse preset, and a custom mix survives reload. Listen to a gate mask and compare it with Y. Hide the tab mid-pattern and check that sound stops.
 
 ## First experiment
 

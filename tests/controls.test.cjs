@@ -14,7 +14,8 @@ function harness(lab=false, storage={}, AudioContext){
   const source=[...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)].map(m=>m[1]).join('\n');
   const store={getItem:k=>storage[k],setItem:(k,v)=>storage[k]=v};
   Function('document','setInterval','clearInterval','localStorage','AudioContext','requestAnimationFrame','cancelAnimationFrame',source)(doc,fn=>timer=fn,()=>timer=null,store,AudioContext,()=>1,()=>{});
-  if(!lab)nodes.clockTab.click();
+  if(lab==='studio')return {nodes,hide:()=>{doc.hidden=true;handlers.visibilitychange.forEach(fn=>fn())}};
+  if(lab)nodes.labTab.click();else nodes.clockTab.click();
   return {nodes,press:key=>handlers.keydown[0]({key,target:{tagName:'BODY'},preventDefault(){}}),
     advance:n=>{while(n-->0)timer?.()},hide:()=>{doc.hidden=true;handlers.visibilitychange.forEach(fn=>fn())}};
 }
@@ -85,4 +86,53 @@ test('chapter handoff converts steps to periods',()=>{
   assert.equal(n.continue.hidden,false);n.continue.click();
   assert.equal(n.freq.value,'4');
   assert.equal(n.clock.hidden,true);
+});
+test('legacy bank, all challenges, A/B and actual recall after reload',()=>{
+  const storage={};
+  const old=harness(true,storage).nodes;
+  old.freq.value='110';old.freq.onchange();old.saveBlock.click();
+  const previous=storage['operative-loop.pulses.02'];
+  old.toShape.click();assert.equal(old.hz03.textContent,'110 Hz');
+  const n=harness('studio',storage).nodes;
+  const original=n.original.d;
+  n.verify03.click();assert.match(n.hint03.textContent,/25/);
+  n.pulse.click();n.width03.value='25';n.width03.oninput();n.verify03.click();
+  n.sine.click();n.part3.value='50';n.part3.oninput();
+  n.compareA.click();assert.equal(n.compareA['aria-pressed'],'true');
+  n.compareB.click();assert.equal(n.compareB['aria-pressed'],'true');
+  n.verify03.click();n.verify03.click();assert.match(n.mission.textContent,/Klart/);
+  assert.equal(n.original.d,original);assert.equal(storage['operative-loop.pulses.02'],previous);
+  const loaded=harness('studio',storage).nodes;
+  loaded.library03.children[0].onclick();
+  assert.equal(loaded.edited.d,n.edited.d);assert.equal(loaded.v3.textContent,'50 %');
+  loaded.triangle.click();loaded.revert.click();assert.equal(loaded.edited.d,n.edited.d);
+  loaded.gateWidth.value='50';loaded.gateWidth.oninput();loaded.XOR.click();
+  assert.match(loaded.gateHint.textContent,/Rätt/);
+});
+test('shape playback, compare, gated rhythm and hidden page stop',async()=>{
+  let waves=0,stops=0,hits=0;
+  class Context {
+    currentTime=0;
+    resume(){}
+    createPeriodicWave(r,i){assert.equal(r.length,i.length);waves++}
+    createGain(){return {gain:{cancelScheduledValues(){},setTargetAtTime(){},setValueAtTime(){},linearRampToValueAtTime(){hits++}},connect(){}}}
+    createOscillator(){return {frequency:{},setPeriodicWave(){},connect:g=>g,start(){},stop(){stops++}}}
+  }
+  const {nodes:n,hide}=harness('studio',{},Context);
+  assert.equal(waves,0);await n.play03.onclick();n.compareA.click();n.compareB.click();
+  assert.equal(waves,3);n.XOR.click();await n.hearGate.onclick();
+  assert.equal(hits,4);hide();assert.equal(stops,3);
+  assert.equal(n.hearGate.textContent,'Spela 8 steg');
+});
+test('hidden gate requires evidence before a guess counts',()=>{
+  const n=harness('studio').nodes;
+  n.mystery.click();
+  n.guessOR.click();
+  assert.match(n.gateHint.textContent,/inte att avgöra/);
+  n.gateWidth.value='50';n.gateWidth.oninput();
+  const y=n.logicGrid.children.slice(-8).map(x=>x.textContent).join('');
+  assert.ok(['11101110','10101010'].includes(y));
+  if(y==='11101110')n.guessOR.click();else n.guessXOR.click();
+  assert.match(n.gateHint.textContent,/✓/);
+  n.mystery.click();assert.equal(n.visibleGates.hidden,false);
 });

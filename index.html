@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#090f17">
-<title>From Time to Sound · The Operative Loop</title>
+<title>The Shape of Sound · The Operative Loop</title>
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark;--mint:#77f6cd;--orange:#ffbd75;--dim:#a1b4c8;--edge:#2b3b4c;--mono:ui-monospace,Consolas,monospace}
@@ -120,6 +120,79 @@ nav button[aria-pressed=true],.rates button[aria-pressed=true]{color:var(--mint)
 .legend,.scale{font-size:.77rem}
 }
 
+#studio{--gold:#ffbf7f;--blue:#8ebeff}
+#studio h1{font-size:clamp(2rem,5vw,3rem)}
+#studio .intro{margin:18px 0}
+#studio .board{background:radial-gradient(ellipse at 68% 0%,#123038,transparent 58%),#0b1521}
+.sbar,.shead,.splay,.presets,.saved,.comparison,.sfoot{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.sbar,.shead,.sfoot{justify-content:space-between}
+.shead{padding:15px 20px}
+.shead label{display:flex;flex-direction:column;gap:5px;color:var(--dim);font-size:.875rem;flex:1;min-width:0}
+#source{max-width:100%;font-size:1rem;text-overflow:ellipsis}
+#hz03{font:500 clamp(1.35rem,4vw,2rem) var(--mono);color:var(--mint)}
+#period03{display:block;color:var(--dim);font: .85rem var(--mono)}
+#studio .osc{background-size:auto;background-image:linear-gradient(90deg,transparent 49.9%,#405970 50%,transparent 50.1%),repeating-linear-gradient(90deg,#314a5e55 0 1px,transparent 1px 6.25%),repeating-linear-gradient(#314a5e55 0 1px,transparent 1px 25%)}
+#studio .osc svg{height:clamp(115px,19vh,185px)}
+#studio .osc #edited{filter:drop-shadow(0 0 4px #54efd980)}
+#studio .sbar{padding:12px 18px}
+#studio .splay{gap:6px}
+#studio .splay button{padding:8px 12px}
+#studio .splay button:first-child{color:var(--gold)}
+#studio button[aria-pressed=true]{border-color:var(--mint);background:#173932;color:var(--mint)}
+#studio #compareA[aria-pressed=true]{border-color:var(--gold);background:#35261f}
+#studio #play03{color:#082720;background:var(--mint);min-width:8rem}
+#studio input[type=range]{accent-color:var(--mint);width:100%;height:44px;min-width:0;margin:0}
+#studio .vol{display:flex;align-items:center;gap:6px;width:175px;font-size:.875rem;color:var(--dim)}
+#studio .editor{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--edge)}
+#studio .edit{padding:17px 18px;min-width:0}
+#studio .edit+.edit{border-left:1px solid var(--edge)}
+#studio .small{color:var(--dim)}
+.presets{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:12px 0}
+.presets button{padding:9px 0 7px;font-size:.875rem}
+.presets svg{display:block;margin:auto auto 5px;width:42px;height:24px;stroke:currentColor;fill:none;stroke-width:2}
+.widthrow,.hrow{display:grid;align-items:center;gap:8px;grid-template-columns:auto 1fr 48px;font-size:.875rem}
+.hrow{grid-template-columns:54px minmax(0,1fr) 46px;gap:7px}
+#studio .hrow input,#studio .widthrow input{height:44px}
+#studio output{font-family:var(--mono);text-align:right;color:var(--mint)}
+#studio h2{font-size:1.04rem;line-height:1.3;margin:4px 0}
+#studio .tiny{font-size:.875rem;color:var(--dim);line-height:1.45}
+#studio .task03{margin:14px 0;padding:14px 16px;border:1px solid #624b36;background:#241e19;border-radius:14px}
+#studio .task03>div{flex:1 1 270px}
+#studio .task03 .small{color:var(--gold)}
+#verify03{background:var(--gold);color:#27190b;border-color:transparent}
+#studio .linkbtn{border:none;background:none;text-decoration:underline;color:var(--dim);padding:4px;font-size:.875rem}
+#bars{display:grid;grid-template-columns:repeat(16,1fr);gap:4px;align-items:end;height:75px;margin:12px 0 6px}
+#bars span{background:var(--mint);border-radius:3px 3px 0 0;min-height:1px}
+#studio .sfoot{font-size:.8rem;color:var(--dim)}
+#studio .expand{margin:0;border-top:0;padding:0}
+#studio .expand summary{font-size:.9rem;min-height:44px}
+#studio #save03{color:var(--mint)}
+#studio .saved{margin-top:8px}
+#studio .saved button{font-size:.875rem;padding:.5rem .75rem}
+#studio #warn03{padding:0 18px;color:var(--gold);font-size:.9rem}
+#studio #warn03:not(:empty){padding-bottom:12px}
+@media(max-width:680px){
+#studio .editor{grid-template-columns:1fr}
+#studio .edit+.edit{border-left:0;border-top:1px solid var(--edge)}
+#studio .shead,#studio .sbar,#studio .edit{padding:12px}
+#studio .vol{width:auto;flex:1 1 105px}
+#studio .splay{width:100%}
+#studio .splay button{flex:1}
+#studio .shead label{flex:1 1 145px}
+#studio .task03{padding:12px}
+#studio .task03 button{flex-grow:1}
+#studio .task03 h2{font-size:1rem}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}
+nav button{padding:.35rem .15rem;font-size:.875rem}
+}
+#logic03{margin-top:22px;border-top:1px solid var(--edge);padding-top:18px}
+#logic03 .sbar{padding:10px 0}
+#logicGrid{display:grid;grid-template-columns:32px repeat(8,1fr);gap:4px;align-items:center;text-align:center;font: .9rem var(--mono);margin:8px 0 15px}
+#logicGrid span{border-radius:5px;padding:7px 0;background:#162434;color:#9badbe}
+#logicGrid .hot{background:var(--mint);color:#082720}
+#logicGrid .lag{background:var(--gold);color:#241e19}
+#studio .gates{display:flex;gap:6px;flex-wrap:wrap}
+#studio .gates button{padding:.5rem .75rem}
 </style>
 <main>
 <header>
@@ -128,9 +201,75 @@ nav button[aria-pressed=true],.rates button[aria-pressed=true]{color:var(--mint)
 </header>
 <nav aria-label="Kapitel">
 <button id="clockTab" aria-pressed="false">01 · Klocka</button>
-<button id="labTab" aria-pressed="true">02 · Frekvens</button>
+<button id="labTab" aria-pressed="false">02 · Frekvens</button>
+<button id="studioTab" aria-pressed="true">03 · Klang</button>
 </nav>
-<section id="lab">
+<section id="studio">
+<div class="intro"><h1>The Shape of Sound</h1>
+<p>Behåll frekvensen. Forma klangen och jämför med originalet.</p></div>
+<div class="board">
+<div class="shead">
+<label>Utgångsblock<select id="source"></select></label>
+<div><div id="hz03"></div><span id="period03"></span></div>
+</div>
+<div class="osc">
+<svg viewBox="0 0 800 164" preserveAspectRatio="none" role="img" aria-label="Två perioder. Orange streckad linje är originalet, grön heldragen linje är din klang.">
+<path d="M0 82H800" stroke="#3b5568" opacity=".8"/>
+<path id="edited" stroke="#77f6cd"/>
+<path id="original" stroke="#ffbf7f" stroke-dasharray="6 5"/>
+</svg>
+</div>
+<div class="sbar">
+<div class="splay"><button id="compareA" aria-pressed="false">A · Original</button><button id="compareB" aria-pressed="true">B · Din klang</button></div>
+<button id="play03" aria-pressed="false">Spela ljud</button>
+<label class="vol">Volym<input type="range" min="0" max="100" value="22" id="vol03"></label>
+</div>
+<p id="warn03" role="status"></p>
+<div class="editor">
+<div class="edit">
+<div class="sbar" style="padding:0"><span class="small">Vågform B</span><button class="linkbtn" id="revert">Återställ B</button></div>
+<div class="presets">
+<button id="pulse"><svg viewBox="0 0 42 24" aria-hidden="true"><path d="M1 21H6V3H19V21H35V3H41"/></svg>Puls</button>
+<button id="sine"><svg viewBox="0 0 42 24" aria-hidden="true"><path d="M1 12C7 -2 14 -2 21 12S35 26 41 12"/></svg>Sinus</button>
+<button id="triangle"><svg viewBox="0 0 42 24" aria-hidden="true"><path d="M1 12L11 3L31 21L41 12"/></svg>Triangel</button>
+<button id="saw"><svg viewBox="0 0 42 24" aria-hidden="true"><path d="M1 21L20 3V21L40 3V21"/></svg>Sågtand</button>
+</div>
+<label class="widthrow">Pulsbredd<input type="range" min="10" max="90" value="50" id="width03"><output id="duty"></output></label>
+<p class="tiny" id="shapeInfo"></p>
+</div>
+<div class="edit">
+<div class="sbar" style="padding:0"><span class="small">Deltoner</span><button class="linkbtn" id="clearMix">Återställ mix</button></div>
+<div id="bars" role="img"><span id="bar1"></span><span id="bar2"></span><span id="bar3"></span><span id="bar4"></span><span id="bar5"></span><span id="bar6"></span><span id="bar7"></span><span id="bar8"></span><span id="bar9"></span><span id="bar10"></span><span id="bar11"></span><span id="bar12"></span><span id="bar13"></span><span id="bar14"></span><span id="bar15"></span><span id="bar16"></span></div>
+<div class="sfoot"><span>1 · Grundton</span><span>16</span></div>
+<div id="mixMain"><label class="hrow">2 × f<input type="range" id="part2" aria-label="Delton 2" min="0" max="100" step="1"><output id="v2"></output></label><label class="hrow">3 × f<input type="range" id="part3" aria-label="Delton 3" min="0" max="100" step="1"><output id="v3"></output></label></div>
+<details class="expand"><summary>Fler deltoner · 4–8</summary><div id="mixExtra"><label class="hrow">4 × f<input type="range" id="part4" aria-label="Delton 4" min="0" max="100" step="1"><output id="v4"></output></label><label class="hrow">5 × f<input type="range" id="part5" aria-label="Delton 5" min="0" max="100" step="1"><output id="v5"></output></label><label class="hrow">6 × f<input type="range" id="part6" aria-label="Delton 6" min="0" max="100" step="1"><output id="v6"></output></label><label class="hrow">7 × f<input type="range" id="part7" aria-label="Delton 7" min="0" max="100" step="1"><output id="v7"></output></label><label class="hrow">8 × f<input type="range" id="part8" aria-label="Delton 8" min="0" max="100" step="1"><output id="v8"></output></label></div></details>
+</div>
+</div>
+</div>
+<div class="task03 sbar"><div><div class="small" id="mission"></div><h2 id="question"></h2><p class="tiny" id="hint03" role="status"></p></div><button id="verify03">Kontrollera</button></div>
+<div class="sbar" style="padding:0"><button id="save03">Spara som nytt block</button><span id="saved03" class="tiny" role="status"></span></div>
+<div id="library03" class="saved"></div>
+<details><summary>Hur blir formen till en klang?</summary>
+<p>Du ser två perioder. A är det valda blocket. B är en kopia du kan ändra. Lyssna på A och B eller jämför den streckade linjen med den heldragna. Välj ett nytt utgångsblock för att byta frekvens. Spara först om du vill behålla dina ändringar.</p>
+<p>En puls med 25 % bredd är hög under en fjärdedel av perioden. Vid 50 % försvinner de jämna deltonerna i den rena pulsen. Våra fyra vågformer byggs av högst 16 deltoner, så branta kanter blir avrundade och kan få små krusningar.</p>
+<p>Delton 2 är den första övertonen och har dubbla grundfrekvensen. Reglagen anger amplituden i procent av grundtonen. Varje vågform har en egen startmix. När du ändrar formen eller pulsbredden återgår mixen till den formens värden.</p>
+<p>Tryck på ett sparat block för att göra det till nytt original. De åtta senaste klangerna sparas här i webbläsaren. Dina pulser från kapitel 02 har en egen plats och ändras aldrig här.</p>
+</details>
+<section id="logic03">
+<div class="small">Bonus · Logisk rytm</div>
+<h2 id="gateQuestion">Vilken grind ger mönstret 10101010?</h2>
+<p class="tiny">Två digitala pulser med samma bredd. B ligger ett steg efter A. Vi läser av fyra gånger per period.</p>
+<div class="sbar"><div class="gates" id="visibleGates"><button id="AND">AND</button><button id="OR">OR</button><button id="XOR">XOR</button></div><button id="hearGate">Spela 8 steg</button></div>
+<label class="widthrow">Pulsbredd<input id="gateWidth" type="range" min="10" max="90" value="50"><output id="gateDuty"></output></label>
+<div id="logicGrid"></div>
+<p id="gateHint" role="status"></p>
+<div class="sbar"><button id="mystery">Avslöja en dold grind</button>
+<div class="gates" id="guesses" hidden><button id="guessOR">Gissa OR</button><button id="guessXOR">Gissa XOR</button></div></div>
+<p class="tiny">Varje etta i Y släpper igenom en kort bit av din klang B. Grindarna arbetar på nollor och ettor före ljudmixen.</p>
+</section>
+</section>
+
+<section id="lab" hidden>
 <div class="intro">
 <h1>From Time to Sound</h1>
 <p>Hur snabbt behöver en puls upprepas för att du ska höra en ton?</p>
@@ -175,7 +314,7 @@ nav button[aria-pressed=true],.rates button[aria-pressed=true]{color:var(--mint)
 </div>
 <div class="rack">
 <button id="saveBlock">Spara puls</button><span id="storageHint">Upp till fyra block i den här webbläsaren.</span>
-<div id="bank"></div>
+<div id="bank"></div><button id="toShape">Forma klangen</button>
 </div>
 <details><summary>Vad ser och hör jag?</summary>
 <p>Vi har kopplat ihop klockan från kapitel 01. Varje steg inverterar biten, så två steg ger en period. En hertz betyder en period per sekund. En puls per period ger 60 slag per minut vid 1 Hz.</p>
@@ -235,7 +374,7 @@ nav button[aria-pressed=true],.rates button[aria-pressed=true]{color:var(--mint)
 <p>Ljudet markerar varje steg där biten går från 0 till 1. Hastigheten ändrar hur fort du ser stegen. Mönstret förblir detsamma.</p>
 <p>Tangenter · B växlar biten, K kopplar slingan, S stegar, mellanslag startar eller pausar, R börjar om. Du kan också dra från UT till BIT.</p></details>
 <button hidden id="continue">Fortsätt till frekvens</button></section>
-<footer><span>v0.2 · From Time to Sound</span><a href="https://github.com/std3rr/the-operative-loop">GitHub</a></footer>
+<footer><span>v0.3 · The Shape of Sound</span><a href="https://github.com/std3rr/the-operative-loop">GitHub</a></footer>
 </main>
 <script id="engine">
 function start(q=0) {
@@ -285,6 +424,63 @@ function recipe(hz){return {model:'delayed-not',steps:2,voice:'pulse-adaptive-v1
 function fromBlock(b){
   return b?.model==='delayed-not' && b.voice==='pulse-adaptive-v1' && b.steps===2 &&
     Number.isFinite(b.hz) && limit(b.hz)===b.hz ? b.hz:null;
+}
+// Each null inherits its preset. Explicit values are percentages of partial 1.
+const forms=['legacy','pulse','sine','triangle','saw'];
+function patchFor(b){
+  if(validPatch(b))return {...b,partials:b.partials.slice()};
+  if(fromBlock(b)===null)throw Error('Unknown pulse');
+  return {version:3,hz:b.hz,form:'legacy',width:50,partials:Array(7).fill(null)};
+}
+function validPatch(p){
+  return p?.version===3&&Number.isFinite(p.hz)&&limit(p.hz)===p.hz&&forms.includes(p.form)
+    &&Number.isInteger(p.width)&&p.width>=10&&p.width<=90
+    &&Array.isArray(p.partials)&&p.partials.length===7&&p.partials.every(v=>v===null||(Number.isInteger(v)&&v>=0&&v<=100));
+}
+function spectrum(p){
+  const legacy=p.form==='legacy'?shapeFor(p.hz):null;
+  const re=legacy?legacy.real.slice():Array(17).fill(0),im=Array(re.length).fill(0);
+  for(let k=1;k<=16;k++){
+    if(p.form==='pulse')re[k]=Math.sin(Math.PI*k*p.width/100)/k;
+    if(p.form==='triangle'&&k%2)re[k]=1/(k*k);
+    if(p.form==='sine'&&k===1)re[k]=1;
+    if(p.form==='saw')im[k]=1/k;
+  }
+  const first=Math.hypot(re[1],im[1]);
+  p.partials.forEach((value,i)=>{
+    if(value===null)return;
+    const k=i+2,axis=p.form==='saw'?im:re;
+    axis[k]=(axis[k]<-1e-10?-1:1)*first*value/100;
+  });
+  const w={re,im};
+  if(legacy&&p.partials.every(x=>x===null))return w;
+  let scale=0;
+  if(legacy)scale=re.reduce((sum,v)=>sum+Math.abs(v),0);
+  else for(let i=0;i<2048;i++)scale=Math.max(scale,Math.abs(sampleShape(w,i/2048)));
+  for(let i=1;i<re.length;i++){re[i]/=scale;im[i]/=scale}
+  return w;
+}
+function sampleShape(w,x){
+  const a=2*Math.PI*x,c=Math.cos(a),s=Math.sin(a);
+  let u=c,v=s,sum=0;
+  for(let k=1;k<w.re.length;k++){
+    sum+=u*w.re[k]+v*w.im[k];
+    const next=u*c-v*s;
+    v=v*c+u*s;u=next;
+  }
+  return sum;
+}
+function solved(i,p){
+  if(i===0)return p.form==='pulse'&&p.width===25&&p.partials.every(x=>x===null);
+  if(i===1)return p.form==='sine'&&p.partials[1]===50&&p.partials.every((x,j)=>j===1||!x);
+  return false;
+}
+// Two cycles, sampled at the middle of each of eight steps. B lags by one step.
+function gateMask(width,gate){
+  const A=Array.from({length:8},(_,i)=>Number(((i%4)+.5)/4<width/100));
+  const B=[A[7],...A.slice(0,7)];
+  const Y=A.map((a,i)=>gate==='AND'?a&B[i]:gate==='OR'?a|B[i]:a^B[i]);
+  return {A,B,Y};
 }
 </script>
 <script>
@@ -384,13 +580,13 @@ out.onpointerup=e=>{
 };
 out.onclick=e=>{if(!dragged||!e.detail)act('wire');dragged=false};
 document.addEventListener('keydown',e=>{
-  if(labOpen||e.ctrlKey||e.altKey||e.metaKey||e.repeat||e.target.tagName==='SELECT')return;
+  if(studioOpen||labOpen||e.ctrlKey||e.altKey||e.metaKey||e.repeat||e.target.tagName==='SELECT')return;
   if(e.key===' '&&['BUTTON','SUMMARY'].includes(e.target.tagName))return;
   const id={b:'bit',k:'wire',s:'step',r:'reset',' ':'run'}[e.key.toLowerCase()];
   if(id){e.preventDefault();el(id).click()}
 });
 document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();draw()}});
-let labOpen=true, hz=1, zoom=0, stage=0, voice=null, request=0, frame=0;
+let labOpen=false, hz=1, zoom=0, stage=0, voice=null, request=0, frame=0;
 let shape=shapeFor(hz);
 let originTime=0, basePhase=0, blocks=[], savedOK=true;
 const storeKey='operative-loop.pulses.02';
@@ -535,10 +731,14 @@ el('saveBlock').onclick=()=>{
   bank();
 };
 function chapter(lab){
-  pause();stopVoice();labOpen=lab;
-  el('clock').hidden=lab;el('lab').hidden=!lab;el('sound').hidden=lab;
+  pause();stopVoice();stop03();
+  studioOpen=lab==='studio';labOpen=lab===true;
+  el('studio').hidden=!studioOpen;
+  el('studioTab').setAttribute('aria-pressed',String(studioOpen));
+  if(studioOpen)populate(base);
+  el('clock').hidden=!!lab;el('lab').hidden=!labOpen;el('sound').hidden=!!lab;
   el('clockTab').setAttribute('aria-pressed',String(!lab));
-  el('labTab').setAttribute('aria-pressed',String(lab));
+  el('labTab').setAttribute('aria-pressed',String(labOpen));
   draw();
 }
 el('clockTab').onclick=()=>chapter(false);
@@ -547,6 +747,218 @@ el('continue').onclick=()=>{
   chapter(true);setHz(Number(el('speed').value)/2);el('labTab').focus();
 };
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopVoice()});
+const shapeKey='operative-loop.shapes.03';
+const labels={legacy:'Klockpuls',pulse:'Puls',sine:'Sinus',triangle:'Triangel',saw:'Sågtand'};
+let studioOpen=true, bank03=[], sourceList=[], base, edit, reference, current;
+let listening='B', instrument=null, token03=0, step03=0, gate='AND', rhythm=null, endTimer=null;
+try{
+  const list=JSON.parse(localStorage.getItem(shapeKey)||'[]');
+  if(Array.isArray(list))bank03=list.filter(validPatch).slice(-8).map(patchFor);
+}catch{}
+const fresh=()=>Array(7).fill(null);
+const desc03=p=>labels[p.form]+(p.form==='pulse'?' '+p.width+'%':'')+' · '+fmt(p.hz)+' Hz';
+function populate(selected){
+  sourceList=[];el('source').replaceChildren();el('library03').replaceChildren();
+  function add(p,label){
+    const option=document.createElement('option');
+    option.value=String(sourceList.length);option.textContent=label;
+    sourceList.push(patchFor(p));el('source').append(option);
+    return option.value;
+  }
+  for(const b of blocks.slice().reverse())add(b,'02 · '+fmt(b.hz)+' Hz');
+  for(const f of [220,110,440])add(recipe(f),'Demo · '+f+' Hz');
+  bank03.forEach((p,i)=>{
+    const label=(i+1)+' · '+desc03(p);
+    const pos=add(p,label), btn=document.createElement('button');
+    btn.textContent=label;btn.onclick=()=>load03(pos);el('library03').append(btn);
+  });
+  const match=selected?sourceList.findIndex(p=>JSON.stringify(p)===JSON.stringify(selected)):0;
+  el('source').value=String(match<0?add(selected,'Aktuell · '+desc03(selected)):match);
+}
+function load03(i,demo=false){
+  stop03();el('source').value=String(i);
+  base=patchFor(sourceList[Number(i)]);edit=patchFor(base);reference=spectrum(base);
+  if(demo)edit.form='pulse';
+  el('hz03').textContent=fmt(base.hz)+' Hz';
+  el('period03').textContent=fmt(1000/base.hz)+' ms / period';
+  el('original').setAttribute('d',trace03(reference));
+  el('saved03').textContent=bank03.length+' / 8 klanger';
+  refresh03();
+}
+function trace03(w){
+  let d='';
+  for(let i=0;i<=1200;i++)d+=(i?'L':'M')+(i*2/3).toFixed(2)+' '+(82-68*sampleShape(w,i/600)).toFixed(2);
+  return d;
+}
+function listenTo(which){
+  listening=which;
+  for(const key of ['A','B'])el('compare'+key).setAttribute('aria-pressed',String(key===which));
+  el('original').style.opacity=which==='A'?'1':'.7';
+  el('edited').style.opacity=which==='B'?'1':'.5';
+  if(instrument)setWave(instrument.osc,which==='A'?reference:current);
+}
+function mixValue(k){
+  return Math.round(100*Math.hypot(current.re[k],current.im[k])/Math.hypot(current.re[1],current.im[1]));
+}
+function refresh03(){
+  stopBeat();
+  current=spectrum(edit);listenTo('B');
+  el('edited').setAttribute('d',trace03(current));
+  for(const f of forms.slice(1))el(f).setAttribute('aria-pressed',String(edit.form===f));
+  el('width03').value=edit.width;el('width03').disabled=edit.form!=='pulse';
+  el('duty').textContent=edit.form==='pulse'?edit.width+' %':'–';
+  el('shapeInfo').textContent=edit.form==='pulse'?'Hög i '+fmt(edit.width*10/edit.hz)+' ms per period.':labels[edit.form]+'. Välj Puls för att ändra bredden.';
+  const ratios=[];
+  for(let k=1;k<=16;k++){
+    const amp=mixValue(k);
+    ratios.push(amp);
+    el('bar'+k).style.height=amp+'%';
+    if(k>=2&&k<=8){
+      el('part'+k).value=amp;
+      el('v'+k).textContent=amp+' %';
+      el('part'+k).setAttribute('aria-valuetext',amp+' procent vid '+fmt(edit.hz*k)+' Hz');
+    }
+  }
+  el('bars').setAttribute('aria-label','Delton 1–16 i procent av grundtonen: '+ratios.join(', '));
+  el('warn03').textContent=edit.hz<20?'Mycket låg frekvens. Vissa former kan vara ohörbara. Prova 220 Hz i stället för att höja volymen.':'';
+  if(!secret)el('gateWidth').value=edit.width;
+  showGate();
+}
+function setWave(osc,w){
+  osc.setPeriodicWave(audio.createPeriodicWave(Float32Array.from(w.re),Float32Array.from(w.im),{disableNormalization:true}));
+}
+const level03=()=>.16*(Number(el('vol03').value)/100)**1.4;
+function release03(node){
+  if(!node)return;
+  const t=audio.currentTime;
+  node.gain.gain.setTargetAtTime(0,t,.006);node.osc.stop(t+.045);
+}
+function stopBeat(){
+  clearTimeout(endTimer);
+  if(rhythm)rhythm.gain.gain.cancelScheduledValues(audio.currentTime);
+  release03(rhythm);rhythm=null;
+  el('hearGate').textContent='Spela 8 steg';
+}
+function stop03(){
+  token03++;stopBeat();release03(instrument);instrument=null;
+  el('play03').textContent='Spela ljud';el('play03').setAttribute('aria-pressed','false');
+}
+async function start03(beat){
+  const active=beat?rhythm:instrument;
+  stop03();if(active)return;
+  const ticket=token03;
+  try{
+    audio??=new AudioContext();await audio.resume();
+    if(ticket!==token03||!studioOpen||document.hidden)return;
+    const osc=audio.createOscillator(),gain=audio.createGain(),t=audio.currentTime+.015;
+    setWave(osc,beat||listening==='B'?current:reference);
+    osc.frequency.value=edit.hz;
+    gain.gain.value=0;
+    osc.connect(gain).connect(audio.destination);
+    if(beat){
+      const mask=gateMask(Number(el('gateWidth').value),gateRule()).Y;
+      mask.forEach((on,i)=>{
+        if(!on)return;
+        const at=t+i*.25;
+        gain.gain.setValueAtTime(0,at);
+        gain.gain.linearRampToValueAtTime(level03(),at+.008);
+        gain.gain.setTargetAtTime(0,at+.08,.025);
+      });
+      rhythm={osc,gain};osc.start(t);osc.stop(t+2.01);
+      el('hearGate').textContent='Stoppa rytm';
+      endTimer=setTimeout(()=>{rhythm=null;el('hearGate').textContent='Spela 8 steg'},2050);
+    }else{
+      instrument={osc,gain};gain.gain.setTargetAtTime(level03(),t,.008);osc.start(t);
+      el('play03').textContent='Pausa ljud';el('play03').setAttribute('aria-pressed','true');
+    }
+  }catch{stop03();el('warn03').textContent='Ljudet är inte tillgängligt. Du kan fortsätta med kurvorna.'}
+}
+el('play03').onclick=()=>start03(false);
+el('hearGate').onclick=()=>start03(true);
+el('vol03').oninput=()=>{
+  if(instrument)instrument.gain.gain.setTargetAtTime(level03(),audio.currentTime,.01);
+  if(rhythm)stopBeat();
+};
+el('compareA').onclick=()=>{stopBeat();listenTo('A')};
+el('compareB').onclick=()=>{stopBeat();listenTo('B')};
+el('source').onchange=()=>load03(el('source').value);
+el('revert').onclick=()=>{edit=patchFor(base);refresh03()};
+for(const f of forms.slice(1))el(f).onclick=()=>{edit.form=f;edit.partials=fresh();refresh03()};
+el('width03').oninput=()=>{edit.width=Number(el('width03').value);edit.partials=fresh();refresh03()};
+el('clearMix').onclick=()=>{edit.partials=fresh();refresh03()};
+for(let k=2;k<=8;k++)el('part'+k).oninput=()=>{
+  edit.partials[k-2]=Number(el('part'+k).value);refresh03();
+};
+function task03(){
+  el('mission').textContent=step03===3?'✓ Klart':'Uppdrag '+(step03+1)+' / 3';
+  el('question').textContent=['Gör en puls som är hög en fjärdedel av tiden.','Ge en sinuston en tredje delton på 50 %.','Spara klangen som ett eget block.','Du har byggt en egen klang!'][step03];
+  el('hint03').textContent=['Välj Puls och ändra bredden.','Välj Sinus. Behåll grundtonen och lägg till bara delton 3.','Ditt original finns kvar.','Prova att styra klangen med en logisk grind nedan.'][step03];
+  el('verify03').textContent=step03===3?'Börja om':step03===2?'Spara klang':'Kontrollera';
+}
+function save03(){
+  const p=patchFor(edit);
+  bank03=[...bank03.filter(b=>JSON.stringify(b)!==JSON.stringify(p)),p].slice(-8);
+  let ok=true;try{localStorage.setItem(shapeKey,JSON.stringify(bank03))}catch{ok=false}
+  populate(base);
+  el('saved03').textContent=(ok?'Sparad lokalt':'Sparad i den här fliken')+' · '+bank03.length+'/8';
+  if(step03===2){step03=3;task03()}
+}
+el('save03').onclick=save03;
+el('verify03').onclick=()=>{
+  if(step03===2){save03();return}
+  if(step03===3){step03=0;task03();return}
+  if(solved(step03,edit)){step03++;task03();return}
+  el('hint03').textContent=step03===0?'Välj Puls, ställ in 25 % och använd formens startmix.':'Tryck på Sinus och ställ sedan delton 3 på 50 %.';
+};
+let secret=null,discovered=false;
+function gateRule(){return secret||gate}
+function showGate(){
+  const width=Number(el('gateWidth').value);
+  el('gateDuty').textContent=width+' %';
+  const mask=gateMask(width,gateRule());
+  for(const g of ['AND','OR','XOR'])el(g).setAttribute('aria-pressed',String(gate===g));
+  el('logicGrid').replaceChildren();
+  for(const [name,row] of Object.entries(mask)){
+    const label=document.createElement('b');label.textContent=name;el('logicGrid').append(label);
+    for(const bit of row){
+      const cell=document.createElement('span');cell.textContent=bit;
+      if(bit)cell.className=name==='B'?'lag':'hot';
+      el('logicGrid').append(cell);
+    }
+  }
+  const rule={AND:'Båda måste vara 1.',OR:'Minst en måste vara 1.',XOR:'Exakt en måste vara 1.'};
+  el('visibleGates').hidden=!!secret;
+  el('guesses').hidden=!secret||discovered;
+  el('mystery').textContent=secret?'Tillbaka till grindarna':'Avslöja en dold grind';
+  el('gateQuestion').textContent=secret?'Vilken regel gömmer sig i Y?':'Vilken grind ger mönstret 10101010?';
+  if(secret){
+    el('gateHint').textContent=discovered?'✓ '+secret+' · '+rule[secret]:
+      mask.A.some((v,i)=>v&&mask.B[i])?'Titta där både A och B är 1. Vad gör Y?':'OR och XOR ger samma svar här. Ändra bredden tills två ettor möts.';
+    return;
+  }
+  el('gateHint').textContent=(mask.Y.join('')==='10101010'?'✓ Rätt mönster! ':'')+rule[gate]+' '+mask.Y.reduce((a,b)=>a+b)+'/8 steg släpps igenom.';
+}
+for(const g of ['AND','OR','XOR'])el(g).onclick=()=>{stopBeat();gate=g;showGate()};
+el('mystery').onclick=()=>{
+  stopBeat();secret=secret?null:(Math.random()<.5?'OR':'XOR');discovered=false;
+  el('gateWidth').value=secret?25:50;showGate();
+};
+for(const g of ['OR','XOR'])el('guess'+g).onclick=()=>{
+  const {A,B}=gateMask(Number(el('gateWidth').value),secret);
+  if(!A.some((a,i)=>a&&B[i])){
+    el('gateHint').textContent='Det går inte att avgöra ännu. Prova 50 % för att få överlapp.';return;
+  }
+  if(g===secret){discovered=true;showGate()}
+  else el('gateHint').textContent='Prova igen. OR släpper igenom 11. XOR stoppar 11.';
+};
+el('gateWidth').oninput=()=>{stopBeat();showGate()};
+el('studioTab').onclick=()=>chapter('studio');
+el('toShape').onclick=()=>{
+  chapter('studio');const p=patchFor(recipe(hz));populate(p);load03(el('source').value);
+  el('studioTab').focus();
+};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop03()});
+populate();load03(0,true);task03();
 challenge();setHz(1);bank();
 draw();
 </script>

@@ -25,3 +25,7 @@ Update the roadmap when a milestone changes. Record consequential choices and al
 Where practical, let players construct sounds and images from the same operations the game teaches. Keep recipes inspectable, versioned and reproducible. State which transformation maps logic to perception. A visualization or sonification is a model of events. It cannot by itself establish a physical theory.
 
 Keep simulation step order, visual time window and playback rate independent. Test new recipes with audio off, test recall after a reload and preserve earlier chapters. Document the input domain and any simplification used to draw dense signals.
+
+## When extending the sound bank or logic puzzles
+
+Preserve the previous version's storage keys and test old and new fixtures after reload. Snapshots must not mutate their source. Keep a silent solution for every sound puzzle. For gate experiments, test the exact input rows and the output mask before listening. Record which observations would distinguish competing explanations. Keep audio mixing, binary decisions and simulation time separate.

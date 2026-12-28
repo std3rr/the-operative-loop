@@ -23,3 +23,13 @@ No external audio or images are needed. The clock click, logic trace and pulse w
 ```
 
 The [simulation rules](../docs/SIMULATION.md) specify the conversion from clock to waveform. Only finite frequencies between 0.5 and 880 Hz and recognized model versions load. The bank retains the latest four distinct frequencies. Volume and audio permissions are separate from the recipe.
+
+## Timbre recipes · v0.3
+
+The key `operative-loop.shapes.03` stores the latest eight distinct patches in this browser on this origin. Opening an older pulse reads its rate and adaptive voice without replacing the original record. No uploaded audio is involved. Example with the third partial at 50 percent:
+
+```json
+{"version":3,"hz":220,"form":"sine","width":50,"partials":[null,50,null,null,null,null,null]}
+```
+
+Forms are `legacy`, `pulse`, `sine`, `triangle` and `saw`. Width is an integer percent from 10 to 90. The seven entries refer to partials 2–8. Null inherits the preset. An integer from 0 to 100 overrides the magnitude in percent of the fundamental. Versions and ranges are validated on load. The stored recipe excludes transient gain, playback and puzzle state. Clearing site data removes local blocks.
