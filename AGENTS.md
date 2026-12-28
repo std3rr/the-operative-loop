@@ -1,0 +1,21 @@
+# Working on The Operative Loop
+
+Read [README.md](README.md), [the roadmap](docs/ROADMAP.md) and [the simulation rules](docs/SIMULATION.md) before changing behavior. Consult [the asset register](assets/README.md) for media. Write project documentation in English.
+
+## Start a task
+
+1. Follow the user's current scope. For an open-ended development session, take the first ready milestone in the roadmap. Check recent commits and open work for overlap.
+2. Describe the player action, observable outcome and smallest test that demonstrates it. Identify any primitive that the engine supplies for free.
+3. Preserve unrelated work. Prefer a small branch and a reviewable diff for shared changes. Never publish private project notes, credentials or unapproved assets.
+
+## Build and verify
+
+- Keep the simulation independent of rendering, audio playback and wall-clock speed. Both sound and imagery read the same trace.
+- When a rule changes, add a failing example first. Exhaust small truth tables. For stateful blocks, test initial conditions, feedback and replay. Check the first divergent tick when reproducing a bug.
+- For playable changes, verify keyboard, touch, narrow screens, pause and restart. Keep sound opt-in. A silent player must be able to solve every puzzle.
+- Keep claims testable. Distinguish an engine assumption, a constructed mechanism and an observed pattern. Record hypotheses as questions.
+- Run the commands documented in the README. If a capability is missing, report exactly what remains unverified.
+
+## Finish a task
+
+Update the roadmap when a milestone changes. Record consequential choices and alternatives in [DECISIONS.md](docs/DECISIONS.md). Update run instructions with new tooling and the asset register with new media. Give the next contributor the changed behavior, evidence, remaining gaps and next reproducible step. Keep transient chat and private reasoning out of the repo.
