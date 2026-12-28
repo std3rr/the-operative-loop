@@ -100,3 +100,13 @@ The saved function is evaluated from its three gate names every time the chip ru
 ## Mask sonification
 
 The sum in the phase interlude uses the source spectrum and phase. A rhythm is a different representation. Schedule an independent 440 Hz sine with a short envelope for each 1, using 250 ms slots. Silence on a zero row and cancellation of an analog sum have different causes. Display an explicit explanation for each. The independent single-pulse test requires neither a nonzero mask nor an audible source.
+
+## Composition · 07
+
+A bar contains eight eighth notes. Step duration is 30/BPM seconds. Importing the rate r from 01 sets BPM to 30r. The simulator supplies the step order. No running clock is required in another chapter.
+
+At output index j read both inputs at (j − offset + 8) mod 8. Select A, B, AND, OR, NAND, XOR or evaluate the saved three-gate circuit. Display the resulting mask even when muted. With A = 10101010 and B = 10001000, AND gives 10001000 and XOR gives 00100010 at zero offset. Flip B at step 3 and these become 10101000 and 00000010.
+
+A hit mixes the block spectrum with deterministic differenced noise. The oscillator ends at max(42 Hz, block frequency) and starts at min(3600 Hz, end × 2^(drop/12)). Pitch falls exponentially over the shorter of 110 ms and 55% of the decay time. Each component attacks for 3 ms then decays exponentially. The graph sketches relative pitch drop and amplitude over 800 ms. The audio clock schedules hits ahead of the visible cursor. Silent mode advances the cursor from elapsed time. Neither timing path changes the bit masks.
+
+Version 7 stores BPM, A, B, optional gate wiring and three independent tracks. Each track stores a patch, gate, offset, pitch drop, decay, noise, level and mute flag. Master volume and play state stay outside the song.

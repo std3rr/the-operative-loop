@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#090f17">
-<title>Patterns · The Operative Loop</title>
+<title>Composition · The Operative Loop</title>
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark;--mint:#77f6cd;--orange:#ffbd75;--dim:#a1b4c8;--edge:#2b3b4c;--mono:ui-monospace,Consolas,monospace}
@@ -319,12 +319,79 @@ nav button{font-size:.8rem;line-height:1.3;white-space:normal}
 .bitsMask span{padding:5px 7px}
 .checks06{grid-template-columns:repeat(2,1fr)}
 }
+nav{grid-template-columns:repeat(9,minmax(0,1fr));gap:2px}
+nav button{font-size:.84rem;padding:.38rem .1rem;line-height:1.35}
+#lang07{font:600 .85rem var(--mono);padding:.5rem;min-height:44px}
+#headRight{display:flex;align-items:center;gap:6px}
+#story07{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;padding:8px 0;border-bottom:1px solid var(--edge);color:#bfcedb;font-size:.94rem}
+#story07 button{background:transparent;font-size:.875rem;flex-shrink:0;color:var(--mint);padding:.4rem .65rem}
+#composer{--rose:#c1abff;--paper:#0e1926}
+#composer .intro{margin:16px 0}
+#composer h1{font-size:clamp(2rem,4.6vw,2.95rem)}
+#composer .board{background:linear-gradient(145deg,#132334,#0b131e 75%)}
+#composer .pad{padding:16px 20px}
+#composer button,#composer select{min-height:44px}
+#composer input[type=range]{accent-color:var(--mint);height:44px;width:100%;margin:0;min-width:0}
+#composer input:focus-visible,#composer select:focus-visible{outline:2px solid var(--orange)}
+#composer .bus{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+#composer .bus label{display:flex;align-items:center;gap:8px;flex:1 1 144px;font-size:.9rem}
+#composer .bus output{font:500 1rem var(--mono);white-space:nowrap;color:var(--mint)}
+#composer .sequencer{display:grid;grid-template-columns:minmax(108px,1.8fr) repeat(8,minmax(0,1fr));gap:7px;align-items:center}
+.sequencer .stepNo{text-align:center;color:#9eb0c3;font: .85rem var(--mono)}
+.sequencer .beatNow{color:var(--mint);font-weight:700}
+.sequencer .pad07{border:1px solid #354659;background:#1a2939;border-radius:8px;min-width:0;width:100%;padding:0;font:500 1rem var(--mono);display:grid;place-items:center;min-height:44px;color:#91aac0;position:relative}
+#composer .pad07.on07{background:var(--tint);border-color:transparent;color:#0a1a22;box-shadow:inset 0 -3px 0 #0002}
+#composer .pad07.now07{outline:2px solid #f4fcff;outline-offset:1px}
+#composer .pad07.muted07{opacity:.42}
+#composer .seqLabel{color:var(--tint);font:500 .9rem var(--mono);min-width:0}
+#composer .lane07{padding:3px 4px;line-height:1.2;background:transparent;text-align:left;border:1px solid transparent;letter-spacing:0}
+#composer .lane07[aria-pressed=true]{background:#ffffff09;border-color:var(--tint)}
+#composer .lane07 small{display:block;color:#bbcfe2;font-size:.78rem;margin-top:3px}
+#composer .divider07{grid-column:1/-1;margin:4px 0;border-top:1px solid var(--edge)}
+#composer .hint07{color:#afc2d4;font-size:.9rem;line-height:1.45;margin:8px 0}
+#instrument07{border-top:1px solid var(--edge);background:#0b141e80}
+#composer .labels07{display:grid;grid-template-columns:1fr 1fr 2fr;gap:10px;margin:12px 0}
+#composer .labels07 label{font-size:.9rem;color:var(--dim);min-width:0}
+#composer .labels07 select{font-size:1rem;margin-top:4px;width:100%;padding:6px;max-width:100%}
+#composer .knobs07{display:grid;grid-template-columns:1fr 1fr;gap:0 20px}
+.knobs07 label{display:grid;grid-template-columns:1fr auto;align-items:center;font-size:.9rem;gap:0 5px}
+.knobs07 input{grid-column:1/-1}
+.knobs07 output{color:var(--mint);font: .85rem var(--mono)}
+#composer .recipe07{font: .9rem/1.6 var(--mono);color:#d5e7ee;word-break:break-word}
+#composer .sound07{height:66px;display:block;width:100%;background:repeating-linear-gradient(90deg,transparent 0 calc(12.5% - 1px),#304351 12.5%),#0a111c;border-radius:8px}
+#composer .store07{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+#composer .store07 select{flex:1 1 165px;min-width:0}
+#composer .store07 button{flex-grow:1}
+#composer .nrow strong{font-size:1.12rem}
+#composer .small{letter-spacing:.04em}
+#composer .play07{min-width:96px}
+#composer .play07[aria-pressed=true]{background:#ffa88b;color:#241509}
+@media(max-width:840px){nav{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:600px){
+nav{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:7px}
+#composer .pad{padding:12px 9px}
+#composer .sequencer{grid-template-columns:72px repeat(8,minmax(0,1fr));gap:4px}
+#composer .lane07{font-size:.78rem}
+#composer .lane07 small{font-size:.75rem}
+#composer .pad07{border-radius:5px;font-size:.86rem}
+#composer .labels07{grid-template-columns:1fr 1fr}
+#composer .labels07 label:last-child{grid-column:1/-1}
+#composer .knobs07{column-gap:10px}
+#composer .knobs07 label{font-size:.83rem}
+#composer .bus{gap:7px}
+#composer .bus label:last-child{flex-basis:100%}
+#story07{font-size:.875rem;flex-wrap:wrap}
+#story07 button{min-height:40px}
+#composer .hint07{font-size:.85rem}
+#composer .nrow{gap:6px}
+}
+@media(max-width:390px){#composer .knobs07{grid-template-columns:1fr}.brand{max-width:132px}#composer .lane07{padding:3px 1px}}
 </style>
 <main>
 <header>
 <div class="brand"><svg viewBox="0 0 44 32" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M22 16C-4-17-4 49 22 16S48 49 22 16Z"/><circle cx="22" cy="16" r="3" fill="currentColor"/></svg>The Operative Loop</div>
-<button hidden id="sound" aria-pressed="false">Ljud av</button>
-</header>
+<div id="headRight"><select id="lang07" aria-label="Språk"><option value="sv">SV</option><option value="en">EN</option></select><button hidden id="sound" aria-pressed="false">Ljud av</button>
+</div></header>
 <nav aria-label="Kapitel">
 <button id="clockTab" aria-pressed="false">01 · Klocka</button>
 <button id="labTab" aria-pressed="false">02 · Frekvens</button>
@@ -332,10 +399,54 @@ nav button{font-size:.8rem;line-height:1.3;white-space:normal}
 <button id="phaseTab" aria-pressed="false">04 · Fas</button>
 <button id="gateTab" aria-pressed="false">04b · Grindar</button>
 <button id="memoryTab" aria-pressed="false">05 · Minne</button>
-<button id="pastTab" aria-pressed="true">05b · Historik</button>
+<button id="pastTab" aria-pressed="false">05b · Historik</button>
 <button id="buildTab" aria-pressed="false">06 · Bygg</button>
+<button id="composeTab" aria-pressed="true">07 · Spela</button>
 </nav>
-<section id="past" class="new">
+<div id="story07"><span id="thread07"></span><button id="next07"></button></div>
+<section id="composer" class="new">
+<div class="intro"><h1>Komposition</h1>
+<p>Tryck på en bit i A eller B. Vilka trummor ändrar sin rytm?</p></div>
+<div class="board">
+<div class="pad">
+<div class="bus"><button id="transport07" class="action play07" aria-pressed="false">Spela</button>
+<label><output id="tempoVal">108 BPM</output><input id="tempo07" type="range" min="30" max="240" value="108" aria-label="Tempo"></label>
+<label>Volym<input type="range" id="master07" min="0" max="100" value="45"></label>
+<button id="quiet07" aria-pressed="false">Ljud på</button></div>
+<div class="sequencer" id="seq07"><span class="small">Steg</span><span class="stepNo" id="num070">1</span><span class="stepNo" id="num071">2</span><span class="stepNo" id="num072">3</span><span class="stepNo" id="num073">4</span><span class="stepNo" id="num074">5</span><span class="stepNo" id="num075">6</span><span class="stepNo" id="num076">7</span><span class="stepNo" id="num077">8</span><strong class="seqLabel" style="--tint:#77f6cd">A</strong><button class="pad07" style="--tint:#77f6cd" id="pada0"></button><button class="pad07" style="--tint:#77f6cd" id="pada1"></button><button class="pad07" style="--tint:#77f6cd" id="pada2"></button><button class="pad07" style="--tint:#77f6cd" id="pada3"></button><button class="pad07" style="--tint:#77f6cd" id="pada4"></button><button class="pad07" style="--tint:#77f6cd" id="pada5"></button><button class="pad07" style="--tint:#77f6cd" id="pada6"></button><button class="pad07" style="--tint:#77f6cd" id="pada7"></button><strong class="seqLabel" style="--tint:#ffbd75">B</strong><button class="pad07" style="--tint:#ffbd75" id="padb0"></button><button class="pad07" style="--tint:#ffbd75" id="padb1"></button><button class="pad07" style="--tint:#ffbd75" id="padb2"></button><button class="pad07" style="--tint:#ffbd75" id="padb3"></button><button class="pad07" style="--tint:#ffbd75" id="padb4"></button><button class="pad07" style="--tint:#ffbd75" id="padb5"></button><button class="pad07" style="--tint:#ffbd75" id="padb6"></button><button class="pad07" style="--tint:#ffbd75" id="padb7"></button><div class="divider07"></div><button class="lane07 seqLabel" style="--tint:#77f6cd" id="lane0"><span id="name0"></span><small id="gate070"></small></button><span class="pad07" style="--tint:#77f6cd" id="pad00"></span><span class="pad07" style="--tint:#77f6cd" id="pad01"></span><span class="pad07" style="--tint:#77f6cd" id="pad02"></span><span class="pad07" style="--tint:#77f6cd" id="pad03"></span><span class="pad07" style="--tint:#77f6cd" id="pad04"></span><span class="pad07" style="--tint:#77f6cd" id="pad05"></span><span class="pad07" style="--tint:#77f6cd" id="pad06"></span><span class="pad07" style="--tint:#77f6cd" id="pad07"></span><button class="lane07 seqLabel" style="--tint:#ffbd75" id="lane1"><span id="name1"></span><small id="gate071"></small></button><span class="pad07" style="--tint:#ffbd75" id="pad10"></span><span class="pad07" style="--tint:#ffbd75" id="pad11"></span><span class="pad07" style="--tint:#ffbd75" id="pad12"></span><span class="pad07" style="--tint:#ffbd75" id="pad13"></span><span class="pad07" style="--tint:#ffbd75" id="pad14"></span><span class="pad07" style="--tint:#ffbd75" id="pad15"></span><span class="pad07" style="--tint:#ffbd75" id="pad16"></span><span class="pad07" style="--tint:#ffbd75" id="pad17"></span><button class="lane07 seqLabel" style="--tint:#c1abff" id="lane2"><span id="name2"></span><small id="gate072"></small></button><span class="pad07" style="--tint:#c1abff" id="pad20"></span><span class="pad07" style="--tint:#c1abff" id="pad21"></span><span class="pad07" style="--tint:#c1abff" id="pad22"></span><span class="pad07" style="--tint:#c1abff" id="pad23"></span><span class="pad07" style="--tint:#c1abff" id="pad24"></span><span class="pad07" style="--tint:#c1abff" id="pad25"></span><span class="pad07" style="--tint:#c1abff" id="pad26"></span><span class="pad07" style="--tint:#c1abff" id="pad27"></span></div>
+<p class="hint07">En etta ger ett slag. Välj en trumrad för att ändra dess regel och ljud.</p>
+<div class="nrow"><button id="clock07">Hämta tempo från 01</button><button id="import07">Hämta A och B från 06</button><button id="demo07">Grundrytm</button></div>
+<p class="recipe07" id="trackInfo07"></p>
+</div>
+<div class="pad" id="instrument07">
+<div class="nrow"><strong id="instrumentTitle"></strong><div class="pick"><button id="preview07">Provslag</button><button id="mute07" aria-pressed="false">Tysta spår</button></div></div>
+<div class="labels07">
+<label>Grind<select id="op07"></select></label>
+<label>Förskjutning<select id="shift07"></select></label>
+<label>Ljudblock<select id="src07"></select></label>
+</div>
+<div class="knobs07">
+<label>Tonfall<output id="dropValue"></output><input type="range" id="drop07" min="0" max="36"></label>
+<label>Avklingning<output id="decayValue"></output><input type="range" id="decay07" min="40" max="800" step="1"></label>
+<label>Brus<output id="noiseValue"></output><input type="range" id="noise07" min="0" max="100"></label>
+<label>Spårvolym<output id="levelValue"></output><input type="range" id="level07" min="0" max="100"></label>
+</div>
+<svg class="sound07" viewBox="0 0 640 80" preserveAspectRatio="none" role="img" aria-label="Avklingning och fallande tonhöjd"><path id="envelope07" fill="#77f6cd20" stroke="#77f6cd" stroke-width="2"/><path id="pitch07" stroke="#ffbd75" stroke-width="2" fill="none"/></svg>
+<p id="voiceInfo" class="hint07"></p>
+<div class="pick"><button id="storeVoice">Spara instrument</button><button id="timbre07">Forma ett ljud i 03</button></div>
+</div>
+</div>
+<div class="lesson"><div><div class="small" id="mission07"></div><h2 id="goal07"></h2><p id="help07" class="text"></p></div><button id="check07">Kontrollera</button></div>
+<div class="store07"><select id="slot07" aria-label="Komposition"></select><button id="write07">Spara låt</button><button id="read07">Ladda låt</button></div>
+<p class="hint07" id="status07" role="status"></p>
+<details><summary>Vad är det jag har byggt?</summary>
+<p>Två steg per taktslag ger åtta steg på fyra slag. A och B är insignaler. Varje trumma läser samma två bitar men väljer sin egen logiska regel. Förskjutning flyttar resultatet åt höger och börjar om från vänster.</p>
+<p>Grinden avgör när ett slag börjar. Ljudblocket från 03 ger klangen. Den gröna kurvan visar hur ljudet klingar av. Den orange visar hur tonhöjden faller. Brus ger ett frasigare anslag. Mycket låga block lyfts till minst 42 Hz.</p>
+<p>Hämta två spår från 06 eller välj Min XOR om du har sparat en egen krets. En sparad låt innehåller kopior av alla tre instrumenten och kretsen. Fyra låtar och sex egna instrument får plats i den här webbläsaren.</p>
+</details>
+</section>
+
+<section id="past" class="new" hidden>
 <div class="intro"><h1>När ändrades biten?</h1><p>Samma bit nu kan betyda två saker. Den kan ha ändrats eller varit likadan hela tiden.</p></div>
 <div class="board pad">
 <div class="nrow"><span class="small">05b · Historik</span><button id="seed06">Minne före start · 0</button></div>
@@ -390,11 +501,11 @@ nav button{font-size:.8rem;line-height:1.3;white-space:normal}
 <div class="audio06"><button id="playBuilt">Spela Y</button><button id="playGoal">Spela mål</button></div>
 <p id="buildAudio" class="text" role="status"></p>
 </div>
-<button class="jump" id="resetBuild">Ny konstruktion</button>
+<button class="action jump" id="from06">Spela rytmen i 07</button> <button class="jump" id="resetBuild">Ny konstruktion</button>
 </section>
 
 <section id="phaseLab" class="new" hidden>
-<div class="intro"><h1>Phase &amp; Interference</h1><p>En ton möter en fördröjd kopia av sig själv. Kan du skapa tystnad utan att sänka volymen?</p></div>
+<div class="intro"><h1>Fas och interferens</h1><p>En ton möter en fördröjd kopia av sig själv. Kan du skapa tystnad utan att sänka volymen?</p></div>
 <div class="board">
 <div class="pad nrow"><label class="sourcePick"><span class="small">En källa · två kopior</span><select id="src05"></select></label>
 <div><output class="number" id="deg05"></output><p class="text" id="lag05"></p></div></div>
@@ -456,7 +567,7 @@ nav button{font-size:.8rem;line-height:1.3;white-space:normal}
 <button class="action jump" id="goMemory">Bygg ett minne</button>
 </section>
 <section id="memory" class="new" hidden>
-<div class="intro"><h1>Build a Memory</h1><p>Två inverterare. En regel per ledning. Kan du få kretsen att minnas en bit?</p></div>
+<div class="intro"><h1>Bygg ett minne</h1><p>Två inverterare. En regel per ledning. Kan du få kretsen att minnas en bit?</p></div>
 <div class="board">
 <div class="pad">
 <div class="nrow"><span class="small" id="memStatus"></span><span class="small" id="memNext"></span></div>
@@ -485,7 +596,7 @@ nav button{font-size:.8rem;line-height:1.3;white-space:normal}
 </section>
 
 <section id="studio" hidden>
-<div class="intro"><h1>The Shape of Sound</h1>
+<div class="intro"><h1>Ljudets form</h1>
 <p>Behåll frekvensen. Forma klangen och jämför med originalet.</p></div>
 <div class="board">
 <div class="shead">
@@ -528,7 +639,7 @@ nav button{font-size:.8rem;line-height:1.3;white-space:normal}
 </div>
 <div class="task03 sbar"><div><div class="small" id="mission"></div><h2 id="question"></h2><p class="tiny" id="hint03" role="status"></p></div><button id="verify03">Kontrollera</button></div>
 <div class="sbar" style="padding:0"><button id="save03">Spara som nytt block</button><span id="saved03" class="tiny" role="status"></span></div>
-<div id="library03" class="saved"></div><button id="shapeNext" class="jump">Prova klangen i faslabbet</button>
+<div id="library03" class="saved"></div><button id="send07">Använd klangen i 07</button> <button id="shapeNext" class="jump">Prova klangen i faslabbet</button>
 <details><summary>Hur blir formen till en klang?</summary>
 <p>Du ser två perioder. A är det valda blocket. B är en kopia du kan ändra. Lyssna på A och B eller jämför den streckade linjen med den heldragna. Välj ett nytt utgångsblock för att byta frekvens. Spara först om du vill behålla dina ändringar.</p>
 <p>En puls med 25 % bredd är hög under en fjärdedel av perioden. Vid 50 % försvinner de jämna deltonerna i den rena pulsen. Våra fyra vågformer byggs av högst 16 deltoner, så branta kanter blir avrundade och kan få små krusningar.</p>
@@ -551,7 +662,7 @@ nav button{font-size:.8rem;line-height:1.3;white-space:normal}
 
 <section id="lab" hidden>
 <div class="intro">
-<h1>From Time to Sound</h1>
+<h1>Från tid till ljud</h1>
 <p>Hur snabbt behöver en puls upprepas för att du ska höra en ton?</p>
 </div>
 <div class="board">
@@ -607,7 +718,7 @@ nav button{font-size:.8rem;line-height:1.3;white-space:normal}
 
 <section class="intro">
 <div class="meta"><span id="level">01 / Förändring</span><span id="progress"></span></div>
-<h1>Build a Clock</h1>
+<h1>Bygg en klocka</h1>
 <p id="goal"></p>
 </section>
 <section class="board" aria-label="Klockans krets">
@@ -654,7 +765,7 @@ nav button{font-size:.8rem;line-height:1.3;white-space:normal}
 <p>Ljudet markerar varje steg där biten går från 0 till 1. Hastigheten ändrar hur fort du ser stegen. Mönstret förblir detsamma.</p>
 <p>Tangenter · B växlar biten, K kopplar slingan, S stegar, mellanslag startar eller pausar, R börjar om. Du kan också dra från UT till BIT.</p></details>
 <button hidden id="continue">Fortsätt till frekvens</button></section>
-<footer><span>v0.6 · Patterns</span><a href="https://github.com/std3rr/the-operative-loop">GitHub</a></footer>
+<footer><span>v0.7 · Composition</span><a href="https://github.com/std3rr/the-operative-loop">GitHub</a></footer>
 </main>
 <script id="engine">
 function start(q=0) {
@@ -833,6 +944,52 @@ function add06(chip,wiring,a,b,c){
   const second=half(first.sum,c);
   return {first,second,sum:second.sum,carry:gate(wiring[2],first.carry,second.carry)};
 }
+const operators07=['A','B','AND','OR','XOR','NAND','chip'];
+function kit07(){
+  const drum=(form,hz,gate,offset,drop,decay,noise,level)=>({
+    patch:{...patchFor(recipe(hz)),form},gate,offset,drop,decay,noise,level,mute:false
+  });
+  return {version:7,bpm:108,a:'10101010',b:'10001000',chip:null,tracks:[
+    drum('sine',62,'A',0,22,360,3,95),
+    drum('triangle',185,'B',2,6,190,66,71),
+    drum('pulse',660,'A',1,1,80,92,42)
+  ]};
+}
+function valid07(s){
+  const int=(v,lo,hi)=>Number.isInteger(v)&&v>=lo&&v<=hi;
+  const row=r=>typeof r==='string'&&/^[01]{8}$/.test(r);
+  return s?.version===7&&row(s.a)&&row(s.b)&&int(s.bpm,30,240)&&(s.chip===null||valid06(s.chip))&&
+    Array.isArray(s.tracks)&&s.tracks.length===3&&s.tracks.every(t=>validPatch(t?.patch)&&
+    operators07.includes(t.gate)&&(t.gate!=='chip'||valid06(s.chip))&&int(t.offset,0,7)&&
+    int(t.drop,0,36)&&int(t.decay,40,800)&&int(t.noise,0,100)&&int(t.level,0,100)&&typeof t.mute==='boolean');
+}
+function mask07(s,t){
+  return Array.from({length:8},(_,j)=>{
+    const i=(j-t.offset+8)%8,a=Number(s.a[i]),b=Number(s.b[i]);
+    switch(t.gate){
+      case 'A':return a;
+      case 'B':return b;
+      case 'XOR':return a^b;
+      case 'chip':return evaluate06(s.chip,a,b).y;
+      default:return op06(t.gate,a,b);
+    }
+  }).join('');
+}
+function stepTime(bpm){return 30/bpm}
+function voicePlan(t){
+  const end=Math.max(42,t.patch.hz);
+  return {end,start:Math.min(3600,end*2**(t.drop/12)),duration:t.decay/1000,bend:Math.min(.11,t.decay*.00055)};
+}
+function noise07(n){
+  const out=new Float32Array(n);
+  let seed=12731,prev=0;
+  for(let i=0;i<n;i++){
+    seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+    const white=seed/2147483648-1;
+    out[i]=(white-prev)*.55;prev=white;
+  }
+  return out;
+}
 </script>
 <script>
 const el=id=>document.getElementById(id);
@@ -941,7 +1098,7 @@ let labOpen=false, hz=1, zoom=0, stage=0, voice=null, request=0, frame=0;
 let shape=shapeFor(hz);
 let originTime=0, basePhase=0, blocks=[], savedOK=true;
 const storeKey='operative-loop.pulses.02';
-const fmt=n=>Number(n.toPrecision(4)).toLocaleString('sv-SE',{maximumFractionDigits:4});
+const fmt=n=>Number(n.toPrecision(4)).toLocaleString(document.documentElement?.lang==='en'?'en-US':'sv-SE',{maximumFractionDigits:4});
 function oscPhase(t){return basePhase+Math.max(0,t-originTime)*hz}
 function cursor(){
   if(!voice || hz>3 || zoom || (typeof matchMedia==='function' && matchMedia('(prefers-reduced-motion: reduce)').matches)){
@@ -1082,17 +1239,19 @@ el('saveBlock').onclick=()=>{
   bank();
 };
 function chapter(lab){
-  pause();stopVoice();stop03();stop04();pause05();end06();
+  pause();stopVoice();stop03();stop04();pause05();end06();stop07();
   page=lab===true?'lab':lab||'clock';
-  for(const [key,panel,tab] of [['phase','phaseLab','phaseTab'],['bridge','logicPlay','gateTab'],['memory','memory','memoryTab'],['past','past','pastTab'],['build','builder','buildTab']]){
+  for(const [key,panel,tab] of [['phase','phaseLab','phaseTab'],['bridge','logicPlay','gateTab'],['memory','memory','memoryTab'],['past','past','pastTab'],['build','builder','buildTab'],['compose','composer','composeTab']]){
     el(panel).hidden=page!==key;
     el(tab).setAttribute('aria-pressed',String(page===key));
   }
+  journey07();
+  if(page==='compose')editor07();
   if(page==='phase'){addSources();choose04(chosen)}
   if(page==='bridge'){hear04(true);renderBridge();el('gateAudio').textContent=''}
   if(page==='past')past06();
   if(page==='build')build06();
-  if(page==='past'||page==='build')el('pastTab').scrollIntoView?.({block:'nearest'});
+  el('story07').scrollIntoView?.({block:'nearest'});
   if(page==='memory')render05();
   studioOpen=lab==='studio';labOpen=lab===true;
   el('studio').hidden=!studioOpen;
@@ -1766,6 +1925,807 @@ el('verify06').onclick=()=>{
 el('pastTab').onclick=el('goPast').onclick=()=>chapter('past');
 el('buildTab').onclick=el('goBuild').onclick=()=>chapter('build');
 
-addSources();choose04(0);hear04(true);render05();chapter('past');
+const clone07=obj=>JSON.parse(JSON.stringify(obj));
+const keys07=['operative-loop.songs.07','operative-loop.voices.07'];
+const names07=['Bas','Virvel','Hi-hat'];
+const colors07=['#77f6cd','#ffbd75','#c1abff'];
+let song=kit07(),lane=0,task07=0,transport=null,ticket07=0,quiet07=false,masterBus=null;
+let waveCache=new Map(),noiseBuffer=null,previewBus=null,sourceOptions=[];
+let voices07=[],saves07=[null,null,null,null],persist07=true;
+function validVoice(v){
+  const candidate=kit07();candidate.tracks[0]=v;
+  return valid07(candidate);
+}
+try{
+  const read=k=>JSON.parse(localStorage.getItem(k)||'[]');
+  const list=read(keys07[0]),bank=read(keys07[1]);
+  if(Array.isArray(list))saves07=saves07.map((_,i)=>valid07(list[i])?list[i]:null);
+  if(Array.isArray(bank))voices07=bank.filter(validVoice).slice(-6);
+}catch{persist07=false}
+function save07(i){
+  try{localStorage.setItem(keys07[i],JSON.stringify(i?voices07:saves07));persist07=true}
+  catch{persist07=false}
+  return persist07?'Sparad lokalt':'Sparad i den här fliken';
+}
+function option07(id,value,title){
+  const o=document.createElement('option');o.value=String(value);o.textContent=title;el(id).append(o);
+}
+function slots07(i=0){
+  el('slot07').replaceChildren();
+  saves07.forEach((v,j)=>option07('slot07',j,'Låt '+(j+1)+' · '+(v?v.bpm+' BPM':'tom')));
+  el('slot07').value=String(i);
+  el('read07').disabled=!saves07[i];
+}
+function getSources07(){
+  const v=song.tracks[lane];
+  el('op07').replaceChildren();
+  for(const g of operators07)if(g!=='chip'||song.chip||savedChip)option07('op07',g,drawName(g));
+  el('op07').value=v.gate;
+  el('src07').replaceChildren();sourceOptions=[];
+  const add=(title,patch,voice=null)=>{
+    option07('src07',sourceOptions.length,title);
+    sourceOptions.push({patch,voice});
+  };
+  add('Aktuell · '+desc03(v.patch),v.patch);
+  voices07.forEach((ins,i)=>add('Instrument '+(i+1)+' · '+desc03(ins.patch),ins.patch,ins));
+  bank03.forEach((p,i)=>add('03 · '+(i+1)+' · '+desc03(p),p));
+  blocks.forEach(p=>add('02 · '+fmt(p.hz)+' Hz',patchFor(p)));
+  add('03 · Redigering · '+desc03(edit),edit);
+  kit07().tracks.forEach((ins,i)=>add('Demo · '+names07[i],ins.patch,ins));
+  el('src07').value='0';
+}
+function paint07(){
+  for(const row of ['a','b','0','1','2']){
+    const t=song.tracks[row],bits=t?mask07(song,t):song[row];
+    if(t){
+      el('lane'+row).setAttribute('aria-pressed',String(+row===lane));
+      el('name'+row).textContent=names07[row];
+      el('gate07'+row).textContent=drawName(t.gate)+(t.offset?' +'+t.offset:'')+(t.mute?' · ×':'');
+    }
+    for(let i=0;i<8;i++){
+      const n=el('pad'+row+i);
+      n.classList.toggle('on07',bits[i]==='1');
+      n.classList.toggle('muted07',!!t?.mute);
+      n.textContent=bits[i];
+      n.setAttribute('aria-label',(t?names07[row]:row.toUpperCase())+' · '+(i+1)+' · '+bits[i]);
+      if(!t)n.setAttribute('aria-pressed',String(bits[i]==='1'));
+    }
+  }
+  const v=song.tracks[lane];
+  const rule={A:'A',B:'B',chip:'A '+song.chip?.[0]+' B · A '+song.chip?.[1]+' B · '+song.chip?.[2]}[v.gate]||'A '+v.gate+' B';
+  el('trackInfo07').textContent=rule+(v.offset?' · +'+v.offset:'')+' → '+mask07(song,v)+' → '+names07[lane];
+  el('tempoVal').textContent=song.bpm+' BPM';
+}
+function envelope07(){
+  const v=song.tracks[lane],p=voicePlan(v);
+  for(const [k,unit] of Object.entries({drop:' st',decay:' ms',noise:'%',level:'%'})){
+    el(k+'07').value=v[k];el(k+'Value').textContent=v[k]+unit;
+  }
+  const points=[0,.003,...Array.from({length:160},(_,i)=>.005*(i+1))];
+  const draw=fn=>points.map(x=>Math.round(x*800)+','+(74-68*fn(x)).toFixed(2)).join('L');
+  el('envelope07').setAttribute('d','M0 74L'+draw(x=>x>=p.duration?0:v.level/100*(x<=.003?x/.003:Math.exp(-10*(x-.003)/(p.duration-.003))))+'L640 74Z');
+  el('pitch07').setAttribute('d','M'+draw(x=>.16+.8*Math.log2(p.start/p.end)/3*(1-Math.min(1,x/p.bend))));
+  el('voiceInfo').textContent='Tonhöjd · '+fmt(p.start)+' → '+fmt(p.end)+' Hz · '+v.decay+' ms';
+}
+function editor07(){
+  const v=song.tracks[lane];
+  el('tempo07').value=song.bpm;
+  el('instrumentTitle').textContent=names07[lane]+' · '+desc03(v.patch);
+  el('shift07').value=String(v.offset);
+  el('mute07').textContent=v.mute?'Slå på spår':'Tysta spår';
+  el('mute07').setAttribute('aria-pressed',String(v.mute));
+  getSources07();paint07();envelope07();
+}
+function mark07(i){
+  for(let j=0;j<8;j++){
+    el('num07'+j).classList.toggle('beatNow',i===j);
+    for(const row of ['a','b','0','1','2'])el('pad'+row+j).classList.toggle('now07',i===j);
+  }
+}
+function silenceBus(bus){
+  if(!bus)return;
+  const t=audio.currentTime;
+  bus.gain.cancelScheduledValues(t);bus.gain.setTargetAtTime(0,t,.004);
+  setTimeout(()=>bus.disconnect(),50);
+}
+function stop07(){
+  ticket07++;
+  if(transport)clearInterval(transport.timer);
+  silenceBus(masterBus);silenceBus(previewBus);masterBus=previewBus=transport=null;
+  el('transport07').textContent='Spela';el('transport07').setAttribute('aria-pressed','false');
+  mark07(-1);
+}
+function drumBus(){
+  const node=audio.createGain();
+  node.gain.value=Number(el('master07').value)/100;
+  node.connect(audio.destination);return node;
+}
+function strike07(v,t,bus){
+  const plan=voicePlan(v),mix=v.noise/100,amp=.36*v.level/100;
+  function route(src,amount,life){
+    const env=audio.createGain();
+    env.gain.setValueAtTime(0,t);
+    env.gain.linearRampToValueAtTime(amp*amount,t+.003);
+    env.gain.exponentialRampToValueAtTime(.00001,t+life);
+    src.connect(env);env.connect(bus);
+    src.start(t);src.stop(t+life+.005);
+  }
+  if(mix<1&&amp){
+    const osc=audio.createOscillator(),key=JSON.stringify(v.patch);
+    if(!waveCache.has(key)){
+      const w=spectrum(v.patch);
+      if(waveCache.size>=24)waveCache.clear();
+      waveCache.set(key,audio.createPeriodicWave(Float32Array.from(w.re),Float32Array.from(w.im),{disableNormalization:true}));
+    }
+    osc.setPeriodicWave(waveCache.get(key));
+    osc.frequency.setValueAtTime(plan.start,t);
+    osc.frequency.exponentialRampToValueAtTime(plan.end,t+plan.bend);
+    route(osc,1-mix,plan.duration);
+  }
+  if(mix&&amp){
+    if(!noiseBuffer){
+      noiseBuffer=audio.createBuffer(1,audio.sampleRate,audio.sampleRate);
+      noiseBuffer.getChannelData(0).set(noise07(audio.sampleRate));
+    }
+    const noise=audio.createBufferSource();noise.buffer=noiseBuffer;
+    route(noise,mix,plan.duration);
+  }
+}
+function pump07(){
+  const r=transport;
+  if(!r)return;
+  const now=r.silent?performance.now()/1000:audio.currentTime;
+  if(r.next<now-.1)r.next=now+.02;
+  while(r.next<now+.065){
+    const j=r.index;
+    if(!r.silent)song.tracks.forEach(v=>{
+      if(!v.mute&&mask07(song,v)[j]==='1')strike07(v,r.next,masterBus);
+    });
+    r.queue.push([r.next,j]);r.index=(j+1)%8;r.next+=stepTime(song.bpm);
+  }
+  while(r.queue.length&&r.queue[0][0]<=now)mark07(r.queue.shift()[1]);
+}
+async function start07(){
+  stop07();const ticket=ticket07;
+  let silent=quiet07;
+  el('status07').textContent='';
+  if(!silent){
+    try{
+      const ctx=await resume06();if(ticket!==ticket07||page!=='compose'||document.hidden)return;
+      if(ctx!==cachedContext07){noiseBuffer=null;waveCache.clear();cachedContext07=ctx}
+      masterBus=drumBus();
+    }catch{silent=true;el('status07').textContent='Ljud saknas. Rytmen visas ändå.'}
+  }
+  if(ticket!==ticket07||page!=='compose'||document.hidden)return;
+  transport={silent,index:0,queue:[],next:(silent?performance.now()/1000:audio.currentTime)+.035};
+  transport.timer=setInterval(pump07,24);pump07();
+  el('transport07').textContent='Stoppa';el('transport07').setAttribute('aria-pressed','true');
+}
+let cachedContext07=null;
+el('transport07').onclick=()=>transport?stop07():start07();
+el('quiet07').onclick=()=>{
+  quiet07=!quiet07;silenceBus(previewBus);previewBus=null;
+  el('quiet07').textContent=quiet07?'Ljud av':'Ljud på';
+  el('quiet07').setAttribute('aria-pressed',String(quiet07));
+  if(transport)return start07();
+};
+el('preview07').onclick=async()=>{
+  if(quiet07){el('status07').textContent='Ljud av';return}
+  const ticket=ticket07;
+  try{
+    const ctx=await resume06();if(ticket!==ticket07||page!=='compose'||document.hidden||quiet07)return;
+    if(ctx!==cachedContext07){noiseBuffer=null;waveCache.clear();cachedContext07=ctx}
+    silenceBus(previewBus);previewBus=drumBus();
+    strike07(song.tracks[lane],audio.currentTime+.02,previewBus);
+  }catch{el('status07').textContent='Ljud saknas'}
+};
+el('master07').oninput=()=>{for(const bus of [masterBus,previewBus])if(bus)bus.gain.setTargetAtTime(Number(el('master07').value)/100,audio.currentTime,.01)};
+el('tempo07').oninput=()=>{song.bpm=Number(el('tempo07').value);paint07()};
+for(const r of ['a','b'])for(let j=0;j<8;j++)el('pad'+r+j).onclick=()=>{song[r]=flip06(song[r],j);paint07()};
+for(let i=0;i<3;i++)el('lane'+i).onclick=()=>{lane=i;editor07()};
+for(let i=0;i<8;i++)option07('shift07',i,'+'+i);
+el('shift07').onchange=()=>{song.tracks[lane].offset=Number(el('shift07').value);paint07()};
+el('op07').onchange=()=>{
+  const g=el('op07').value;
+  if(g==='chip'&&!song.chip&&savedChip)song.chip=savedChip.slice();
+  song.tracks[lane].gate=g;paint07();
+};
+el('src07').onchange=()=>{
+  const src=sourceOptions[+el('src07').value],v=song.tracks[lane];
+  if(src.voice)for(const k of ['drop','decay','noise','level'])v[k]=src.voice[k];
+  v.patch=patchFor(src.patch);editor07();
+};
+for(const k of ['drop','decay','noise','level'])el(k+'07').oninput=()=>{
+  song.tracks[lane][k]=+el(k+'07').value;envelope07();
+};
+el('mute07').onclick=()=>{song.tracks[lane].mute=!song.tracks[lane].mute;editor07()};
+function bring07(){
+  song.a=trackA;song.b=trackB;
+  if(savedChip){song.chip=savedChip.slice();song.tracks[lane].gate='chip';song.tracks[lane].offset=0}
+  editor07();
+  el('status07').textContent=savedChip?'A, B och Min XOR hämtade från 06.':'A och B hämtade från 06.';
+}
+el('import07').onclick=bring07;
+el('demo07').onclick=()=>{stop07();song=kit07();lane=0;editor07();el('status07').textContent='Grundrytm'};
+el('storeVoice').onclick=()=>{
+  const v={...clone07(song.tracks[lane]),gate:'A',offset:0,mute:false};
+  voices07=[...voices07.filter(x=>JSON.stringify(x)!==JSON.stringify(v)),v].slice(-6);
+  el('status07').textContent=save07(1)+' · Instrument '+voices07.length;getSources07();
+};
+el('slot07').onchange=()=>{el('read07').disabled=!saves07[+el('slot07').value]};
+el('write07').onclick=()=>{
+  const i=+el('slot07').value;
+  if(saves07[i]&&typeof confirm==='function'&&!confirm(english?'Replace this saved composition?':'Ersätt den sparade låten?'))return;
+  saves07[i]=clone07(song);slots07(i);el('status07').textContent=save07(0)+' · '+(i+1);
+  if(task07===2){task07++;lesson07()}
+};
+el('read07').onclick=()=>{
+  const v=saves07[+el('slot07').value];if(!valid07(v))return;
+  stop07();song=clone07(v);lane=0;editor07();el('status07').textContent='Låten är laddad.';
+};
+function lesson07(){
+  el('mission07').textContent=task07===3?'✓ Klart':'Uppdrag '+(task07+1)+' / 3';
+  el('goal07').textContent=['Ge bastrumman två slag med AND.','Låt virveln spela när bara en bit är 1.','Forma ett slag och spara låten.','En klocka, tre röster och din egen rytm.'][task07];
+  el('help07').textContent=['Låt A och B mötas bara på steg 1 och 5.','Välj XOR eller Min XOR på virveln. Ingen förskjutning.','Prova tonfall och avklingning. Spara sedan i en ledig plats.','Prova att flytta ett enda slag i B. Vilka röster förändras?'][task07];
+  el('check07').textContent=task07===2?'Spara låt':task07===3?'Börja om':'Kontrollera';
+}
+el('check07').onclick=()=>{
+  if(task07===2){el('write07').click();return}
+  if(task07===3){task07=0;lesson07();return}
+  const v=song.tracks[task07];
+  const ok=!v.mute&&v.level>0&&v.offset===0&&(task07===0?
+    v.gate==='AND'&&mask07(song,v)==='10001000':
+    ['XOR','chip'].includes(v.gate)&&mask07(song,v).includes('1'));
+  if(ok){task07++;lesson07()}
+  else el('help07').textContent=task07===0?'Välj Bas och AND utan förskjutning. Sikta på 10001000.':'Slå på virveln och välj XOR utan förskjutning. A och B måste skilja sig på minst ett steg.';
+};
+el('composeTab').onclick=()=>chapter('compose');
+el('from06').onclick=()=>{chapter('compose');bring07()};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop07()});
+slots07();lesson07();
+el('clock07').onclick=()=>{
+  song.bpm=Number(el('speed').value)*30;editor07();
+  el('status07').textContent='Tempo från klockan · '+song.bpm+' BPM';
+};
+el('timbre07').onclick=()=>chapter('studio');
+el('send07').onclick=()=>{
+  song.tracks[lane].patch=patchFor(edit);chapter('compose');
+  el('instrumentTitle').scrollIntoView?.({block:'nearest'});
+};
+const journeys=[
+  ['clock','Klocka','En enda bit växlar. Koppla tillbaka den så får vi ett tempo.'],
+  ['lab','Frekvens','Låt klockan gå snabbare. När blir de enskilda slagen en ton?'],
+  ['studio','Klang','Klockan bestämmer när pulsen börjar. Formen bestämmer hur den låter.'],
+  ['phase','Fas','Vi skickar samma klang längs två vägar. Den ena vägen tar längre tid.'],
+  ['bridge','Grindar','Läs vågorna som ettor och nollor. Kan du höra när de skiljer sig?'],
+  ['memory','Minne','Koppla tillbaka två motsatser till varandra. Kan de hålla kvar ett värde?'],
+  ['past','Historik','Minnet ger oss gårdagens bit. Jämför den med dagens så hör du förändringen.'],
+  ['build','Bygg','Ge jämförelsen en egen krets. Samma XOR kan både räkna och spela.'],
+  ['compose','Komposition','Klockan håller takten. Grindarna väljer slagen. Dina ljudblock ger dem en röst.']
+];
+function journey07(){
+  const idx=journeys.findIndex(r=>r[0]===page);
+  const next=journeys[(idx+1)%journeys.length];
+  el('thread07').textContent=journeys[idx][2];
+  el('next07').textContent=(idx===8?'Från början':'Nästa')+' · '+next[1];
+  el('next07').onclick=()=>chapter(next[0]==='clock'?false:next[0]==='lab'?true:next[0]);
+}
+// Canonical Swedish text is kept per node. Translating a label never changes a recipe or a control value.
+const EN07={
+  "Ljud av": "Sound off",
+  "01 · Klocka": "01 · Clock",
+  "02 · Frekvens": "02 · Rate",
+  "03 · Klang": "03 · Timbre",
+  "04 · Fas": "04 · Phase",
+  "04b · Grindar": "04b · Gates",
+  "05 · Minne": "05 · Memory",
+  "05b · Historik": "05b · History",
+  "06 · Bygg": "06 · Build",
+  "När ändrades biten?": "When did the bit change?",
+  "Samma bit nu kan betyda två saker. Den kan ha ändrats eller varit likadan hela tiden.": "The same bit can mean two things. It may have just changed or stayed the same all along.",
+  "Minne före start · 0": "Initial memory · 0",
+  "A är signalen. M minns förra värdet. Tryck på rutorna i Y för att sätta en etta varje gång A skiljer sig från M.": "A is the signal. M holds the previous bit. Tap a cell in Y to mark each step where A differs from M.",
+  "Spela A": "Play A",
+  "Spela ditt Y": "Play your Y",
+  "Spela facit": "Play target",
+  "Kontrollera": "Check",
+  "Börja om": "Restart",
+  "Bygg XOR": "Build XOR",
+  "Vad har det med minnet att göra?": "How is this related to memory?",
+  "M är ett minne på en bit, som det du byggde i 05. Vi jämför först och skriver sedan det nya värdet. Därför ligger M ett steg efter A. Ändra minnet före start och se vilken kolumn som påverkas.": "M holds one bit, like the circuit you built in 05. We compare first and store the new value afterwards. That puts M one step behind A. Change the initial memory and see which column changes.",
+  "06 · Mönster": "06 · Patterns",
+  "Prova en ingång": "Try an input",
+  "P och Q läser samma A och B. Välj en grind i varje block. Färgade hörn ger 1. Ramen följer ditt ingångspar.": "P and Q read the same A and B. Pick a gate in each block. Colored corners output 1. The outline follows your input pair.",
+  "Mål · XOR": "Target · XOR",
+  "Hur läser jag kartan? Visa ledtråd": "How do I read the map? Show hint",
+  "Varje hörn visar vilka ursprungliga ingångar AB som ger en etta. Läs koden i ordningen 00, 01, 10, 11. Det sista blocket arbetar på P och Q men visar resultatet för samma AB.": "Each colored corner marks an original input pair AB that gives 1. Read the code in order 00, 01, 10, 11. The last gate acts on P and Q but shows its result for the same AB.",
+  "OR tar bort 00. NAND tar bort 11. Vilken grind behåller det som båda släpper igenom?": "OR removes 00. NAND removes 11. Which gate keeps what both allow through?",
+  "Öppna min XOR": "Open my XOR",
+  "Summa S": "Sum S",
+  "Minnessiffra C": "Carry C",
+  "Slå ihop C₁ och C₂ till C ut": "Combine C₁ and C₂ into carry out",
+  "Tryck på en rad för att följa den genom kretsen. Utgången läses som två bitar, minnessiffra först och summa sist.": "Select a row to trace it through the circuit. Read the two output bits with carry first and sum last.",
+  "Rytmtest · 8 steg": "Rhythm test · 8 steps",
+  "Använd A och M från 05b": "Use A and M from 05b",
+  "Ändra A och B genom att trycka på bitarna. Jämför din krets med målet. Samma par kan upprepas, så ett rytmtest kan missa ett fel.": "Tap bits to change A and B. Compare your circuit with the target. Repeated pairs can hide an error in a rhythm test.",
+  "Spela Y": "Play Y",
+  "Spela mål": "Play target",
+  "Ny konstruktion": "New circuit",
+  "En ton möter en fördröjd kopia av sig själv. Kan du skapa tystnad utan att sänka volymen?": "A tone meets a delayed copy of itself. Can you create silence without turning down the volume?",
+  "En källa · två kopior": "One source · two copies",
+  "Fasförskjutning": "Phase shift",
+  "Enbart A": "A only",
+  "Spela ljud": "Play sound",
+  "Volym": "Volume",
+  "Testton": "Test tone",
+  "Tryck på Spela ljud. Vid tystnad kan du jämföra med Enbart A. Testtonen spelar ett kort pip på 440 Hz.": "Press Play sound. If you hear silence, compare with A only. Test tone plays a short 440 Hz beep.",
+  "Mellanbana · Från våg till bit": "Interlude · From wave to bit",
+  "Extra experiment · Resonans": "Bonus · Resonance",
+  "Ge en gunga tolv lika stora knuffar": "Give a swing twelve equal pushes",
+  "Varje stapel visar svängningens storlek efter en knuff. Gungan tappar 14 % av amplituden per varv. När bygger knuffarna vidare på varandra?": "Each bar shows the size of the swing after a push. The swing loses 14% of its amplitude per cycle. When do the pushes build on each other?",
+  "Första knuffen": "First push",
+  "Tid mellan knuffar": "Time between pushes",
+  "½ varv": "½ cycle",
+  "1 varv": "1 cycle",
+  "Hur läser jag bilderna?": "How do I read the plots?",
+  "Överst ser du två perioder av A och B. Under dem syns summan i halv skala så att även dubbla toppar får plats. Toppvärdet jämför summans största belopp med A:s. Det mäter inte upplevd ljudstyrka.": "The upper graph shows two periods of A and B. Below is their sum at half scale so doubled peaks fit. The peak indicator compares the largest absolute value of the sum with that of A. It does not measure perceived loudness.",
+  "I XY-figuren ger varje tidpunkt en punkt med A som x-värde och B som y-värde. Två rena sinustoner med samma amplitud och ett kvarts varvs förskjutning ritar en cirkel.": "Each point in the XY plot takes A as its horizontal position and B as its vertical position. Two matching sine waves a quarter cycle apart draw a circle.",
+  "Prova sedan en sågtand vid 180°. Varför försvinner inte allt? Den andra deltonen hinner ett helt varv medan grundtonen går ett halvt. Jämna deltoner förstärks.": "Try a sawtooth at 180°. Why is there still sound? The second harmonic completes a whole turn while the fundamental turns halfway. Even harmonics reinforce each other.",
+  "Från våg till bit": "From wave to bit",
+  "Summan kan vara noll samtidigt som en logisk grind släpper igenom allt.": "The sum can be zero while a logic gate lets everything through.",
+  "Prova sinus vid 180°": "Try sine at 180°",
+  "B · kopia": "B · copy",
+  "Y · utgång": "Y · output",
+  "Vi läser av åtta punkter under en period. Positiva värden blir 1. Resten blir 0.": "We sample eight points in one cycle. Positive values become 1. Everything else becomes 0.",
+  "Lyssna på ljud eller bitar": "Listen to sound or bits",
+  "Spela A + B": "Play A + B",
+  "Rytm A": "Rhythm A",
+  "Rytm B": "Rhythm B",
+  "Rytm Y": "Rhythm Y",
+  "A + B spelar tonerna från Fas med samma volym. Rytmknapparna spelar ett kort pip för varje etta, även om vågorna tar ut varandra.": "A + B uses the tones and volume from Phase. The rhythm buttons play one beep for each 1, even when the waves cancel.",
+  "Grindpussel": "Gate puzzle",
+  "Vilken grind ger åtta ettor i motfas och åtta nollor i fas?": "Which gate gives eight ones in opposition and eight zeros in phase?",
+  "Välj en grind. Testet använder samma sinuston vid 180° och 0°.": "Pick a gate. The test uses the same sine wave at 180° and 0°.",
+  "Testa båda": "Test both",
+  "Vid 180° är B motsatsen till A i varje prov. Då kan vi ersätta den andra källan med en NOT-grind. Vad händer om också A beror på B?": "At 180°, B is the opposite of A at every sample. A NOT gate can replace the second source. What if A also depends on B?",
+  "Bygg ett minne": "Build a Memory",
+  "Två inverterare. En regel per ledning. Kan du få kretsen att minnas en bit?": "Two inverters. One rule per wire. Can you make the circuit remember one bit?",
+  "Koppla B till A": "Connect B to A",
+  "Koppla A till B": "Connect A to B",
+  "Skriv AB samtidigt": "Write AB together",
+  "Start och åtta steg": "Start and eight steps",
+  "Starta": "Run",
+  "Stega": "Step",
+  "05b · Jämför med förra biten": "05b · Compare with the last bit",
+  "Vad är det som minns?": "What remembers?",
+  "En frikopplad ingång behåller värdet eftersom motorn håller det åt oss. Uppdragen kräver därför två slutna vägar. I slingan får A nästa värde från NOT B och B från NOT A. Båda använder värdena före steget.": "The engine holds a disconnected input steady. The challenges therefore require both paths to be closed. In the loop, A takes its next value from NOT B and B from NOT A. Both read the values before the step.",
+  "01 och 10 bevarar sig själva. Kretsen kan alltså lagra ett av två alternativ, en bit. 00 och 11 växlar i den här modellen eftersom vi uppdaterar exakt samtidigt. Fysiska kretsar kan bete sig annorlunda.": "01 and 10 maintain themselves. The circuit can store one of two alternatives, one bit. In this model, 00 and 11 alternate because the updates are simultaneous. Physical circuits can behave differently.",
+  "Behåll frekvensen. Forma klangen och jämför med originalet.": "Keep the frequency. Shape the sound and compare with the original.",
+  "Utgångsblock": "Source block",
+  "B · Din klang": "B · Your sound",
+  "Vågform B": "Waveform B",
+  "Återställ B": "Reset B",
+  "Puls": "Pulse",
+  "Sinus": "Sine",
+  "Triangel": "Triangle",
+  "Sågtand": "Saw",
+  "Pulsbredd": "Pulse width",
+  "Deltoner": "Harmonics",
+  "Återställ mix": "Reset mix",
+  "1 · Grundton": "1 · Fundamental",
+  "Fler deltoner · 4–8": "More harmonics · 4–8",
+  "Spara som nytt block": "Save as new block",
+  "Prova klangen i faslabbet": "Try this sound in Phase",
+  "Hur blir formen till en klang?": "How does shape become sound?",
+  "Du ser två perioder. A är det valda blocket. B är en kopia du kan ändra. Lyssna på A och B eller jämför den streckade linjen med den heldragna. Välj ett nytt utgångsblock för att byta frekvens. Spara först om du vill behålla dina ändringar.": "You see two cycles. A is the source. B is an editable copy. Listen to both or compare the dashed and solid lines. Pick another source to change frequency. Save first to keep your changes.",
+  "En puls med 25 % bredd är hög under en fjärdedel av perioden. Vid 50 % försvinner de jämna deltonerna i den rena pulsen. Våra fyra vågformer byggs av högst 16 deltoner, så branta kanter blir avrundade och kan få små krusningar.": "At 25% width a pulse stays high for a quarter cycle. At 50% the even harmonics disappear from a pure pulse. The four shapes use up to 16 harmonics, which soften sharp edges and may produce small ripples.",
+  "Delton 2 är den första övertonen och har dubbla grundfrekvensen. Reglagen anger amplituden i procent av grundtonen. Varje vågform har en egen startmix. När du ändrar formen eller pulsbredden återgår mixen till den formens värden.": "Harmonic 2 is the first overtone, at twice the fundamental frequency. The controls show amplitudes relative to the fundamental. Changing shape or pulse width restores its default mix.",
+  "Tryck på ett sparat block för att göra det till nytt original. De åtta senaste klangerna sparas här i webbläsaren. Dina pulser från kapitel 02 har en egen plats och ändras aldrig här.": "Select a saved block to make it the new original. The last eight timbres are stored in this browser. Pulses from 02 have a separate bank and stay untouched.",
+  "Bonus · Logisk rytm": "Bonus · Logic rhythm",
+  "Vilken grind ger mönstret 10101010?": "Which gate gives the pattern 10101010?",
+  "Två digitala pulser med samma bredd. B ligger ett steg efter A. Vi läser av fyra gånger per period.": "Two digital pulses have the same width. B trails A by one step. We sample four times per cycle.",
+  "Spela 8 steg": "Play 8 steps",
+  "Avslöja en dold grind": "Reveal a hidden gate",
+  "Gissa OR": "Guess OR",
+  "Gissa XOR": "Guess XOR",
+  "Varje etta i Y släpper igenom en kort bit av din klang B. Grindarna arbetar på nollor och ettor före ljudmixen.": "Each 1 in Y lets through a short piece of sound B. The gates act on bits before the sound is mixed.",
+  "Hur snabbt behöver en puls upprepas för att du ska höra en ton?": "How quickly must a pulse repeat before you hear a tone?",
+  "━ Ljudpuls": "━ Sound pulse",
+  "0,5 Hz": "0.5 Hz",
+  "Rytm": "Rhythm",
+  "Ton": "Tone",
+  "4 perioder": "4 cycles",
+  "Spara puls": "Save pulse",
+  "Upp till fyra block i den här webbläsaren.": "Up to four blocks in this browser.",
+  "Forma klangen": "Shape the sound",
+  "Vad ser och hör jag?": "What am I seeing and hearing?",
+  "Vi har kopplat ihop klockan från kapitel 01. Varje steg inverterar biten, så två steg ger en period. En hertz betyder en period per sekund. En puls per period ger 60 slag per minut vid 1 Hz.": "The clock from chapter 01 is connected. Each step inverts the bit. Two steps make a cycle. One hertz means one cycle per second. One pulse per cycle at 1 Hz gives 60 beats per minute.",
+  "Den orange linjen visar biten. När biten går från 0 till 1 når en ljudpuls sin topp i det gröna spåret. Vid låga frekvenser håller vi pulsen kort så att den går att höra. Dra långsamt från vänster till höger och lyssna på när pulserna flyter ihop för dig.": "Orange shows the bit. When the bit goes from 0 to 1, the green pulse reaches its peak. At low rates the pulses stay short enough to hear. Slide slowly from left to right and listen for the moment they merge.",
+  "Med fyra perioder är formen densamma när frekvensen ändras. Välj 10 ms för att se hur fler perioder ryms i samma tid. Täta spår visas som ett fält. Markören följer bara långsamma förlopp.": "In the four-cycle view the shape stays the same as frequency changes. Select 10 ms to see more cycles fit into the same time. Dense traces become a band. The cursor follows only slow patterns.",
+  "Varje sparat block innehåller frekvensen och receptet för klockan och ljudpulsen. Tryck på ett block för att hämta det igen. Det äldsta ersätts när du sparar ett femte.": "A block stores the frequency and the clock and pulse recipe. Select a block to recall it. Saving a fifth replaces the oldest.",
+  "01 / Förändring": "01 / Change",
+  "UT": "OUT",
+  "1 stegs fördröjning": "One step delay",
+  "Koppla ihop": "Connect",
+  "Bitens spår": "Bit history",
+  "1 steg/s": "1 step/s",
+  "2 steg/s": "2 steps/s",
+  "4 steg/s": "4 steps/s",
+  "8 steg/s": "8 steps/s",
+  "Byt fas": "Flip phase",
+  "Hur fungerar klockan?": "How does the clock work?",
+  "Tryck på biten till vänster. NOT ger alltid motsatt värde. När slingan är sluten blir värdet till höger bitens nya värde vid nästa steg. Utan slingan står biten kvar.": "Tap the bit on the left. NOT gives the opposite value. In a closed loop, the value on the right becomes the bit at the next step. Without the loop the bit holds.",
+  "Ett helt varv från 0 till 1 och tillbaka till 0 är en period. Spelet ger dig fördröjningen och ordningen mellan stegen. Med återkopplingen bygger du en regelbunden puls.": "A trip from 0 to 1 and back is one cycle. The game supplies delay and event order. You build a regular pulse using feedback.",
+  "Ljudet markerar varje steg där biten går från 0 till 1. Hastigheten ändrar hur fort du ser stegen. Mönstret förblir detsamma.": "Sound marks each transition from 0 to 1. Speed changes how quickly you see the steps. The pattern stays the same.",
+  "Tangenter · B växlar biten, K kopplar slingan, S stegar, mellanslag startar eller pausar, R börjar om. Du kan också dra från UT till BIT.": "Keys · B toggles the bit, K connects the loop, S steps, Space starts or pauses, R resets. You can also drag from OUT to BIT.",
+  "Fortsätt till frekvens": "Continue to frequency",
+  "Kapitel": "Chapters",
+  "Grind P": "Gate P",
+  "Grind Q": "Gate Q",
+  "Grind Y": "Gate Y",
+  "Två perioder av originalet och kopian överst, summan i halv skala under": "Two cycles of the original and the copy above, half-scale sum below",
+  "Lissajousfigur med A vågrätt och B lodrätt": "Lissajous plot with A horizontal and B vertical",
+  "Återkoppling mellan A och B genom två inverterare": "Feedback between A and B through two inverters",
+  "Två perioder. Orange streckad linje är originalet, grön heldragen linje är din klang.": "Two cycles. The dashed amber line is the original and the solid green line is your sound.",
+  "Delton 2": "Harmonic 2",
+  "Delton 3": "Harmonic 3",
+  "Delton 4": "Harmonic 4",
+  "Delton 5": "Harmonic 5",
+  "Delton 6": "Harmonic 6",
+  "Delton 7": "Harmonic 7",
+  "Delton 8": "Harmonic 8",
+  "Ange frekvens i hertz": "Enter frequency in hertz",
+  "Övre spåret visar klockans bit. Det undre visar en ljudpuls vid varje stigande flank.": "Top trace shows the clock bit. Bottom trace shows a pulse at each rising edge.",
+  "Halvera frekvensen": "Halve frequency",
+  "Frekvens i hertz": "Frequency in hertz",
+  "Fördubbla frekvensen": "Double frequency",
+  "Tidsfönster": "Time window",
+  "Klockans krets": "Clock circuit",
+  "Växla bit": "Toggle bit",
+  "Koppla utgången till biten": "Connect the output to the bit",
+  "Steg per sekund": "Steps per second",
+  "01 / Fasbyte": "01 / Phase flip",
+  "Starta på": "Start at",
+  "och bygg två perioder i motsatt fas.": "and build two cycles in the opposite phase.",
+  "Få biten att blinka i två hela perioder.": "Make the bit blink for two complete cycles.",
+  "✓ 2 / 2 perioder": "✓ 2 / 2 cycles",
+  "/ 2 perioder": "/ 2 cycles",
+  "Kör": "Running",
+  "Klar · pausad": "Done · paused",
+  "Pausad": "Paused",
+  "Steg": "Step",
+  ", växla värde": ", toggle value",
+  "Utgång": "Output",
+  ", koppla isär": ", disconnect",
+  ", koppla ihop": ", connect",
+  "Koppla isär": "Disconnect",
+  "Pausa": "Pause",
+  "Båda faserna klara! Samma period, olika startvärden.": "Both phases complete! Same period, different starting values.",
+  "Du byggde en klocka! Fördröjningen gör att biten växlar en gång per steg.": "You built a clock! The delay lets the bit change once per step.",
+  "Växla biten till": "Set the bit to",
+  "innan du startar slingan.": "before starting the loop.",
+  "Koppla ihop slingan.": "Connect the loop.",
+  "Koppla UT tillbaka till BIT. Dra mellan punkterna eller välj Koppla ihop.": "Route OUT back to BIT. Drag between them or choose Connect.",
+  "Följ kurvan. Två växlingar ger en hel period.": "Follow the curve. Two changes make a cycle.",
+  "Slingan är sluten. Välj Starta eller ta ett steg i taget.": "Loop closed. Press Run or take one step at a time.",
+  "Ljud på": "Sound on",
+  "Ljud saknas": "Audio unavailable",
+  "Pausa ljud": "Pause sound",
+  "Ljudet kunde inte starta. Du kan lösa alla uppdrag med kurvorna.": "Audio could not start. All challenges can be solved from the graphs.",
+  "perioder": "cycles",
+  "Hitta en puls på 120 BPM.": "Find a pulse at 120 BPM.",
+  "Stäm pulsen till A3 vid 220 Hz.": "Tune the pulse to A3 at 220 Hz.",
+  "Gå upp en oktav från A3.": "Go up one octave from A3.",
+  "Du har byggt en ton från en klocka.": "You built a tone from a clock.",
+  "Varje period ger ett slag. Hur många slag går det på en sekund?": "One beat per cycle. How many beats fit in a second?",
+  "Dra reglaget mot höger. Vid 220 Hz växlar biten 440 gånger per sekund.": "Move the slider to the right. At 220 Hz the bit changes 440 times per second.",
+  "En oktav upp betyder dubbelt så många perioder per sekund.": "An octave up doubles the number of cycles per second.",
+  "A3 och A4 har samma form. Jämför dem i tidsfönstret 10 ms.": "A3 and A4 share a shape. Compare them in the 10 ms window.",
+  "✓ Alla tre klara": "✓ All three complete",
+  "Uppdrag": "Challenge",
+  "Spela igen": "Play again",
+  "steg/s": "steps/s",
+  "Höj": "Raise",
+  "Sänk": "Lower",
+  "frekvensen lite till.": "the frequency a bit more.",
+  "Ange ett värde mellan 0,5 och 880 Hz.": "Enter a value between 0.5 and 880 Hz.",
+  "Sparas bara tills du stänger sidan.": "Saved until you close this page.",
+  "Sparat ·": "Saved ·",
+  "Klockpuls": "Clock pulse",
+  "Aktuell ·": "Current ·",
+  "/ 8 klanger": "/ 8 timbres",
+  "Hög i": "High for",
+  "ms per period.": "ms per cycle.",
+  ". Välj Puls för att ändra bredden.": ". Choose Pulse to change its width.",
+  "procent vid": "percent at",
+  "Delton 1–16 i procent av grundtonen:": "Harmonics 1–16 as a percentage of the fundamental:",
+  "Mycket låg frekvens. Vissa former kan vara ohörbara. Prova 220 Hz i stället för att höja volymen.": "Very low frequency. Some shapes may be inaudible. Try 220 Hz instead of raising the volume.",
+  "Stoppa rytm": "Stop rhythm",
+  "Ljudet är inte tillgängligt. Du kan fortsätta med kurvorna.": "Sound is unavailable. You can continue with the curves.",
+  "✓ Klart": "✓ Done",
+  "Gör en puls som är hög en fjärdedel av tiden.": "Make a pulse that is high for a quarter cycle.",
+  "Ge en sinuston en tredje delton på 50 %.": "Give a sine wave a third harmonic at 50%.",
+  "Spara klangen som ett eget block.": "Save your timbre as a separate block.",
+  "Du har byggt en egen klang!": "You built a timbre!",
+  "Välj Puls och ändra bredden.": "Choose Pulse and change the width.",
+  "Välj Sinus. Behåll grundtonen och lägg till bara delton 3.": "Choose Sine. Keep the fundamental and add only harmonic 3.",
+  "Ditt original finns kvar.": "Your original is still there.",
+  "Prova att styra klangen med en logisk grind nedan.": "Try controlling the sound with a logic gate below.",
+  "Spara klang": "Save timbre",
+  "Sparad lokalt": "Saved locally",
+  "Sparad i den här fliken": "Saved in this tab",
+  "Välj Puls, ställ in 25 % och använd formens startmix.": "Choose Pulse, set 25% and use the default mix.",
+  "Tryck på Sinus och ställ sedan delton 3 på 50 %.": "Select Sine and set harmonic 3 to 50%.",
+  "Båda måste vara 1.": "Both must be 1.",
+  "Minst en måste vara 1.": "At least one must be 1.",
+  "Exakt en måste vara 1.": "Exactly one must be 1.",
+  "Tillbaka till grindarna": "Back to gates",
+  "Vilken regel gömmer sig i Y?": "What rule is hiding in Y?",
+  "Titta där både A och B är 1. Vad gör Y?": "Look where A and B are both 1. What does Y do?",
+  "OR och XOR ger samma svar här. Ändra bredden tills två ettor möts.": "OR and XOR agree here. Change the width until two ones meet.",
+  "Det går inte att avgöra ännu. Prova 50 % för att få överlapp.": "You cannot tell yet. Try 50% to make them overlap.",
+  "Prova igen. OR släpper igenom 11. XOR stoppar 11.": "Try again. OR lets 11 through. XOR blocks it.",
+  "Redigering": "Edit",
+  "Klang": "Timbre",
+  "A + B är tyst i motfas. Prova Testton.": "A + B is silent in opposition. Try Test tone.",
+  "Volymen i Fas är noll.": "Phase volume is zero.",
+  "Mycket låg frekvens. Prova demo Sinus.": "Very low frequency. Try the sine demo.",
+  "Spelar": "Playing",
+  "Startar ljud …": "Starting audio …",
+  "Pausa A + B": "Pause A + B",
+  "Ljudet kunde inte starta. Tryck igen eller prova en egen webbläsarflik.": "Could not start audio. Try again or open a separate browser tab.",
+  "Få två kopior av en sinus att förstärka varandra maximalt.": "Make two copies of a sine wave reinforce each other fully.",
+  "Forma en cirkel i XY-rutan.": "Draw a circle in the XY plot.",
+  "Släck ut sinustonen med dess egen kopia.": "Cancel the sine wave with its own copy.",
+  "Du har styrt ljudet med en fördröjning.": "You shaped sound with a delay.",
+  "Använd demo Sinus. Lägg topp på topp.": "Use the sine demo. Align the peaks.",
+  "Prova ett kvarts varv.": "Try a quarter cycle.",
+  "Förskjut kopian en halv period.": "Shift the copy by half a period.",
+  "Prova en sågtand i motfas. Vilka deltoner finns kvar?": "Try a sawtooth in opposition. Which harmonics remain?",
+  "Topp ≈": "Peak ≈",
+  "A + B är tyst. Växla till Enbart A för att jämföra.": "A + B is silent. Switch to A only to compare.",
+  "Låg frekvens. Prova demo Sinus om du inte hör tonen.": "Low frequency. Try the sine demo if the tone is inaudible.",
+  "grader": "degrees",
+  "Välj demo Sinus eller en ren sinus utan övertoner.": "Select the sine demo or a pure sine without overtones.",
+  "Prova igen.": "Try again.",
+  "/8 ettor": "/8 ones",
+  "AND ger 1 när båda är 1.": "AND gives 1 when both are 1.",
+  "OR ger 1 när minst en är 1.": "OR gives 1 when at least one is 1.",
+  "XOR ger 1 när värdena skiljer sig.": "XOR gives 1 when the values differ.",
+  "Ljudsumman är noll. Grinden jämför tecknen.": "The sum is zero. The gate compares signs.",
+  "Ljudsummans topp ≈": "Peak of sum ≈",
+  "Testa": "Test",
+  "vid båda vinklarna.": "at both angles.",
+  "✓ Rätt!": "✓ Correct!",
+  "Försök igen.": "Try again.",
+  "ger": "gives",
+  "ettor vid 180° och": "ones at 180° and",
+  "vid 0°.": "at 0°.",
+  "Växlar": "Switching",
+  "Stabil": "Stable",
+  "Öppen": "Open",
+  "· Steg": "· Step",
+  "Nästa AB ·": "Next AB ·",
+  "Bryt": "Disconnect",
+  "Koppla": "Connect",
+  "A till B": "A to B",
+  "B till A": "B to A",
+  "✓ En bit lagrad": "✓ One bit stored",
+  "Koppla båda vägarna och få 00 och 11 att växla.": "Connect both paths and make 00 and 11 alternate.",
+  "Bevara 01 i åtta steg.": "Hold 01 for eight steps.",
+  "Skriv över minnet och bevara 10 i åtta steg.": "Overwrite memory and hold 10 for eight steps.",
+  "Samma krets kan minnas två olika värden.": "The same circuit can remember two values.",
+  "Prova att skriva ett annat värde. Bara 01 och 10 bevarar sig själva i den slutna slingan.": "Try writing another value. Only 01 and 10 maintain themselves in the closed loop.",
+  "Koppla in båda ledningarna. Varje NOT läser den andra bitens tidigare värde.": "Connect both wires. Each NOT reads the other bit’s previous value.",
+  "Skriv 00 för att börja växla.": "Write 00 to start switching.",
+  "Skriv 01. Varför slutar bitarna växla?": "Write 01. Why does it stop switching?",
+  "Skriv 10 för att lagra det andra värdet.": "Write 10 to store the other value.",
+  "Båda bitarna uppdateras samtidigt.": "Both bits update together.",
+  "Välj Starta eller Stega åtta gånger utan att skriva igen.": "Select Run or Step eight times without writing again.",
+  "Amplituder efter knuffarna:": "Amplitudes after each push:",
+  "varv": "cycles",
+  "Efter tolv ·": "After twelve ·",
+  "× första": "× first",
+  "Resonans! Varje knuff kommer i samma fas. Dämpningen begränsar hur stor svängningen blir.": "Resonance! Every push arrives in phase. Damping limits the amplitude.",
+  "Varannan knuff motverkar den förra. Jämför med ett helt varv.": "Every second push counters the previous one. Compare with a whole cycle.",
+  "Ändra intervallet och försök få den sista stapeln över fem gånger den första.": "Adjust the interval until the last bar is over five times the first.",
+  "Välj alla tre grindarna först.": "Choose all three gates first.",
+  "Raden innehåller bara nollor. Den är tyst. Prova en annan rad.": "This row has only zeros. It is silent. Try another row.",
+  "Testton · 440 Hz": "Test tone · 440 Hz",
+  "av": "of",
+  "Ljudet kunde inte starta. Tryck igen eller öppna spelet i en egen flik.": "Could not start audio. Try again or open the game in a separate tab.",
+  "steg": "step",
+  "Minne före start ·": "Initial memory ·",
+  "Försök 1 / 2": "Attempt 1 / 2",
+  "Försök 2 / 2": "Attempt 2 / 2",
+  "✓ Båda spåren klara": "✓ Both traces complete",
+  "Börja med 0 i minnet. Hitta alla växlingar.": "Start with 0 in memory. Find all changes.",
+  "Byt startminnet till 1. Vad ändras i Y?": "Change initial memory to 1. What changes in Y?",
+  "Du har byggt en förändringsdetektor.": "You built a change detector.",
+  "Till XOR": "To XOR",
+  "Första svaret beror på historiken. Regeln som jämför A och M är XOR.": "The first answer depends on history. XOR compares A and M.",
+  "Tryck på Minne före start för att byta till": "Tap Initial memory to switch to",
+  "Kontrollera de markerade stegen. Y ska vara 1 bara när A och M är olika.": "Check the marked steps. Y is 1 only when A differs from M.",
+  "Jämför A med M lodrätt, ett steg i taget.": "Compare A with M vertically, one step at a time.",
+  "Min XOR": "My XOR",
+  "Välj…": "Choose…",
+  "Mål": "Target",
+  "Din krets ·": "Your circuit ·",
+  "fall rätt. Målet här är": "cases correct. The target here is",
+  "Två kopior av din halvadderare. S =": "Two copies of your half adder. S =",
+  "ger S₁ =": "gives S₁ =",
+  "och C₁ =": "and C₁ =",
+  "② S₁ + C in ·": "② S₁ + Carry in ·",
+  "ger S =": "gives S =",
+  "och C₂ =": "and C₂ =",
+  "Bygg en halvadderare": "Build a half adder",
+  "Bygg en heladderare": "Build a full adder",
+  "En bit blir två": "One bit becomes two",
+  "Skapa en etta när exakt en ingång är 1. Du får bara använda enklare grindar.": "Output 1 when exactly one input is 1. Use only simpler gates.",
+  "Använd din XOR och en andra grind för att addera A och B.": "Use your XOR and another gate to add A and B.",
+  "Lägg till en inkommande minnessiffra. Vilken grind samlar de två utgående minnessiffrorna?": "Add an incoming carry. Which gate combines the two carry outputs?",
+  "Alla åtta kombinationer fungerar. Prova 1 + 1 + 1 och följ vägen genom dina två halvadderare.": "All eight cases work. Try 1 + 1 + 1 and trace the path through both half adders.",
+  "Del": "Part",
+  "Fyra ingångspar": "Four input pairs",
+  "Två utgångar": "Two outputs",
+  "Åtta ingångsfall": "Eight input cases",
+  "✓ 8 av 8": "✓ 8 of 8",
+  "Testa och kapsla in din krets": "Test and package your circuit",
+  "Vilken bit ska föras vidare?": "Which bit carries over?",
+  "Kombinera C₁ och C₂": "Combine C₁ and C₂",
+  "Du har byggt en heladderare": "You built a full adder",
+  "Rätt på alla fyra ger dig ett eget XOR-block.": "Get all four right to earn your own XOR block.",
+  "1 + 1 blir 10 i binär form. Kontrollera båda bitarna.": "1 + 1 gives 10 in binary. Check both bits.",
+  "C ut ska vara 1 om minst en del ger en minnessiffra.": "Carry out should be 1 if either part produces a carry.",
+  "C₁ och C₂ kan aldrig båda bli 1. Därför fungerar både OR och din XOR här. Prova alla rader.": "C₁ and C₂ cannot both be 1. OR and your XOR both work here. Try every row.",
+  "Spara XOR": "Save XOR",
+  "Testa 4 fall": "Test 4 cases",
+  "Testa 8 fall": "Test 8 cases",
+  "/ 4 rätt": "/ 4 correct",
+  "och Q =": "and Q =",
+  "ger Y =": "gives Y =",
+  ". Målet är": ". The target is",
+  "Min XOR · 0110": "My XOR · 0110",
+  "Titta på": "Look at",
+  ". Vilken utgång behöver ändras?": ". Which output needs to change?",
+  "07 · Spela": "07 · Play",
+  "Tryck på en bit i A eller B. Vilka trummor ändrar sin rytm?": "Tap a bit in A or B. Which drums change their rhythm?",
+  "Spela": "Play",
+  "En etta ger ett slag. Välj en trumrad för att ändra dess regel och ljud.": "Each 1 triggers a hit. Select a drum name to edit its rule and sound.",
+  "Hämta A och B från 06": "Get A and B from 06",
+  "Grundrytm": "Starter beat",
+  "Provslag": "Test hit",
+  "Tysta spår": "Mute track",
+  "Grind": "Gate",
+  "Förskjutning": "Shift",
+  "Ljudblock": "Sound block",
+  "Tonfall": "Pitch drop",
+  "Avklingning": "Decay",
+  "Brus": "Noise",
+  "Spårvolym": "Track level",
+  "Spara instrument": "Save instrument",
+  "Spara låt": "Save song",
+  "Ladda låt": "Load song",
+  "Vad är det jag har byggt?": "What did I build?",
+  "Två steg per taktslag ger åtta steg på fyra slag. A och B är insignaler. Varje trumma läser samma två bitar men väljer sin egen logiska regel. Förskjutning flyttar resultatet åt höger och börjar om från vänster.": "Two steps per beat give eight steps in four beats. A and B are input signals. Each drum reads the same two bits through its own rule. Shift moves the result to the right, wrapping at the end.",
+  "Grinden avgör när ett slag börjar. Ljudblocket från 03 ger klangen. Den gröna kurvan visar hur ljudet klingar av. Den orange visar hur tonhöjden faller. Brus ger ett frasigare anslag. Mycket låga block lyfts till minst 42 Hz.": "The gate decides when a hit starts. A sound block from 03 supplies the timbre. The green curve shows decay and the amber curve shows the pitch drop. Noise adds a crisp attack. Very low blocks are raised to at least 42 Hz.",
+  "Hämta två spår från 06 eller välj Min XOR om du har sparat en egen krets. En sparad låt innehåller kopior av alla tre instrumenten och kretsen. Fyra låtar och sex egna instrument får plats i den här webbläsaren.": "Get two tracks from 06 or choose My XOR if you saved a circuit. Each song includes copies of all three instruments and the circuit. You can keep four songs and six custom instruments in this browser.",
+  "Spela rytmen i 07": "Play this rhythm in 07",
+  "Språk": "Language",
+  "Avklingning och fallande tonhöjd": "Decay and falling pitch",
+  "Komposition": "Composition",
+  "✓ Rätt mönster!": "✓ Pattern matched!",
+  "/8 steg släpps igenom.": "/8 steps pass.",
+  "· endast denna flik": "· this tab only",
+  "Välj en grind i varje block.": "Select a gate in every block.",
+  "Prova AB =": "Try AB =",
+  ". Följ den markerade rutan genom alla tre blocken.": ". Follow the outlined square through all three blocks.",
+  "Bas": "Kick",
+  "Virvel": "Snare",
+  "Låt": "Song",
+  "tom": "empty",
+  "Tonhöjd ·": "Pitch ·",
+  "Slå på spår": "Unmute",
+  "Ljud saknas. Rytmen visas ändå.": "Audio unavailable. The pattern is still visible.",
+  "Stoppa": "Stop",
+  "A, B och Min XOR hämtade från 06.": "Loaded A, B and My XOR from 06.",
+  "A och B hämtade från 06.": "Loaded A and B from 06.",
+  "Låten är laddad.": "Song loaded.",
+  "Ge bastrumman två slag med AND.": "Use AND to trigger the kick twice.",
+  "Låt virveln spela när bara en bit är 1.": "Trigger the snare when exactly one bit is 1.",
+  "Forma ett slag och spara låten.": "Shape a hit and save the song.",
+  "En klocka, tre röster och din egen rytm.": "One clock, three voices and a rhythm of your own.",
+  "Låt A och B mötas bara på steg 1 och 5.": "Make A and B overlap only on steps 1 and 5.",
+  "Välj XOR eller Min XOR på virveln. Ingen förskjutning.": "Choose XOR or My XOR on the snare. Set shift to zero.",
+  "Prova tonfall och avklingning. Spara sedan i en ledig plats.": "Try changing the pitch drop and decay, then save in an empty slot.",
+  "Prova att flytta ett enda slag i B. Vilka röster förändras?": "Move just one hit in B. Which voices change?",
+  "Välj Bas och AND utan förskjutning. Sikta på 10001000.": "Select Kick and AND with no shift. Aim for 10001000.",
+  "Slå på virveln och välj XOR utan förskjutning. A och B måste skilja sig på minst ett steg.": "Unmute the snare and select XOR with no shift. A and B must differ on at least one step.",
+  "Klocka": "Clock",
+  "En enda bit växlar. Koppla tillbaka den så får vi ett tempo.": "A single bit flips. Feed it back to set a tempo.",
+  "Frekvens": "Frequency",
+  "Låt klockan gå snabbare. När blir de enskilda slagen en ton?": "Speed up the clock. When do separate beats become a tone?",
+  "Klockan bestämmer när pulsen börjar. Formen bestämmer hur den låter.": "The clock sets the pulse timing. Shape gives it a voice.",
+  "Fas": "Phase",
+  "Vi skickar samma klang längs två vägar. Den ena vägen tar längre tid.": "Send the same sound down two paths. One takes longer.",
+  "Grindar": "Gates",
+  "Läs vågorna som ettor och nollor. Kan du höra när de skiljer sig?": "Read the waves as bits. Can you hear when they differ?",
+  "Minne": "Memory",
+  "Koppla tillbaka två motsatser till varandra. Kan de hålla kvar ett värde?": "Feed two opposites back into each other. Can they hold a value?",
+  "Historik": "History",
+  "Minnet ger oss gårdagens bit. Jämför den med dagens så hör du förändringen.": "Memory gives us the previous bit. Compare it with the current one to hear change.",
+  "Bygg": "Build",
+  "Ge jämförelsen en egen krets. Samma XOR kan både räkna och spela.": "Build a circuit for that comparison. The same XOR can add bits and play beats.",
+  "Klockan håller takten. Grindarna väljer slagen. Dina ljudblock ger dem en röst.": "The clock keeps time. Gates pick the hits. Your sound blocks give them a voice.",
+  "Från början": "Start with",
+  "Nästa": "Next",
+  "Hämta tempo från 01": "Use tempo from 01",
+  "Forma ett ljud i 03": "Shape a sound in 03",
+  "Använd klangen i 07": "Use timbre in 07",
+  "Tempo från klockan": "Clock tempo",
+  "Svenska": "Svenska",
+  "Fas och interferens": "Phase & Interference",
+  "Ljudets form": "The Shape of Sound",
+  "Från tid till ljud": "From Time to Sound",
+  "Bygg en klocka": "Build a Clock",
+  "Komponera": "Compose",
+  "Spela och titta på stegen. Prova sedan att ändra en bit i A.": "Play and watch the steps. Then try changing one bit in A."
+};
+const englishKeys=Object.keys(EN07).sort((a,b)=>b.length-a.length);
+const enPattern=new RegExp('(?<![A-Za-zÅÄÖåäö])(?:'+englishKeys.map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')(?![A-Za-zÅÄÖåäö])','gu');
+function translated07(s){
+  const key=s.trim();
+  if(Object.hasOwn(EN07,key))return s.replace(key,()=>EN07[key]);
+  return s.replace(enPattern,m=>EN07[m]).replace(/(\d),(\d)/g,'$1.$2');
+}
+let english=false;
+try{english=localStorage.getItem('operative-loop.language')==='en'}catch{}
+const original07=new WeakMap();
+function localize07(n){
+  if(n.nodeType===3){
+    const from=original07.get(n)??n.data;
+    const to=english?translated07(from):from;
+    if(n.data!==to){original07.set(n,from);n.data=to}
+  }else if(n.nodeType===1){
+    const values=original07.get(n)||{};
+    for(const k of ['aria-label','aria-valuetext','title']){
+      if(!n.hasAttribute(k))continue;
+      const from=values[k]??n.getAttribute(k);
+      const to=english?translated07(from):from;
+      if(to!==n.getAttribute(k)){values[k]=from;original07.set(n,values);n.setAttribute(k,to)}
+    }
+    for(const c of n.childNodes)localize07(c);
+  }
+}
+function initLanguage07(){
+  if(!document.querySelector)return;
+  const root=document.querySelector('main');
+  const watch=()=>observer.observe(root,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-label','aria-valuetext','title']});
+  const observer=new MutationObserver(changes=>{
+    observer.disconnect();
+    for(const change of changes){
+      if(change.type==='attributes'){
+        const v=original07.get(change.target);
+        if(v)delete v[change.attributeName];
+        if(english)localize07(change.target);
+      }else if(english)for(const child of change.addedNodes)localize07(child);
+    }
+    watch();
+  });
+  const switchTo=()=>{
+    observer.disconnect();
+    document.documentElement.lang=english?'en':'sv';
+    el('lang07').value=english?'en':'sv';
+    localize07(root);watch();
+  };
+  el('lang07').onchange=()=>{
+    english=el('lang07').value==='en';
+    try{localStorage.setItem('operative-loop.language',english?'en':'sv')}catch{}
+    switchTo();
+  };
+  switchTo();
+}
+
+addSources();choose04(0);hear04(true);render05();chapter('compose');initLanguage07();
 </script>
 </html>

@@ -43,3 +43,7 @@ The phase lab reads v0.2 and v0.3 banks without writing them. It also accepts th
 The local key `operative-loop.xor.06` stores a verified ordered triple such as `["OR","NAND","AND"]`. Validate the gate names and all four outputs before accepting a saved value. A fresh draft does not overwrite the saved circuit. Copying history to the eight-step tracks takes a snapshot. The adders and custom tracks last for the current page session. Existing timbre and pulse storage keys are unchanged.
 
 The test tone and bit auditions use synthesized 440 Hz pulses. The A + B control uses the selected phase lab source. No external audio is loaded.
+
+## 07 · Procedural percussion
+
+The kick, snare and hi-hat use the existing oscillator and a seeded noise buffer generated in the browser. The envelope and step diagrams are inline graphics. No recording or external sample pack is distributed. The instrument bank and song snapshots use operative-loop.voices.07 and operative-loop.songs.07 in local storage. Neither key sends player work to the repository.

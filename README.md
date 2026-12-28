@@ -3,11 +3,20 @@
 
 A browser puzzle game about building a clock, memory and eventually a learning agent from small local operations. The central question is what a player can construct from rules they can inspect.
 
-**v0.6 · Patterns** is playable in Swedish. Download [index.html](index.html) and open it directly in a modern browser. It works offline and requires no installation. For a local web server run `python3 -m http.server 8000` in the repository root and visit http://localhost:8000.
+**v0.7 · Composition** is playable in Swedish and English. Choose SV or EN in the header. The browser remembers the choice when storage is available. Download [index.html](index.html) and open it directly in a modern browser. It works offline and requires no installation. For a local web server run `python3 -m http.server 8000` in the repository root and visit http://localhost:8000.
 
 ## Play
 
-The game opens in **05b · Historik** with sound off. Mark Y wherever A differs from M, the previous bit. Check your answer, then change the initial memory and adjust your prediction. The three playback buttons let you compare the input, prediction and target without relying on color.
+The game opens in **07 · Composition**. Press Play or follow the bits silently. Select the kick and change its gate from A to AND. Four hits become two. Now flip B at step 3. Which instrument gains a hit? Try XOR on the snare with zero offset. A shared 1 triggers AND while XOR rests.
+
+- Take the tempo from 01. One transition becomes an eighth note.
+- Select a drum and choose a saved block from 02 or 03. You can also open 03, shape a sound and send it back to the selected drum. Adjust pitch drop, decay and noise. Preview a hit before saving an instrument.
+- Import the current A and B tracks from 06. If you saved an XOR, the selected drum receives its wiring and starts at zero offset.
+- Save in one of four song slots. The six most recent instruments and song slots live in this browser on this origin. Keep the same address and browser profile to reuse earlier work. A separate local copy has its own storage.
+
+For the full story, choose **01** and follow Next. Each chapter introduces one operation and shows what it makes possible.
+
+In **05b · Historik**, start with sound off. Mark Y wherever A differs from M, the previous bit. Check your answer, then change the initial memory and adjust your prediction. The three playback buttons let you compare the input, prediction and target without relying on color.
 
 In **06 · Bygg**, choose the two parallel gates and a final gate. Follow the selected AB pair through all three maps. Try the editable eight-step tracks or copy the challenge from 05b. **Spara XOR** checks all four cases and saves the actual circuit in this browser. Reuse **Min XOR** to build a half adder. Combine two copies to handle carry-in. Select a row to inspect the two stages. **Öppna min XOR** reopens the gates. **Ny konstruktion** starts a fresh draft and leaves the saved chip intact until another circuit passes.
 
@@ -53,6 +62,8 @@ For chapter 03, verify that a saved 02 block survives the upgrade on the same or
 For chapters 04–05, test audio comparison and silence at 180°, then move to the interlude during playback. Check the inherited masks. Test all four writes, a broken connection, interruption by hiding the page and restart. Include touch and keyboard at 320 px. See [phase and memory tests](tests/phase-memory.test.cjs) for numeric expectations.
 
 For 05b and 06, solve both starting states with sound off. Check a deliberately wrong circuit, build and reload the real XOR, and inspect 11 + carry-in. Exercise the phase test tone, silence, mask audition and navigation during playback on a real device. [Builder tests](tests/build.test.cjs) cover the truth tables. The audio tests check scheduled events, not speaker output.
+
+For 07, inspect [composition tests](tests/composition.test.cjs) and [language tests](tests/language.test.cjs). Switch language during playback, check new hints and reload a song after editing the original timbre. Verify silent playback, speaker output and touch targets on a phone.
 
 ## First experiment
 

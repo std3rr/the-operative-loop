@@ -57,3 +57,11 @@ Identifier and title · status · question · choice · alternative considered �
 ## 012 · Make silence diagnosable
 
 **Adopted in v0.6.** Navigation stops chapter audio. The gate interlude provides its own playback controls. A constant test beep separates device playback from cancellation and zero masks. Scheduled rhythm events use audio time. The UI playhead samples that clock independently.
+
+## 013 · Carry the construction across chapters
+
+Use a short question or observation above the experiment. Keep the full signal path visible in 07. Players can bring their own inputs, clock rate and sound into a working example without completing every lesson. Copy the recipes on save so later changes to the bank cannot rewrite a song.
+
+## 014 · Keep language separate from the simulation
+
+Use Swedish source labels and an English dictionary for visible text, live feedback and accessibility labels. Preserve the active controls when changing language. Store the preference separately from all versioned data. Test new dynamic phrases in both directions.

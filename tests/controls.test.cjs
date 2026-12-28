@@ -211,3 +211,45 @@ test('bridge plays source sum and separate masks, reports silent rows, stops on 
   await n.testBridge.onclick();assert.equal(hits,17);hide();
   assert.equal(starts,5);assert.ok(stops>=starts);assert.equal(n.testBridge['aria-pressed'],'false');
 });
+test('07 combines older blocks and saves an independent playable recipe',()=>{
+  const storage={'operative-loop.xor.06':'["OR","NAND","AND"]'};
+  const n=harness(false,storage).nodes;
+  n.composeTab.click();n.speed.value='4';n.clock07.click();
+  assert.equal(n.tempoVal.textContent,'120 BPM');
+  n.import07.click();assert.equal(n.op07.value,'chip');
+  n.timbre07.click();n.sine.click();n.part3.value='50';n.part3.oninput();n.send07.click();
+  n.decay07.value='310';n.decay07.oninput();n.storeVoice.click();
+  n.pada0.click();n.write07.click();
+  const snap=JSON.parse(storage['operative-loop.songs.07'])[0];
+  assert.equal(snap.tracks[0].patch.partials[1],50);
+  assert.equal(snap.tracks[0].decay,310);
+  assert.equal(snap.chip[1],'NAND');
+  delete storage['operative-loop.xor.06'];
+  const b=harness(false,storage).nodes;b.composeTab.click();b.read07.click();
+  assert.equal(b.tempoVal.textContent,'120 BPM');assert.equal(b.op07.value,'chip');
+  assert.equal(b.pada0.textContent,snap.a[0]);assert.equal(b.decay07.value,310);
+  b.pada0.click();b.read07.click();assert.equal(b.pada0.textContent,snap.a[0]);
+});
+test('07 can be solved without audio and stops on hide',()=>{
+  const {nodes:n,hide}=harness();
+  n.composeTab.click();n.op07.value='AND';n.op07.onchange();n.check07.click();
+  n.lane1.click();n.op07.value='XOR';n.op07.onchange();n.shift07.value='0';n.shift07.onchange();
+  n.check07.click();n.check07.click();assert.match(n.mission07.textContent,/Klart/);
+  n.quiet07.click();n.transport07.click();assert.equal(n.transport07['aria-pressed'],'true');
+  hide();assert.equal(n.transport07['aria-pressed'],'false');
+});
+test('07 schedules pitch, noise and gain under one bus only after play',async()=>{
+  let starts=0,ramps=0;
+  class Context{
+    currentTime=0;sampleRate=48000;state='running';
+    createGain(){return {connect(){},disconnect(){},gain:{cancelScheduledValues(){},setValueAtTime(){},linearRampToValueAtTime(){},exponentialRampToValueAtTime(){},setTargetAtTime(){}}}}
+    createPeriodicWave(){return {}}
+    createOscillator(){return {connect(){},setPeriodicWave(){},frequency:{setValueAtTime(){},exponentialRampToValueAtTime(){ramps++}},start(){starts++},stop(){}}}
+    createBuffer(){return {getChannelData:()=>new Float32Array(48000)}}
+    createBufferSource(){return {connect(){},start(){starts++},stop(){}}}
+  }
+  const {nodes:n}=harness(false,{},Context);
+  n.composeTab.click();assert.equal(starts,0);
+  await n.transport07.onclick();assert.equal(starts,2);assert.equal(ramps,1);
+  n.buildTab.click();assert.equal(n.transport07['aria-pressed'],'false');
+});

@@ -1,8 +1,12 @@
 # From a distinction to a learning agent
 
-## Ready · 0.7 · Composition
+## Ready · 0.8 · Space
 
-Build a reusable instrument from an existing timbre, a falling pitch and a gain envelope. Trigger it from the eight-step logic output. Store a composition as a versioned recipe and verify that reopening it restores both the instrument and wiring. Retain the independent test tone and a silent visual solution.
+Take a hit row from 07 as the seed of a field. Let the player choose one local rule and predict the next row. Label the neighborhood, boundary condition and update order. Keep a direct-entry seed. Replay the same recorded events at two zoom levels, time windows and speeds. The state at each tick must agree.
+
+## Implemented · 0.7 · Composition
+
+Follow a column from A and B to three drum hits. Set AND on the kick, XOR on the snare and save the result. Import the clock rate, a timbre and a verified circuit. Reopen a versioned song with its own copies of the sound and wiring. Each chapter has a short handoff and a Swedish/English switch. The [automated checks](../tests/composition.test.cjs) cover masks, offsets, synthesis parameters and saved data. Verify touch, listening and narrow screens on real devices.
 
 ## Implemented · 0.6 · Patterns
 
@@ -69,7 +73,6 @@ The first stage unlocks an opposite-phase challenge. Physical touch, audio and l
 
 | Version | Player builds | Evidence of success |
 | --- | --- | --- |
-| 0.8 · Space | A field of local connections | Compare spatial zoom, time window and execution rate independently on the same recorded events. |
 | 0.9 · Emergence | An editable cellular world | Replay a seed. Detect a translating pattern by state comparison without hard-coding a particle. |
 | 1.0 · A Living Universe | Populations subject to variation and selection | Compare offspring and persistence across seeds. Retain failed runs. |
 

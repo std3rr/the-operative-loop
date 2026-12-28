@@ -37,3 +37,7 @@ For a new gate, show a concrete use in the current lab, isolate the rule in a sh
 ## Reusable logic and audio regression checks
 
 When a puzzle packages a block, evaluate the saved wiring in the next puzzle. Test reopening, branch order, the full input domain and at least one deliberately wrong circuit. Distinguish an illustrative trace from exhaustive verification. Preserve both mute-friendly scoring and user-initiated test audio. Test a zero mask separately from a cancelled sum, and report any device playback checks that remain open.
+
+## Language and continuity
+
+Keep each chapter handoff short. Show what changes in the trace before explaining it. Allow direct entry and a path that uses the previous construction. Update EN07 for new Swedish text, including generated hints and accessible labels. Check language switching during a running experiment and after reload. Preserve saved recipes across language changes. Keep the masks, cursor and audio on the same step index.
