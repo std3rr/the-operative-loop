@@ -1,8 +1,20 @@
 # From a distinction to a learning agent
 
-## Ready · 0.6 · Patterns
+## Ready · 0.7 · Composition
 
-Rebuild XOR with OR, NAND and AND. Supply two independent input tracks and a shared four-corner truth mask at every block. Compare filtered rhythms with an exhaustive test of the four possible input pairs. Let players collapse the construction, reuse it in a half adder and reopen it. Compare the sum bit with the carry bit. Extend to a full adder with eight cases.
+Build a reusable instrument from an existing timbre, a falling pitch and a gain envelope. Trigger it from the eight-step logic output. Store a composition as a versioned recipe and verify that reopening it restores both the instrument and wiring. Retain the independent test tone and a silent visual solution.
+
+## Implemented · 0.6 · Patterns
+
+Choose gates for P, Q and Y. Inspect four-corner masks over the common AB domain. Compare editable rhythms or bring in A and M from the history challenge. Validate the entire truth table and package the three choices. Use the resulting function in a half adder and reuse two half adders in an eight-case full adder. Both OR and the verified XOR work on the reachable carry pairs.
+
+## Implemented · 05b · State and history
+
+Mark changes in one eight-bit input under two different initial states. Carry the input and delayed row into the builder. Both the prediction and the reference can be auditioned.
+
+## Playback follow-up · 04 and 04b
+
+The interlude now has independent A, B and Y rhythm playback, a source-sum control and an independent 440 Hz test beep. The phase lab has the same test beep. The automated [control tests](../tests/controls.test.cjs) exercise scheduling and stop behavior. Real speaker, touch and narrow-screen verification remain open.
 
 ## Implemented · 0.5 · Build a Memory
 
@@ -57,7 +69,6 @@ The first stage unlocks an opposite-phase challenge. Physical touch, audio and l
 
 | Version | Player builds | Evidence of success |
 | --- | --- | --- |
-| 0.7 · Composition | A sequencer and reusable instruments | Build a kick from oscillation, pitch decay and an envelope. Reopen its recipe from a beat. |
 | 0.8 · Space | A field of local connections | Compare spatial zoom, time window and execution rate independently on the same recorded events. |
 | 0.9 · Emergence | An editable cellular world | Replay a seed. Detect a translating pattern by state comparison without hard-coding a particle. |
 | 1.0 · A Living Universe | Populations subject to variation and selection | Compare offspring and persistence across seeds. Retain failed runs. |

@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#090f17">
-<title>Phase &amp; Memory · The Operative Loop</title>
+<title>Patterns · The Operative Loop</title>
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark;--mint:#77f6cd;--orange:#ffbd75;--dim:#a1b4c8;--edge:#2b3b4c;--mono:ui-monospace,Consolas,monospace}
@@ -273,6 +273,52 @@ nav{grid-template-columns:repeat(3,1fr)}
 #resonator{margin:16px 0}
 #resonator h2{margin:4px 0;font-size:1.15rem}
 @media(max-width:390px){nav button{font-size:.81rem}#memory .nplay button{font-size:.84rem}}
+nav{grid-template-columns:repeat(4,minmax(0,1fr))}
+#pastTab{border-style:dashed;border-color:#976d43}
+#builder .intro,#past .intro{margin:18px 0}
+#builder h1,#past h1{font-size:clamp(2rem,5vw,3rem)}
+#builder .board,#past .board{background:radial-gradient(ellipse at 48% 20%,#19334577,transparent 65%),#0b1521}
+.bits06{display:grid;grid-template-columns:24px repeat(8,minmax(0,1fr));align-items:center;text-align:center;gap:6px;margin:12px 0}
+.bits06 button,.bits06 span{padding:0;min-width:0;font:600 1rem/44px var(--mono);border-radius:8px}
+.bits06 span{background:#1b2b3c;color:#b8cce1}
+.bits06 .hi06,.bits06 button.hi06{color:#042921;background:var(--mint)}
+.bits06 .hi06.gold06{background:var(--orange)}
+.bits06 .hi06.purple06{background:#c1abff;color:#24193b}
+.bits06 .bad06{outline:2px solid #ff977b;outline-offset:-3px}
+#builder .nodes06{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#builder .nodes06 label,#builder .node06{min-width:0;text-align:center;padding:12px;background:#111f2e;border-radius:12px;border:1px solid #33495b;display:grid;gap:8px;justify-items:center}
+#builder select{max-width:100%;width:100%;font-size:1rem;text-align:center;padding:7px;min-width:0}
+#builder .node06{width:calc(50% - 6px);margin:auto}
+.bitsMask{display:grid;grid-template-columns:1fr 1fr;gap:6px;font: .85rem var(--mono)}
+.bitsMask span{background:#203145;border-radius:5px;padding:4px 11px;color:#b3c6d9}
+.bitsMask span.hit06{color:#002a23;background:var(--mint)}
+.bitsMask span.selected06{outline:2px solid var(--orange);outline-offset:2px}
+.wires06{display:block;width:100%;height:28px}
+.maskCode{letter-spacing:.18em;font:1rem var(--mono)}
+#builder .reveal06{display:flex;justify-content:center;align-items:center;gap:14px;flex-wrap:wrap;padding:16px 0}
+#builder .reveal06 strong{color:var(--mint);font:600 1.4rem var(--mono)}
+#builder .step06{font-size:1rem;margin:10px 0 2px}
+.checks06{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:12px 0}
+.checks06 button{font: .9rem var(--mono);padding:8px 3px}
+.checks06 button.good06{color:var(--mint)}
+.checks06 button.wrong06{color:#ffb095}
+#builder .compact06{background:#142738;border-radius:12px;padding:14px;line-height:1.6;margin:10px 0}
+#builder .compact06 output{font:600 1.25rem var(--mono);color:var(--mint)}
+.new .audio06{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.new .audio06 button{padding:8px 11px;font-size:.94rem}
+.new button[aria-pressed=true].listen06{color:#12182a;background:#c1abff}
+.new .flow06{margin:14px 0;border-top:1px solid var(--edge);padding-top:12px}
+#mask05 .beat06,.bits06 .beat06{outline:2px solid #fff;outline-offset:-2px}
+#builder details{margin:8px 0}
+@media(max-width:580px){
+nav button{font-size:.8rem;line-height:1.3;white-space:normal}
+.bits06{gap:3px;grid-template-columns:17px repeat(8,minmax(0,1fr))}
+#builder .nodes06{gap:6px}
+#builder .node06{width:calc(50% - 3px)}
+#builder .node06,#builder .nodes06 label{padding:8px 4px;font-size:.9rem}
+.bitsMask span{padding:5px 7px}
+.checks06{grid-template-columns:repeat(2,1fr)}
+}
 </style>
 <main>
 <header>
@@ -283,11 +329,71 @@ nav{grid-template-columns:repeat(3,1fr)}
 <button id="clockTab" aria-pressed="false">01 · Klocka</button>
 <button id="labTab" aria-pressed="false">02 · Frekvens</button>
 <button id="studioTab" aria-pressed="false">03 · Klang</button>
-<button id="phaseTab" aria-pressed="true">04 · Fas</button>
+<button id="phaseTab" aria-pressed="false">04 · Fas</button>
 <button id="gateTab" aria-pressed="false">04b · Grindar</button>
 <button id="memoryTab" aria-pressed="false">05 · Minne</button>
+<button id="pastTab" aria-pressed="true">05b · Historik</button>
+<button id="buildTab" aria-pressed="false">06 · Bygg</button>
 </nav>
-<section id="phaseLab" class="new">
+<section id="past" class="new">
+<div class="intro"><h1>När ändrades biten?</h1><p>Samma bit nu kan betyda två saker. Den kan ha ändrats eller varit likadan hela tiden.</p></div>
+<div class="board pad">
+<div class="nrow"><span class="small">05b · Historik</span><button id="seed06">Minne före start · 0</button></div>
+<div class="bits06" id="pastGrid"></div>
+<p class="text">A är signalen. M minns förra värdet. Tryck på rutorna i Y för att sätta en etta varje gång A skiljer sig från M.</p>
+<div class="audio06"><button id="historyA">Spela A</button><button id="historyY">Spela ditt Y</button><button id="historyTrue">Spela facit</button></div>
+<p id="pastAudio" class="text" role="status"></p>
+</div>
+<div class="lesson"><div><div class="small" id="pastRound"></div><h2 id="pastTitle"></h2><p id="pastNote" role="status" class="text"></p></div><button id="pastCheck">Kontrollera</button></div>
+<div class="nrow"><button id="pastReset">Börja om</button><button class="action" id="goBuild">Bygg XOR</button></div>
+<details><summary>Vad har det med minnet att göra?</summary><p>M är ett minne på en bit, som det du byggde i 05. Vi jämför först och skriver sedan det nya värdet. Därför ligger M ett steg efter A. Ändra minnet före start och se vilken kolumn som påverkas.</p></details>
+</section>
+<section id="builder" class="new" hidden>
+<div class="intro"><div class="meta"><span>06 · Mönster</span><span id="buildLevel"></span></div><h1 id="buildTitle"></h1><p id="buildGoal"></p></div>
+<div id="xorStage">
+<div class="board pad">
+<div class="nrow"><span class="small">Prova en ingång</span><div class="pick"><button id="inputA"></button><button id="inputB"></button></div></div>
+<p class="text">P och Q läser samma A och B. Välj en grind i varje block. Färgade hörn ger 1. Ramen följer ditt ingångspar.</p>
+<svg class="wires06" viewBox="0 0 400 28" preserveAspectRatio="none" aria-hidden="true"><path d="M200 0V12H100V28M200 12H300V28" stroke="#7996ae" stroke-width="2" fill="none"/></svg>
+<div class="nodes06">
+<label>P · A, B<select id="slotP" aria-label="Grind P"></select><span class="bitsMask" id="mapP"></span><span id="codeP" class="maskCode"></span></label>
+<label>Q · A, B<select id="slotQ" aria-label="Grind Q"></select><span class="bitsMask" id="mapQ"></span><span id="codeQ" class="maskCode"></span></label>
+</div>
+<svg class="wires06" viewBox="0 0 400 28" preserveAspectRatio="none" aria-hidden="true"><path d="M100 0V14H300V0M200 14V28" stroke="#7996ae" stroke-width="2" fill="none"/></svg>
+<label class="node06">Y · P, Q<select id="slotY" aria-label="Grind Y"></select><span class="bitsMask" id="mapY"></span><span id="codeY" class="maskCode"></span></label>
+<div class="reveal06"><span>Mål · XOR</span><strong>0110</strong><span id="score06"></span></div>
+<p class="text" id="path06"></p>
+</div>
+<details><summary>Hur läser jag kartan? Visa ledtråd</summary>
+<p>Varje hörn visar vilka ursprungliga ingångar AB som ger en etta. Läs koden i ordningen 00, 01, 10, 11. Det sista blocket arbetar på P och Q men visar resultatet för samma AB.</p>
+<p>OR tar bort 00. NAND tar bort 11. Vilken grind behåller det som båda släpper igenom?</p></details>
+</div>
+<div class="board pad" id="addStage" hidden>
+<div class="nrow"><span class="small" id="chipLabel"></span><button id="reopen06">Öppna min XOR</button></div>
+<div class="compact06" id="chipRecipe"></div>
+<div id="halfWiring" class="nodes06"><label>Summa S<select id="sumSelect"></select></label><label>Minnessiffra C<select id="carrySelect"></select></label></div>
+<div id="fullWiring" hidden>
+<p id="halfRecipe" class="text"></p>
+<div id="firstHalf" class="compact06"></div><div id="secondHalf" class="compact06"></div>
+<label>Slå ihop C₁ och C₂ till C ut<select id="joinSelect"></select></label>
+</div>
+<div class="reveal06"><span id="equation06"></span><output id="result06"></output></div>
+<p class="text">Tryck på en rad för att följa den genom kretsen. Utgången läses som två bitar, minnessiffra först och summa sist.</p>
+<div id="cases06" class="checks06"></div>
+<p id="rowInfo" class="text"></p>
+</div>
+<div class="lesson"><div><div class="small" id="task06"></div><h2 id="title06"></h2><p class="text" id="answer06" role="status"></p></div><button id="verify06">Kontrollera</button></div>
+<div class="board pad" id="rhythm06">
+<div class="nrow"><span class="small">Rytmtest · 8 steg</span><button id="copyHistory">Använd A och M från 05b</button></div>
+<p class="text">Ändra A och B genom att trycka på bitarna. Jämför din krets med målet. Samma par kan upprepas, så ett rytmtest kan missa ett fel.</p>
+<div class="bits06" id="buildGrid"></div>
+<div class="audio06"><button id="playBuilt">Spela Y</button><button id="playGoal">Spela mål</button></div>
+<p id="buildAudio" class="text" role="status"></p>
+</div>
+<button class="jump" id="resetBuild">Ny konstruktion</button>
+</section>
+
+<section id="phaseLab" class="new" hidden>
 <div class="intro"><h1>Phase &amp; Interference</h1><p>En ton möter en fördröjd kopia av sig själv. Kan du skapa tystnad utan att sänka volymen?</p></div>
 <div class="board">
 <div class="pad nrow"><label class="sourcePick"><span class="small">En källa · två kopior</span><select id="src05"></select></label>
@@ -304,7 +410,9 @@ nav{grid-template-columns:repeat(3,1fr)}
 <div class="nrow"><label for="phaseDial">Fasförskjutning</label><span id="strength" class="text"></span></div>
 <input type="range" min="0" max="360" step="1" value="60" id="phaseDial">
 <div class="pick" id="phaseStops"><button id="at0">0°</button><button id="at90">90°</button><button id="at180">180°</button><button id="at270">270°</button><button id="at360">360°</button></div>
-<div class="nrow jump"><div class="pick"><button id="hearA">Enbart A</button><button id="hearSum">A + B</button></div><button class="action" id="phaseSound">Spela ljud</button><label class="gain">Volym<input id="phaseGain" type="range" min="0" max="100" value="22"></label></div>
+<div class="nrow jump"><div class="pick"><button id="hearA">Enbart A</button><button id="hearSum">A + B</button></div><button class="action" id="phaseSound">Spela ljud</button><label class="gain">Volym<input id="phaseGain" type="range" min="0" max="100" value="40"></label></div>
+<div class="audio06"><button id="testPhase">Testton</button><span id="testStatus" role="status"></span></div>
+<p class="text">Tryck på Spela ljud. Vid tystnad kan du jämföra med Enbart A. Testtonen spelar ett kort pip på 440 Hz.</p>
 <p id="phaseWarning" role="status"></p></div></div>
 <div class="lesson"><div><div class="small" id="phaseLevel"></div><h2 id="phaseTask"></h2><p id="phaseTip" class="text" role="status"></p></div><button id="phaseCheck">Kontrollera</button></div>
 <button id="goGate">Mellanbana · Från våg till bit</button>
@@ -336,6 +444,12 @@ nav{grid-template-columns:repeat(3,1fr)}
 <label class="nrow jump" for="probeDial">Fasförskjutning <output id="probeDegrees"></output></label>
 <input id="probeDial" type="range" min="0" max="360" step="1">
 <p id="probeSum"></p>
+<div class="flow06">
+<div class="small">Lyssna på ljud eller bitar</div>
+<div class="audio06"><button id="bridgeTone" class="action">Spela A + B</button><button id="testBridge">Testton</button></div>
+<div class="audio06"><button id="beata">Rytm A</button><button id="beatb">Rytm B</button><button id="beaty">Rytm Y</button></div>
+<p class="text">A + B spelar tonerna från Fas med samma volym. Rytmknapparna spelar ett kort pip för varje etta, även om vågorna tar ut varandra.</p>
+<p role="status" id="gateAudio"></p></div>
 </div>
 <div class="lesson"><div><div class="small">Grindpussel</div><h2>Vilken grind ger åtta ettor i motfas och åtta nollor i fas?</h2><p id="gateResult" class="text" role="status">Välj en grind. Testet använder samma sinuston vid 180° och 0°.</p></div><button id="testGate">Testa båda</button></div>
 <p>Vid 180° är B motsatsen till A i varje prov. Då kan vi ersätta den andra källan med en NOT-grind. Vad händer om också A beror på B?</p>
@@ -367,7 +481,7 @@ nav{grid-template-columns:repeat(3,1fr)}
 <div class="nplay"><button id="memRun" class="action">Starta</button><button id="memStep">Stega</button><button id="memReset">Börja om</button></div>
 </div></div>
 <div class="lesson"><div><div class="small" id="memMission"></div><h2 id="memGoal"></h2><p class="text" id="memHint" role="status"></p></div></div>
-<details><summary>Vad är det som minns?</summary><p>En frikopplad ingång behåller värdet eftersom motorn håller det åt oss. Uppdragen kräver därför två slutna vägar. I slingan får A nästa värde från NOT B och B från NOT A. Båda använder värdena före steget.</p><p>01 och 10 bevarar sig själva. Kretsen kan alltså lagra ett av två alternativ, en bit. 00 och 11 växlar i den här modellen eftersom vi uppdaterar exakt samtidigt. Fysiska kretsar kan bete sig annorlunda.</p></details>
+<button class="action" id="goPast">05b · Jämför med förra biten</button><details><summary>Vad är det som minns?</summary><p>En frikopplad ingång behåller värdet eftersom motorn håller det åt oss. Uppdragen kräver därför två slutna vägar. I slingan får A nästa värde från NOT B och B från NOT A. Båda använder värdena före steget.</p><p>01 och 10 bevarar sig själva. Kretsen kan alltså lagra ett av två alternativ, en bit. 00 och 11 växlar i den här modellen eftersom vi uppdaterar exakt samtidigt. Fysiska kretsar kan bete sig annorlunda.</p></details>
 </section>
 
 <section id="studio" hidden>
@@ -540,7 +654,7 @@ nav{grid-template-columns:repeat(3,1fr)}
 <p>Ljudet markerar varje steg där biten går från 0 till 1. Hastigheten ändrar hur fort du ser stegen. Mönstret förblir detsamma.</p>
 <p>Tangenter · B växlar biten, K kopplar slingan, S stegar, mellanslag startar eller pausar, R börjar om. Du kan också dra från UT till BIT.</p></details>
 <button hidden id="continue">Fortsätt till frekvens</button></section>
-<footer><span>v0.5 · Phase &amp; Memory</span><a href="https://github.com/std3rr/the-operative-loop">GitHub</a></footer>
+<footer><span>v0.6 · Patterns</span><a href="https://github.com/std3rr/the-operative-loop">GitHub</a></footer>
 </main>
 <script id="engine">
 function start(q=0) {
@@ -686,6 +800,38 @@ function pushes(interval){
     [x,y]=[c*x-s*y+1,s*x+c*y];
     return Math.hypot(x,y);
   });
+}
+function transitions(bits,initial){
+  return Array.from(bits,(v,i)=>Number(v)!==Number(i?bits[i-1]:initial)?1:0).join('');
+}
+const basic06=['AND','OR','NAND'];
+function op06(g,a,b){
+  if(a==null||b==null)return null;
+  switch(g){
+    case 'AND':return a&b;
+    case 'OR':return a|b;
+    case 'NAND':return 1-(a&b);
+    default:return null;
+  }
+}
+function evaluate06(parts,a,b){
+  const p=op06(parts[0],a,b),q=op06(parts[1],a,b);
+  return {p,q,y:op06(parts[2],p,q)};
+}
+function rows06(parts){
+  return [0,1,2,3].map(n=>evaluate06(parts,n>>1,n&1));
+}
+function valid06(parts){
+  return Array.isArray(parts)&&parts.length===3&&parts.every(g=>basic06.includes(g))&&
+    rows06(parts).every((r,i)=>r.y===Number('0110'[i]));
+}
+function add06(chip,wiring,a,b,c){
+  const gate=(g,x,y)=>x==null||y==null?null:g==='chip'?evaluate06(chip,x,y).y:op06(g,x,y);
+  const half=(x,y)=>({sum:gate(wiring[0],x,y),carry:gate(wiring[1],x,y)});
+  const first=half(a,b);
+  if(c===undefined)return first;
+  const second=half(first.sum,c);
+  return {first,second,sum:second.sum,carry:gate(wiring[2],first.carry,second.carry)};
 }
 </script>
 <script>
@@ -936,14 +1082,17 @@ el('saveBlock').onclick=()=>{
   bank();
 };
 function chapter(lab){
-  pause();stopVoice();stop03();stop04();pause05();
+  pause();stopVoice();stop03();stop04();pause05();end06();
   page=lab===true?'lab':lab||'clock';
-  for(const [key,panel,tab] of [['phase','phaseLab','phaseTab'],['bridge','logicPlay','gateTab'],['memory','memory','memoryTab']]){
+  for(const [key,panel,tab] of [['phase','phaseLab','phaseTab'],['bridge','logicPlay','gateTab'],['memory','memory','memoryTab'],['past','past','pastTab'],['build','builder','buildTab']]){
     el(panel).hidden=page!==key;
     el(tab).setAttribute('aria-pressed',String(page===key));
   }
   if(page==='phase'){addSources();choose04(chosen)}
-  if(page==='bridge')renderBridge();
+  if(page==='bridge'){hear04(true);renderBridge();el('gateAudio').textContent=''}
+  if(page==='past')past06();
+  if(page==='build')build06();
+  if(page==='past'||page==='build')el('pastTab').scrollIntoView?.({block:'nearest'});
   if(page==='memory')render05();
   studioOpen=lab==='studio';labOpen=lab===true;
   el('studio').hidden=!studioOpen;
@@ -1190,11 +1339,12 @@ function addSources(){
   chosen=Math.max(0,found);select.value=String(chosen);
 }
 function stop04(){
+  if(sound04)el(page==='bridge'?'gateAudio':'phaseWarning').textContent='';
   ticket04++;
   release03(sound04);sound04=null;
-  el('phaseSound').textContent='Spela ljud';el('phaseSound').setAttribute('aria-pressed','false');
+  el('bridgeTone').textContent='Spela A + B';el('phaseSound').textContent='Spela ljud';el('phaseSound').setAttribute('aria-pressed','false');
 }
-function gain04(){return .09*(Number(el('phaseGain').value)/100)**1.4}
+function gain04(){return .16*(Number(el('phaseGain').value)/100)**1.4}
 function apply04(){
   if(!sound04)return;
   const w=listenSum?shift04.sum:original04;
@@ -1202,18 +1352,24 @@ function apply04(){
   const silent=listenSum&&peak04<1e-8;
   if(!silent)setWave(sound04.osc,w);
   sound04.gain.gain.setTargetAtTime(silent?0:gain04(),audio.currentTime,.009);
+  el(page==='bridge'?'gateAudio':'phaseWarning').textContent=silent?'A + B är tyst i motfas. Prova Testton.':
+    gain04()===0?'Volymen i Fas är noll.':sources[chosen].hz<20?'Mycket låg frekvens. Prova demo Sinus.':'Spelar '+(listenSum?'A + B':'A')+' · '+fmt(sources[chosen].hz)+' Hz';
 }
 el('phaseSound').onclick=async()=>{
+  end06();
   if(sound04){stop04();return}
+  const msg=el(page==='bridge'?'gateAudio':'phaseWarning');
+  msg.textContent='Startar ljud …';
   const ticket=++ticket04;
   try{
-    audio??=new AudioContext();await audio.resume();
-    if(ticket!==ticket04||page!=='phase'||document.hidden)return;
+    await resume06();
+    if(ticket!==ticket04||!['phase','bridge'].includes(page)||document.hidden)return;
     const osc=audio.createOscillator(),gain=audio.createGain();
     gain.gain.value=0;osc.frequency.value=sources[chosen].hz;
     osc.connect(gain).connect(audio.destination);sound04={osc,gain};apply04();osc.start();
+    el('bridgeTone').textContent='Pausa A + B';
     el('phaseSound').textContent='Pausa ljud';el('phaseSound').setAttribute('aria-pressed','true');
-  }catch{stop04();el('phaseWarning').textContent='Ljud saknas. Prova uppdragen med kurvorna.'}
+  }catch{stop04();msg.textContent='Ljudet kunde inte starta. Tryck igen eller prova en egen webbläsarflik.'}
 };
 el('phaseGain').oninput=apply04;
 function hear04(sum){
@@ -1259,7 +1415,7 @@ function render04(){
   if(page==='bridge')renderBridge();
 }
 function choose04(i){
-  stop04();chosen=i;el('src05').value=String(i);
+  stop04();if(page==='bridge')el('gateAudio').textContent='';chosen=i;el('src05').value=String(i);
   original04=spectrum(sources[i]);render04();
 }
 el('src05').onchange=()=>choose04(Number(el('src05').value));
@@ -1286,6 +1442,7 @@ function cells(id,rows,marked){
   }
 }
 function renderBridge(){
+  end06();
   const data=probe(original04,shift04.b);
   el('probeSource').textContent=desc03(sources[chosen]);
   el('probeDegrees').textContent=angle+'°';el('probeDial').value=angle;
@@ -1352,7 +1509,7 @@ el('gateTab').onclick=el('goGate').onclick=()=>chapter('bridge');
 el('memoryTab').onclick=el('goMemory').onclick=()=>chapter('memory');
 el('shapeNext').onclick=()=>{chapter('phase');choose04(sources.length-1)};
 document.addEventListener('visibilitychange',()=>{if(document.hidden){stop04();pause05();render05()}});
-addSources();choose04(0);hear04(true);render05();chapter('phase');
+
 function renderPush(interval){
   const values=pushes(interval),bars=el('pushBars');
   bars.replaceChildren();
@@ -1370,6 +1527,245 @@ function renderPush(interval){
 el('spacing').oninput=()=>renderPush(Number(el('spacing').value)/100);
 el('halfPush').onclick=()=>renderPush(.5);el('wholePush').onclick=()=>renderPush(1);
 renderPush(.65);
+// One short, audible carrier per high step. Audio time determines playback.
+let run06=null,ticket06=0;
+function end06(){
+  ticket06++;
+  if(!run06)return;
+  const r=run06;run06=null;clearInterval(r.timer);
+  r.btn.setAttribute('aria-pressed','false');
+  r.osc.stop(audio.currentTime+.015);
+  r.gain.gain.cancelScheduledValues(audio.currentTime);
+  r.gain.gain.setTargetAtTime(0,audio.currentTime,.003);
+  el(r.status).textContent='';
+  for(const node of r.grid?.children||[])node.classList?.toggle('beat06',false);
+}
+async function rhythmPlay(id,bits,status,gridId,pitch=440){
+  const btn=el(id),same=run06?.btn===btn;
+  end06();stop04();
+  if(same)return;
+  const text=el(status),ticket=ticket06;
+  if(bits.includes('?')){text.textContent='Välj alla tre grindarna först.';return}
+  if(!bits.includes('1')){text.textContent='Raden innehåller bara nollor. Den är tyst. Prova en annan rad.';return}
+  try{
+    text.textContent='Startar ljud …';
+    const ctx=await resume06();
+    if(ticket!==ticket06||document.hidden)return;
+    const osc=ctx.createOscillator(),gain=ctx.createGain(),t=ctx.currentTime+.035;
+    osc.frequency.value=pitch;gain.gain.value=0;
+    osc.connect(gain).connect(ctx.destination);
+    Array.from(bits).forEach((v,i)=>{
+      if(v!=='1')return;
+      const at=t+i*.25;
+      gain.gain.setValueAtTime(0,at);
+      gain.gain.linearRampToValueAtTime(.085,at+.009);
+      gain.gain.setTargetAtTime(0,at+.105,.021);
+    });
+    osc.start(t);osc.stop(t+bits.length*.25+.03);
+    btn.setAttribute('aria-pressed','true');btn.classList.toggle('listen06',true);
+    const grid=gridId?el(gridId):null;
+    const timer=setInterval(()=>{
+      const i=Math.floor((ctx.currentTime-t)*4);
+      if(i>=bits.length){end06();return}
+      if(i<0)return;
+      text.textContent=bits.length===1?'Testton · 440 Hz':'Steg '+(i+1)+' av '+bits.length+' · '+bits[i];
+      if(grid)Array.from(grid.children).forEach((cell,j)=>cell.classList?.toggle('beat06',j%9===i+1));
+    },40);
+    run06={timer,btn,grid,osc,gain,status};
+  }catch{end06();text.textContent='Ljudet kunde inte starta. Tryck igen eller öppna spelet i en egen flik.'}
+}
+async function resume06(){
+  if(!audio||audio.state==='closed')audio=new (typeof AudioContext==='function'?AudioContext:window.webkitAudioContext)();
+  if(audio.state!=='running'){
+    let timeout;
+    try{
+      await Promise.race([audio.resume(),new Promise((_,reject)=>{
+        timeout=setTimeout(()=>reject(Error('Audio start timed out')),3000);
+      })]);
+    }finally{clearTimeout(timeout)}
+  }
+  if(audio.state&&audio.state!=='running')throw Error('Audio unavailable');
+  return audio;
+}
+for(const key of ['a','b','y'])el('beat'+key).onclick=()=>{
+  const data=probe(original04,shift04.b);
+  return rhythmPlay('beat'+key,data.map(r=>r[key==='y'?maskGate:key]).join(''),'gateAudio','mask05');
+};
+el('testPhase').onclick=()=>rhythmPlay('testPhase','1','testStatus',null);
+el('testBridge').onclick=()=>rhythmPlay('testBridge','1','gateAudio',null);
+el('bridgeTone').onclick=()=>el('phaseSound').onclick();
+document.addEventListener('visibilitychange',()=>{if(document.hidden)end06()});
+function bitRows(id,rows){
+  const grid=el(id);grid.replaceChildren();
+  for(const [name,bits,fn,bad] of rows){
+    const label=document.createElement('b');label.textContent=name;grid.append(label);
+    Array.from(bits).forEach((v,i)=>{
+      const cell=document.createElement(fn?'button':'span');cell.textContent=v;
+      cell.className=(v==='1'?'hi06 ':'')+(['B','M'].includes(name)?'gold06 ':name==='Y'?'purple06 ':'')+(bad?.[i]?'bad06':'');
+      if(fn){
+        cell.type='button';cell.setAttribute('aria-label',name+' steg '+(i+1)+', bit '+v);
+        cell.setAttribute('aria-pressed',String(v==='1'));
+        cell.onclick=()=>{end06();fn(i);grid.children[grid.children.length-rows.length*9+rows.findIndex(r=>r[0]===name)*9+i+1]?.focus?.()};
+      }
+      grid.append(cell);
+    });
+  }
+}
+const flip06=(s,i)=>s.slice(0,i)+(s[i]==='0'?'1':'0')+s.slice(i+1);
+const series='00110100';
+let seed06=0,guess06='00000000',progress06=0;
+function past06(mark=false){
+  const right=transitions(series,seed06);
+  const errors=Array.from(guess06,(v,i)=>v!==right[i]);
+  bitRows('pastGrid',[['A',series],['M',seed06+series.slice(0,7)],['Y',guess06,i=>{
+    if(progress06===2)progress06=1;
+    guess06=flip06(guess06,i);past06();
+  },mark?errors:null]]);
+  el('seed06').textContent='Minne före start · '+seed06;
+  el('pastRound').textContent=['Försök 1 / 2','Försök 2 / 2','✓ Båda spåren klara'][progress06];
+  el('pastTitle').textContent=['Börja med 0 i minnet. Hitta alla växlingar.','Byt startminnet till 1. Vad ändras i Y?','Du har byggt en förändringsdetektor.'][progress06];
+  el('pastCheck').textContent=progress06===2?'Till XOR':'Kontrollera';
+  el('pastNote').textContent=progress06===2?'Första svaret beror på historiken. Regeln som jämför A och M är XOR.':
+    seed06!==progress06?'Tryck på Minne före start för att byta till '+progress06+'.':
+    mark?'Kontrollera de markerade stegen. Y ska vara 1 bara när A och M är olika.':'Jämför A med M lodrätt, ett steg i taget.';
+}
+el('seed06').onclick=()=>{end06();seed06^=1;if(progress06===2)progress06=0;past06()};
+el('pastCheck').onclick=()=>{
+  if(progress06===2){chapter('build');return}
+  if(seed06===progress06&&guess06===transitions(series,seed06)){progress06++;past06()}
+  else past06(true);
+};
+el('pastReset').onclick=()=>{end06();seed06=progress06=0;guess06='00000000';past06()};
+for(const [id,bits] of [['historyA',()=>series],['historyY',()=>guess06],['historyTrue',()=>transitions(series,seed06)]])
+  el(id).onclick=()=>rhythmPlay(id,bits(),'pastAudio','pastGrid');
+const store06='operative-loop.xor.06';
+let savedChip=null;
+try{const v=JSON.parse(localStorage.getItem(store06));if(valid06(v))savedChip=v}catch{}
+let parts06=savedChip?.slice()||['','',''],wires06=['','',''],stage06=savedChip?1:0,example06=1;
+let trackA='00110011',trackB='01011010',storage06=true;
+const val06=v=>v==null?'?':String(v);
+const drawName=g=>g==='chip'?'Min XOR':g||'?';
+function fillChoices(id,options,callback){
+  const select=el(id);
+  for(const v of ['',...options]){
+    const option=document.createElement('option');option.value=v;option.textContent=v?drawName(v):'Välj…';select.append(option);
+  }
+  select.onchange=()=>{end06();callback(select.value);build06()};
+}
+const slots=['slotP','slotQ','slotY'],ports=['sumSelect','carrySelect','joinSelect'];
+slots.forEach((id,i)=>fillChoices(id,basic06,v=>parts06[i]=v));
+ports.forEach((id,i)=>fillChoices(id,['chip',...basic06],v=>wires06[i]=v));
+function fourCorners(id,code){
+  const grid=el('map'+id);grid.replaceChildren();
+  for(const i of [1,3,0,2]){
+    const span=document.createElement('span');
+    span.className=(code[i]==='1'?'hit06 ':'')+(example06===i?'selected06':'');
+    span.textContent=i.toString(2).padStart(2,'0');
+    span.setAttribute('aria-label',span.textContent+' ger '+code[i]);grid.append(span);
+  }
+  el('code'+id).textContent=code;
+}
+function pattern06(){
+  const output=Array.from(trackA,(a,i)=>val06(evaluate06(parts06,+a,+trackB[i]).y)).join('');
+  const target=Array.from(trackA,(a,i)=>Number(a!==trackB[i])).join('');
+  return {output,target};
+}
+function drawPatterns(){
+  const {output,target}=pattern06();
+  bitRows('buildGrid',[['A',trackA,i=>{trackA=flip06(trackA,i);drawPatterns()}],
+    ['B',trackB,i=>{trackB=flip06(trackB,i);drawPatterns()}],['Y',output],['Mål',target]]);
+}
+el('copyHistory').onclick=()=>{end06();trackA=series;trackB=seed06+series.slice(0,7);drawPatterns()};
+el('playBuilt').onclick=()=>rhythmPlay('playBuilt',pattern06().output,'buildAudio','buildGrid');
+el('playGoal').onclick=()=>rhythmPlay('playGoal',pattern06().target,'buildAudio','buildGrid');
+function cases06(){
+  const full=stage06>=2;
+  return Array.from({length:full?8:4},(_,i)=>{
+    const bits=i.toString(2).padStart(full?3:2,'0').split('').map(Number);
+    const out=add06(savedChip,wires06,...bits);
+    const expected=bits.reduce((x,y)=>x+y);
+    const code=val06(out.carry)+val06(out.sum);
+    return {bits,out,code,expected,ok:code===expected.toString(2).padStart(2,'0')};
+  });
+}
+function displayCases(){
+  const rows=cases06(),selected=rows[example06],grid=el('cases06');
+  grid.replaceChildren();
+  rows.forEach((r,i)=>{
+    const btn=document.createElement('button');
+    btn.className=r.ok?'good06':r.code.includes('?')?'':'wrong06';
+    btn.setAttribute('aria-pressed',String(i===example06));
+    btn.textContent=r.bits.join('')+' → '+r.code+(r.ok?' ✓':r.code.includes('?')?'':' ×');
+    btn.onclick=()=>{example06=i;displayCases();grid.children[i].focus?.()};grid.append(btn);
+  });
+  const {bits,out,code,expected}=selected;
+  el('equation06').textContent=bits.join(' + ')+' = '+expected;
+  el('result06').textContent='Din krets · '+code;
+  el('rowInfo').textContent=rows.filter(r=>r.ok).length+' av '+rows.length+' fall rätt. Målet här är '+expected.toString(2).padStart(2,'0')+'.';
+  if(stage06>=2){
+    el('halfRecipe').textContent='Två kopior av din halvadderare. S = '+drawName(wires06[0])+', C = '+drawName(wires06[1])+'.';
+    el('firstHalf').textContent='① A + B · '+bits[0]+' + '+bits[1]+' ger S₁ = '+out.first.sum+' och C₁ = '+out.first.carry;
+    el('secondHalf').textContent='② S₁ + C in · '+out.first.sum+' + '+bits[2]+' ger S = '+out.second.sum+' och C₂ = '+out.second.carry;
+  }
+}
+function build06(){
+  const n=stage06;
+  el('buildTitle').textContent=['Bygg XOR','Bygg en halvadderare','Bygg en heladderare','En bit blir två'][n];
+  el('buildGoal').textContent=['Skapa en etta när exakt en ingång är 1. Du får bara använda enklare grindar.',
+    'Använd din XOR och en andra grind för att addera A och B.',
+    'Lägg till en inkommande minnessiffra. Vilken grind samlar de två utgående minnessiffrorna?',
+    'Alla åtta kombinationer fungerar. Prova 1 + 1 + 1 och följ vägen genom dina två halvadderare.'][n];
+  el('buildLevel').textContent=n===3?'✓ Klart':'Del '+(n+1)+' / 3';
+  el('task06').textContent=['Fyra ingångspar','Två utgångar','Åtta ingångsfall','✓ 8 av 8'][n];
+  el('title06').textContent=['Testa och kapsla in din krets','Vilken bit ska föras vidare?','Kombinera C₁ och C₂','Du har byggt en heladderare'][n];
+  el('answer06').textContent=['Rätt på alla fyra ger dig ett eget XOR-block.','1 + 1 blir 10 i binär form. Kontrollera båda bitarna.','C ut ska vara 1 om minst en del ger en minnessiffra.','C₁ och C₂ kan aldrig båda bli 1. Därför fungerar både OR och din XOR här. Prova alla rader.'][n];
+  el('verify06').textContent=['Spara XOR','Testa 4 fall','Testa 8 fall','Öppna min XOR'][n];
+  el('xorStage').hidden=el('rhythm06').hidden=n!==0;el('addStage').hidden=n===0;
+  el('halfWiring').hidden=n!==1;el('fullWiring').hidden=n<2;
+  if(!n){
+    const rows=rows06(parts06),r=rows[example06];
+    slots.forEach((id,i)=>{el(id).value=parts06[i];const k='pqy'[i];fourCorners(k.toUpperCase(),rows.map(row=>val06(row[k])).join(''))});
+    el('score06').textContent=rows.filter((r,i)=>r.y===Number('0110'[i])).length+' / 4 rätt';
+    el('inputA').textContent='A = '+(example06>>1);el('inputB').textContent='B = '+(example06&1);
+    el('path06').textContent='P = '+val06(r.p)+' och Q = '+val06(r.q)+' ger Y = '+val06(r.y)+'. Målet är '+'0110'[example06]+'.';
+    drawPatterns();
+  }else{
+    el('chipLabel').textContent='Min XOR · 0110'+(storage06?'':' · endast denna flik');
+    el('chipRecipe').textContent='P = A '+savedChip[0]+' B · Q = A '+savedChip[1]+' B · Y = P '+savedChip[2]+' Q';
+    ports.forEach((id,i)=>{el(id).value=wires06[i];el(id).disabled=n===3});
+    displayCases();
+  }
+}
+function reopen06(){
+  end06();stage06=0;example06=1;parts06=savedChip.slice();build06();el('buildTitle').scrollIntoView?.({block:'start'});
+}
+el('reopen06').onclick=reopen06;
+el('resetBuild').onclick=()=>{end06();stage06=0;example06=1;parts06=['','',''];wires06=['','',''];build06()};
+el('inputA').onclick=()=>{example06^=2;build06()};
+el('inputB').onclick=()=>{example06^=1;build06()};
+el('verify06').onclick=()=>{
+  end06();
+  if(stage06===3){reopen06();return}
+  if(stage06===0){
+    if(!valid06(parts06)){
+      const i=rows06(parts06).findIndex((r,i)=>r.y!==Number('0110'[i]));
+      example06=i;build06();
+      el('answer06').textContent=parts06.includes('')?'Välj en grind i varje block.':'Prova AB = '+i.toString(2).padStart(2,'0')+'. Följ den markerade rutan genom alla tre blocken.';return;
+    }
+    savedChip=parts06.slice();
+    try{localStorage.setItem(store06,JSON.stringify(savedChip));storage06=true}catch{storage06=false}
+  }else{
+    const rows=cases06(),failed=rows.findIndex(r=>!r.ok);
+    if(failed!==-1){
+      example06=failed;displayCases();
+      el('answer06').textContent='Titta på '+rows[failed].bits.join(' + ')+'. Vilken utgång behöver ändras?';return;
+    }
+  }
+  stage06++;example06=[1,3,7,7][stage06];build06();el('buildTitle').scrollIntoView?.({block:'start'});
+};
+el('pastTab').onclick=el('goPast').onclick=()=>chapter('past');
+el('buildTab').onclick=el('goBuild').onclick=()=>chapter('build');
 
+addSources();choose04(0);hear04(true);render05();chapter('past');
 </script>
 </html>

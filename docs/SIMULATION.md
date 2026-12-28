@@ -86,3 +86,17 @@ Sample at (i + 0.5)/8 of one period. Values above 1e-10 count as 1, all others a
 ## Cross-coupled state · 0.5
 
 The first link drives A from NOT B. The second drives B from NOT A. Both read a snapshot and commit simultaneously. A write sets both bits without advancing time. Trace position zero is the initial pair. After eight ticks the trace becomes a rolling window of nine states. A partial connection holds its undriven destination and cannot complete a challenge. See the reference table above for the four fully connected trajectories.
+
+## State and history · 05b
+
+Use A = 00110100. Before the first sample, M holds the player's seed. At each step compare A and M for inequality, then copy A into M. The expected Y is 00101110 from seed 0 and 10101110 from seed 1. Only the first answer changes. The history puzzle supplies a one-bit delay as an abstraction of the preceding memory chapter.
+
+## Patterns and arithmetic · 06
+
+A circuit is an ordered triple of gate names. P and Q read A and B in parallel. Y reads P and Q. The three displayed maps all use the original AB coordinates, with 01 and 11 above 00 and 10. The mask string remains in ascending binary order. An unset gate yields an unknown output. Test all four input pairs even if the editable eight-step tracks happen to agree. Only two of the 27 triples over AND, OR and NAND yield 0110. They differ by exchanging P and Q.
+
+The saved function is evaluated from its three gate names every time the chip runs. A half adder returns sum S and carry C. Its required invariant is 2C + S = A + B. For the full adder, run the first half on A and B and the second on S₁ and the incoming carry. Use S₂ for the sum and combine C₁ and C₂. When C₁ is high, S₁ is zero, so C₂ cannot be high. OR and XOR agree on every reachable carry pair despite differing on 11. Check all eight triples against 2C + S = A + B + carry-in.
+
+## Mask sonification
+
+The sum in the phase interlude uses the source spectrum and phase. A rhythm is a different representation. Schedule an independent 440 Hz sine with a short envelope for each 1, using 250 ms slots. Silence on a zero row and cancellation of an analog sum have different causes. Display an explicit explanation for each. The independent single-pulse test requires neither a nonzero mask nor an audible source.

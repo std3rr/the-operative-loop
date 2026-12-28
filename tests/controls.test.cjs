@@ -10,7 +10,7 @@ function harness(lab=false, storage={}, AudioContext){
     style:{},children:[],replaceChildren(){this.children=[]},append(b){this.children.push(b)},classList:{toggle(){}},setAttribute(k,v){this[k]=v},removeAttribute(k){delete this[k]},
     click(){this.onclick({detail:0})},focus(){},value:'2'
   };
-  const doc={createElement:()=>({style:{}}),getElementById:id=>nodes[id],addEventListener:(k,fn)=>handlers[k]=[...(handlers[k]||[]),fn]};
+  const doc={createElement:()=>({style:{},classList:{toggle(){}},setAttribute(k,v){this[k]=v},click(){this.onclick()}}),getElementById:id=>nodes[id],addEventListener:(k,fn)=>handlers[k]=[...(handlers[k]||[]),fn]};
   const source=[...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)].map(m=>m[1]).join('\n');
   const store={getItem:k=>storage[k],setItem:(k,v)=>storage[k]=v};
   Function('document','setInterval','clearInterval','localStorage','AudioContext','requestAnimationFrame','cancelAnimationFrame',source)(doc,fn=>timer=fn,()=>timer=null,store,AudioContext,()=>1,()=>{});
@@ -168,4 +168,46 @@ test('phase player silences the sum, restores A and releases on navigation',asyn
   assert.ok(gain>0);n.at180.click();assert.equal(gain,0);
   n.hearA.click();assert.ok(gain>0);
   n.goGate.click();assert.equal(stops,1);
+});
+test('solve history, build XOR, use the actual chip twice and reload',()=>{
+  const storage={},n=harness(false,storage).nodes;
+  n.pastTab.click();
+  const tap=i=>n.pastGrid.children[19+i].click();
+  for(const i of [2,4,5,6])tap(i);
+  n.pastCheck.click();assert.match(n.pastRound.textContent,/2 . 2/);
+  n.seed06.click();tap(0);n.pastCheck.click();assert.match(n.pastRound.textContent,/klara/);
+  n.pastCheck.click();
+  const set=(id,v)=>{n[id].value=v;n[id].onchange()};
+  set('slotP','OR');set('slotQ','NAND');set('slotY','OR');
+  n.verify06.click();assert.equal(n.addStage.hidden,true);
+  set('slotY','AND');assert.equal(n.codeY.textContent,'0110');n.verify06.click();
+  assert.equal(n.halfWiring.hidden,false);
+  set('sumSelect','chip');set('carrySelect','AND');n.verify06.click();
+  assert.equal(n.fullWiring.hidden,false);
+  set('joinSelect','AND');n.verify06.click();assert.equal(n.joinSelect.disabled,false);
+  set('joinSelect','OR');n.verify06.click();assert.match(n.task06.textContent,/8 av 8/);
+  assert.match(n.result06.textContent,/11/);
+  const loaded=harness(false,storage).nodes;
+  loaded.buildTab.click();loaded.reopen06.click();
+  assert.equal(loaded.codeY.textContent,'0110');assert.equal(loaded.slotP.value,'OR');
+});
+test('bridge plays source sum and separate masks, reports silent rows, stops on hide',async()=>{
+  let starts=0,hits=0,stops=0;
+  class Context {
+    currentTime=0;
+    state='suspended';
+    resume(){this.state='running'}
+    createPeriodicWave(){return {}}
+    createGain(){return {gain:{cancelScheduledValues(){},setTargetAtTime(){},setValueAtTime(){},linearRampToValueAtTime(){hits++}},connect(){}}}
+    createOscillator(){return {frequency:{},setPeriodicWave(){},connect:g=>g,start(){starts++},stop(){stops++}}}
+  }
+  const {nodes:n,hide}=harness(false,{},Context);
+  n.gateTab.click();n.makeProbe.click();await n.bridgeTone.onclick();
+  assert.match(n.gateAudio.textContent,/motfas/);
+  n.useAND.click();await n.beaty.onclick();assert.match(n.gateAudio.textContent,/nollor/);
+  n.useXOR.click();await n.beaty.onclick();assert.equal(hits,8);
+  await n.beata.onclick();assert.equal(hits,12);
+  await n.beatb.onclick();assert.equal(hits,16);
+  await n.testBridge.onclick();assert.equal(hits,17);hide();
+  assert.equal(starts,5);assert.ok(stops>=starts);assert.equal(n.testBridge['aria-pressed'],'false');
 });

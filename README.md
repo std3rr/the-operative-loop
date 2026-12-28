@@ -3,11 +3,19 @@
 
 A browser puzzle game about building a clock, memory and eventually a learning agent from small local operations. The central question is what a player can construct from rules they can inspect.
 
-**v0.5 · Phase & Memory** is playable in Swedish. Download [index.html](index.html) and open it directly in a modern browser. It works offline and requires no installation. For a local web server run `python3 -m http.server 8000` in the repository root and visit http://localhost:8000.
+**v0.6 · Patterns** is playable in Swedish. Download [index.html](index.html) and open it directly in a modern browser. It works offline and requires no installation. For a local web server run `python3 -m http.server 8000` in the repository root and visit http://localhost:8000.
 
 ## Play
 
-The game opens in **04 · Fas** with sound off. Try the sine demo at 0°, 90° and 180°. Compare the upper pair of traces, the lower sum and the XY figure. Use **Enbart A** and **A + B** to compare without changing the level. Try a saved timbre or pass the current edit from chapter 03. The swing experiment below the puzzle explores resonance separately.
+The game opens in **05b · Historik** with sound off. Mark Y wherever A differs from M, the previous bit. Check your answer, then change the initial memory and adjust your prediction. The three playback buttons let you compare the input, prediction and target without relying on color.
+
+In **06 · Bygg**, choose the two parallel gates and a final gate. Follow the selected AB pair through all three maps. Try the editable eight-step tracks or copy the challenge from 05b. **Spara XOR** checks all four cases and saves the actual circuit in this browser. Reuse **Min XOR** to build a half adder. Combine two copies to handle carry-in. Select a row to inspect the two stages. **Öppna min XOR** reopens the gates. **Ny konstruktion** starts a fresh draft and leaves the saved chip intact until another circuit passes.
+
+### Listening in 04 and 04b
+
+Use **Testton** for an independent short 440 Hz beep. The sum of two identical sines at 180° is silent by design. In **04b · Grindar**, select XOR and **Rytm Y** to hear eight pulses even when the sum is zero. **Rytm A** and **Rytm B** isolate the inputs. The rhythm carrier has its own fixed level. The sum shares the volume in **04 · Fas**. A row of zeros has no triggers. If the test beep is silent, check the device output, media volume and tab permissions, then try the standalone page.
+
+In **04 · Fas**, try the sine demo at 0°, 90° and 180°. Compare the upper pair of traces, the lower sum and the XY figure. Use **Enbart A** and **A + B** to compare without changing the level. Try a saved timbre or pass the current edit from chapter 03. The swing experiment below the puzzle explores resonance separately.
 
 **04b · Grindar** is a short interlude. Read the signs of the same two signals at eight points. Find a gate that gives eight ones in opposition and eight zeros in phase. The challenge checks a pure sine at both angles even when the lab contains a different sound.
 
@@ -43,6 +51,8 @@ For GitHub Pages, the repository owner can select **Deploy from a branch**, **ma
 For chapter 03, verify that a saved 02 block survives the upgrade on the same origin. Check that the A/B switch keeps pitch stable, pulse width affects only the pulse preset, and a custom mix survives reload. Listen to a gate mask and compare it with Y. Hide the tab mid-pattern and check that sound stops.
 
 For chapters 04–05, test audio comparison and silence at 180°, then move to the interlude during playback. Check the inherited masks. Test all four writes, a broken connection, interruption by hiding the page and restart. Include touch and keyboard at 320 px. See [phase and memory tests](tests/phase-memory.test.cjs) for numeric expectations.
+
+For 05b and 06, solve both starting states with sound off. Check a deliberately wrong circuit, build and reload the real XOR, and inspect 11 + carry-in. Exercise the phase test tone, silence, mask audition and navigation during playback on a real device. [Builder tests](tests/build.test.cjs) cover the truth tables. The audio tests check scheduled events, not speaker output.
 
 ## First experiment
 

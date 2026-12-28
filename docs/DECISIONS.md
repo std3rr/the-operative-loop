@@ -49,3 +49,11 @@ Identifier and title · status · question · choice · alternative considered �
 ## 010 · Separate resonance, superposition and storage
 
 **Adopted in v0.5.** Summing delayed copies demonstrates interference. Repeated forcing of a damped oscillator demonstrates resonance. Crossed NOT gates with an explicit one-step delay demonstrate bistability. Avoid implying that resonance or a property of the audio renderer is required for memory.
+
+## 011 · Transfer a circuit rather than a label
+
+**Adopted in v0.6.** A verified XOR retains all three gate choices. Reopening it reconstructs the exact branch order. Reuse its evaluator inside both adders. Compare numeric outputs across the complete input domain instead of prescribing a single layout. The carry combiner is a useful case where two different functions fit the reachable data.
+
+## 012 · Make silence diagnosable
+
+**Adopted in v0.6.** Navigation stops chapter audio. The gate interlude provides its own playback controls. A constant test beep separates device playback from cancellation and zero masks. Scheduled rhythm events use audio time. The UI playhead samples that clock independently.

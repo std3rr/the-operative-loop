@@ -37,3 +37,9 @@ Forms are `legacy`, `pulse`, `sine`, `triangle` and `saw`. Width is an integer p
 ## Phase and memory · v0.4–0.5
 
 The phase lab reads v0.2 and v0.3 banks without writing them. It also accepts the in-progress chapter 03 edit. The second voice is a phase-shifted copy calculated in memory. Curves, threshold cells and circuit diagrams are generated locally. Phase, gate probes and memory circuit state last for the current page session only. No external media or storage migration is required.
+
+## Logic recipes and test sounds · v0.6
+
+The local key `operative-loop.xor.06` stores a verified ordered triple such as `["OR","NAND","AND"]`. Validate the gate names and all four outputs before accepting a saved value. A fresh draft does not overwrite the saved circuit. Copying history to the eight-step tracks takes a snapshot. The adders and custom tracks last for the current page session. Existing timbre and pulse storage keys are unchanged.
+
+The test tone and bit auditions use synthesized 440 Hz pulses. The A + B control uses the selected phase lab source. No external audio is loaded.

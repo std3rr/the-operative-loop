@@ -33,3 +33,7 @@ Preserve the previous version's storage keys and test old and new fixtures after
 ## Chapter transitions
 
 For a new gate, show a concrete use in the current lab, isolate the rule in a short interlude, then reuse it in the next construction. Reuse the player's signal wherever possible. Make standardized test inputs explicit. Verify entry from both the prior chapter and direct navigation. Stop active playback and simulation timers when leaving a chapter or hiding the page.
+
+## Reusable logic and audio regression checks
+
+When a puzzle packages a block, evaluate the saved wiring in the next puzzle. Test reopening, branch order, the full input domain and at least one deliberately wrong circuit. Distinguish an illustrative trace from exhaustive verification. Preserve both mute-friendly scoring and user-initiated test audio. Test a zero mask separately from a cancelled sum, and report any device playback checks that remain open.
