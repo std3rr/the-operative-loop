@@ -25,3 +25,11 @@
 ## Entry template
 
 Identifier and title · status · question · choice · alternative considered · consequence · verification or reason to revisit.
+
+## 005 · Reuse the clock for sound
+
+**Adopted in v0.2.** Derive a cycle from two NOT transitions and let Web Audio synthesize its periodic waveform. Running a browser timer for every transition would couple pitch to UI scheduling. The graph and sound use the same harmonic weights. The reference tests compare the plotted curve to an explicit cosine sum. A zoom change leaves pitch unchanged.
+
+## 006 · Assets as recipes
+
+**Adopted in v0.2.** Store pulse parameters rather than rendered audio. A player can inspect and reconstruct the rate. Retain four local recipes with a memory-only fallback. Future waveform editors should version their recipe and preserve the ability to load this one. Spatial patterns and procedural instruments follow the same principle when feasible.

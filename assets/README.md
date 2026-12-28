@@ -13,3 +13,13 @@ Use `audio/` for short MP3 or Ogg playback files, `images/` for optimized WebP o
 
 | File | Creator and source | Date and plan if applicable | Terms and evidence | Required credit | Use in game |
 | --- | --- | --- | --- | --- | --- |
+
+## Generated during play · v0.2
+
+No external audio or images are needed. The clock click, logic trace and pulse waveform come from the game code. The pulse bank uses the local key `operative-loop.pulses.02`. Example recipe for A3:
+
+```json
+{"model":"delayed-not","steps":2,"voice":"pulse-adaptive-v1","hz":220}
+```
+
+The [simulation rules](../docs/SIMULATION.md) specify the conversion from clock to waveform. Only finite frequencies between 0.5 and 880 Hz and recognized model versions load. The bank retains the latest four distinct frequencies. Volume and audio permissions are separate from the recipe.

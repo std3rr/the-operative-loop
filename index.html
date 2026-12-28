@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#090f17">
-<title>Build a Clock · The Operative Loop</title>
+<title>From Time to Sound · The Operative Loop</title>
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark;--mint:#77f6cd;--orange:#ffbd75;--dim:#a1b4c8;--edge:#2b3b4c;--mono:ui-monospace,Consolas,monospace}
@@ -66,12 +66,126 @@ header{height:64px}.brand{font-size:.75rem;letter-spacing:0;gap:7px}.brand svg{w
 #note{flex-wrap:wrap}#wire{font-size:.875rem;padding:.45rem .65rem}
 }
 @media(max-width:450px){svg text{font-size:23px}.brand{max-width:160px}#sound{font-size:.8rem}#gateLabel{font-size:21px}}
+[hidden]{display:none!important}
+nav,.flex,.tuneRow,.challenge,.soundbar,.rates,.readings,.rack{display:flex;align-items:center;gap:12px}
+nav{margin:18px 0 0;gap:6px;flex-wrap:wrap}
+nav button,.rates button{background:transparent;color:var(--dim);border-color:transparent;padding:.45rem .8rem;font-size:.94rem}
+nav button[aria-pressed=true],.rates button[aria-pressed=true]{color:var(--mint);background:#14332f;border-color:#26534a}
+#lab .intro{margin:18px 0}
+#lab h1{font-size:clamp(2rem,5vw,3rem)}
+#lab .board{background:radial-gradient(ellipse at 68% 30%,#10322f88,transparent 58%),#0b1521}
+#lab .panel{padding:18px clamp(14px,3vw,26px)}
+.readings,.challenge,.soundbar,.rack{justify-content:space-between}
+.readings{align-items:flex-end;flex-wrap:wrap;gap:10px}
+#freq{padding:0 0 2px;background:transparent;width:4ch;border:0;border-bottom:1px dashed #77f6cd88;font:500 clamp(2.2rem,6vw,3.8rem)/1.1 var(--mono);letter-spacing:-.06em;color:var(--mint)}
+#unit{color:var(--mint);font-size:1.3rem}
+#stats{text-align:right;font: .94rem/1.6 var(--mono);color:#c3d6e0}
+#pitch{color:var(--orange);font:600 1rem var(--mono);margin-left:.6rem}
+.osc{position:relative;background:linear-gradient(#2c425548 1px,transparent 1px) 0 0/100% 25%,linear-gradient(90deg,#2c425548 1px,transparent 1px) 0 0/6.25% 100%,#08121c;border-block:1px solid var(--edge)}
+.osc svg{display:block;width:100%;height:clamp(120px,20vh,188px)}
+.osc path{vector-effect:non-scaling-stroke;fill:none;stroke-width:2}
+.osc #pressure{filter:drop-shadow(0 0 4px #72f9d874)}
+.scale,.legend{display:flex;justify-content:space-between;align-items:center;gap:6px;color:var(--dim);font: .84rem var(--mono)}
+.legend{margin-top:12px;flex-wrap:wrap}
+.legend span:first-child{color:var(--orange)}.legend span:nth-child(2){color:var(--mint)}
+#lab input[type=range]{width:100%;min-width:0;accent-color:var(--mint);cursor:pointer;height:44px;margin:0}
+#lab input:focus-visible{outline:2px solid var(--orange)}
+#lab button{white-space:nowrap}
+#listen,#check{background:var(--mint);color:#04251d;border:1px solid var(--mint)}
+#listen[aria-pressed=true]{background:#233e39;color:var(--mint)}
+.soundbar{padding-top:12px;flex-wrap:wrap}
+.soundbar label{width:min(230px,42%);font-size:.875rem;gap:6px}
+.rates{gap:4px;flex-wrap:wrap}
+.rates button{font-size:.875rem;padding:.4rem .6rem;border-color:var(--edge)}
+#lab .challenge{margin:16px 0;padding:16px 18px;border:1px solid #634a30;border-radius:14px;background:#241e19;flex-wrap:wrap}
+.challenge .small{color:var(--orange)}
+.challenge h2{margin:4px 0;font-size:1.1rem}
+#lab .challenge>div{flex:1 1 270px}
+#check{background:var(--orange);border-color:var(--orange);color:#31200c}
+#response{font-size:.94rem;color:#ddc8b5}
+.rack{flex-wrap:wrap;gap:8px;margin-top:12px}
+.rack span{font-size:.9rem;color:var(--dim)}
+#bank{display:flex;flex-wrap:wrap;gap:6px}
+#bank button{color:var(--mint);font-family:var(--mono)}
+#alert{color:var(--orange)}
+@media(max-width:600px){
+#lab .panel{padding:12px}
+#stats{font-size:.8rem}#pitch{font-size:.9rem;margin-left:.25rem}
+#lab button,nav button{padding:.5rem .65rem;font-size:.88rem}
+#lab .challenge{padding:12px;margin:12px 0}
+#lab .challenge button{flex-grow:1}
+.tuneRow{gap:6px}.soundbar label{width:45%}
+#lab .rates{width:100%;justify-content:space-between}
+#lab .rates button{flex-grow:1}
+.legend,.scale{font-size:.77rem}
+}
+
 </style>
 <main>
 <header>
 <div class="brand"><svg viewBox="0 0 44 32" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M22 16C-4-17-4 49 22 16S48 49 22 16Z"/><circle cx="22" cy="16" r="3" fill="currentColor"/></svg>The Operative Loop</div>
-<button id="sound" aria-pressed="false">Ljud av</button>
+<button hidden id="sound" aria-pressed="false">Ljud av</button>
 </header>
+<nav aria-label="Kapitel">
+<button id="clockTab" aria-pressed="false">01 · Klocka</button>
+<button id="labTab" aria-pressed="true">02 · Frekvens</button>
+</nav>
+<section id="lab">
+<div class="intro">
+<h1>From Time to Sound</h1>
+<p>Hur snabbt behöver en puls upprepas för att du ska höra en ton?</p>
+</div>
+<div class="board">
+<div class="panel">
+<div class="readings">
+<div><input id="freq" aria-label="Ange frekvens i hertz" inputmode="decimal" maxlength="10" value="1"> <span id="unit">Hz</span><span id="pitch"></span></div>
+<div id="stats"><div id="period"></div><div id="ticks"></div></div>
+</div>
+<div class="legend"><span>━ Bit · NOT</span><span>━ Ljudpuls</span><span id="window"></span></div>
+</div>
+<div class="osc">
+<svg viewBox="0 0 800 164" preserveAspectRatio="none" role="img" aria-label="Övre spåret visar klockans bit. Det undre visar en ljudpuls vid varje stigande flank.">
+<path id="logic" stroke="#ffbd75"/>
+<path id="pressure" stroke="#77f6cd"/>
+<path id="scan" stroke="#e0fff8" opacity=".6"/>
+</svg>
+</div>
+<div class="panel">
+<div class="tuneRow">
+<button id="half" aria-label="Halvera frekvensen">÷ 2</button>
+<input type="range" min="0" max="1000" step="1" id="dial" aria-label="Frekvens i hertz">
+<button id="twice" aria-label="Fördubbla frekvensen">× 2</button>
+</div>
+<div class="scale"><span>0,5 Hz</span><span>Rytm</span><span>Ton</span><span>880 Hz</span></div>
+<div class="soundbar">
+<button id="listen" aria-pressed="false">Spela ljud</button>
+<label class="flex">Volym<input id="volume" type="range" min="0" max="100" value="25"></label>
+<div class="rates" aria-label="Tidsfönster">
+<button id="autoView" aria-pressed="true">4 perioder</button>
+<button id="msView" aria-pressed="false">10 ms</button>
+<button id="secView" aria-pressed="false">1 s</button>
+</div>
+</div>
+<p id="alert" role="status"></p>
+</div>
+</div>
+<div class="challenge">
+<div><div class="small" id="task"></div><h2 id="prompt"></h2><p id="response" role="status"></p></div>
+<button id="check">Kontrollera</button>
+</div>
+<div class="rack">
+<button id="saveBlock">Spara puls</button><span id="storageHint">Upp till fyra block i den här webbläsaren.</span>
+<div id="bank"></div>
+</div>
+<details><summary>Vad ser och hör jag?</summary>
+<p>Vi har kopplat ihop klockan från kapitel 01. Varje steg inverterar biten, så två steg ger en period. En hertz betyder en period per sekund. En puls per period ger 60 slag per minut vid 1 Hz.</p>
+<p>Den orange linjen visar biten. När biten går från 0 till 1 når en ljudpuls sin topp i det gröna spåret. Vid låga frekvenser håller vi pulsen kort så att den går att höra. Dra långsamt från vänster till höger och lyssna på när pulserna flyter ihop för dig.</p>
+<p>Med fyra perioder är formen densamma när frekvensen ändras. Välj 10 ms för att se hur fler perioder ryms i samma tid. Täta spår visas som ett fält. Markören följer bara långsamma förlopp.</p>
+<p>Varje sparat block innehåller frekvensen och receptet för klockan och ljudpulsen. Tryck på ett block för att hämta det igen. Det äldsta ersätts när du sparar ett femte.</p>
+</details>
+</section>
+<section id="clock" hidden>
+
 <section class="intro">
 <div class="meta"><span id="level">01 / Förändring</span><span id="progress"></span></div>
 <h1>Build a Clock</h1>
@@ -120,7 +234,8 @@ header{height:64px}.brand{font-size:.75rem;letter-spacing:0;gap:7px}.brand svg{w
 <p>Ett helt varv från 0 till 1 och tillbaka till 0 är en period. Spelet ger dig fördröjningen och ordningen mellan stegen. Med återkopplingen bygger du en regelbunden puls.</p>
 <p>Ljudet markerar varje steg där biten går från 0 till 1. Hastigheten ändrar hur fort du ser stegen. Mönstret förblir detsamma.</p>
 <p>Tangenter · B växlar biten, K kopplar slingan, S stegar, mellanslag startar eller pausar, R börjar om. Du kan också dra från UT till BIT.</p></details>
-<footer><span>v0.1 · Build a Clock</span><a href="https://github.com/std3rr/the-operative-loop">GitHub</a></footer>
+<button hidden id="continue">Fortsätt till frekvens</button></section>
+<footer><span>v0.2 · From Time to Sound</span><a href="https://github.com/std3rr/the-operative-loop">GitHub</a></footer>
 </main>
 <script id="engine">
 function start(q=0) {
@@ -135,6 +250,41 @@ function change(s,action) {
   const count=s.wired ? s.count+1 : 0;
   return {...s,q,tick:s.tick+1,history:[...s.history.slice(-7),q],
     count,rises:s.rises+Number(q>s.q),won:s.won||count>=4};
+}
+// One rising edge per pair of NOT transitions. Keep pulse shape constant in phase.
+const targets=[2,220,440];
+const anchors=[.5,1,2,4,8,16,27.5,55,110,220,440,880];
+const limit=f=>Math.max(.5,Math.min(880,f));
+const position=f=>Math.round(1000*Math.log(f/.5)/Math.log(1760));
+function tune(x){
+  const hz=limit(.5*1760**(x/1000));
+  return anchors.find(f=>Math.abs(position(f)-x)<=3)??Number(hz.toPrecision(4));
+}
+function metrics(hz){
+  const midi=Math.round(69+12*Math.log2(hz/440));
+  const names=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
+  return {ticks:2*hz,period:1000/hz,bpm:hz*60,
+    note:hz<20?'':names[midi%12]+(Math.floor(midi/12)-1)};
+}
+function accept(i,f){return targets[i]===f?i+1:i}
+// Increase bandwidth for slow rhythms so an individual pulse remains audible.
+function shapeFor(hz){
+  const spread=Math.max(1,64/hz), n=Math.ceil(16*spread), r=.78**(1/spread);
+  const tail=r**n, scale=(1-r)/(1-tail);
+  const real=Array.from({length:n+1},(_,k)=>k===0?0:scale*r**(k-1));
+  return {n,r,scale,tail,real};
+}
+const standard=shapeFor(440);
+function pulseAt(p,w=standard){
+  // Closed form of the same finite cosine series passed to Web Audio.
+  const a=2*Math.PI*p, c=Math.cos(a);
+  return w.scale*(c-w.r-w.tail*(Math.cos((w.n+1)*a)-w.r*Math.cos(w.n*a)))/
+    (1+w.r*w.r-2*w.r*c);
+}
+function recipe(hz){return {model:'delayed-not',steps:2,voice:'pulse-adaptive-v1',hz}}
+function fromBlock(b){
+  return b?.model==='delayed-not' && b.voice==='pulse-adaptive-v1' && b.steps===2 &&
+    Number.isFinite(b.hz) && limit(b.hz)===b.hz ? b.hz:null;
 }
 </script>
 <script>
@@ -191,6 +341,7 @@ function draw(){
   el('wave').setAttribute('d',history.map((v,i)=>(i?'V':'M0 ')+(v?10:54)+'h50').join(''));
   el('note').classList.toggle('win',won);
   el('bonus').hidden=!won||bonus;
+  el('continue').hidden=!won;
   text('message',won?(bonus?'Båda faserna klara! Samma period, olika startvärden.':'Du byggde en klocka! Fördröjningen gör att biten växlar en gång per steg.')
     :!correct?'Växla biten till '+phase+' innan du startar slingan.'
     :!wired?(bonus?'Koppla ihop slingan.':'Koppla UT tillbaka till BIT. Dra mellan punkterna eller välj Koppla ihop.')
@@ -233,12 +384,170 @@ out.onpointerup=e=>{
 };
 out.onclick=e=>{if(!dragged||!e.detail)act('wire');dragged=false};
 document.addEventListener('keydown',e=>{
-  if(e.ctrlKey||e.altKey||e.metaKey||e.repeat||e.target.tagName==='SELECT')return;
+  if(labOpen||e.ctrlKey||e.altKey||e.metaKey||e.repeat||e.target.tagName==='SELECT')return;
   if(e.key===' '&&['BUTTON','SUMMARY'].includes(e.target.tagName))return;
   const id={b:'bit',k:'wire',s:'step',r:'reset',' ':'run'}[e.key.toLowerCase()];
   if(id){e.preventDefault();el(id).click()}
 });
 document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();draw()}});
+let labOpen=true, hz=1, zoom=0, stage=0, voice=null, request=0, frame=0;
+let shape=shapeFor(hz);
+let originTime=0, basePhase=0, blocks=[], savedOK=true;
+const storeKey='operative-loop.pulses.02';
+const fmt=n=>Number(n.toPrecision(4)).toLocaleString('sv-SE',{maximumFractionDigits:4});
+function oscPhase(t){return basePhase+Math.max(0,t-originTime)*hz}
+function cursor(){
+  if(!voice || hz>3 || zoom || (typeof matchMedia==='function' && matchMedia('(prefers-reduced-motion: reduce)').matches)){
+    el('scan').removeAttribute('d');return;
+  }
+  el('scan').setAttribute('d','M'+(oscPhase(audio.currentTime)%4*200)+' 0v164');
+  frame=requestAnimationFrame(cursor);
+}
+function refreshCursor(){if(frame)cancelAnimationFrame(frame);frame=0;cursor()}
+function stopVoice(){
+  request++;
+  if(voice){
+    const t=audio.currentTime;
+    voice.gain.gain.setTargetAtTime(0,t,.006);
+    voice.osc.stop(t+.045);voice=null;
+  }
+  refreshCursor();
+  el('listen').textContent='Spela ljud';el('listen').setAttribute('aria-pressed','false');
+}
+function volume(){return .18*(Number(el('volume').value)/100)**1.4}
+el('volume').oninput=()=>{if(voice)voice.gain.gain.setTargetAtTime(volume(),audio.currentTime,.01)};
+el('listen').onclick=async()=>{
+  if(voice){stopVoice();return}
+  const ticket=++request;
+  try{
+    audio??=new AudioContext();
+    await audio.resume();
+    if(ticket!==request||!labOpen||document.hidden)return;
+    const osc=audio.createOscillator(),gain=audio.createGain();
+    const real=Float32Array.from(shape.real);
+    osc.setPeriodicWave(audio.createPeriodicWave(real,new Float32Array(real.length),{disableNormalization:true}));
+    osc.frequency.value=hz;
+    gain.gain.value=0;
+    osc.connect(gain).connect(audio.destination);
+    originTime=audio.currentTime;basePhase=0;
+    gain.gain.setTargetAtTime(volume(),originTime,.004);
+    osc.start(originTime);voice={osc,gain};
+    el('listen').textContent='Pausa ljud';el('listen').setAttribute('aria-pressed','true');
+    el('alert').textContent='';refreshCursor();
+  }catch{stopVoice();el('alert').textContent='Ljudet kunde inte starta. Du kan lösa alla uppdrag med kurvorna.'}
+};
+function scope(){
+  const span=zoom||4/hz, n=zoom?hz*span:4;
+  const high=change(change(start(),'wire'),'step');
+  const cycle=[high.q,change(high,'step').q];
+  el('window').textContent=span>=1?fmt(span)+' s':fmt(1000*span)+' ms';
+  const dense=n>24;
+  let logic='M0 '+(cycle[0]?16:54), sound='';
+  if(dense){
+    logic='M0 16H800V54H0Z';sound='M0 82H800V145H0Z';
+  }else{
+    for(let i=1;i<2*n;i++)logic+='H'+(400*i/n)+'V'+(cycle[i%2]?16:54);
+    logic+='H800';
+    const samples=Number.isInteger(n)?n*Math.max(80,Math.ceil(800/n)):1600;
+    for(let i=0;i<=samples;i++){
+      const y=138-56*pulseAt(i*n/samples,shape);
+      sound+=(i?'L':'M')+(800*i/samples).toFixed(2)+' '+y.toFixed(2);
+    }
+  }
+  for(const [id,d] of [['logic',logic],['pressure',sound]]){
+    el(id).setAttribute('d',d);
+    el(id).style.fill=dense?(id==='logic'?'#ffbd7540':'#77f6cd40'):'none';
+  }
+  if(dense)el('window').textContent+=' · '+fmt(n)+' perioder';
+  for(const [id,z] of [['autoView',0],['msView',.01],['secView',1]])
+    el(id).setAttribute('aria-pressed',String(zoom===z));
+  refreshCursor();
+}
+const prompts=['Hitta en puls på 120 BPM.','Stäm pulsen till A3 vid 220 Hz.','Gå upp en oktav från A3.','Du har byggt en ton från en klocka.'];
+const tips=['Varje period ger ett slag. Hur många slag går det på en sekund?','Dra reglaget mot höger. Vid 220 Hz växlar biten 440 gånger per sekund.','En oktav upp betyder dubbelt så många perioder per sekund.','A3 och A4 har samma form. Jämför dem i tidsfönstret 10 ms.'];
+function challenge(){
+  el('task').textContent=stage===3?'✓ Alla tre klara':'Uppdrag '+(stage+1)+' / 3';
+  el('prompt').textContent=prompts[stage];el('response').textContent=tips[stage];
+  el('check').textContent=stage===3?'Spela igen':'Kontrollera';
+}
+function setHz(value){
+  const next=limit(Number(value.toPrecision(6)));
+  const newShape=shapeFor(next);
+  if(voice){
+    if(shape.r!==newShape.r){
+      const real=Float32Array.from(newShape.real);
+      voice.osc.setPeriodicWave(audio.createPeriodicWave(real,new Float32Array(real.length),{disableNormalization:true}));
+    }
+    const t=audio.currentTime;basePhase=oscPhase(t)%4;originTime=t;
+    voice.osc.frequency.setValueAtTime(next,t);
+  }
+  hz=next;shape=newShape;
+  const m=metrics(hz);
+  el('freq').value=String(hz).replace('.',',');
+  el('freq').style.width=Math.max(4,el('freq').value.length+.4)+'ch';
+  el('pitch').textContent=m.note?'≈ '+m.note:fmt(m.bpm)+' BPM';
+  el('period').textContent=fmt(m.period)+' ms / period';
+  el('ticks').textContent=fmt(m.ticks)+' steg/s';
+  el('dial').value=position(hz);
+  el('dial').setAttribute('aria-valuetext',fmt(hz)+' hertz');
+  el('half').disabled=hz===.5;el('twice').disabled=hz===880;
+  el('response').textContent=tips[stage];
+  scope();
+}
+el('check').onclick=()=>{
+  if(stage===3){stage=0;stopVoice();zoom=0;setHz(1);challenge();return}
+  const next=accept(stage,hz);
+  if(next===stage){
+    el('response').textContent=(hz<targets[stage]?'Höj':'Sänk')+' frekvensen lite till. '+tips[stage];return;
+  }
+  stage=next;challenge();
+};
+el('freq').onfocus=()=>el('freq').select();
+el('freq').onkeydown=e=>{if(e.key==='Enter')el('freq').blur()};
+el('freq').onchange=()=>{
+  const value=Number(el('freq').value.trim().replace(',','.'));
+  const valid=Number.isFinite(value)&&value>=.5&&value<=880;
+  setHz(valid?value:hz);
+  if(!valid)el('response').textContent='Ange ett värde mellan 0,5 och 880 Hz.';
+};
+el('dial').oninput=()=>setHz(tune(Number(el('dial').value)));
+el('half').onclick=()=>setHz(hz/2);
+el('twice').onclick=()=>setHz(hz*2);
+for(const [id,z] of [['autoView',0],['msView',.01],['secView',1]])
+  el(id).onclick=()=>{zoom=z;scope()};
+function bank(){
+  el('bank').replaceChildren();
+  for(const b of blocks){
+    const btn=document.createElement('button');
+    btn.textContent=fmt(b.hz)+' Hz';btn.onclick=()=>setHz(b.hz);
+    el('bank').append(btn);
+  }
+  if(!savedOK)el('storageHint').textContent='Sparas bara tills du stänger sidan.';
+}
+try{
+  const raw=JSON.parse(localStorage.getItem(storeKey)||'[]');
+  if(Array.isArray(raw))blocks=raw.filter(b=>fromBlock(b)!==null).slice(-4);
+}catch{savedOK=false}
+el('saveBlock').onclick=()=>{
+  blocks=[...blocks.filter(b=>b.hz!==hz),recipe(hz)].slice(-4);
+  try{localStorage.setItem(storeKey,JSON.stringify(blocks));savedOK=true}catch{savedOK=false}
+  el('storageHint').textContent='Sparat · '+fmt(hz)+' Hz · '+blocks.length+'/4';
+  bank();
+};
+function chapter(lab){
+  pause();stopVoice();labOpen=lab;
+  el('clock').hidden=lab;el('lab').hidden=!lab;el('sound').hidden=lab;
+  el('clockTab').setAttribute('aria-pressed',String(!lab));
+  el('labTab').setAttribute('aria-pressed',String(lab));
+  draw();
+}
+el('clockTab').onclick=()=>chapter(false);
+el('labTab').onclick=()=>chapter(true);
+el('continue').onclick=()=>{
+  chapter(true);setHz(Number(el('speed').value)/2);el('labTab').focus();
+};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopVoice()});
+challenge();setHz(1);bank();
 draw();
 </script>
 </html>

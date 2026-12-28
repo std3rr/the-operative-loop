@@ -19,3 +19,9 @@ Read [README.md](README.md), [the roadmap](docs/ROADMAP.md) and [the simulation 
 ## Finish a task
 
 Update the roadmap when a milestone changes. Record consequential choices and alternatives in [DECISIONS.md](docs/DECISIONS.md). Update run instructions with new tooling and the asset register with new media. Give the next contributor the changed behavior, evidence, remaining gaps and next reproducible step. Keep transient chat and private reasoning out of the repo.
+
+## Build the assets from the process
+
+Where practical, let players construct sounds and images from the same operations the game teaches. Keep recipes inspectable, versioned and reproducible. State which transformation maps logic to perception. A visualization or sonification is a model of events. It cannot by itself establish a physical theory.
+
+Keep simulation step order, visual time window and playback rate independent. Test new recipes with audio off, test recall after a reload and preserve earlier chapters. Document the input domain and any simplification used to draw dense signals.

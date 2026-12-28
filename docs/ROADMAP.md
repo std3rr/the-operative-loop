@@ -1,14 +1,24 @@
 # From a distinction to a learning agent
 
-## Ready · 02 · Memory
+## Ready · 0.3 · The Shape of Sound
 
-Build two cross-coupled inverters with a simultaneous write and one tick of delay. Show both node traces. Verify 01 and 10 hold for eight steps, and 00 and 11 alternate. Preserve the clock as a playable first stage.
+Recall a pulse created in 0.2. Change its pulse width and harmonic weights while keeping frequency fixed. Overlay the old and new waveforms. Save a versioned block that reopens with the same settings. Verify the period stays fixed and old recipes still load. Give silent players a way to compare both shapes.
+
+## Implemented · 0.2 · From Time to Sound
+
+[Sound tests](../tests/sound.test.cjs) · [Control tests](../tests/controls.test.cjs)
+
+1. Turn two NOT transitions into one period. Transfer a clock from chapter 01 or explore the preset loop directly.
+2. Solve 120 BPM, A3 and the next octave using the slider, numeric input and doubling controls.
+3. Compare a phase-normalized view with 10 ms and 1 s windows. Save and recall up to four pulse recipes.
+
+Device QA remains open for audio, real touch and layout. See the [manual checklist](../README.md).
 
 ## Implemented · 01 · Build a clock
 
 [Play source](../index.html) · [Logic tests](../tests/clock.test.cjs) · [Control tests](../tests/controls.test.cjs)
 
-The first stage unlocks an opposite-phase challenge. Stage 02 remains a design. Physical touch, audio and layout checks in a browser remain open.
+The first stage unlocks an opposite-phase challenge. Physical touch, audio and layout checks in a browser remain open.
 
 **Player challenge** — Make one light blink by connecting a wire. No oscillator block is available.
 
@@ -21,18 +31,19 @@ The first stage unlocks an opposite-phase challenge. Stage 02 remains a design. 
 
 ## Next experiments
 
-| Stage | Player builds | Evidence of success |
+| Version | Player builds | Evidence of success |
 | --- | --- | --- |
-| 03 · Filters | XOR from OR, NAND and AND | All four inputs agree with the diagonal mask. Collapse and reopen the circuit without changing its outputs. |
-| 04 · Arithmetic | A full adder | Verify all eight combinations of A, B and carry in. |
-| 05 · Sound | A divided clock and a sequencer | The same event indices trigger a flash and an optional synthesized hit. Package the pattern as one block. |
-| 06 · Local worlds | A grid with editable neighborhood rules | Replay a seed exactly. Detect a repeating or translating pattern by state comparison. |
-| 07 · Artificial life | A world with variation and selection | Compare offspring and persistence across seeds. Report failures as well as successes. |
-| 08 · Inference | A probe for a hidden gate | Separate observationally identical candidates by intervening on one input. |
-| 09 · Learning | An adjustable threshold | Train on AND. Show why a single linear threshold fails on XOR. |
-| 10 · Agency | A predictor that chooses actions | Compare reward against a fixed baseline on unseen seeds. Show failures and replay decisions. |
+| 0.4 · Resonance | Two phase-shifted sources | Predict reinforcement and cancellation for matching sine waves. Plot paired samples as a Lissajous curve. |
+| 0.5 · Memory | Two cross-coupled inverters | With atomic writes, 01 and 10 hold for eight steps while 00 and 11 alternate. |
+| 0.6 · Patterns | Boolean filters, arithmetic and rhythms | Match XOR masks across a grid and a beat sequence. Exhaust all eight full-adder cases. |
+| 0.7 · Composition | A sequencer and reusable instruments | Build a kick from oscillation, pitch decay and an envelope. Reopen its recipe from a beat. |
+| 0.8 · Space | A field of local connections | Compare spatial zoom, time window and execution rate independently on the same recorded events. |
+| 0.9 · Emergence | An editable cellular world | Replay a seed. Detect a translating pattern by state comparison without hard-coding a particle. |
+| 1.0 · A Living Universe | Populations subject to variation and selection | Compare offspring and persistence across seeds. Retain failed runs. |
 
-Later research questions include self-models and observer-relative descriptions. Keep the question of subjective experience open.
+## Longer horizon
+
+Probe a hidden gate by intervention. Train a threshold on AND and investigate why XOR needs more structure. Give an agent a predictor and compare its actions with a fixed baseline on unseen seeds. Keep self-models and subjective experience distinct research questions.
 
 ## Handoff
 

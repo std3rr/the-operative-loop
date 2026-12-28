@@ -33,3 +33,13 @@ For three inputs, offer two aligned squares for C = 0 and C = 1. For a full adde
 ## Trace and playback
 
 Record the rule version, wiring, initial state, seed where applicable and inputs indexed by tick. Renderers consume the resulting trace. Keep simulation ticks, musical pulses and audio samples separate. Changing playback speed must preserve tick-indexed results. A rising edge is a change from 0 to 1. The initial value alone triggers no sound.
+
+## From time to sound · 0.2
+
+In a closed NOT loop the state repeats after two transitions. For a clock advancing at s steps per second the pulse frequency is f = s / 2 Hz. Its period is 1000 / f milliseconds. Counting one beat per rising edge gives 60f BPM. A clock at 4 steps/s gives 2 Hz, 500 ms and 120 BPM. Doubling 220 Hz to 440 Hz halves the period from about 4.55 to 2.27 ms.
+
+Chapter 02 starts at 1 Hz with a closed loop. Continuing from chapter 01 transfers the rate and starts a fresh phase reference. The scope reads one pair of states from the clock engine and repeats that pair analytically. The audio renderer uses the same period with a pulse peak at phase zero. The top trace displays logical state. The lower trace shows the ideal pressure waveform before playback gain, device filtering or sampling. The slow cursor uses audio time and stops above 3 Hz, outside the four-period view, or with reduced motion.
+
+The renderer sums cosines with harmonic indices 1 through ceil(16d), where d = max(1, 64/f). Weight k is proportional to 0.78 raised to (k−1)/d. Normalize the weights to sum to one. At slow rates this adds higher harmonics so that distinct events remain audible. At high rates the same relative spectrum repeats faster. This design does not assert that a listener hears a sub-audio fundamental directly. Perceptual thresholds vary.
+
+Four periods always occupy the normalized view. Fixed 10 ms and 1 s windows instead contain f times the duration in seconds. Above 24 periods show a density field and the count. The oscillator keeps its rate when the player zooms. Separate time and spatial views can later show the same indexed pattern as rhythm or stripes. A mapping between views is not a derivation of physical spacetime.
