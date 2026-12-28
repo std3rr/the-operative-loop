@@ -47,3 +47,7 @@ The test tone and bit auditions use synthesized 440 Hz pulses. The A + B control
 ## 07 · Procedural percussion
 
 The kick, snare and hi-hat use the existing oscillator and a seeded noise buffer generated in the browser. The envelope and step diagrams are inline graphics. No recording or external sample pack is distributed. The instrument bank and song snapshots use operative-loop.voices.07 and operative-loop.songs.07 in local storage. Neither key sends player work to the repository.
+
+## 08 · Space
+
+Grid cells and row traces use browser controls and CSS. The starting pattern is a copy of eight logic results or a locally generated field. No audio sample, external artwork or network service is required.

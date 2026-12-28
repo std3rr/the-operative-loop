@@ -1,12 +1,16 @@
 # From a distinction to a learning agent
 
-## Ready · 0.8 · Space
+## Implemented · 0.8 · Space
 
-Take a hit row from 07 as the seed of a field. Let the player choose one local rule and predict the next row. Label the neighborhood, boundary condition and update order. Keep a direct-entry seed. Replay the same recorded events at two zoom levels, time windows and speeds. The state at each tick must agree.
+A hit row from 07 seeds an editable 8 × 8 field. Predict row four, then inspect the recorded steps. Change birth and survival counts or edge behavior. A three-cell example works without a song. Zoom, history window and playback speed are independent. Verify touch and narrow-screen layout on real devices.
+
+## Ready · 0.9 · Emergence
+
+Use recorded fields to detect persistence, periodic return and movement. First compare exact states, then test offsets on a wrapped field. Report the displacement and period. Reject the empty field as evidence of motion and test a stationary pattern. Keep a reproducible random seed and allow inspection of failed runs.
 
 ## Implemented · 0.7 · Composition
 
-Follow a column from A and B to three drum hits. Set AND on the kick, XOR on the snare and save the result. Import the clock rate, a timbre and a verified circuit. Reopen a versioned song with its own copies of the sound and wiring. Each chapter has a short handoff and a Swedish/English switch. The [automated checks](../tests/composition.test.cjs) cover masks, offsets, synthesis parameters and saved data. Verify touch, listening and narrow screens on real devices.
+Follow a column from A and B to three drum hits. Set AND on the kick, XOR on the snare and save the result. Import a timbre and a verified circuit. The explicit tempo transfer now starts in 02. Reopen a versioned song with its own copies of the sound and wiring. Each chapter has a short handoff and a Swedish/English switch. The [automated checks](../tests/composition.test.cjs) cover masks, offsets, synthesis parameters and saved data. Verify touch, listening and narrow screens on real devices.
 
 ## Implemented · 0.6 · Patterns
 
@@ -73,7 +77,6 @@ The first stage unlocks an opposite-phase challenge. Physical touch, audio and l
 
 | Version | Player builds | Evidence of success |
 | --- | --- | --- |
-| 0.9 · Emergence | An editable cellular world | Replay a seed. Detect a translating pattern by state comparison without hard-coding a particle. |
 | 1.0 · A Living Universe | Populations subject to variation and selection | Compare offspring and persistence across seeds. Retain failed runs. |
 
 ## Longer horizon

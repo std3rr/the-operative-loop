@@ -41,3 +41,7 @@ When a puzzle packages a block, evaluate the saved wiring in the next puzzle. Te
 ## Language and continuity
 
 Keep each chapter handoff short. Show what changes in the trace before explaining it. Allow direct entry and a path that uses the previous construction. Update EN07 for new Swedish text, including generated hints and accessible labels. Check language switching during a running experiment and after reload. Preserve saved recipes across language changes. Keep the masks, cursor and audio on the same step index.
+
+## Local rules and replay
+
+Name what the player constructs and what the simulator supplies. Explain any conversion between chapter units at the point of transfer. For field changes, test all 512 binary neighborhoods, both boundary modes, simultaneous commits and a known two-step return. Confirm that replay, display speed, history depth and zoom leave recorded states unchanged. Keep a silent, direct-entry example.

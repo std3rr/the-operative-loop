@@ -3,13 +3,19 @@
 
 A browser puzzle game about building a clock, memory and eventually a learning agent from small local operations. The central question is what a player can construct from rules they can inspect.
 
-**v0.7 · Composition** is playable in Swedish and English. Choose SV or EN in the header. The browser remembers the choice when storage is available. Download [index.html](index.html) and open it directly in a modern browser. It works offline and requires no installation. For a local web server run `python3 -m http.server 8000` in the repository root and visit http://localhost:8000.
+**v0.8 · Space** is playable in Swedish and English. Choose SV or EN in the header. The browser remembers the choice when storage is available. Download [index.html](index.html) and open it directly in a modern browser. It works offline and requires no installation. For a local web server run `python3 -m http.server 8000` in the repository root and visit http://localhost:8000.
 
 ## Play
 
-The game opens in **07 · Composition**. Press Play or follow the bits silently. Select the kick and change its gate from A to AND. Four hits become two. Now flip B at step 3. Which instrument gains a hit? Try XOR on the snare with zero offset. A shared 1 triggers AND while XOR rests.
+The game opens in **08 · Space**. Predict the next orange row by marking the cells you expect to live. Press Check, then Step. Three horizontal cells become a vertical line. Step again to see the starting row return. Try removing 3 from the birth rule. Which two cells stop appearing?
 
-- Take the tempo from 01. One transition becomes an eighth note.
+- Select a drum in **07** and open its row in **08**. The first step becomes the leftmost cell of row four. You can also import any current track directly in 08. To start from a saved song, load it in 07 first.
+- Tap any cell to start a new experiment from the edited field. Compare empty surroundings with wraparound edges. Rewind or scrub through recorded generations. Zoom, history window and playback speed change only the view. A run pauses at 2,048 updates. The field lasts for this session.
+- Try **02** at 2 Hz. Choose one pulse per beat to send 120 BPM to the drum machine.
+
+In **07 · Composition**, choose a tempo. Press Play or follow the bits silently. Select the kick and change its gate from A to AND. Four hits become two. Now flip B at step 3. Which instrument gains a hit? Try XOR on the snare with zero offset. A shared 1 triggers AND while XOR rests.
+
+- 01 builds an alternating bit. Its steps per second control the simulator. In 07 each beat has two steps.
 - Select a drum and choose a saved block from 02 or 03. You can also open 03, shape a sound and send it back to the selected drum. Adjust pitch drop, decay and noise. Preview a hit before saving an instrument.
 - Import the current A and B tracks from 06. If you saved an XOR, the selected drum receives its wiring and starts at zero offset.
 - Save in one of four song slots. The six most recent instruments and song slots live in this browser on this origin. Keep the same address and browser profile to reuse earlier work. A separate local copy has its own storage.
@@ -64,6 +70,8 @@ For chapters 04–05, test audio comparison and silence at 180°, then move to t
 For 05b and 06, solve both starting states with sound off. Check a deliberately wrong circuit, build and reload the real XOR, and inspect 11 + carry-in. Exercise the phase test tone, silence, mask audition and navigation during playback on a real device. [Builder tests](tests/build.test.cjs) cover the truth tables. The audio tests check scheduled events, not speaker output.
 
 For 07, inspect [composition tests](tests/composition.test.cjs) and [language tests](tests/language.test.cjs). Switch language during playback, check new hints and reload a song after editing the original timbre. Verify silent playback, speaker output and touch targets on a phone.
+
+For 08, run the [neighborhood tests](tests/space.test.cjs) and [control tests](tests/controls.test.cjs). Check the orange row against the source drum pattern. Try editing and scrolling the enlarged grid on a phone. Compare both languages, narrow screens and keyboard navigation.
 
 ## First experiment
 

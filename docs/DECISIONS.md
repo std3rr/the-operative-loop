@@ -60,8 +60,16 @@ Identifier and title · status · question · choice · alternative considered �
 
 ## 013 · Carry the construction across chapters
 
-Use a short question or observation above the experiment. Keep the full signal path visible in 07. Players can bring their own inputs, clock rate and sound into a working example without completing every lesson. Copy the recipes on save so later changes to the bank cannot rewrite a song.
+Use a short question or observation above the experiment. Keep the full signal path visible in 07. Players can bring their own inputs, tempo and sound into a working example without completing every lesson. Copy the recipes on save so later changes to the bank cannot rewrite a song.
 
 ## 014 · Keep language separate from the simulation
 
 Use Swedish source labels and an English dictionary for visible text, live feedback and accessibility labels. Preserve the active controls when changing language. Store the preference separately from all versioned data. Test new dynamic phrases in both directions.
+
+## 015 · Distinguish alternation from tempo
+
+The player closes a feedback path in 01. The simulator supplies step duration. The old shortcut silently treated that duration as an eighth note. Retire it. Offer an explicit one-pulse-per-beat mapping in 02 and retain independent tempo in 07. Existing saved BPM values remain valid.
+
+## 016 · Turn order into adjacency
+
+The same eight bits identify successive moments in 07 and neighboring positions in 08. Keep the source row orange, label its time trace and let the player predict one update. The grid and its neighborhood are assumptions supplied by the game. A returning pattern is an observation within that model.

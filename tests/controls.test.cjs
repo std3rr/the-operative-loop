@@ -214,7 +214,7 @@ test('bridge plays source sum and separate masks, reports silent rows, stops on 
 test('07 combines older blocks and saves an independent playable recipe',()=>{
   const storage={'operative-loop.xor.06':'["OR","NAND","AND"]'};
   const n=harness(false,storage).nodes;
-  n.composeTab.click();n.speed.value='4';n.clock07.click();
+  n.composeTab.click();n.tempo07.value='120';n.tempo07.oninput();
   assert.equal(n.tempoVal.textContent,'120 BPM');
   n.import07.click();assert.equal(n.op07.value,'chip');
   n.timbre07.click();n.sine.click();n.part3.value='50';n.part3.oninput();n.send07.click();
@@ -252,4 +252,31 @@ test('07 schedules pitch, noise and gain under one bus only after play',async()=
   n.composeTab.click();assert.equal(starts,0);
   await n.transport07.onclick();assert.equal(starts,2);assert.equal(ramps,1);
   n.buildTab.click();assert.equal(n.transport07['aria-pressed'],'false');
+});
+test('01 sets simulation speed, 02 can deliberately map one pulse to a beat in 07',()=>{
+ const n=harness().nodes;
+ n.speed.value='8';n.speed.onchange();n.composeTab.click();assert.equal(n.tempoVal.textContent,'108 BPM');
+ n.labTab.click();n.freq.value='220';n.freq.onchange();assert.equal(n.bpm08.disabled,true);
+ n.freq.value='2';n.freq.onchange();assert.equal(n.bpm08.disabled,false);n.bpm08.click();
+ assert.equal(n.tempoVal.textContent,'120 BPM');
+});
+test('08 imports the active shifted drum mask and isolates edits from the song',()=>{
+ const n=harness().nodes;
+ n.composeTab.click();n.lane1.click();n.next07.click();
+ const row=()=>n.grid08.children.slice(24,32).map(b=>b.textContent).join('');
+ assert.equal(n.space08.hidden,false);assert.equal(row(),'00100010');
+ n.grid08.children[24].click();assert.equal(row(),'10100010');
+ n.bring08.click();assert.equal(row(),'00100010');
+});
+test('08 predicts a row, replays at a different speed and pauses when hidden or leaving',()=>{
+ const {nodes:n,advance,hide}=harness();
+ n.spaceTab.click();n.three08.click();n.check08.click();assert.match(n.answer08.textContent,/kolumn 4/);
+ n.guess08.children[3].click();n.check08.click();assert.match(n.answer08.textContent,/Rätt/);
+ const read=()=>n.grid08.children.map(b=>Number(b['aria-pressed']==='true')).join('');
+ const start=read();n.step08.click();const second=read();assert.notEqual(start,second);
+ n.step08.click();assert.equal(read(),start);
+ n.seek08.value='0';n.seek08.oninput();n.rate08.value='8';n.window08.value='4';n.window08.onchange();n.zoom08.click();
+ n.run08.click();advance(1);hide();advance(1);assert.equal(read(),second);
+ n.run08.click();n.labTab.click();advance(1);assert.equal(read(),second);
+ n.spaceTab.click();n.birth08.children[3].click();n.step08.click();assert.equal(read().split('1').length-1,1);
 });

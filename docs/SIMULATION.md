@@ -103,10 +103,20 @@ The sum in the phase interlude uses the source spectrum and phase. A rhythm is a
 
 ## Composition · 07
 
-A bar contains eight eighth notes. Step duration is 30/BPM seconds. Importing the rate r from 01 sets BPM to 30r. The simulator supplies the step order. No running clock is required in another chapter.
+A bar contains eight eighth notes. Step duration is 30/BPM seconds. Chapter 01 constructs a period of two transitions. The simulator provides the transition rate. Chapter 02 allows one pulse per beat for 0.5–4 Hz, setting BPM to round(60f) on explicit transfer. The drum machine also has its own BPM control. The simulator supplies the step order. No running clock is required in another chapter.
 
 At output index j read both inputs at (j − offset + 8) mod 8. Select A, B, AND, OR, NAND, XOR or evaluate the saved three-gate circuit. Display the resulting mask even when muted. With A = 10101010 and B = 10001000, AND gives 10001000 and XOR gives 00100010 at zero offset. Flip B at step 3 and these become 10101000 and 00000010.
 
 A hit mixes the block spectrum with deterministic differenced noise. The oscillator ends at max(42 Hz, block frequency) and starts at min(3600 Hz, end × 2^(drop/12)). Pitch falls exponentially over the shorter of 110 ms and 55% of the decay time. Each component attacks for 3 ms then decays exponentially. The graph sketches relative pitch drop and amplitude over 800 ms. The audio clock schedules hits ahead of the visible cursor. Silent mode advances the cursor from elapsed time. Neither timing path changes the bit masks.
 
 Version 7 stores BPM, A, B, optional gate wiring and three independent tracks. Each track stores a patch, gate, offset, pitch drop, decay, noise, level and mute flag. Master volume and play state stay outside the song.
+
+## Space · 08
+
+Use a row-major 64-bit string. Place the eight output bits of the selected 07 track at indices 24–31, including its offset. Track mute, timbre and BPM have no effect on that mask. Elsewhere start at zero. The initial import copies the data once.
+
+Count live cells in the eight surrounding positions, excluding the center. Outside cells are zero by default. Wrap mode reduces both coordinates modulo eight. Read one immutable field, then commit all 64 results together. A dead cell becomes live at a selected birth count. A live cell remains live at a selected survival count. All other results are zero.
+
+The default B3/S23 rule takes row four from 00111000 to 00010000 and back. On the first update the cells above and below column four each have three neighbors. The center survives with two. The end cells die with one each.
+
+A rule change starts again at the seed. Editing a cell replaces the seed with the edited frame. Rewind preserves the recording. The cursor reads recorded frames before computing new ones up to step 2048. Row history shows the latest visible time first. Zoom, playback speed and history depth never enter the update function.
