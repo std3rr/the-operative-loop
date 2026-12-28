@@ -1,5 +1,9 @@
 # From a distinction to a learning agent
 
+## Playback follow-up · 03
+
+Check the 440 Hz tone, a 2 Hz block at its source pitch and the 220 Hz audition on a phone. Automated checks cover both oscillator frequencies, zero volume, browser refusal and stopping on hide. Speaker output remains a device check.
+
 ## Implemented · 0.8 · Space
 
 A hit row from 07 seeds an editable 8 × 8 field. Predict row four, then inspect the recorded steps. Change birth and survival counts or edge behavior. A three-cell example works without a song. Zoom, history window and playback speed are independent. Verify touch and narrow-screen layout on real devices.

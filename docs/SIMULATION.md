@@ -120,3 +120,7 @@ Count live cells in the eight surrounding positions, excluding the center. Outsi
 The default B3/S23 rule takes row four from 00111000 to 00010000 and back. On the first update the cells above and below column four each have three neighbors. The center survives with two. The end cells die with one each.
 
 A rule change starts again at the seed. Editing a cell replaces the seed with the edited frame. Rewind preserves the recording. The cursor reads recorded frames before computing new ones up to step 2048. Row history shows the latest visible time first. Zoom, playback speed and history depth never enter the update function.
+
+## Timbre monitoring · 03
+
+The audition path uses a shared audio context with a bounded resume attempt. At source frequencies below 20 Hz the default playback transposes A and B to 220 Hz. In this mode the oscillator uses the existing coefficients up to 15 kHz at the preview pitch with browser normalization. The model, shape display, saved block and downstream instruments retain the original frequency. The independent 440 Hz beep bypasses the selected waveform and chapter volume.

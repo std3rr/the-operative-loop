@@ -280,3 +280,27 @@ test('08 predicts a row, replays at a different speed and pauses when hidden or 
  n.run08.click();n.labTab.click();advance(1);assert.equal(read(),second);
  n.spaceTab.click();n.birth08.children[3].click();n.step08.click();assert.equal(read().split('1').length-1,1);
 });
+test('03 previews a slow pulse audibly without retuning the source, handles mute and independent beep',async()=>{
+  const notes=[];
+  class Context {
+    currentTime=0;state='suspended';
+    resume(){this.state='running'}
+    createPeriodicWave(){return {}}
+    createGain(){return {gain:{cancelScheduledValues(){},setTargetAtTime(){},setValueAtTime(){},linearRampToValueAtTime(){}},connect(){}}}
+    createOscillator(){return {frequency:{},setPeriodicWave(){},connect:g=>g,start(){notes.push(this.frequency.value)},stop(){}}}
+  }
+  const {nodes:n,hide}=harness(true,{},Context);
+  n.freq.value='2';n.freq.onchange();n.toShape.click();n.sine.click();
+  await n.play03.onclick();assert.deepEqual(notes,[220]);assert.equal(n.hz03.textContent,'2 Hz');
+  assert.match(n.warn03.textContent,/220 Hz/);
+  await n.monitor03.onclick();assert.deepEqual(notes,[220,2]);
+  n.vol03.value='0';n.vol03.oninput();assert.match(n.warn03.textContent,/noll/);
+  await n.test03.onclick();assert.deepEqual(notes,[220,2,440]);hide();
+  assert.equal(n.test03['aria-pressed'],'false');
+});
+test('03 explains a failed audio resume and does not claim playback',async()=>{
+  class Context {state='suspended';resume(){return Promise.reject(Error('blocked'))}}
+  const n=harness('studio',{},Context).nodes;
+  await n.play03.onclick();assert.match(n.warn03.textContent,/egen flik/);
+  assert.equal(n.play03['aria-pressed'],'false');
+});

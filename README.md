@@ -38,6 +38,8 @@ In **05 · Minne**, connect both wires and run eight steps. Then write 01 and la
 
 In **03 · Klang**, pick a saved pulse or a demo. The dashed amber curve is A, the reference. The solid green curve is B, the edit. The initial comparison uses a square pulse as B. Select **Återställ B** for an exact copy of A. Compare A and B at low volume or work silently.
 
+If Klang seems silent, press **Testton · 440 Hz** for an independent beep. Press **Spela ljud** for the selected waveform. Blocks below 20 Hz start in 220 Hz preview mode. The monitor switch plays the alternate pitch. It leaves the original display and saved recipe intact. Check the volume and audio status before changing system volume.
+
 1. Choose **Puls** and narrow it to a quarter of a period. Check your answer.
 2. Select **Sinus**. Set the third partial to half the amplitude of the fundamental and check again.
 3. Save the sound. Select the new block to make it an editable reference. The last eight distinct timbres are kept separately from chapter 02.

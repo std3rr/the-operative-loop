@@ -673,7 +673,12 @@ nav{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:7px}
 <div class="sbar">
 <div class="splay"><button id="compareA" aria-pressed="false">A · Original</button><button id="compareB" aria-pressed="true">B · Din klang</button></div>
 <button id="play03" aria-pressed="false">Spela ljud</button>
-<label class="vol">Volym<input type="range" min="0" max="100" value="22" id="vol03"></label>
+<label class="vol">Volym<input type="range" min="0" max="100" value="40" id="vol03"></label>
+</div>
+<div class="sbar" style="padding-top:0;flex-wrap:wrap">
+<button id="monitor03" aria-pressed="false">Förlyssna vid 220 Hz</button>
+<button id="test03" aria-pressed="false">Testton · 440 Hz</button>
+<span id="beep03" role="status"></span>
 </div>
 <p id="warn03" role="status"></p>
 <div class="editor">
@@ -1351,6 +1356,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)stopVoice()
 const shapeKey='operative-loop.shapes.03';
 const labels={legacy:'Klockpuls',pulse:'Puls',sine:'Sinus',triangle:'Triangel',saw:'Sågtand'};
 let studioOpen=true, bank03=[], sourceList=[], base, edit, reference, current;
+let monitor03=false;
 let listening='B', instrument=null, token03=0, step03=0, gate='AND', rhythm=null, endTimer=null;
 try{
   const list=JSON.parse(localStorage.getItem(shapeKey)||'[]');
@@ -1380,6 +1386,7 @@ function load03(i,demo=false){
   stop03();el('source').value=String(i);
   base=patchFor(sourceList[Number(i)]);edit=patchFor(base);reference=spectrum(base);
   if(demo)edit.form='pulse';
+  monitor03=base.hz<20;
   el('hz03').textContent=fmt(base.hz)+' Hz';
   el('period03').textContent=fmt(1000/base.hz)+' ms / period';
   el('original').setAttribute('d',trace03(reference));
@@ -1396,7 +1403,7 @@ function listenTo(which){
   for(const key of ['A','B'])el('compare'+key).setAttribute('aria-pressed',String(key===which));
   el('original').style.opacity=which==='A'?'1':'.7';
   el('edited').style.opacity=which==='B'?'1':'.5';
-  if(instrument)setWave(instrument.osc,which==='A'?reference:current);
+  if(instrument)setWave(instrument.osc,which==='A'?reference:current,monitor03);
 }
 function mixValue(k){
   return Math.round(100*Math.hypot(current.re[k],current.im[k])/Math.hypot(current.re[1],current.im[1]));
@@ -1421,14 +1428,26 @@ function refresh03(){
     }
   }
   el('bars').setAttribute('aria-label','Delton 1–16 i procent av grundtonen: '+ratios.join(', '));
-  el('warn03').textContent=edit.hz<20?'Mycket låg frekvens. Vissa former kan vara ohörbara. Prova 220 Hz i stället för att höja volymen.':'';
+  status03();
   if(!secret)el('gateWidth').value=edit.width;
   showGate();
 }
-function setWave(osc,w){
-  osc.setPeriodicWave(audio.createPeriodicWave(Float32Array.from(w.re),Float32Array.from(w.im),{disableNormalization:true}));
+function status03(){
+  el('monitor03').hidden=edit.hz===220;
+  el('monitor03').setAttribute('aria-pressed',String(monitor03));
+  el('monitor03').textContent=monitor03?'Återgå till originaltonhöjd':'Förlyssna vid 220 Hz';
+  const msg=level03()===0?'Volymen i Klang är noll.':
+    monitor03?'Förlyssning vid 220 Hz. Blockets frekvens är oförändrad.':
+    edit.hz<20?'Mycket låg frekvens. Prova förlyssning vid 220 Hz.':
+    instrument?'Spelar · '+fmt(edit.hz)+' Hz':'Tryck på Spela ljud. Testtonen har egen volym.';
+  el('warn03').textContent=msg;
 }
-const level03=()=>.16*(Number(el('vol03').value)/100)**1.4;
+function setWave(osc,w,preview=false){
+  // Keep the stored coefficients unchanged. Limit the audition to audible partials.
+  const limit=preview?1+Math.floor(15000/220):w.re.length;
+  osc.setPeriodicWave(audio.createPeriodicWave(Float32Array.from(w.re.slice(0,limit)),Float32Array.from(w.im.slice(0,limit)),{disableNormalization:!preview}));
+}
+const level03=()=>.18*Number(el('vol03').value)/100;
 function release03(node){
   if(!node)return;
   const t=audio.currentTime;
@@ -1442,22 +1461,29 @@ function stopBeat(){
 }
 function stop03(){
   token03++;stopBeat();release03(instrument);instrument=null;
+  if(edit)status03();
   el('play03').textContent='Spela ljud';el('play03').setAttribute('aria-pressed','false');
 }
 async function start03(beat){
+  end06();
   const active=beat?rhythm:instrument;
   stop03();if(active)return;
+  if(!level03())return;
+  const mask=beat?gateMask(Number(el('gateWidth').value),gateRule()).Y:null;
+  if(mask&&!mask.some(Boolean)){
+    el('warn03').textContent='Raden innehåller bara nollor. Den är tyst. Prova en annan rad.';return;
+  }
   const ticket=token03;
+  el('warn03').textContent='Startar ljud …';
   try{
-    audio??=new AudioContext();await audio.resume();
+    await resume06();
     if(ticket!==token03||!studioOpen||document.hidden)return;
     const osc=audio.createOscillator(),gain=audio.createGain(),t=audio.currentTime+.015;
-    setWave(osc,beat||listening==='B'?current:reference);
-    osc.frequency.value=edit.hz;
+    setWave(osc,beat||listening==='B'?current:reference,monitor03);
+    osc.frequency.value=monitor03?220:edit.hz;
     gain.gain.value=0;
-    osc.connect(gain).connect(audio.destination);
+    osc.connect(gain);gain.connect(audio.destination);
     if(beat){
-      const mask=gateMask(Number(el('gateWidth').value),gateRule()).Y;
       mask.forEach((on,i)=>{
         if(!on)return;
         const at=t+i*.25;
@@ -1472,11 +1498,23 @@ async function start03(beat){
       instrument={osc,gain};gain.gain.setTargetAtTime(level03(),t,.008);osc.start(t);
       el('play03').textContent='Pausa ljud';el('play03').setAttribute('aria-pressed','true');
     }
-  }catch{stop03();el('warn03').textContent='Ljudet är inte tillgängligt. Du kan fortsätta med kurvorna.'}
+    status03();
+  }catch{
+    if(ticket!==token03)return;
+    stop03();el('warn03').textContent='Ljudet kunde inte starta. Tryck igen eller öppna spelet i en egen flik.';
+  }
 }
+el('monitor03').onclick=()=>{
+  stop03();monitor03=!monitor03;status03();
+  return start03(false);
+};
+el('test03').onclick=()=>{
+  stop03();return rhythmPlay('test03','1','beep03',null);
+};
 el('play03').onclick=()=>start03(false);
 el('hearGate').onclick=()=>start03(true);
 el('vol03').oninput=()=>{
+  status03();
   if(instrument)instrument.gain.gain.setTargetAtTime(level03(),audio.currentTime,.01);
   if(rhythm)stopBeat();
 };
@@ -1792,7 +1830,7 @@ async function rhythmPlay(id,bits,status,gridId,pitch=440){
     if(ticket!==ticket06||document.hidden)return;
     const osc=ctx.createOscillator(),gain=ctx.createGain(),t=ctx.currentTime+.035;
     osc.frequency.value=pitch;gain.gain.value=0;
-    osc.connect(gain).connect(ctx.destination);
+    osc.connect(gain);gain.connect(ctx.destination);
     Array.from(bits).forEach((v,i)=>{
       if(v!=='1')return;
       const at=t+i*.25;
@@ -2384,6 +2422,12 @@ function journey07(){
 }
 // Canonical Swedish text is kept per node. Translating a label never changes a recipe or a control value.
 const EN07={
+  "Förlyssna vid 220 Hz": "Preview at 220 Hz",
+  "Återgå till originaltonhöjd": "Return to original pitch",
+  "Volymen i Klang är noll.": "Timbre volume is zero.",
+  "Förlyssning vid 220 Hz. Blockets frekvens är oförändrad.": "Preview at 220 Hz. The block keeps its original frequency.",
+  "Mycket låg frekvens. Prova förlyssning vid 220 Hz.": "Very low frequency. Try previewing at 220 Hz.",
+  "Tryck på Spela ljud. Testtonen har egen volym.": "Press Play sound. The test tone has its own volume.",
   "Till 07": "To 07",
   "En puls per taktslag · 0,5–4 Hz": "One pulse per beat · 0.5–4 Hz",
   "Sänk till högst 4 Hz för 07": "Lower to 4 Hz or less for 07",
