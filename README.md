@@ -5,7 +5,18 @@ A browser puzzle game about building a clock, memory and eventually a learning a
 
 **v2.0 · Pattern lab** is playable in Swedish and English. Choose SV or EN in the header. The browser remembers the choice when storage is available. Download [index.html](index.html) and open it directly in a modern browser. It works offline and requires no installation. For a local web server run `python3 -m http.server 8000` in the repository root and visit http://localhost:8000.
 
-## [The Operative Studio 0.7.0 · Modulation](studio.html)
+## [The Operative Studio 0.8.0 · Embodiment](studio.html)
+
+Start with Ragdoll. In **Teach the body**, choose Left arm and drag vertically in time with the music for several beats. Touch starts playback. Release to fit a small local regression model. Repeat on a different passage to add examples. With the pad focused, Space starts and ends a take and the arrow keys change its height. The amber line shows your last gesture and mint shows model output at the same playback times. Try a later passage you did not demonstrate.
+
+- **React now** estimates your movement from recent mix levels.
+- **Predict** estimates your movement 0–400 ms ahead. The default horizon is 150 ms. The model learns regularities and can miss unexpected events.
+- **My gesture** plays recorded values at their original positions and returns to zero elsewhere. The latest take wins where gestures overlap.
+- **Play from take** jumps to the last example. **Forget** clears the selected control. The model retains up to six takes per control, 0.6–30 seconds each. Lessons live in memory until a mix change or reload. Each style shares the same eight control slots.
+
+Use **Video clip · FX** to open a local MP4 or another browser-supported clip, including a downloaded Kling export. The clip loops muted against Studio time. Select Twist, Waves, RGB split, Zoom, Pan, Lift, Mirror or Glow in the teaching panel, or route a stem to that effect. Set other routes to Off to isolate one effect. The default export for footage is performer 01. The WebGL path processes the frame as a whole. The 2D fallback offers zoom and rotation. No video or music is sent to a generation service.
+
+### Modulation
 
 Try [Portrait](studio.html?sweep=face) or [Ragdoll](studio.html?sweep=body). Press Play. A quiet test tone travels from 120 to 1920 Hz and back over 12 seconds. The first two controls follow opposite directions of the same sweep. Switch styles to compare the motion. Serve the repository over HTTP for the WebGL portrait texture.
 
@@ -15,9 +26,9 @@ Portrait uses a fictional face on a WebGL relief mesh. It supports small turns a
 
 Select Microscope to drive two vacuoles and a nucleus, Nacre for an iridescent face or Orbits for an abstract instrument. Route Kick and Snare to the first two controls. Tap ± beside one control to reverse its response. The strength slider still sets its maximum.
 
-Use **Open ZIP of stems** and select 2–7 aligned recordings. Exclude the master mix. The sound tree uses those recordings directly for solo, manual focus, motion and spectrogram search. Use an unencrypted single-volume ZIP or ZIP64 archive with stored or Deflate entries. Choose browser-decodable audio such as WAV or MP3, up to 120 MB and five minutes per file. Start with short clips on mobile. Durations must match the first stem within 250 ms. The studio pads short tails and plays a 24 kHz mono mix. The files stay local and do not enter training.
+Use **Open ZIP of stems** and select 2–7 aligned recordings. Exclude the master mix. The sound tree uses those recordings directly for solo, manual focus, motion and spectrogram search. Use an unencrypted single-volume ZIP or ZIP64 archive with stored or Deflate entries. Choose browser-decodable audio such as WAV or MP3, up to 120 MB and five minutes per file. Start with short clips on mobile. Durations must match the first stem within 250 ms. The studio pads short tails and plays a 24 kHz mono mix. The files stay local. Teaching a gesture uses features of the mix in memory. It does not update the separation model.
 
-In **Export video**, choose 9:16, 1:1, 16:9 or 4:5 and either performer or both. Enable A–B for a single pass, or seek to a starting point. Record with the page visible. Pause or stop to finish early, then choose Save video. Real-time capture includes the current monitor output, volume and mute. Changing solo or seeking ends the take. Recording requires canvas capture, Web Audio and MediaRecorder. The browser selects MP4 or WebM, up to 90 seconds. Save before recording again.
+In **Export video**, choose 9:16, 1:1, 16:9 or 4:5 and either performer or both. Start recording during playback to capture from the current playhead. Pause first to capture a whole A–B section. Keep the page visible. Stop recording leaves the music running. Pause ends both. Choose Save video once encoding completes. Real-time capture includes the current monitor output, volume and mute. Changing solo or seeking ends the take. Recording requires canvas capture, Web Audio and MediaRecorder. The browser selects MP4 or WebM, up to 90 seconds. Save before recording again.
 
 If playback stalls, press Play again when prompted or choose Restart audio. Your routes and position are preserved. [Train a candidate locally](docs/LITE.md#aligned-recordings) from your own multitracks. The browser still uses the original Lite weights.
 

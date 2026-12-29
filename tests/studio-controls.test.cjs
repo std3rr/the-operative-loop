@@ -44,7 +44,7 @@ test('transport stays live across attention, routing, language, easing and prefe
    sandbox.pose=m;draws++;assert.ok(m.every(Number.isFinite));assert.equal(tint.length,4);assert.ok([0,1].includes(identity))
   }}
  const run=s=>vm.runInNewContext(s,sandbox)
- run(read('separate.js')+'\n'+read('perception.js')+'\n'+read('recognition.js')+'\n'+read('modulation.js')+'\n'+read('recognition-ui.js')+'\n'+read('motion.js')+'\n'+read('capture.js')+'\n'+read('archive.js')+'\n'+read('studio.js'))
+ run(read('separate.js')+'\n'+read('perception.js')+'\n'+read('recognition.js')+'\n'+read('modulation.js')+'\n'+read('recognition-ui.js')+'\n'+read('motion.js')+'\n'+read('capture.js')+'\n'+read('archive.js')+'\n'+read('embodiment.js')+'\n'+read('footage.js')+'\n'+read('studio.js'))
  els.styleSel.onchange({target:{value:'5'}})
  assert.equal(run('labels[2]'),'Kärna|Core')
  els.routes.children[0].children.at(-1).onclick()
@@ -203,4 +203,32 @@ test('transport stays live across attention, routing, language, easing and prefe
  frame();assert.equal(sandbox.pose[6],1)
  els.follow.onclick()
  frame();assert.equal(sandbox.pose[6],0)
+
+ const teachPad=els.fingerPad
+ teachPad.getBoundingClientRect=()=>({top:0,height:100})
+ teachPad.classList={add(){},remove(){}}
+ teachPad.setPointerCapture=()=>{}
+ const touch={pointerId:8,button:0,preventDefault(){},clientY:85}
+ els.joint.onchange({target:{value:'0'}})
+ teachPad.onpointerdown(touch)
+ assert.equal(run('playing'),true)
+ for(let i=1;i<=12;i++){
+  run('ctx.currentTime=started+'+i/10)
+  touch.clientY=50+35*Math.cos(i/3)
+  teachPad.onpointermove(touch);frame()
+  assert.ok(Math.abs(sandbox.pose[0]-(1-touch.clientY/100))<1e-6)
+ }
+ teachPad.onpointerup(touch)
+ assert.ok(run('lessons[0].samples.length')>=120)
+ assert.equal(run('lessons[0].horizon'),15)
+ assert.ok(run('graph[routes[0]].every(Number.isFinite)'))
+ els.takeMode.onchange({target:{value:'copy'}})
+ els.review.onclick();frame()
+ assert.ok(Math.abs(sandbox.pose[0]-.15)<.01)
+ els.ahead.onchange({target:{value:'25'}})
+ assert.equal(run('lessons[0].horizon'),25)
+ els.forget.onclick()
+ assert.equal(run('routes[0]'),18)
+ assert.equal(run('lessons[0]'),null)
+ els.play.onclick()
 })

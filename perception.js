@@ -25,6 +25,7 @@ function isolate(mono,rate,rerun=false,archive=null){
  if(job)job.terminate()
  job=null;cached=null;separating=true
  if(!rerun){
+  resetLessons(mono,rate)
   activeMethod=archive?'zip':''
   $('modelBox').hidden=!!archive
   partsPCM=null;manual=[0,0];monitor=picked=0;userTracks=[];from=0;to=duration;region=false

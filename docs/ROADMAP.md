@@ -1,5 +1,11 @@
 # From a distinction to a learning agent
 
+## Studio 0.8.0 · Embodiment
+
+On iPhone, teach a left arm for four beats, release, listen through a break and compare React now with Predict on a later phrase. Check the original gesture against the trace. Record while already playing, stop recording, save and start another take. Test a portrait MP4 and a short generated clip across A–B boundaries. Verify lip and beat alignment on the saved file. Measure drift and dropped frames before promising exact sync.
+
+Next experiment — compare regional effects controlled by tracked facial landmarks with the current full-frame shader. Evaluate motion transfer on a short reference clip separately from timing-sensitive postproduction.
+
 ## Studio 0.7.0 · Modulation
 
 Compare both sweep demos on iPhone, then follow a synth stem with peak frequency and spectral centre. Verify that changing target preserves the first curve. Record a 9:16 take and check that the portrait is loaded before the first frame. Can a small regression model learn a movement curve from paired audio features and recorded gestures?

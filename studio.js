@@ -78,8 +78,10 @@ function initDemo(){
 function ui(){
  document.documentElement.lang=en?'en':'sv';$('lang').textContent=en?'SV':'EN'
  document.querySelectorAll('[data-t]').forEach(x=>x.textContent=tr(x.dataset.t))
- opts($('styleSel'),['Bioljus|Biolight','Röntgen|X-ray','Pop','Mikroskop|Microscope','Pärlemor|Nacre','Omloppsbanor|Orbits','Porträtt|Portrait','Marionett|Ragdoll'],style)
- labels=style===7?bodyLabels:style===6?portraitLabels:style===5?orbitLabels:style===3?cellLabels:faceLabels
+ opts($('styleSel'),['Bioljus|Biolight','Röntgen|X-ray','Pop','Mikroskop|Microscope','Pärlemor|Nacre','Omloppsbanor|Orbits','Porträtt|Portrait','Marionett|Ragdoll','Video · FX'],style)
+ $('styleSel').options[8].disabled=!filmReady
+ labels=style===8?filmLabels:style===7?bodyLabels:style===6?portraitLabels:style===5?orbitLabels:style===3?cellLabels:faceLabels
+ gestureUI()
  if(typeof movieUI==='function')movieUI()
  opts($('mode'),['Reflex','Förväntan|Prediction','Förhandslyssna|Look ahead'],mode)
  for(let [key,label] of Object.entries({reset:'Till början|Restart',volume:'Volym|Volume',expand:'Scenläge|Stage view',styleSel:'Stil|Style',mode:'Beteende|Behaviour',seek:'Position',view:'Dansande amöba|Dancing amoeba'}))$(key).setAttribute('aria-label',tr(label))
@@ -94,7 +96,7 @@ function ui(){
   row.className='route'
   row.innerHTML='<span>'+tr(name)+'<i class="meter"><b></b></i></span><select></select><input type="range" min="0" max="160">'
   const sel=row.querySelector('select'),slider=row.querySelector('input')
-  opts(sel,signals,routes[i]);for(let k=11;k<=17;k++)sel.options[k].disabled=!partIds().includes(k);sel.setAttribute('aria-label',tr(name))
+  opts(sel,signals,routes[i]);for(let k=11;k<=17;k++)sel.options[k].disabled=!partIds().includes(k);for(let k=18;k<signals.length;k++)sel.options[k].disabled=!graph[k];sel.setAttribute('aria-label',tr(name))
   const how=document.createElement('select')
   opts(how,['Alla|All','╱','⌟','⌜','∿','▟'],custom[i]+1)
   how.ariaLabel=tr(name)+tr(' kurva| curve')
@@ -172,6 +174,8 @@ function resetAudio(restart){
 }
 $('restartAudio').onclick=()=>resetAudio(true)
 function stop(){
+ if(stroke)endStroke()
+ pauseFilm()
  if(typeof finishMovie==="function")finishMovie()
  clearTimeout(clockTimer)
  cancelPreview()
@@ -204,9 +208,9 @@ function play(){
  started=ctx.currentTime;ticked=0
  voiceGain.gain.setTargetAtTime(1,started,.004)
  const source=node
- node.onended=()=>{if(node===source){if(typeof finishMovie==="function")finishMovie();clearTimeout(clockTimer);advance();offset=duration;playing=false;node.disconnect();voiceGain.disconnect();node=null;buttons();redraw()}}
+ node.onended=()=>{if(node===source){if(stroke)endStroke();pauseFilm();if(typeof finishMovie==="function")finishMovie();clearTimeout(clockTimer);advance();offset=duration;playing=false;node.disconnect();voiceGain.disconnect();node=null;buttons();redraw()}}
  resumed.catch(()=>{if(node===source)resetAudio(false)})
- node.start(0,offset);playing=true
+ node.start(0,offset);playing=true;syncFilm(offset)
  armClock()
  }catch{resetAudio(false);return}
  buttons();redraw()
@@ -289,11 +293,12 @@ function frame(schedule=true){
  advance()
  const t=pos(),i=Math.min(graph[0].length-1,Math.floor(t*100))
  const focus=pair.map((state,j)=>selectFocus(state,listen.scores,i,guided(j)))
- sweepTick(t,i);soundCursor(t);highlight(focus)
+ gestureFrame(i);syncFilm(t);sweepTick(t,i);soundCursor(t);highlight(focus)
  for(const row of branchRows)row.meter.style.transform='scaleX('+graph[row.k][i]+')'
  for(let z=0;z<2;z++){
   const k=focus[z],canvas=$(z?'twin':'view')
   const m=routes.map((r,j)=>{
+   if(stroke?.j===j)return stroke.value
    const channel=r===10?(manual[z]||k):r
    if(r===9||r===10&&!channel||!graph[channel]||!plans[channel])return 0
    if(sweepSlots.has(channel))return motionAmount(graph[channel][i],j)
@@ -393,8 +398,8 @@ function dock(){
 window.addEventListener('scroll',dock,{passive:true});window.addEventListener('resize',dock)
 $('stage').querySelector('.duet').onclick=()=>{if(document.body.classList.contains('pinned'))window.scrollTo(0,0)}
 if(typeof wireArchive==="function")wireArchive()
-wireSweep();initRecognition();wireTree()
+wireGesture();wireFilm();wireSweep();initRecognition();wireTree()
 const sweepDemo=typeof location!=='undefined'&&new URLSearchParams(location.search).get('sweep')
 if(sweepDemo&&typeof AudioBuffer==='function')initSweepDemo(sweepDemo)
-else initDemo()
+else {initDemo();style=7}
 ui()

@@ -197,6 +197,15 @@ void main(){
  const c=canvas.getContext('2d')
  let puppet
  return (w,h,t,s,m,tint,identity)=>{
+  if(s===8){
+   const video=$('footage')
+   if(video.readyState<2)return
+   const scale=Math.max(w/video.videoWidth,h/video.videoHeight)*(1+.5*m[3])
+   c.setTransform(1,0,0,1,0,0);c.save();c.translate(w/2,h/2);c.rotate(.22*m[0])
+   c.scale(scale,scale);c.drawImage(video,-video.videoWidth/2,-video.videoHeight/2);c.restore()
+   $('renderer').textContent='2D · Zoom + rotation'
+   return
+  }
   if(s===7){
    puppet??=jointRig()
    return drawDoll(c,w,h,puppet(t,m),tint,identity)

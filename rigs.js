@@ -131,11 +131,30 @@ void main(){
 const rigFragment=`
 precision highp float;
 uniform sampler2D skin;
-uniform vec4 face,light;
+uniform vec2 res,filmSize;
+uniform float filmTime;
+uniform vec4 face,body,light;
 uniform float actor,identity;
 varying vec2 uv;
 varying float shade;
 void main(){
+ if(actor>7.5){
+  vec2 q=uv-.5;
+  float aspect=(res.x/res.y)/(filmSize.x/filmSize.y);
+  q*=vec2(min(1.,aspect),min(1.,1./aspect));
+  float r=length(q);
+  float twist=(1.-2.*identity)*face.x*2.7*exp(-r*r*14.);
+  q=mat2(cos(twist),sin(twist),-sin(twist),cos(twist))*q;
+  q/=1.+.62*face.w;
+  q.x+=.048*face.y*sin(36.*q.y-filmTime*5.);
+  q+=.1*body.xy;
+  q.x=mix(q.x,abs(q.x),body.z);
+  vec2 pos=1.-abs(mod(q+.5,2.)-1.);
+  vec2 split=.037*face.z*normalize(q+vec2(.0001));
+  vec3 c=vec3(texture2D(skin,pos+split).r,texture2D(skin,pos).g,texture2D(skin,pos-split).b);
+  c+=body.w*(.14+.52*c)*light.rgb;
+  gl_FragColor=vec4(c,1.);return;
+ }
  if(actor>6.5){gl_FragColor=texture2D(skin,uv);return;}
  vec2 iris=uv.x<.51?vec2(.394,.404):vec2(.625,.403);
  vec2 d=uv-iris;
@@ -168,7 +187,8 @@ function makeRig(gl,shader){
  idx.push(0,n,n*(n+1),n,(n+1)**2-1,n*(n+1))
  gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(v),gl.STATIC_DRAW)
  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,indices);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(idx),gl.STATIC_DRAW)
- const textures=[gl.createTexture(),gl.createTexture()]
+ const textures=[gl.createTexture(),gl.createTexture(),gl.createTexture()]
+ const filmSize=loc('filmSize'),filmTime=loc('filmTime')
  for(const tex of textures){
   gl.bindTexture(gl.TEXTURE_2D,tex)
   for(const key of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,key,gl.CLAMP_TO_EDGE)
@@ -179,7 +199,12 @@ function makeRig(gl,shader){
   gl.useProgram(program);gl.viewport(0,0,w,h)
   gl.clearColor(.023,.055,.067,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
   gl.bindTexture(gl.TEXTURE_2D,textures[style-6])
-  if(style===7){
+  if(style===8){
+   const video=$('footage')
+   if(video.readyState<2)return
+   gl.uniform2f(filmSize,video.videoWidth,video.videoHeight);gl.uniform1f(filmTime,t)
+   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,video)
+  }else if(style===7){
    if(layer.width!==w||layer.height!==h){layer.width=w;layer.height=h}
    drawDoll(c,w,h,rig(t,m),tint,id)
    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,layer)
@@ -193,7 +218,7 @@ function makeRig(gl,shader){
   gl.uniform2f(u[0],w,h);gl.uniform1f(u[1],style)
   gl.uniform4fv(u[2],m.slice(0,4));gl.uniform4fv(u[3],m.slice(4));gl.uniform4fv(u[4],tint);gl.uniform1f(u[5],id)
   gl.enable(gl.DEPTH_TEST)
-  gl.drawElements(gl.TRIANGLES,style===7?6:idx.length-6,gl.UNSIGNED_SHORT,style===7?2*(idx.length-6):0)
+  gl.drawElements(gl.TRIANGLES,style>=7?6:idx.length-6,gl.UNSIGNED_SHORT,style>=7?2*(idx.length-6):0)
   gl.disable(gl.DEPTH_TEST);gl.disableVertexAttribArray(pos)
  }
 }

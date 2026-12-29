@@ -11,7 +11,7 @@ function movieUI(){
  $('movie').setAttribute('aria-pressed',String(!!movie))
  $('ratio').disabled=$('cast').disabled=!!movie
  $('movie').disabled=savingClip
- $('movie').onclick=movie?()=>stop():startMovie
+ $('movie').onclick=movie?finishMovie:startMovie
 }
 function movieSize(z){
  const p=movie?.panels.find(p=>p.z===z)
@@ -23,7 +23,7 @@ function paintMovie(){
  for(const p of panels)c.drawImage($(p.z?'twin':'view'),p.x,p.y,p.w,p.h)
  const elapsed=ctx.currentTime-start
  $('movieNote').textContent='● '+elapsed.toFixed(1)+' / '+limit.toFixed(1)+' s'
- if(elapsed>=limit)stop()
+ if(elapsed>=limit)finishMovie()
 }
 function finishMovie(){
  if(!movie)return
@@ -31,8 +31,9 @@ function finishMovie(){
  clearTimeout(m.timer)
  try{m.output.disconnect(m.dest)}catch{}
  savingClip=true
- if(m.rec.state!=='inactive')m.rec.stop()
- else m.release()
+ $('movieNote').textContent=tr('Sparar video …|Saving video …')
+ m.timeout=setTimeout(()=>m.fail(),6000)
+ try{if(m.rec.state!=='inactive')m.rec.stop()}catch{m.fail()}
  movieUI();redraw()
 }
 function startMovie(){
@@ -41,7 +42,6 @@ function startMovie(){
  let dest,stream,output
  try{
   if(typeof MediaRecorder==='undefined')throw Error()
-  stop()
   const layout=composition($('ratio').value,$('cast').value)
   const canvas=document.createElement('canvas')
   canvas.width=layout.width;canvas.height=layout.height
@@ -50,23 +50,33 @@ function startMovie(){
   stream=canvas.captureStream(30)
   dest=audio().createMediaStreamDestination();output=gain;output.connect(dest)
   stream.addTrack(dest.stream.getAudioTracks()[0])
-  const mimeType=['video/mp4;codecs=avc1.42E01F,mp4a.40.2','video/mp4','video/webm;codecs=vp8,opus','video/webm'].find(t=>MediaRecorder.isTypeSupported(t))
-  const rec=new MediaRecorder(stream,mimeType?{mimeType}:{})
-  let chunks=[],failed=false,closed=false
-  if(region)offset=from
-  else if(duration-offset<.1)offset=0
-  const limit=Math.min(90,(region?to:duration)-offset)
+  const mimeType=['video/mp4','video/mp4;codecs=avc1.42E01F,mp4a.40.2','video/webm;codecs=vp8,opus','video/webm'].find(t=>MediaRecorder.isTypeSupported(t))
+  let rec
+  try{rec=new MediaRecorder(stream,mimeType?{mimeType}:{})}catch{rec=new MediaRecorder(stream)}
+  let chunks=[],closed=false
+  if(!playing){
+   if(region)offset=from
+   else if(duration-offset<.1)offset=0
+  }
+  const limit=Math.min(90,(region?to:duration)-(playing?pos():offset))
   const m={...layout,c,rec,output,dest,limit,release(){
    if(closed)return
-   closed=true
+   closed=true;clearTimeout(m.timeout)
    stream.getTracks().forEach(track=>track.stop());savingClip=false;movieUI()
   }}
-  rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)}
-  rec.onerror=()=>{failed=true;if(movie===m)stop()}
+  m.fail=()=>{
+   if(closed)return
+   if(movie===m){movie=null;clearTimeout(m.timer);try{output.disconnect(dest)}catch{}}
+   m.release();$('movieLink').hidden=!lastClip
+   note.textContent=tr('Videon kunde inte sparas. Prova ett kortare klipp.|Could not save video. Try a shorter take.')
+  }
+  rec.ondataavailable=e=>{if(!closed&&e.data.size)chunks.push(e.data)}
+  rec.onerror=m.fail
   rec.onstop=()=>{
+   if(closed)return
    if(movie===m)finishMovie()
    m.release()
-   if(!chunks.length||failed){note.textContent=tr('Inspelningen avbröts.|Recording failed.');return}
+   if(!chunks.length){note.textContent=tr('Inspelningen avbröts.|Recording failed.');return}
    const type=chunks[0].type||rec.mimeType,ext=type.includes('mp4')?'mp4':'webm'
    const blob=new Blob(chunks,{type});chunks=[]
    if(lastClip)URL.revokeObjectURL(lastClip)
@@ -74,20 +84,20 @@ function startMovie(){
    link.href=lastClip=URL.createObjectURL(blob);link.download='operative-'+layout.width+'x'+layout.height+'.'+ext;link.hidden=false
    note.textContent=layout.width+' × '+layout.height+' · '+ext.toUpperCase()+' · '+(blob.size/1e6).toFixed(1)+' MB'
   }
-  play()
+  if(!playing)play()
   if(!playing)throw Error()
-  movie=m;m.start=started
+  movie=m;m.start=ctx.currentTime
   $('movieLink').hidden=true
   movieUI()
   // Render the initial playhead immediately without adding another animation loop.
-  frame(false);rec.start()
-  m.timer=setTimeout(()=>{if(movie===m)stop()},limit*1000+350)
+  frame(false);rec.start(1000)
+  m.timer=setTimeout(()=>{if(movie===m)finishMovie()},limit*1000+350)
  }catch{
   movie=null
   if(dest&&output)try{output.disconnect(dest)}catch{}
   $('movieLink').hidden=!lastClip
   stream?.getTracks().forEach(track=>track.stop())
-  if(playing)stop()
+
   movieUI();note.textContent=tr('Kan inte spela in här. Prova en annan webbläsare.|Recording unavailable. Try another browser.')
  }
 }

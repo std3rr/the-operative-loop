@@ -181,3 +181,11 @@ Read the existing 96-band spectrogram every 20 ms. The peak is the strongest ban
 Map frequency logarithmically to a unit interval. Silence drives the target toward zero. Smooth with a one-pole filter at 100 Hz, independent of display frame rate. The alternative sinusoidal control uses playback time. Store each binding as an independent snapshot and apply strength and inversion at the destination. This is a fixed mapping. Regression would require fitting a relationship to examples.
 
 The portrait uses a textured depth surface with local brow, cheek and smile controls, a radial pupil shader and limited head rotation. The puppet integrates angular springs, damping and gravity in substeps up to 1/120 s. Seeking backwards or jumping over 400 ms reinitializes the motors. The rendered pose depends on recent motion.
+
+## 0.8 · Teach a gesture and test anticipation
+
+Sample the vertical control on the audio clock at 100 Hz, interpolating between pointer events. Each control learns an independent ridge regression. Features comprise a bias and log RMS levels for the mix and four bands at nine delays spanning 10 to 1010 ms. Use the unnormalized measurements before track-wide normalization. Pair the history at time t with the demonstrated position at t plus the requested horizon. Evaluate with the same historical features, clamp to a unit interval and bypass the separate beat predictor. Changes in future audio cannot affect earlier predictions given fixed weights. A fit on the demonstration itself does not establish accuracy on unseen music. The synthetic timing test reserves later cycles.
+
+Video FX uses a local muted loop. The music clock sets the loop phase, correcting drift over 140 ms during playback. Motion slots drive WebGL uniforms directly. This accepts rendered video from an external generator without sending media outside the browser. The shader does not track objects or anatomy.
+
+A recording owns the capture stream and its branch of the volume bus. It attaches to active playback without stopping or starting a second source. Stopping capture leaves transport alone. A six-second finalization timeout releases the controls if a browser omits the stop event. A timed-out clip may be lost. Tests simulate that failure and check that another recording can start.

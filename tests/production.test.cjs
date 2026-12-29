@@ -79,7 +79,7 @@ test('Capture starts at A, includes monitored audio, closes once and exposes a l
   '\nfunction stop(){finishMovie();playing=false} function play(){playing=true} function frame(){paintMovie()} startMovie()',sandbox)
  assert.equal(sandbox.offset,1);assert.equal(audio,true);assert.equal(frames,2)
  vm.runInContext('ctx.currentTime=2;paintMovie()',sandbox)
- assert.equal(closed,1);assert.equal(detached,true);assert.equal(sandbox.playing,false)
+ assert.equal(closed,1);assert.equal(detached,true);assert.equal(sandbox.playing,true)
  assert.equal($('movieLink').download,'operative-720x1280.webm')
  URL.revokeObjectURL($('movieLink').href)
 })
@@ -91,4 +91,29 @@ test('Small ZIP64 exports use extended directory and per-track offsets',async()=
  const broken=Buffer.from(await file.arrayBuffer())
  broken.writeBigUInt64LE(2n**60n,broken.length-34)
  await assert.rejects(zipEntries(new Blob([broken])),/size/)
+})
+test('recording during playback preserves the player and recovers from missing stop events',()=>{
+ const vm=require('node:vm'),fs=require('node:fs')
+ const elements={},$=id=>elements[id]??={setAttribute(){}}
+ $('ratio').value='1:1';$('cast').value='0'
+ const stream={addTrack(){},getTracks(){return [{stop(){}}]}}
+ const canvas={captureStream:()=>stream,getContext:()=>({fillRect(){},drawImage(){}})}
+ class Recorder{
+  static isTypeSupported(){return true}
+  start(){this.state='recording'}
+  stop(){this.state='inactive'}
+ }
+ let watchdog,stops=0
+ const sandbox={document:{createElement:()=>canvas,addEventListener(){}},$,tr:s=>s,MediaRecorder:Recorder,
+  ctx:{currentTime:7},pos:()=>7,started:0,region:false,duration:12,offset:0,playing:true,busy:false,
+  audio:()=>({createMediaStreamDestination:()=>({stream:{getAudioTracks:()=>[{}]}})}),
+  gain:{connect(){},disconnect(){}},setTimeout:cb=>{watchdog=cb},clearTimeout(){},redraw(){},
+  play(){throw Error('already playing')},stop(){stops++},frame(){}}
+ vm.createContext(sandbox)
+ vm.runInContext(fs.readFileSync(require.resolve('../capture.js'),'utf8')+'\nstartMovie()',sandbox)
+ assert.equal(stops,0)
+ assert.equal(vm.runInContext('movie.start',sandbox),7)
+ $('movie').onclick()
+ assert.equal(stops,0);watchdog()
+ assert.equal($('movie').disabled,false)
 })

@@ -1,5 +1,5 @@
 // Fixed 10 ms control frames. No renderer or playback state.
-function trace(x,rate){
+function trace(x,rate,causal=false){
  const n=Math.ceil(x.length*100/rate),out=Array.from({length:6},()=>new Float32Array(n))
  const k=[150,550,3000].map(f=>1-Math.exp(-2*Math.PI*f/rate))
  let a=0,b=0,c=0,d=0,e=0,f=0
@@ -12,6 +12,7 @@ function trace(x,rate){
   }
   ;[sum,l,h,u,v].forEach((s,t)=>out[t][j]=Math.sqrt(s/m))
  }
+ if(causal)return out.slice(0,5).map(a=>a.map(v=>Math.log1p(40*v)/4))
  for(let t=0;t<5;t++){
   const arr=out[t],sorted=arr.slice().sort(), peak=Math.max(.012,t?out[0].reduce((a,b)=>Math.max(a,b),0)*.06:0,sorted[Math.floor(.99*n)])
   for(let j=n-1;j>=0;j--){
