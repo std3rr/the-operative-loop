@@ -115,3 +115,7 @@ Stop the old audio graph on navigation and remember active Phase playback for a 
 Start with an observable two-step return. Hold the underlying field constant and change only its reading. Players can demonstrate that identical sound does not imply identical state. A waveform contour and a magnitude ring make phase and harmonic strength visible separately. Use the original chapter engines for both the guided experiment and chapter handoffs. Imports are explicit snapshots. The mapping attached to an exported 09 run belongs to that run and does not replace the player's saved class mapping.
 
 Keep the offline HTML release and its audio graph. Evaluate a possible Blood implementation against identical deterministic inputs before changing the browser runtime. See [the comparison plan](BLOOD.md).
+
+## Studio 0.1 · Let players assign causes
+
+Keep Studio beside the pattern lab so a musical experiment can run independently of chapter state. Make the prediction error a routable signal in its own right. Compare the same silent beat under three modes. Manual BPM keeps the tested interval visible. Independent instrument control uses local synchronized stems, since overlapping filters cannot reliably recover isolated instruments. Keep imported samples out of storage and source control.

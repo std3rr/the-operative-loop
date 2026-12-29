@@ -1,5 +1,9 @@
 # From a distinction to a learning agent
 
+## Implemented · Studio 0.1
+
+Compare a reflex, a three-period forecast and actual lookahead on one missing beat. Map audio features, aligned tracks or a bass prediction error to independent gestures. See tests/studio.test.cjs. Next, check file decoding, shader speed and audio alignment on an iPhone. Explore saving routing presets, automatic tempo estimation and independent timing per gesture.
+
 ## Implemented · 2.0 · Pattern lab
 
 Follow one computation through a probe, gate, field, sound and short-time Fourier transform. Three guided experiments cover recurrence, loss of spatial information and extinction. Compare a pinned waveform with the current one. Import from each chapter and continue in 03, 08 or 09. Live spectral views in 03 and 04 read the main audio bus.

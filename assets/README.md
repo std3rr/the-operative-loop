@@ -63,3 +63,7 @@ The browser builds transient stereo buffers from a 2,048-sample table derived fr
 ## 09 · Pattern mappings
 
 The local key `operative-loop.mapping.09` stores a base frequency, pitch rule, bin rule and eight weights for each recording class. Opening the editor validates stored values and falls back to defaults for invalid entries. A saved frame uses the existing 03 bank and its eight-slot retention policy. The game synthesizes the sound locally.
+
+## Studio 0.1
+
+motion.js synthesizes a seeded 12-second percussion test at 24 kHz. render.js draws a procedural amoeba with WebGL and a Canvas fallback. No third-party recordings or textures are bundled. File inputs are decoded locally and discarded on reload.

@@ -1,0 +1,32 @@
+const test=require('node:test'),assert=require('node:assert/strict')
+const {trace,plan,demo}=require('../motion.js')
+test('predict a missing pulse using only previous repetitions',()=>{
+ const x=Float32Array.from({length:500},(_,i)=>i%50===0&&i!==400?1:0)
+ const p=plan(x,50,12)
+ assert.equal(p.expect[38],0)
+ assert.ok(p.expect[388]>.9 && p.error[400]>.9)
+ assert.equal(p.error[350],0)
+ x.fill(0,390)
+ assert.equal(plan(x,50,12).expect[388],p.expect[388])
+})
+test('silent input stays still and bass is distinct from treble',()=>{
+ const x=new Float32Array(48000), s=trace(x,48000)
+ assert.ok(s.every(a=>a.every(v=>!v)))
+ for(let i=0;i<x.length;i++)x[i]=Math.sin(i*2*Math.PI*65/48000)*.6
+ const y=trace(x,48000)
+ assert.ok(y[1][80]>y[4][80]+.5)
+})
+const {response}=require('../motion.js')
+test('demo omission at 7.5s differentiates prediction from advance access and reflex',()=>{
+ const x=trace(demo(24000),24000)[1],p=plan(x,50,12)
+ assert.ok(p.error[750]>.9)
+ assert.ok(response(x,p,738,1,12,34)>.7)
+ assert.ok(response(x,p,738,2,12,34)<.05)
+ assert.ok(response(x,p,738,0,12,34)<.05)
+})
+test('memory decays and resets on replay',()=>{
+ const x=new Float32Array([1,0,0,0]),p=plan(x,50,12)
+ assert.ok(response(x,p,1,0,12,2)>0)
+ assert.equal(response(x,p,3,0,12,2),0)
+ assert.equal(response(x,p,0,0,12,2),1)
+})

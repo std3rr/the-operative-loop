@@ -199,3 +199,11 @@ One experiment snapshots a version 3 input patch, delay, gate, optional 64-bit s
 A 45° delay on the default sine with AND yields 00011100. The horizontal and vertical triples have distinct row histograms and identical neighbor histograms. Their field period stays two. The rendered parameter period changes from two to one. The choice of measurement discards information.
 
 The spectrograms in 03 and 04 instead sample the outgoing monitor through a parallel Web Audio analyser with FFT size 2,048 and smoothing 0.24. They show post-gain levels on the same displayed frequency range. Columns advance with display frames at up to about 21 readings per second. They are unsuitable for precise timing. No microphone is used.
+
+## Studio 0.1 · The missing beat
+
+Analysis runs at 100 frames per second on the mean of the first two channels. Filters at 150, 550 and 3000 Hz produce overlapping bands. Each band uses a 10 ms RMS envelope with a whole-file 99th percentile reference and a noise floor. Attack sums positive changes over 30 ms. Aligned A and B files contribute full-band envelopes only. The mix controls duration. Longer stems are cropped and shorter ones are padded with silence.
+
+For a target frame, read the three preceding values at intervals of round(6000/BPM) frames. Forecast = 0.65 × minimum + 0.35 × mean. Prediction starts after three intervals of evidence and can advance this guess by up to 280 ms. Only Look ahead advances the actual envelope. Prediction uses past **normalized** frames, with full-file calibration as noted above. Surprise is the absolute residual for bass at the target, available in all modes. Reflex skips anticipatory movement. For both anticipatory modes the early impulse is scaled by 0.77 and combined with actual input using maximum.
+
+Memory takes the maximum of recent impulses weighted by a quadratic decay. Each movement applies its own gain and clips at one. Replay reconstructs the same pose from the playhead, including after seeking. Loops restart the history. Idle drift, lighting and membrane oscillation use playback time. The creature has no learned anatomy or persistent model. This experiment illustrates expectation without assuming subjective experience.
