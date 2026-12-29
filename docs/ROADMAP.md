@@ -1,5 +1,9 @@
 # From a distinction to a learning agent
 
+## Implemented · 0.9.5 · Return to Phase
+
+Test 04 → 03 → 04 via tabs and Back/Next on iPhone. Check a steady note at 90°, true cancellation at 180°, A only, a 2 Hz source previewed at 220 Hz, and a paused return. Automated tests cover simulated interruption, hiding the page and leaving during a pending resume. Physical listening remains open.
+
 ## Implemented · 0.9.4 · Smooth live editing
 
 Continuous monitors in 02, 03 and 04 crossfade live waveform edits. The simulated audio graph checks rapid edits, final waveform, aligned starts and pending work on hide. Device check pending on iPhone 17. Try slow sweeps and rapid reversals in Symmetry, partial 2 and phase. Compare with the visual-only Fourier sum while holding a steady note. Check a slow pulse in 220 Hz preview, mute, pause, restart and chapter changes.

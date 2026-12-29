@@ -3,7 +3,7 @@
 
 A browser puzzle game about building a clock, memory and eventually a learning agent from small local operations. The central question is what a player can construct from rules they can inspect.
 
-**v0.9.4 · Smooth live editing** is playable in Swedish and English. Choose SV or EN in the header. The browser remembers the choice when storage is available. Download [index.html](index.html) and open it directly in a modern browser. It works offline and requires no installation. For a local web server run `python3 -m http.server 8000` in the repository root and visit http://localhost:8000.
+**v0.9.5 · Return to Phase** is playable in Swedish and English. Choose SV or EN in the header. The browser remembers the choice when storage is available. Download [index.html](index.html) and open it directly in a modern browser. It works offline and requires no installation. For a local web server run `python3 -m http.server 8000` in the repository root and visit http://localhost:8000.
 
 ## Play
 
@@ -43,6 +43,8 @@ If Klang seems silent, press **Testton · 440 Hz** for an independent beep. Pres
 ### Listening in 04 and 04b
 
 Use **Testton** for an independent short 440 Hz beep. The sum of two identical sines at 180° is silent by design. In **04b · Grindar**, select XOR and **Rytm Y** to hear eight pulses even when the sum is zero. **Rytm A** and **Rytm B** isolate the inputs. The rhythm carrier has its own fixed level. The sum shares the volume in **04 · Fas**. A row of zeros has no triggers. If the test beep is silent, check the device output, media volume and tab permissions, then try the standalone page.
+
+**Returning to Phase.** Start listening in 04 at 90°, visit 03 and return via the tab. The phase monitor resumes at the same angle. Use Next to bring B explicitly. Playing B or editing it also sends it through the 04 tab. Pause before leaving to keep playback off. For a slow source, try the 220 Hz preview switch. The displayed delay still describes the original period.
 
 In **04 · Fas**, try the sine demo at 0°, 90° and 180°. Compare the upper pair of traces, the lower sum and the XY figure. Use **Enbart A** and **A + B** to compare without changing the level. Try a saved timbre or pass the current edit from chapter 03. In the resonance experiment press **Spela knuffarna**. Compare half a cycle with a full cycle. The orange bar marks the current pulse. Moving the spacing slider during phase playback engages the same effect. **Jämn ton** restores a steady tone. If the sum cancels at 180°, choose **Enbart A** in the experiment to hear the envelope. Volume and waveform come from the phase lab.
 

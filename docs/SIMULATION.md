@@ -179,3 +179,8 @@ The tone period display examines two consecutive recorded shape periods starting
 ## Continuous playback during edits · 0.9.4
 
 The 02–04 monitors start two oscillators together and route them through complementary gains to one shared volume control. Both receive the same frequency changes. When the spectrum changes, load the replacement into the muted oscillator. Schedule a 16 ms linear crossfade on the audio clock with 4 ms scheduling lead and a 3 ms guard after completion before reusing a slot. Keep only the latest pending spectrum. Animation frames check readiness, while gain automation runs on the audio timeline. Stop cancels queued edits and releases both oscillators. The ideal plot, logic, saved coefficients and single-shot rhythm events stay independent of these playback transitions.
+
+
+## 0.9.5 · Phase monitoring
+
+The phase plot, delay, gates and saved recipe always use source frequency. During 220 Hz monitoring the oscillator plays up to 68 partials. A and A+B share one scale so a near cancellation stays quiet. Moving a playing tone from 03 caps the phase gain at half the outgoing gain to allow for constructive addition. A source change while playing rebuilds the monitor. Navigation invalidates pending audio starts. After an interruption the next playback tap retries the audio context.

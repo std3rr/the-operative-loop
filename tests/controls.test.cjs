@@ -17,7 +17,7 @@ function harness(lab=false, storage={}, AudioContext,frames={}){
   if(lab==='studio')nodes.studioTab.click();
   if(lab==='studio')return {nodes,hide:()=>{doc.hidden=true;handlers.visibilitychange.forEach(fn=>fn())}};
   if(lab)nodes.labTab.click();else nodes.clockTab.click();
-  return {nodes,delay:()=>delay,press:key=>handlers.keydown[0]({key,target:{tagName:'BODY'},preventDefault(){}}),
+  return {nodes,show:()=>{doc.hidden=false;handlers.visibilitychange.forEach(fn=>fn())},delay:()=>delay,press:key=>handlers.keydown[0]({key,target:{tagName:'BODY'},preventDefault(){}}),
     advance:n=>{while(n-->0)timer?.()},hide:()=>{doc.hidden=true;handlers.visibilitychange.forEach(fn=>fn())}};
 }
 test('keyboard, pause, automatic stop, reset and phase challenge',()=>{
@@ -649,4 +649,63 @@ test('dragging width crossfades only muted slots, coalesces peaks and cancels pe
  assert.equal(created,3);assert.ok(slots[0].wave[2]<0);
  n.part2.value='80';n.part2.oninput();hide();
  assert.equal(next,null);assert.ok(slots.every(o=>o.stopTime>ctx.currentTime));
+});
+function phaseReturnHarness(){
+ let ctx;const notes=[],levels=[];
+ class Context{
+  state='running';currentTime=1;constructor(){ctx=this}resume(){this.state='running'}
+  createGain(){return {connect(){},gain:{setTargetAtTime(v){levels.push(v)},setValueAtTime(){},linearRampToValueAtTime(){}}}}
+  createPeriodicWave(){return {}}
+  createOscillator(){return {frequency:{},connect(){},setPeriodicWave(){},start(){notes.push(this.frequency.value)},stop(){}}}
+ }
+ const h=harness(false,{},Context);
+ h.nodes.phaseGain.value='35';h.nodes.vol03.value='30';
+ return {...h,notes,levels,context:()=>ctx};
+}
+test('04 returns to playing after 03 via tabs or guided route, respects pause and hide',async()=>{
+ for(const route of ['phaseTab','next07']){
+  const {nodes:n,notes,levels,hide,show}=phaseReturnHarness();
+  n.phaseTab.click();n.at90.click();await n.phaseSound.onclick();
+  n.backJ.click();assert.equal(n.phaseSound['aria-pressed'],'false');
+  await n[route].onclick();assert.equal(n.phaseSound['aria-pressed'],'true');
+  assert.equal(n.deg05.textContent,'90°');assert.ok(levels.at(-1)>0);
+  await n.phaseSound.onclick();n.studioTab.click();await n[route].onclick();
+  assert.equal(n.phaseSound['aria-pressed'],'false');
+  await n.phaseSound.onclick();n.studioTab.click();hide();show();await n[route].onclick();
+  assert.equal(notes.length,6);assert.equal(n.phaseSound['aria-pressed'],'false');
+ }
+});
+test('03 live preview carries into 04 with original period, cancellation and source switching',async()=>{
+ const {nodes:n,notes,levels}=phaseReturnHarness();
+ n.labTab.click();n.freq.value='2';n.freq.onchange();n.toShape.click();n.sine.click();
+ await n.play03.onclick();await n.phaseTab.onclick();
+ assert.equal(n.phaseSound['aria-pressed'],'true');assert.equal(notes.at(-1),220);
+ assert.match(n.phaseWarning.textContent,/220 Hz/);
+ n.at180.click();assert.equal(n.lag05.textContent,'250 ms');assert.equal(levels.at(-1),0);
+ n.hearA.click();assert.ok(levels.at(-1)>0);
+ await n.monitor04.onclick();assert.equal(notes.at(-1),2);
+ n.src05.value='0';await n.src05.onchange();assert.equal(notes.at(-1),220);
+ assert.equal(n.phaseSound['aria-pressed'],'true');
+});
+test('no automatic audio after muting or pausing in 03',async()=>{
+ const {nodes:n}=phaseReturnHarness();
+ n.phaseTab.click();await n.phaseSound.onclick();n.studioTab.click();
+ await n.play03.onclick();await n.play03.onclick();await n.shapeNext.onclick();
+ assert.equal(n.phaseSound['aria-pressed'],'false');
+ await n.phaseSound.onclick();n.studioTab.click();n.vol03.value='0';n.vol03.oninput();
+ await n.phaseTab.onclick();assert.equal(n.phaseSound['aria-pressed'],'false');
+});
+test('04 restarts an interrupted context in one tap and drops a pending return after navigation',async()=>{
+ const {nodes:n,context,notes}=phaseReturnHarness();
+ n.phaseTab.click();await n.phaseSound.onclick();context().state='interrupted';
+ await n.phaseSound.onclick();assert.equal(context().state,'running');assert.equal(notes.length,4);
+ n.studioTab.click();context().state='interrupted';const pending=n.phaseTab.onclick();
+ n.clockTab.click();await pending;
+ assert.equal(notes.length,4);assert.equal(n.phaseSound['aria-pressed'],'false');
+});
+test('04 keeps an explicit original-pitch choice on a tab round trip',async()=>{
+ const {nodes:n,notes}=phaseReturnHarness();
+ n.labTab.click();n.freq.value='2';n.freq.onchange();n.toShape.click();n.sine.click();
+ await n.shapeNext.onclick();await n.monitor04.onclick();await n.phaseSound.onclick();
+ n.studioTab.click();await n.phaseTab.onclick();assert.equal(notes.at(-1),2);
 });

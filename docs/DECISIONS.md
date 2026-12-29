@@ -103,3 +103,8 @@ Older version 3 non-pulse blocks could retain an unused pulse width. Only apply 
 ## 0.9.4 · Smooth live waveform edits
 
 Replacing an audible periodic wave can cause a discontinuity at the current phase. Use two synchronized slots and linear gains summing to one so identical waveforms maintain the same level. Bound the work during fast drags by replacing a pending edit with the latest settings. This trades a short monitoring delay and one additional oscillator for smoother transitions. Automated checks cover scheduling and cleanup. Actual device dropouts require a listening test.
+
+
+## 0.9.5 · Remember listening across a visit to Timbre
+
+Stop the old audio graph on navigation and remember active Phase playback for a direct visit to Timbre. Rebuild the graph on the return gesture. Respect pause, mute and page hiding. An unchanged tab visit preserves the Phase source. Next explicitly transfers B. Preserve the angle and cancellation because silence at 180° can be the intended observation.

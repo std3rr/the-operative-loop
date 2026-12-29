@@ -756,8 +756,8 @@ nav{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:7px}
 <div class="nrow"><label for="phaseDial">Fasförskjutning</label><span id="strength" class="text"></span></div>
 <input type="range" min="0" max="360" step="1" value="60" id="phaseDial">
 <div class="pick" id="phaseStops"><button id="at0">0°</button><button id="at90">90°</button><button id="at180">180°</button><button id="at270">270°</button><button id="at360">360°</button></div>
-<div class="nrow jump"><div class="pick"><button id="hearA">Enbart A</button><button id="hearSum">A + B</button></div><button class="action" id="phaseSound">Spela ljud</button><label class="gain">Volym<input id="phaseGain" type="range" min="0" max="100" value="40"></label></div>
-<div class="audio06"><button id="testPhase">Testton</button><span id="testStatus" role="status"></span></div>
+<div class="nrow jump"><div class="pick"><button id="hearA">Enbart A</button><button id="hearSum">A + B</button></div><button class="action" id="phaseSound">Spela ljud</button><label class="gain">Volym<input id="phaseGain" step="0.1" type="range" min="0" max="100" value="40"></label></div>
+<div class="audio06"><button id="monitor04" hidden aria-pressed="false">Förlyssna vid 220 Hz</button><button id="testPhase">Testton</button><span id="testStatus" role="status"></span></div>
 <p class="text">Tryck på Spela ljud. Vid tystnad kan du jämföra med Enbart A. Testtonen spelar ett kort pip på 440 Hz.</p>
 <p id="phaseWarning" role="status"></p></div></div>
 <div class="lesson"><div><div class="small" id="phaseLevel"></div><h2 id="phaseTask"></h2><p id="phaseTip" class="text" role="status"></p></div><button id="phaseCheck">Kontrollera</button></div>
@@ -1048,7 +1048,7 @@ nav{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:7px}
 <p>Ljudet markerar varje steg där biten går från 0 till 1. Hastigheten ändrar hur fort du ser stegen. Mönstret förblir detsamma.</p>
 <p>Tangenter · B växlar biten, K kopplar slingan, S stegar, mellanslag startar eller pausar, R börjar om. Du kan också dra från UT till BIT.</p></details>
 <button hidden id="continue">Fortsätt till frekvens</button></section>
-<footer><span>v0.9.4 · The Operative Loop</span><a href="https://github.com/std3rr/the-operative-loop">GitHub</a></footer>
+<footer><span>v0.9.5 · The Operative Loop</span><a href="https://github.com/std3rr/the-operative-loop">GitHub</a></footer>
 </main>
 <script id="engine">
 function start(q=0) {
@@ -1792,9 +1792,13 @@ el('saveBlock').onclick=()=>{
   el('storageHint').textContent='Sparat · '+fmt(hz)+' Hz · '+blocks.length+'/4';
   bank();
 };
+let resumePhase=false,studioEntry='';
 function chapter(lab){
+  const returnPlaying=lab==='studio'&&page==='phase'&&!!sound04&&gain04()>0;
   ears.leave();pause();stopVoice();stop03();stop04();pause05();end06();stop07();lab08.pause();lab09.stop();
   page=lab===true?'lab':lab||'clock';
+  resumePhase=returnPlaying;
+  if(page==='studio')studioEntry=JSON.stringify(edit);
   if(page!=='phase')pushMode=false;
   for(const [key,panel,tab] of [['phase','phaseLab','phaseTab'],['bridge','logicPlay','gateTab'],['memory','memory','memoryTab'],['past','past','pastTab'],['build','builder','buildTab'],['compose','composer','composeTab'],['space','space08','spaceTab'],['emerge','emerge09','emergeTab']]){
     el(panel).hidden=page!==key;
@@ -1802,7 +1806,11 @@ function chapter(lab){
   }
   journey07();
   if(page==='compose')editor07();
-  if(page==='phase'){addSources();choose04(chosen)}
+  if(page==='phase'){
+    const previous=sources[chosen],preview=monitor04;
+    addSources();
+    choose04(chosen,previous&&JSON.stringify(previous)===JSON.stringify(sources[chosen])?preview:sources[chosen].hz<20);
+  }
   if(page==='bridge'){hear04(true);renderBridge();el('gateAudio').textContent=''}
   if(page==='past')past06();
   if(page==='build')build06();
@@ -1940,6 +1948,7 @@ function stopBeat(){
   el('hearGate').textContent='Spela 8 steg';
 }
 function stop03(){
+  if(instrument||document.hidden)resumePhase=false;
   token03++;stopBeat();release03(instrument);instrument=null;
   if(edit)status03();
   el('play03').textContent='Spela ljud';el('play03').setAttribute('aria-pressed','false');
@@ -1995,6 +2004,7 @@ el('test03').onclick=()=>{
 el('play03').onclick=()=>start03(false);
 el('hearGate').onclick=()=>start03(true);
 el('vol03').oninput=()=>{
+  if(!level03())resumePhase=false;
   status03();
   if(instrument)instrument.gain.gain.setTargetAtTime(level03(),audio.currentTime,.01);
   if(rhythm)stopBeat();
@@ -2124,6 +2134,7 @@ el('toShape').onclick=()=>{
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop03()});
 populate();load03(0,true);task03();
 challenge();setHz(1);bank();
+let monitor04=false;
 let page='phase',sources=[],chosen=0,angle=60,round04=0,maskGate='and',listenSum=true;
 let original04,shift04,peak04=0,sound04=null,ticket04=0,mem=memStart(),timer05=null,goal05=0;
 function addSources(){
@@ -2147,6 +2158,7 @@ function stop04(){
   release03(sound04);sound04=null;pushUI();
   el('bridgeTone').textContent='Spela A + B';el('phaseSound').textContent='Spela ljud';el('phaseSound').setAttribute('aria-pressed','false');
 }
+function preview04(){return page==='phase'&&monitor04}
 function gain04(){return .16*(Number(el('phaseGain').value)/100)**1.4}
 function apply04(){
   if(!sound04){pushUI();return}
@@ -2155,17 +2167,22 @@ function apply04(){
   const silent=listenSum&&peak04<1e-8;
   const target=silent?original04:w;
   if(sound04.last!==target){
-    setWave(sound04.osc,target);
+    // Keep A and A+B on the same gain scale even near cancellation.
+    setWave(sound04.osc,preview04()&&target.re.length>69?
+      {re:target.re.slice(0,69),im:target.im.slice(0,69)}:target);
     sound04.last=target;
   }
   sound04.gain.gain.setTargetAtTime(silent?0:gain04(),audio.currentTime,.009);
-  el(page==='bridge'?'gateAudio':'phaseWarning').textContent=silent?'A + B är tyst i motfas. Prova Testton.':
-    gain04()===0?'Volymen i Fas är noll.':sources[chosen].hz<20?'Mycket låg frekvens. Prova demo Sinus.':'Spelar '+(listenSum?'A + B':'A')+' · '+fmt(sources[chosen].hz)+' Hz';
+  el(page==='bridge'?'gateAudio':'phaseWarning').textContent=silent?'A + B är tyst i motfas. Välj Enbart A för att lyssna.':
+    gain04()===0?'Volymen i Fas är noll.':preview04()?'Förlyssning vid 220 Hz. Blockets frekvens är oförändrad.':sources[chosen].hz<20?'Mycket låg frekvens. Prova demo Sinus.':'Spelar '+(listenSum?'A + B':'A')+' · '+fmt(sources[chosen].hz)+' Hz';
   pushUI();
 }
 el('phaseSound').onclick=async()=>{
   end06();
-  if(sound04){stop04();return}
+  if(sound04){
+    const interrupted=audio.state&&audio.state!=='running';
+    stop04();if(!interrupted)return;
+  }
   const msg=el(page==='bridge'?'gateAudio':'phaseWarning');
   msg.textContent='Startar ljud …';
   const ticket=++ticket04;
@@ -2173,7 +2190,7 @@ el('phaseSound').onclick=async()=>{
     await resume06();
     if(ticket!==ticket04||!['phase','bridge'].includes(page)||document.hidden)return;
     const gain=audio.createGain(),mod=audio.createGain(),osc=liveOscillator();
-    gain.gain.value=0;osc.frequency.value=sources[chosen].hz;
+    gain.gain.value=0;osc.frequency.value=preview04()?220:sources[chosen].hz;
     const pulse=page==='phase'&&pushMode;
     mod.gain.value=pulse?0:1;
     osc.connect(gain);gain.connect(mod);mod.connect(audio.destination);
@@ -2224,16 +2241,23 @@ function render04(){
   el('deg05').textContent=angle+'°';
   el('lag05').textContent=fmt(angle/360*1000/f)+' ms';
   el('strength').textContent='Topp ≈ '+peak04.toFixed(2).replace('.',',')+' × A';
-  el('phaseWarning').textContent=peak04<1e-8?'A + B är tyst. Växla till Enbart A för att jämföra.':f<20?'Låg frekvens. Prova demo Sinus om du inte hör tonen.':'';
+  el('phaseWarning').textContent=listenSum&&peak04<1e-8?'A + B är tyst. Växla till Enbart A för att jämföra.':preview04()?'Förlyssning vid 220 Hz. Blockets frekvens är oförändrad.':f<20?'Låg frekvens. Prova demo Sinus om du inte hör tonen.':'';
   el('phaseDial').value=angle;el('phaseDial').setAttribute('aria-valuetext',angle+' grader');
   for(const d of [0,90,180,270,360])el('at'+d).setAttribute('aria-pressed',String(angle===d));
   apply04();task04();
   if(page==='bridge')renderBridge();
 }
-function choose04(i){
+function choose04(i,preview=sources[i].hz<20){
+  const playing=page==='phase'&&!!sound04;
+  monitor04=!!preview&&sources[i].hz!==220;
+  el('monitor04').hidden=sources[i].hz===220;
+  el('monitor04').setAttribute('aria-pressed',String(monitor04));
+  el('monitor04').textContent=monitor04?'Återgå till originaltonhöjd':'Förlyssna vid 220 Hz';
   stop04();if(page==='bridge')el('gateAudio').textContent='';chosen=i;el('src05').value=String(i);
   original04=spectrum(sources[i]);render04();
+  if(playing)return el('phaseSound').onclick();
 }
+el('monitor04').onclick=()=>choose04(chosen,!monitor04);
 el('src05').onchange=()=>choose04(Number(el('src05').value));
 el('phaseDial').oninput=()=>{angle=Number(el('phaseDial').value);render04()};
 for(const d of [0,90,180,270,360])el('at'+d).onclick=()=>{angle=d;render04()};
@@ -2320,10 +2344,28 @@ for(const pair of ['00','01','10','11'])el('put'+pair).onclick=()=>{pause05();me
 el('memStep').onclick=()=>{pause05();step05()};
 el('memRun').onclick=()=>{if(timer05)pause05();else timer05=setInterval(step05,500);render05()};
 el('memReset').onclick=()=>{pause05();mem=memStart();goal05=0;render05()};
-el('phaseTab').onclick=()=>chapter('phase');
+function enterPhase(useEdit){
+  const live=!!instrument&&level03()>0;
+  const play=(live||resumePhase)&&level03()>0&&gain04()>0&&!document.hidden;
+  const wasEdit=chosen===sources.length-1,previousPreview=monitor04;
+  chapter('phase');
+  if(useEdit||wasEdit)choose04(sources.length-1,useEdit?monitor03:previousPreview);
+  if(!play)return;
+  // A+B can peak at twice the source. Never raise a quieter phase setting.
+  if(live&&gain04()*2>level03()){
+    el('phaseGain').value=String(Math.floor(1000*(level03()/.32)**(1/1.4))/10);
+  }
+  if(gain04()>0)return el('phaseSound').onclick();
+}
+el('phaseTab').onclick=()=>{
+  if(page==='phase')return;
+  if(page!=='studio')return chapter('phase');
+  if(instrument||studioEntry!==JSON.stringify(edit))return el('shapeNext').onclick();
+  return enterPhase(false);
+};
 el('gateTab').onclick=el('goGate').onclick=()=>chapter('bridge');
 el('memoryTab').onclick=()=>chapter('memory');
-el('shapeNext').onclick=()=>{chapter('phase');choose04(sources.length-1)};
+el('shapeNext').onclick=()=>enterPhase(true);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){stop04();pause05();render05()}});
 
 // The same twelve magnitudes drive the bars and the second gain stage.
@@ -3549,6 +3591,7 @@ carry('toSpace08',()=>receipt('07 · '+names07[lane]+' → Rad 4',mask07(song,so
 carry('to09',()=>receipt('08 → 09 · '+el('info09').textContent));
 // Canonical Swedish text is kept per node. Translating a label never changes a recipe or a control value.
 const EN07={
+  "A + B är tyst i motfas. Välj Enbart A för att lyssna.":"A + B cancels out. Choose A only to listen.",
   "Symmetri": "Symmetry",
   "Till 50 %": "Reset to 50%",
   "Ny symmetri återställer mixen.": "Changing symmetry resets the mix.",
