@@ -5,13 +5,16 @@ A browser puzzle game about building a clock, memory and eventually a learning a
 
 **v2.0 · Pattern lab** is playable in Swedish and English. Choose SV or EN in the header. The browser remembers the choice when storage is available. Download [index.html](index.html) and open it directly in a modern browser. It works offline and requires no installation. For a local web server run `python3 -m http.server 8000` in the repository root and visit http://localhost:8000.
 
-## [The Operative Studio 0.3 · Preferences](studio.html)
+## [The Operative Studio 0.4 · Perception](studio.html)
 
-[Open the studio](https://operative-loop-clock-std3rr.tileddot128.chatgpt.site/studio.html) or serve the repository as described above. Keep studio.html, motion.js, render.js and studio.js together. Press Play with Split start. For three seconds the first listener follows bass and the second follows treble. Watch the colored weight histories. At 4.3 seconds both listeners briefly select the same high sound. Freeze learning and swap memories. Compare Same start, which resets both histories at the current playhead. To train one listener choose 01 or 02 and tap a band, then release with Auto. The percentages show individual weights. The focus shown under each body can differ from its strongest preference.
+[Open the studio](https://operative-loop-clock-std3rr.tileddot128.chatgpt.site/studio.html) or serve the repository as described above. Keep studio.html, motion.js, render.js, separate.js, perception.js and studio.js together. Use a local HTTP server for the worker.
 
-The Studio player has a dry signal path. Toggle repeat in the fixed transport. Replaying a section keeps earlier experience. Clear resets learning. Select a motion curve or override a gesture. Use Space with the page body focused to toggle playback and Escape to leave the stage.
+1. Press Solo on Kick, Snare or Hi-hat. Use Drums for the parent and Full mix to restore the original. The studio estimates six mono stems automatically from the demo or a local file. Expect bleed, especially on dense mixes. Melody is an estimate of a dominant pitched part and can include voice and instruments.
+2. Drag a sound name to a labeled body part or select the name and tap the destination. Both dancers use direct assignments. To compare different instruments, leave body, sway and nod on Focus and select independent sources under 01 and 02. Choose Auto for free attention.
+3. Set A and B to repeat a passage. Solo other branches without resetting the section. Full track removes the section. The demo repeats by default and imported mixes play once.
+4. Open Auto to observe learning, freeze or swap memories. Load aligned isolated tracks A and B for manual comparison. Use supported files up to 100 MB and ten minutes each. Start with shorter clips on phones because decoding and separation can be memory intensive. The session resets on reload.
 
-Load a mix, set its BPM and route any of eight gestures to a signal. For independent instruments add time-aligned files A and B after loading the mix. They take over the two eyebrows and can be reassigned. All decoding is local. Use browser-supported audio up to 100 MB and 10 minutes per file. Large files can exhaust mobile memory. The session resets on reload. See [the motion model](docs/SIMULATION.md#studio-03--preferences).
+See [the signal model](docs/SIMULATION.md#studio-04--perception) for the separation assumptions and [design decisions](docs/DECISIONS.md) for limitations.
 
 ## Play
 

@@ -29,16 +29,24 @@ test('transport stays live across attention, routing, language, easing and prefe
   createGain=audioNode;createDynamicsCompressor=audioNode;createDelay(){throw Error("unexpected delay")}
   
   createBufferSource=audioNode;createAnalyser=audioNode
-  createBuffer(){return {copyToChannel(){}}}
+  createBuffer(n,length){return {copyToChannel(){},getChannelData(){return new Float32Array(length)}}}
   resume(){return Promise.resolve()}
  }
- const sandbox={document:{getElementById:id=>els[id],documentElement:{},querySelectorAll:()=>[],addEventListener(){},createElement:()=>new Element()},
+ let worker
+ class Worker{
+  constructor(){worker=this}
+  postMessage(data){this.length=data.x.length}
+  terminate(){}
+ }
+ const sandbox={Worker,document:{getElementById:id=>els[id],documentElement:{},querySelectorAll:()=>[],addEventListener(){},createElement:()=>new Element()},
   window:{AudioContext:Context,addEventListener(){}},devicePixelRatio:1,Option:Element,clearTimeout,setTimeout,
   requestAnimationFrame:cb=>frame=cb,makeRenderer:()=> (w,h,t,s,m,tint,identity)=>{
    draws++;assert.ok(m.every(Number.isFinite));assert.equal(tint.length,4);assert.ok([0,1].includes(identity))
   }}
  const run=s=>vm.runInNewContext(s,sandbox)
- run(read('motion.js')+'\n'+read('studio.js'))
+ run(read('separate.js')+'\n'+read('perception.js')+'\n'+read('motion.js')+'\n'+read('studio.js'))
+ worker.onmessage({data:{tracks:Array.from({length:6},(_,k)=>new Int16Array(worker.length).fill(100*k))}})
+ assert.equal(els.tree.children.length,7)
  frame();els.play.onclick();run('ctx.currentTime=4.3');frame()
  assert.equal(els.now0.textContent,'Diskant')
  els.bands.children[0].onclick();frame();assert.equal(els.now0.textContent,'Bas')
@@ -58,5 +66,33 @@ test('transport stays live across attention, routing, language, easing and prefe
  assert.ok(run('pair[0].ticks===650&&pair[0].weights.every((v,k)=>v===pair[1].weights[k])'))
  els.clear.onclick();frame();assert.equal(run('pair[1].ticks'),0)
  assert.equal(starts,1);assert.equal(stops,0);assert.ok(draws>=4)
- els.play.onclick();assert.equal(stops,1);assert.equal(run('node'),null)
+ els.tree.children[1].children[0].onclick()
+ els.pads.children[0].onclick()
+ assert.equal(run('routes[0]'),12)
+ const leaf=els.tree.children[3].children[0]
+ leaf.setPointerCapture=()=>{}
+ sandbox.document.body={classList:{add(){},remove(){}}}
+ const pad=els.pads.children[1]
+ pad.classList={add(){},remove(){}}
+ sandbox.document.elementFromPoint=()=>({closest:()=>pad})
+ const e={button:0,currentTarget:leaf,pointerId:1,clientX:0,clientY:20}
+ leaf.onpointerdown(e)
+ const render=frame
+ leaf.onpointermove({...e,clientY:210})
+ leaf.onpointerup({...e,type:'pointerup'})
+ frame=render
+ assert.equal(run('routes[1]'),14)
+ els.focus0.value='15';els.focus0.onchange();frame()
+ assert.equal(els.now0.textContent,'Bass line')
+ els.tree.children[2].children[1].onclick()
+ assert.equal(run('monitor'),13)
+ assert.equal(run('pos()'),2)
+ els.from.oninput({target:{value:'3'}});els.from.onchange()
+ els.to.oninput({target:{value:'5'}});els.to.onchange()
+ run('ctx.currentTime+=2.5');frame()
+ assert.equal(run('pos()'),3.5)
+ els.mix.onclick()
+ assert.equal(run('monitor'),0)
+ assert.equal(run('pos()'),3.5)
+ els.play.onclick();assert.equal(stops,starts);assert.equal(run('node'),null)
 })

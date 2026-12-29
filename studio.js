@@ -5,6 +5,17 @@ try{en=localStorage.getItem('operative-loop.language')==='en'}catch{}
 const tr=s=>s.split('|')[+en]||s.split('|')[0]
 const labels=['Vänster bryn|Left brow','Höger bryn|Right brow','Pupiller|Pupils','Kropp|Body','Gung|Sway','Nickning|Nod','Membran|Membrane','Mun|Mouth']
 const signals=['Mix','Bas|Bass','Låg mitt|Low mids','Hög mitt|High mids','Diskant|Treble','Anslag|Attack','Spår A|Track A','Spår B|Track B','Överraskning|Surprise','Av|Off','Fokus|Focus']
+function demoMix(){
+ const data=demo(24000)
+ // Sustained test sources against the existing percussion.
+ for(let i=0;i<data.length;i++){
+  const t=i/24000
+  const gate=(a,b)=>Math.max(0,Math.min(1,(t-a)*12,(b-t)*8))
+  data[i]+=.15*Math.sin(2*Math.PI*94*t)*(gate(.8,2.4)+gate(5,7.3)+gate(8,10.6))
+  data[i]+=.075*(Math.sin(2*Math.PI*470*t)+.32*Math.sin(2*Math.PI*940*t))*(gate(2.6,3.8)+gate(8.7,11.4))
+ }
+ return data
+}
 const initial=[1,4,0,10,10,10,4,8]
 let routes=initial.slice(),strength=routes.map(()=>100),mode=1,style=0,bpm=120,lead=12,memory=34
 let graph=[],plans=[],buffer=null,duration=12,offset=0,playing=false,started=0,ctx,gain,node,muted=false,title='',stems=['',''],busy=false
@@ -15,25 +26,25 @@ function opts(el,list,val){
 let listen,curve=3,width=10,custom=initial.map(()=>-1),compressor
 let pair,locks,split=true,frozen=false,who=0,repeat=true,ticked=0,painted=-1
 function restartLearning(){
- pair=[listener(),listener()];locks=[null,null];frozen=false;painted=-1
+ manual=[0,0];pair=[listener(),listener()];locks=[null,null];frozen=false;painted=-1
  if(playing)ticked=Math.floor((ctx.currentTime-started)*100)
 }
 function guided(j){return locks[j]??(split&&pair[j].ticks<300?(j?4:1):0)}
 function advance(){
  if(!playing)return
- const count=Math.floor(Math.min(ctx.currentTime-started,repeat?Infinity:duration-offset)*100)
+ const count=Math.floor(Math.min(ctx.currentTime-started,(repeat||region)?Infinity:duration-offset)*100)
  while(ticked<count){
-  const i=Math.min(graph[0].length-1,Math.floor(((offset+ticked/100)%duration)*100+1e-6))
-  for(let j=0;j<2;j++)learn(pair[j],graph,listen.scores,i,guided(j),frozen)
+  const i=Math.min(graph[0].length-1,Math.floor(sectionPosition(offset,ticked/100,region?from:0,region?to:duration,region||repeat)*100+1e-6))
+  for(let j=0;j<2;j++)learn(pair[j],graph,listen.scores,i,guided(j),frozen||!!manual[j])
   ticked++
  }
 }
 function statusUI(){
  $('freeze').textContent=tr(frozen?'Fortsätt lära|Resume learning':'Frys lärande|Freeze learning')
  $('freeze').setAttribute('aria-pressed',String(frozen))
- $('repeat').setAttribute('aria-pressed',String(repeat))
+ $('repeat').setAttribute('aria-pressed',String(repeat||region))
  $('repeat').ariaLabel=tr('Upprepa låten|Repeat track')
- $('auto').setAttribute('aria-pressed',String(!guided(who)))
+ $('auto').setAttribute('aria-pressed',String(!manual[who]&&!guided(who)))
 }
 let pending
 const hues=['#8999a8','#ffac75','#ffdd87','#7ae7be','#88baff','#ffffff','#ff96cb','#ccadff']
@@ -45,16 +56,17 @@ function rebuild(){
  plans=graph.slice(0,8).map(x=>plan(x,p,lead))
  graph[8]=plans[1].error
  plans[8]=plan(graph[8],p,lead)
- listen=attention(graph,p)
+ listen=attention(graph.slice(0,8),p)
+ for(let k=11;k<graph.length;k++)plans[k]=plan(graph[k],p,lead)
 
 }
 function initDemo(){
  restartLearning();repeat=true
  mode=1;lead=12;memory=34;strength.fill(100)
- const x=demo(24000)
+ const x=demoMix()
  graph=trace(x,24000);graph.push(new Float32Array(1200),new Float32Array(1200))
  buffer=null;duration=12;offset=0;title='';stems=['',''];routes=initial.slice();bpm=120
- rebuild()
+ isolate(x,24000);rebuild()
 }
 function ui(){
  document.documentElement.lang=en?'en':'sv';$('lang').textContent=en?'SV':'EN'
@@ -63,7 +75,7 @@ function ui(){
  opts($('mode'),['Reflex','Förväntan|Prediction','Förhandslyssna|Look ahead'],mode)
  for(let [key,label] of Object.entries({reset:'Till början|Restart',volume:'Volym|Volume',expand:'Scenläge|Stage view',styleSel:'Stil|Style',mode:'Beteende|Behaviour',seek:'Position',view:'Dansande amöba|Dancing amoeba'}))$(key).setAttribute('aria-label',tr(label))
  $('track').textContent=title||tr('Demo · Det saknade slaget|Demo · The missing beat')
- $('experiment').textContent=title?tr('Ställ in låtens tempo för att förutsäga pulsen. Ändra en koppling medan musiken spelar.|Set the track tempo to predict its pulse. Change one connection as it plays.'):tr('Vid 4,2 s hörs en ny ljus ton. Vid 7,5 s saknas ett slag. Följ blicken och nickningen när fokus skiftar.|At 4.2 s a high tone arrives. At 7.5 s a beat disappears. Follow the eyes and nod as attention shifts.')
+ $('experiment').textContent=tr('Välj vad 01 och 02 ska följa ovan. Manuellt fokus pausar inlärningen för den amöban. Solo ändrar bara det du hör.|Choose what 01 and 02 follow above. Manual focus pauses learning for that amoeba. Solo changes only what you hear.')
  $('seek').max=duration
  $('aName').textContent=stems[0]?'A · '+stems[0]:'＋ A'
  $('bName').textContent=stems[1]?'B · '+stems[1]:'＋ B'
@@ -83,7 +95,7 @@ function ui(){
   row.append(how)
   slider.value=strength[i];slider.setAttribute('aria-label',tr(name)+tr(' styrka| strength'))
   sel.onchange=()=>{
-   routes[i]=+sel.value
+   routes[i]=+sel.value;treeState()
    if([6,7].includes(routes[i])&&!stems[routes[i]-6]){
     $('more').open=true;$('status').textContent=tr('Lägg till spår |Load track ')+(routes[i]===6?'A':'B')
     $('more').scrollIntoView({block:'nearest'})
@@ -93,7 +105,7 @@ function ui(){
   slider.oninput=()=>{strength[i]=+slider.value;redraw()}
   $('routes').append(row)
  })
- attentionUI();controls();buttons();redraw()
+ attentionUI();controls();buttons();perceptionUI();redraw()
 }
 function controls(){
  $('controls').replaceChildren()
@@ -120,26 +132,38 @@ function audio(){
  if(!ctx){ctx=new (window.AudioContext||window.webkitAudioContext)();gain=ctx.createGain();compressor=ctx.createDynamicsCompressor();compressor.threshold.value=-5;compressor.knee.value=5;compressor.connect(gain);gain.connect(ctx.destination);gain.gain.value=muted?0:$('volume').value/100}
  return ctx
 }
-const pos=()=>playing?(repeat?(ctx.currentTime-started+offset)%duration:Math.min(duration,ctx.currentTime-started+offset)):offset
+const pos=()=>playing?sectionPosition(offset,ctx.currentTime-started,region?from:0,region?to:duration,repeat||region):offset
 function stop(){
  advance();offset=pos();playing=false
- if(node){node.onended=null;node.stop();node.disconnect();node=null}
-
+ if(node){
+  const old=node,out=voiceGain
+  old.onended=null
+  out.gain.setTargetAtTime(0,ctx.currentTime,.004)
+  old.onended=()=>{old.disconnect();out.disconnect()}
+  old.stop(ctx.currentTime+.025);node=null
+ }
  buttons();redraw()
 }
 function play(){
  if(playing)return stop()
  if(busy)return
  audio().resume().catch(()=>{stop();$('status').textContent=tr('Tryck Spela igen|Press Play again')})
- if(!buffer){buffer=ctx.createBuffer(1,288000,24000);buffer.copyToChannel(demo(24000),0)}
+ if(!buffer){buffer=ctx.createBuffer(1,288000,24000);buffer.copyToChannel(demoMix(),0)}
+ if(region&&(offset<from||offset>=to))offset=from
  if(offset>=duration)offset=0
- node=ctx.createBufferSource();node.buffer=buffer;node.loop=repeat;node.connect(compressor);started=ctx.currentTime;ticked=0
+ const sound=monitoredBuffer()
+ node=ctx.createBufferSource();node.buffer=sound;node.loop=repeat||region
+ node.loopStart=region?from:0;node.loopEnd=region?to:duration
+ voiceGain=ctx.createGain();voiceGain.gain.value=0
+ node.connect(voiceGain);voiceGain.connect(compressor)
+ started=ctx.currentTime;ticked=0
+ voiceGain.gain.setTargetAtTime(1,started,.004)
  const source=node
- node.onended=()=>{if(node===source){advance();offset=duration;playing=false;node.disconnect();node=null;buttons();redraw()}}
+ node.onended=()=>{if(node===source){advance();offset=duration;playing=false;node.disconnect();voiceGain.disconnect();node=null;buttons();redraw()}}
  node.start(0,offset);playing=true
  buttons();redraw()
 }
-function seek(t){const again=playing;stop();offset=t;if(again)play();redraw()}
+function seek(t){const again=playing;stop();offset=region?Math.max(from,Math.min(to-.001,t)):t;if(again)play();redraw()}
 $('play').onclick=$('bigPlay').onclick=play
 $('seek').oninput=e=>seek(+e.target.value)
 $('reset').onclick=()=>seek(0)
@@ -175,12 +199,15 @@ async function load(file,index){
   if(index<0){
    restartLearning();repeat=false;title=file.name;buffer=decoded;duration=decoded.duration;graph=analysis
    graph.push(new Float32Array(graph[0].length),new Float32Array(graph[0].length))
+   isolate(mono,decoded.sampleRate)
    stems=['',''];routes=routes.map((r,i)=>r===6||r===7?initial[i]:r)
   }else{
    const target=graph[index+6];target.fill(0);target.set(analysis[0].subarray(0,target.length))
+   cached=null;userTracks[index]=decoded
    stems[index]=file.name;routes[index]=6+index
   }
   if(index<0)offset=0
+  else if(monitor===6+index&&playing){stop();busy=false;play()}
   rebuild();ui();$('status').textContent=''
  }catch(e){$('status').textContent=tr(e.message==='size'?'Välj 0,1 s–10 min, max 100 MB.|Choose 0.1 s–10 min, max 100 MB.':'Kan inte läsa filen. Prova WAV eller MP3.|Unable to read file. Try WAV or MP3.')}
  finally{busy=false;inputs.forEach(x=>x.disabled=false)}
@@ -188,13 +215,17 @@ async function load(file,index){
 ;['music','stemA','stemB'].forEach((id,i)=>$(id).onchange=e=>{load(e.target.files[0],i-1);e.target.value=''})
 const stamp=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')
 function wave(t){
- const el=$('wave'),w=el.clientWidth*2,h=116,c=el.getContext('2d'),x=graph[0]
+ const el=$('wave'),w=el.clientWidth*2,h=116,c=el.getContext('2d'),x=graph[monitor]||graph[0]
  if(el.width!==w||el.height!==h){el.width=w;el.height=h}
  c.clearRect(0,0,w,h)
  for(let j=0;j<w;j+=6){
   const a=Math.floor(x.length*j/w),b=Math.ceil(x.length*(j+6)/w)
   let v=0;for(let i=a;i<b&&i<x.length;i++)v=Math.max(v,x[i])
   c.fillStyle=j/w<t/duration?'#81f1ce':'#526578';c.fillRect(j,57-v*50,4,2+100*v)
+ }
+ if(region||from>0||to<duration){
+  c.fillStyle='#061421b8';c.fillRect(0,0,w*from/duration,h);c.fillRect(w*to/duration,0,w,h)
+  c.fillStyle='#c2abff';for(const mark of [from,to])c.fillRect(w*mark/duration-2,0,4,h)
  }
  if(!title){c.fillStyle='#ffae73';c.fillRect(w*.625,0,3,h)}
  c.fillStyle='#fff';c.fillRect(w*t/duration,0,3,h)
@@ -207,10 +238,11 @@ function frame(){
  const t=pos(),i=Math.min(graph[0].length-1,Math.floor(t*100))
  const focus=pair.map((state,j)=>selectFocus(state,listen.scores,i,guided(j)))
  highlight(focus)
+ for(const row of branchRows)row.meter.style.transform='scaleX('+graph[row.k][i]+')'
  for(let z=0;z<2;z++){
   const k=focus[z],canvas=$(z?'twin':'view')
   const m=routes.map((r,j)=>{
-   const channel=r===10?k:r
+   const channel=r===10?(manual[z]||k):r
    if(r===9||r===10&&!channel)return 0
    const value=interpolate(n=>response(graph[channel],plans[channel],Math.min(graph[channel].length-1,n),mode,lead,memory),t*100,width,custom[j]<0?curve:custom[j],mode===2)
    return Math.min(1,value*strength[j]/100)
@@ -219,8 +251,8 @@ function frame(){
   const scale=Math.min(devicePixelRatio,1.6,900/Math.max(canvas.clientWidth,canvas.clientHeight))
   const w=Math.round(scale*canvas.clientWidth),h=Math.round(scale*canvas.clientHeight)
   if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
-  const tint=hues[k].slice(1).match(/../g).map(s=>parseInt(s,16)/255)
-  tint.push([0,-1,-.38,.38,1,0,-.8,.8][k])
+  const tint=(inks[manual[z]-11]||hues[manual[z]||k]).slice(1).match(/../g).map(s=>parseInt(s,16)/255)
+  tint.push([0,-1,-.38,.38,1,0,-.8,.8,0,0,0,0,-1,-.35,1,-.75,.4,.7][manual[z]||k])
   painters[z](w,h,t,style,m,tint,z)
  }
  wave(t);$('seek').value=t;$('clock').textContent=stamp(t)+' / '+stamp(duration)
@@ -234,7 +266,7 @@ function showCurve(){
  $('curveNote').textContent=tr(mode===2?'Kurvan får läsa framtida mål. Varje rörelse kan ha en egen kurva.|The curve can read future targets. Override the curve for any gesture.':'Varje nytt mål nås gradvis. Välj Steg för direkt respons eller en egen kurva per rörelse.|Each target is approached over time. Select Step for instant response or override any gesture.')
 }
 function choose(k){
- advance();locks[who]=k;statusUI();redraw()
+ advance();manual[who]=0;$('focus'+who).value=0;locks[who]=k;statusUI();redraw()
 }
 function attentionUI(){
  opts($('curve'),curves,curve);$('duration').value=width
@@ -255,8 +287,8 @@ function attentionUI(){
 function highlight(focus){
  const tick=pair[0].ticks,step=Math.floor(tick/10)
  for(let j=0;j<2;j++){
-  const el=$('now'+j),k=focus[j]
-  el.textContent=k?tr(signals[k]):tr('Vila|Rest');el.style.color=hues[k]
+  const el=$('now'+j),k=manual[j]||focus[j]
+  el.textContent=k?tr(signals[k]):tr('Vila|Rest');el.style.color=inks[k-11]||hues[k]
   if(step!==painted){
    const history=pair[j].trail
    $('chart'+j).innerHTML=channels.map(n=>{
@@ -269,11 +301,11 @@ function highlight(focus){
  painted=step
  $('age').textContent=(step/10).toFixed(1)+' s'
  $('phase').textContent=tr(frozen?'Vikterna är frysta|Weights frozen':split&&tick<300?'Introduktion · 3 s|Introduction · 3 s':'Lär av musiken|Learning')
- $('why').textContent=tr(guided(who)?'Styrt fokus|Guided focus':'Fritt fokus|Free focus')
- $('auto').setAttribute('aria-pressed',String(!guided(who)))
+ $('why').textContent=tr(manual[who]?'Manuellt · fryst|Manual · frozen':guided(who)?'Styrt fokus|Guided focus':'Fritt fokus|Free focus')
+ $('auto').setAttribute('aria-pressed',String(!manual[who]&&!guided(who)))
  for(const b of $('bands').children){
   const n=+b.dataset.k,v=pair[who].weights[n]
-  b.setAttribute('aria-pressed',String(focus[who]===n))
+  b.setAttribute('aria-pressed',String(!manual[who]&&focus[who]===n))
   b.querySelector('em').textContent=Math.round(100*v)+'%'
   b.querySelector('b').style.transform='scaleX('+v+')'
  }
@@ -288,12 +320,13 @@ $('swap').onclick=()=>{
  for(const state of pair){state.focus=0;state.held=0}
  redraw()
 }
-$('clear').onclick=()=>{restartLearning();statusUI();redraw()}
-$('start').onchange=e=>{split=+e.target.value===0;restartLearning();statusUI();redraw()}
+$('clear').onclick=()=>{restartLearning();perceptionUI();statusUI();redraw()}
+$('start').onchange=e=>{split=+e.target.value===0;restartLearning();perceptionUI();statusUI();redraw()}
 $('repeat').onclick=()=>{
  const again=playing
  if(again)stop()
- repeat=!repeat;statusUI();if(again)play()
+ if(region){region=false;repeat=false}else repeat=!repeat
+ cutUI();statusUI();if(again)play()
 }
 $('curve').onchange=e=>{curve=+e.target.value;showCurve();redraw()}
 $('duration').oninput=e=>{width=+e.target.value;showCurve();redraw()}
@@ -305,4 +338,4 @@ function dock(){
 }
 window.addEventListener('scroll',dock,{passive:true});window.addEventListener('resize',dock)
 $('stage').querySelector('.duet').onclick=()=>{if(document.body.classList.contains('pinned'))window.scrollTo(0,0)}
-initDemo();ui()
+wireTree();initDemo();ui()

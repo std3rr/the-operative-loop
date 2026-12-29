@@ -1,0 +1,40 @@
+const test=require('node:test'),assert=require('node:assert/strict')
+const {separate}=require('../separate.js')
+const rate=24000
+const energy=x=>x.reduce((s,v)=>s+v*v,0)
+test('a steady bass and a treble transient reach different stems; sum reconstructs the input',()=>{
+ const x=Float32Array.from({length:rate*2},(_,i)=>.35*Math.sin(2*Math.PI*94*i/rate)+(i>=rate&&i<rate+400?.3*Math.cos(2*Math.PI*7100*i/rate):0))
+ const result=separate(x,rate)
+ assert.equal(result.length,6)
+ assert.ok(energy(result[3])>energy(result[0])*5)
+ assert.ok(energy(result[2])>energy(result[1]))
+ for(let i=0;i<x.length;i++)assert.ok(Math.abs(result.reduce((s,a)=>s+a[i]/32767,0)-x[i])<.0002)
+})
+test('silent short input stays silent',()=>{
+ for(const a of separate(new Float32Array(400),rate))assert.equal(energy(a),0)
+})
+test('A–B looping keeps the player and the listeners inside the same section',()=>{
+ const {sectionPosition}=require('../separate.js')
+ assert.equal(sectionPosition(3,10.5,2,4,true),3.5)
+ assert.equal(sectionPosition(2,2,2,4,true),2)
+ assert.equal(sectionPosition(2,3,2,4,false),4)
+})
+test('a changing low transient is routed to kick and a sustained melody to the pitched branch',()=>{
+ const {demo}=require('../motion.js')
+ const pulse=separate(demo(rate).slice(0,rate/2),rate)
+ assert.ok(energy(pulse[0])>energy(pulse[3]))
+ const melodic=separate(Float32Array.from({length:rate},(_,i)=>.3*Math.sin(2*Math.PI*470*i/rate)),rate)
+ assert.ok(energy(melodic[4])>energy(melodic[1])*10)
+})
+test('worker entry point delivers six transferable stems from a 48 kHz mix',()=>{
+ const vm=require('node:vm'),fs=require('node:fs')
+ const {reduceMix}=require('../separate.js')
+ const input=reduceMix(Float32Array.from({length:9600},(_,i)=>.3*Math.sin(2*Math.PI*330*i/48000)),48000)
+ const results=[],self={postMessage:(data,buffers)=>results.push({data,buffers})}
+ vm.runInNewContext(fs.readFileSync(__dirname+'/../separate.js','utf8'),{self})
+ self.onmessage({data:input})
+ const result=results.at(-1)
+ assert.equal(result.buffers.length,6)
+ assert.equal(result.data.tracks[0].length,4800)
+ assert.ok(energy(result.data.tracks[4])>0)
+})

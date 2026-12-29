@@ -135,3 +135,9 @@ Remove the entire Studio reverb path after a sustained tone was reported. Each p
 ### Candidate stem tree
 
 Evaluate [HT Demucs](https://github.com/facebookresearch/demucs) on a full mix, then [LarsNet](https://github.com/polimi-ispl/larsnet) on the drums only. Keep the parent drums available. LarsNet groups toms together, crash and ride together, and open and closed hats together. The pretrained weights have a CC BY-NC 4.0 license. Check licensing and compare onset timing and leakage against isolated recordings before integration. Studio 0.3 only accepts two user-supplied aligned tracks. It neither downloads models nor sends audio to an inference service.
+
+## Studio 0.4 · Keep listening and driving motion independent
+
+The first tree uses a local, deterministic spectral estimator so that the demo and imported music work without a model service or uploading media. No Demucs or LarsNet weights are distributed. The tree labels describe intended sources, with explicit uncertainty on the page. Audition a stem, then restore the mix while leaving its motion active. A/B boundaries are independent of instrument tracks A and B. Pointer capture supports a drag to a named gesture and the same controls accept a two-tap or keyboard alternative. The two dancers can follow different instruments while the user hears a third.
+
+A future quality comparison needs real isolated references, timing and bleed measurements, mobile memory checks and a license review before offering neural separation. The synthetic reconstruction test checks conservation, not perceptual isolation.

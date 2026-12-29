@@ -75,3 +75,7 @@ The local calibration loop adds a 320 ms, 5200 Hz sine burst at 4.18 s. Reverb i
 ## Studio 0.3 · Preferences
 
 Reuse the Studio 0.2 calibration loop and generate both creatures and weight traces locally. Reverb and its visual glow have been removed. No model checkpoints or additional recordings are bundled.
+
+## Studio 0.4 · Perception
+
+The calibration demo adds gated 94 Hz and 470 Hz test tones with a partial to the existing percussion. The same estimator runs on the demo and user files. Branch samples, imported tracks and motion envelopes stay in memory on the device. No recordings, external dependencies or model weights are bundled. The 0.3 attention regression uses the original percussion fixture.

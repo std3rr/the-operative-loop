@@ -1,5 +1,9 @@
 # From a distinction to a learning agent
 
+## Implemented · Studio 0.4 · Perception
+
+Local automatic separation, a drum subtree, per-source solo, A–B repeat, independent listener overrides and drag or tap routing. See tests/perception.test.cjs and tests/studio-controls.test.cjs. Next, compare estimates with multitracks on iPhone, check pointer scrolling, loop edges and peak memory, and evaluate whether the optional neural pipeline in DECISIONS.md improves isolation.
+
 ## Implemented · Studio 0.3 · Preferences
 
 Two listeners share a song, learn from guided or free attention and retain 24 seconds of visible weight history. Compare equal starts and exchange memories. The Studio feedback effect has been removed. Run the Studio control and simulation tests. Next, check on iPhone with a local mix, repeated playback and a headset at low volume. Evaluate hierarchical drum separation as a separate experiment using the candidates in DECISIONS.md.
