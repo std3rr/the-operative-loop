@@ -3,46 +3,27 @@
 
 A browser puzzle game about building a clock, memory and eventually a learning agent from small local operations. The central question is what a player can construct from rules they can inspect.
 
-**v0.9 · Emergence** is playable in Swedish and English. Choose SV or EN in the header. The browser remembers the choice when storage is available. Download [index.html](index.html) and open it directly in a modern browser. It works offline and requires no installation. For a local web server run `python3 -m http.server 8000` in the repository root and visit http://localhost:8000.
+**v0.9.1 · The guided journey** is playable in Swedish and English. Choose SV or EN in the header. The browser remembers the choice when storage is available. Download [index.html](index.html) and open it directly in a modern browser. It works offline and requires no installation. For a local web server run `python3 -m http.server 8000` in the repository root and visit http://localhost:8000.
 
 ## Play
 
-The game opens in **09 · Emergence**. Can a shape return even when every step changes it? The orange cells on the left show an earlier frame. The right grid overlays its outline on the later mint cells. Use the four arrows to align them. Rings mark overlap. When all cells agree, choose **Test next period** to check a third frame.
+Start in **01**. Follow the arrow to carry your work forward. The chapter tabs let you explore freely. The short line under the guide shows what crossed the chapter boundary. Switch between Swedish and English at any point.
 
-- **Play from start** shows how seed 3210 evolved. **Show match** returns to the first detected pair. Scrub or pin another reference to test your own comparison.
-- Try seeds 5, 4, 3210, 2 and 1. They demonstrate a stationary state, periodic return, displacement, extinction and no match within 32 steps, respectively. Recent runs keeps twelve trials in the current page session.
-- For your own experiment, choose a track in 07, open it in 08, then select **Inspect in 09**. At step zero the game simulates 32 updates. Otherwise it copies only the recorded history through the cursor, including the rule and boundary choice.
+### 01–03 · Build a pulse and shape its sound
 
-The detector compares entire fields. A match establishes a repeating configuration under the selected comparison. Whether we call that the same object is an open question.
+In **01 · Klocka**, begin with one bit. Select **Koppla ihop** or drag UT to BIT. Choose **Stega** to advance once or **Starta** to run. After two periods select **Byt fas** to solve the puzzle from the opposite initial bit. **Fortsätt till frekvens** carries the clock rate into chapter 02. The shortcuts below apply to chapter 01.
 
-In **08 · Space**, try three cells in a row. Predict the next orange row by marking the cells you expect to live. Press Check, then Step. Three horizontal cells become a vertical line. Step again to see the starting row return. Try removing 3 from the birth rule. Which two cells stop appearing?
+| Shortcut | Action |
+| --- | --- |
+| B | Set the opposite bit and start a fresh trace |
+| K | Connect or disconnect feedback |
+| S | Pause and advance one tick |
+| Space | Run or pause when outside a focused control |
+| R | Reset the puzzle |
 
-- Select a drum in **07** and open its row in **08**. The first step becomes the leftmost cell of row four. You can also import any current track directly in 08. To start from a saved song, load it in 07 first.
-- Tap any cell to start a new experiment from the edited field. Compare empty surroundings with wraparound edges. Rewind or scrub through recorded generations. Zoom, history window and playback speed change only the view. A run pauses at 2,048 updates. The field lasts for this session.
-- Try **02** at 2 Hz. Choose one pulse per beat to send 120 BPM to the drum machine.
+To design a different source, open **02 · Frekvens** and choose **Forma klangen** after tuning. Select **Spela ljud** at a low volume or work silently. Set one pulse per beat at 120 BPM. Use the slider or type a value in Hz, then press **Kontrollera**. Find A3 and double its frequency to discover the octave. Compare the four-period view with a fixed 10 ms window.
 
-In **07 · Composition**, choose a tempo. Press Play or follow the bits silently. Select the kick and change its gate from A to AND. Four hits become two. Now flip B at step 3. Which instrument gains a hit? Try XOR on the snare with zero offset. A shared 1 triggers AND while XOR rests.
-
-- 01 builds an alternating bit. Its steps per second control the simulator. In 07 each beat has two steps.
-- Select a drum and choose a saved block from 02 or 03. Select **Shape and listen in 03** to hear the selected drum’s underlying waveform while editing. Noise, pitch drop and decay remain in 07. The kick previews at 220 Hz while its source stays at 62 Hz. Use **Använd klangen i 07** to apply your changes. Muted tracks and zero levels open the editor silently. Adjust pitch drop, decay and noise. Preview a hit before saving an instrument.
-- Import the current A and B tracks from 06. If you saved an XOR, the selected drum receives its wiring and starts at zero offset.
-- Save in one of four song slots. The six most recent instruments and song slots live in this browser on this origin. Keep the same address and browser profile to reuse earlier work. A separate local copy has its own storage.
-
-For the full story, choose **01** and follow Next. Each chapter introduces one operation and shows what it makes possible.
-
-In **05b · Historik**, start with sound off. Mark Y wherever A differs from M, the previous bit. Check your answer, then change the initial memory and adjust your prediction. The three playback buttons let you compare the input, prediction and target without relying on color.
-
-In **06 · Bygg**, choose the two parallel gates and a final gate. Follow the selected AB pair through all three maps. Try the editable eight-step tracks or copy the challenge from 05b. **Spara XOR** checks all four cases and saves the actual circuit in this browser. Reuse **Min XOR** to build a half adder. Combine two copies to handle carry-in. Select a row to inspect the two stages. **Öppna min XOR** reopens the gates. **Ny konstruktion** starts a fresh draft and leaves the saved chip intact until another circuit passes.
-
-### Listening in 04 and 04b
-
-Use **Testton** for an independent short 440 Hz beep. The sum of two identical sines at 180° is silent by design. In **04b · Grindar**, select XOR and **Rytm Y** to hear eight pulses even when the sum is zero. **Rytm A** and **Rytm B** isolate the inputs. The rhythm carrier has its own fixed level. The sum shares the volume in **04 · Fas**. A row of zeros has no triggers. If the test beep is silent, check the device output, media volume and tab permissions, then try the standalone page.
-
-In **04 · Fas**, try the sine demo at 0°, 90° and 180°. Compare the upper pair of traces, the lower sum and the XY figure. Use **Enbart A** and **A + B** to compare without changing the level. Try a saved timbre or pass the current edit from chapter 03. In the resonance experiment press **Spela knuffarna**. Compare half a cycle with a full cycle. The orange bar marks the current pulse. Moving the spacing slider during phase playback engages the same effect. **Jämn ton** restores a steady tone. If the sum cancels at 180°, choose **Enbart A** in the experiment to hear the envelope. Volume and waveform come from the phase lab.
-
-**04b · Grindar** is a short interlude. Read the signs of the same two signals at eight points. Find a gate that gives eight ones in opposition and eight zeros in phase. The challenge checks a pure sine at both angles even when the lab contains a different sound.
-
-In **05 · Minne**, connect both wires and run eight steps. Then write 01 and later 10, running again after each write. Use **Stega** to inspect a single update. The two paths each read the previous state. **Börja om** clears the circuit and lesson progress.
+**Spara puls** keeps up to four local recipes. Select a saved frequency to recall it. Nothing is uploaded. If browser storage is blocked, blocks last for this session only.
 
 In **03 · Klang**, pick a saved pulse or a demo. The dashed amber curve is A, the reference. The solid green curve is B, the edit. When you enter 03 from 02 through Shape, Next or the chapter tab, A keeps the original waveform and B starts as a 50% pulse at the same frequency. Adjust the width immediately. Try 25% and compare the even harmonics. Expand the two groups under the spectrum to edit harmonics 4–8 and 9–16. Each slider shows its source frequency. Set the width before mixing, since changing width restores the pulse preset. Select **Återställ B** for an exact copy of A. Compare A and B at low volume or work silently.
 
@@ -53,21 +34,59 @@ If Klang seems silent, press **Testton · 440 Hz** for an independent beep. Pres
 3. Save the sound. Select the new block to make it an editable reference. The last eight distinct timbres are kept separately from chapter 02.
 4. In **Logisk rytm**, try the three gates and play the eight-step pattern. Open **Avslöja en dold grind** and find an input that distinguishes OR from XOR.
 
-To design a different source, open **02 · Frekvens** and choose **Forma klangen** after tuning. Select **Spela ljud** at a low volume or work silently. Set one pulse per beat at 120 BPM. Use the slider or type a value in Hz, then press **Kontrollera**. Find A3 and double its frequency to discover the octave. Compare the four-period view with a fixed 10 ms window.
+### Listening in 04 and 04b
 
-**Spara puls** keeps up to four local recipes. Select a saved frequency to recall it. Nothing is uploaded. If browser storage is blocked, blocks last for this session only.
+Use **Testton** for an independent short 440 Hz beep. The sum of two identical sines at 180° is silent by design. In **04b · Grindar**, select XOR and **Rytm Y** to hear eight pulses even when the sum is zero. **Rytm A** and **Rytm B** isolate the inputs. The rhythm carrier has its own fixed level. The sum shares the volume in **04 · Fas**. A row of zeros has no triggers. If the test beep is silent, check the device output, media volume and tab permissions, then try the standalone page.
 
-For the original circuit, open **01 · Klocka**. Select **Koppla ihop** or drag UT to BIT. Choose **Stega** to advance once or **Starta** to run. After two periods select **Byt fas** to solve the puzzle from the opposite initial bit. **Fortsätt till frekvens** carries the clock rate into chapter 02. The shortcuts below apply to chapter 01.
+In **04 · Fas**, try the sine demo at 0°, 90° and 180°. Compare the upper pair of traces, the lower sum and the XY figure. Use **Enbart A** and **A + B** to compare without changing the level. Try a saved timbre or pass the current edit from chapter 03. In the resonance experiment press **Spela knuffarna**. Compare half a cycle with a full cycle. The orange bar marks the current pulse. Moving the spacing slider during phase playback engages the same effect. **Jämn ton** restores a steady tone. If the sum cancels at 180°, choose **Enbart A** in the experiment to hear the envelope. Volume and waveform come from the phase lab.
 
-| Shortcut | Action |
-| --- | --- |
-| B | Set the opposite bit and start a fresh trace |
-| K | Connect or disconnect feedback |
-| S | Pause and advance one tick |
-| Space | Run or pause when outside a focused control |
-| R | Reset the puzzle |
+**04b · Grindar** is a short interlude. Read the signs of the same two signals at eight points. Find a gate that gives eight ones in opposition and eight zeros in phase. The challenge checks a pure sine at both angles even when the lab contains a different sound.
+
+### 05–06 · Give a row a history
+
+The first two gate outputs set the memory pair. Keep the entire row for 05b. Memory A becomes the initial value for the first comparison. If all eight bits are identical, try the original A samples or the example. Follow the arrow to copy the row and its delayed version into the circuit builder.
+
+In **05 · Minne**, connect both wires and run eight steps. Then write 01 and later 10, running again after each write. Use **Stega** to inspect a single update. The two paths each read the previous state. **Börja om** clears the circuit and lesson progress.
+
+In **05b · Historik**, start with sound off. Mark Y wherever A differs from M, the previous bit. Check your answer, then change the initial memory and adjust your prediction. The three playback buttons let you compare the input, prediction and target without relying on color.
+
+In **06 · Bygg**, choose the two parallel gates and a final gate. Follow the selected AB pair through all three maps. Try the editable eight-step tracks or copy the challenge from 05b. **Spara XOR** checks all four cases and saves the actual circuit in this browser. Reuse **Min XOR** to build a half adder. Combine two copies to handle carry-in. Select a row to inspect the two stages. **Öppna min XOR** reopens the gates. **Ny konstruktion** starts a fresh draft and leaves the saved chip intact until another circuit passes.
+
+### 07 · Turn differences into hits
+
+The guided import uses your 03 timbre when available, A and B from 06 and your verified XOR. Without a saved circuit the app labels a built-in XOR. Undo import restores the previous song in the current chapter. Use the tabs to revisit a workspace without repeating a guided import.
+
+For a separate exercise, choose the starter beat in **07 · Composition** and set a tempo. Press Play or follow the bits silently. Select the kick and change its gate from A to AND. Four hits become two. Now flip B at step 3. Which instrument gains a hit? Try XOR on the snare with zero offset. A shared 1 triggers AND while XOR rests.
+
+- 01 builds an alternating bit. Its steps per second control the simulator. In 07 each beat has two steps.
+- Select a drum and choose a saved block from 02 or 03. Select **Shape and listen in 03** to hear the selected drum’s underlying waveform while editing. Noise, pitch drop and decay remain in 07. The kick previews at 220 Hz while its source stays at 62 Hz. Use **Använd klangen i 07** to apply your changes. Muted tracks and zero levels open the editor silently. Adjust pitch drop, decay and noise. Preview a hit before saving an instrument.
+- Import the current A and B tracks from 06. If you saved an XOR, the selected drum receives its wiring and starts at zero offset.
+- Save in one of four song slots. The six most recent instruments and song slots live in this browser on this origin. Keep the same address and browser profile to reuse earlier work. A separate local copy has its own storage.
+
+### 08 · Hear the field
+
+Choose **Hear the grid** for one scan. Each column plays in order from left to right. Higher rows make higher notes. Try three cells in a row and advance once. Three successive notes become a chord. Choose **Hear each step** and **Run** to listen as the field evolves. The selected drum supplies the waveform and the speed of the manual scan follows the tempo within a listening range.
+
+In **08 · Space**, try three cells in a row. Predict the next orange row by marking the cells you expect to live. Press Check, then Step. Three horizontal cells become a vertical line. Step again to see the starting row return. Try removing 3 from the birth rule. Which two cells stop appearing?
+
+- Select a drum in **07** and open its row in **08**. The first step becomes the leftmost cell of row four. You can also import any current track directly in 08. To start from a saved song, load it in 07 first.
+- Tap any cell to start a new experiment from the edited field. Compare empty surroundings with wraparound edges. Rewind or scrub through recorded generations. Zoom, history window and playback speed change only the view. A run pauses at 2,048 updates. The field lasts for this session.
+
+### 09 · Hear a return
+
+Choose **Compare sounds** on seed 3210. First you hear the orange outline, then the later field. Move the outline right one step and down one step and compare again. The same alignment gives the same stereo samples. The exact test still compares the cells. Live sound is optional and turns off on chapter change or when the page is hidden.
+
+Can a shape return even when every step changes it? The orange cells on the left show an earlier frame. The right grid overlays its outline on the later mint cells. Use the four arrows to align them. Rings mark overlap. When all cells agree, choose **Test next period** to check a third frame.
+
+- **Play from start** shows how seed 3210 evolved. **Show match** returns to the first detected pair. Scrub or pin another reference to test your own comparison.
+- Try seeds 5, 4, 3210, 2 and 1. They demonstrate a stationary state, periodic return, displacement, extinction and no match within 32 steps, respectively. Recent runs keeps twelve trials in the current page session.
+- For your own experiment, choose a track in 07, open it in 08, then select **Inspect in 09**. At step zero the game simulates 32 updates. Otherwise it copies only the recorded history through the cursor, including the rule and boundary choice.
+
+The detector compares entire fields. A match establishes a repeating configuration under the selected comparison. Whether we call that the same object is an open question.
 
 ## Verify
+
+The [journey tests](tests/journey.test.cjs) compare pitch, placement, silence and aligned audio buffers. The [control tests](tests/controls.test.cjs) walk the complete route and check cancellation on navigation. For a first-play session, ask a player to explain each transfer unaided and note the first unexpected change. Check speakers, headphones, touch and keyboard in both languages.
 
 Run `node --test tests/*.cjs` with Node.js 22 or later. These dependency-free tests exercise the engine and simulated controls. For browser QA, test at 320 px and desktop width with sound off. Check drag and tap, both start values, pause on tab switch, restart and the bonus. Enable sound and check that only rising edges click in chapter 01. In chapter 02 check 0.5, 2, 220 and 440 Hz, pause, adjust volume and change chapters. Check stored blocks after reloading. The automated tests mock the browser and audio graph. They cannot establish output quality on a device.
 

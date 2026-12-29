@@ -30,3 +30,10 @@ test('09 localizes the player hint and the live period result',()=>{
  assert.equal(translate('Alla 64 rutor stämmer. Period · 4 · Δx +1 · Δy +1'),'All 64 cells match. Period · 4 · Δx +1 · Δy +1');
  assert.equal(translate('Flytta den orange konturen med pilarna tills den täcker de gröna rutorna.'),'Use the arrows to move the orange outline onto the green cells.');
 });
+test('the route and spatial listening controls translate with live input values',()=>{
+ const translate=Function('localStorage',lang+';return translated07;')({getItem:()=>null});
+ assert.equal(translate('08 · Lägg ut rytmen →'),'08 · Lay out the rhythm →');
+ assert.equal(translate('Jämför ljuden'),'Compare sounds');
+ assert.equal(translate('Tidigare · Kolumn · 3'),'Earlier · Column · 3');
+ assert.equal(translate('Börja med 1 i minnet. Hitta alla växlingar.'),'Start with 1 in memory. Find all changes.');
+});

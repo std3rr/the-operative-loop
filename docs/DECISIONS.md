@@ -79,3 +79,11 @@ The same eight bits identify successive moments in 07 and neighboring positions 
 Start with equivalence of complete fields under translation. This needs no shape library, bounding boxes or hand-assigned particle labels. It deliberately misses some local motion. Distinguish a unique offset from a symmetry and exclude empty frames. A recurring configuration cannot establish continuity of an individual.
 
 Let the player align two frames, see residual differences and test the offset on a third. Keep examples of failure alongside successful runs. If local tracking is added later, require explicit rules for splits, mergers, boundaries and occlusion.
+
+## 018 · Follow one construction across the labs
+
+Keep a guided path and direct tabs. Show concrete values as they cross a boundary. Preserve constant rows even when the resulting rhythm is silent. Offer an explicit alternative. The two memory cells hold two bits while the game retains the longer recording separately. Make this distinction visible in the transfer.
+
+## 019 · Listen to the geometry
+
+Map position to onset, pitch and stereo placement. A horizontal triple becomes a sequence and its vertical successor becomes a chord. Reuse the same mapping for both sides of an alignment. Listening offers a hypothesis that can be checked against the exact 64-bit comparison.

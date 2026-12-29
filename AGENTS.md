@@ -49,3 +49,7 @@ Name what the player constructs and what the simulator supplies. Explain any con
 ## Interpreting emergence
 
 Keep trial selection independent of detection. Detectors should accept recorded states without a seed number or a known shape name. Include negative results, ambiguous symmetries and a third-frame check. Name the spatial scope and observation window for every claim. During the learning-path review, collect concrete points of confusion before changing the chapter order.
+
+## Guided journey checks
+
+Test the full sequence from the initial clock and one direct entry into each changed lab. Treat a flat signal or silence as a possible valid result. Show the data that crossed the boundary and keep demo substitutions explicit. Compare aligned field audio buffers as well as the bit patterns. Stop pending audio on hide or navigation and keep the silent controls usable.

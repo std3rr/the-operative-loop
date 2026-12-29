@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#090f17">
-<title>Emergence · The Operative Loop</title>
+<title>The Operative Loop · 01–09</title>
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark;--mint:#77f6cd;--orange:#ffbd75;--dim:#a1b4c8;--edge:#2b3b4c;--mono:ui-monospace,Consolas,monospace}
@@ -461,13 +461,44 @@ nav{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:7px}
 #log09{min-width:0}
 #emerge09 button:disabled{opacity:.5;cursor:default}
 @media(max-width:760px){.stage09{grid-template-columns:minmax(0,1fr);gap:8px;padding:12px}.pair09{gap:7px}.tiles09{gap:2px;padding:4px}.proof09{padding:12px}.source09{padding:10px}#emerge09 button,#emerge09 select{font-size:.86rem;padding:6px 9px}.legend09{font-size:.76rem;margin:6px 0}.cap09{font-size:.78rem}.tiles09 .both09:after{border-width:1px}}
+#story07{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;padding:14px 15px;margin-top:12px;background:linear-gradient(112deg,#123334,#101f2e 80%);border:1px solid #2d4d55;border-radius:16px}
+#mapHintJ{font-size:.875rem;line-height:1.45;color:#afc2d4;margin:8px 0}
+#stageJ{display:block;color:var(--mint);letter-spacing:.07em;margin-bottom:4px}
+#thread07{display:block;color:#e3eff4;line-height:1.42}
+#story07 #next07{white-space:normal;background:#173634;color:var(--mint);border-color:#3a7768;padding:.55rem .85rem}
+#story07 #backJ{font-size:1.15rem;min-width:42px}
+#backJ:disabled{opacity:.3;cursor:default}
+#cargoJ{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0 0;padding:4px 8px;font:.88rem var(--mono);color:#e2c197}
+#ribbonJ{display:flex;gap:3px}
+#ribbonJ span{padding:4px 6px;border-radius:4px;background:#1a293a;color:#aabed2}
+#ribbonJ .oneJ{background:#ffbd75;color:#1c1620}
+#undoJ{font-size:.84rem;min-height:38px;padding:6px 9px}
+.earJ{padding:10px 12px;border:1px solid #31515a;border-radius:12px;background:#0b1e29;margin:10px 0}
+.earJ>div{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.earJ label{display:flex;gap:6px;align-items:center;flex:1 1 124px;color:var(--dim);font-size:.85rem}
+.earJ input{min-width:60px;width:100%;margin:0;height:36px;accent-color:var(--mint)}
+#space08 .earJ button,#emerge09 .earJ button{padding:6px 9px;font-size:.87rem}
+.earJ small{display:block;color:#b9cedc;line-height:1.4;margin-top:5px}
+.earJ output{display:block;color:var(--mint);font:.86rem var(--mono);margin-top:5px}
+.earJ output:empty{display:none}
+#space08 #grid08 button.scannedJ,.tiles09 i.scannedJ{box-shadow:inset 0 0 0 2px #fff,0 0 9px #bdefff77}
+#space08 #grid08 button.scannedJ[aria-pressed=true]{box-shadow:inset 0 0 0 3px #fff}
+@media(max-width:670px){#story07{grid-template-columns:auto minmax(0,1fr);gap:8px;padding:10px}#story07 #next07{grid-column:1/-1;width:100%}#cargoJ{font-size:.8rem}#stageJ{font-size:.72rem}}
+@media(max-width:840px){
+  nav{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:4px;padding-bottom:5px;scrollbar-width:thin;scrollbar-color:#345564 transparent}
+  nav button{white-space:nowrap;flex:none;padding:6px 10px}
+}
+#silentJ{color:var(--orange);margin-top:7px}
+#phaseSwitchJ{margin-top:10px}
+#emerge09 .earJ small,#space08 .earJ small{font-size:.84rem}
+.earJ button[aria-pressed=true]{border-color:var(--mint)}
 </style>
 <main>
 <header>
 <div class="brand"><svg viewBox="0 0 44 32" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M22 16C-4-17-4 49 22 16S48 49 22 16Z"/><circle cx="22" cy="16" r="3" fill="currentColor"/></svg>The Operative Loop</div>
 <div id="headRight"><select id="lang07" aria-label="Språk"><option value="sv">SV</option><option value="en">EN</option></select><button hidden id="sound" aria-pressed="false">Ljud av</button>
 </div></header>
-<nav aria-label="Kapitel">
+<nav id="chapterMapJ" aria-label="Kapitel">
 <button id="clockTab" aria-pressed="false">01 · Klocka</button>
 <button id="labTab" aria-pressed="false">02 · Frekvens</button>
 <button id="studioTab" aria-pressed="false">03 · Klang</button>
@@ -480,7 +511,9 @@ nav{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:7px}
 <button id="spaceTab">08 · Rum</button>
 <button id="emergeTab">09 · Emergens</button>
 </nav>
-<div id="story07"><span id="thread07"></span><button id="next07"></button></div>
+<div id="story07"><button id="backJ" aria-label="Föregående kapitel">←</button><div><strong class="small" id="stageJ"></strong><span id="thread07"></span></div><button id="next07"></button></div>
+<p id="mapHintJ" class="hint07">Följ pilen för att ta med det du bygger. Flikarna ovan är genvägar till alla experiment.</p>
+<div id="cargoJ" hidden><span id="fromJ"></span><div id="ribbonJ"></div><button hidden id="undoJ">Ångra import</button></div>
 <section id="emerge09" class="new" hidden>
 <div class="intro"><h1>Är det samma mönster?</h1><p id="prompt09"></p></div>
 <div class="board">
@@ -491,6 +524,7 @@ nav{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:7px}
 <div><div class="cap09"><strong id="now09"></strong><span id="nNow09"></span></div><div class="tiles09" id="b09" role="img"></div></div>
 </div>
 <div class="legend09"><span>● Tidigare</span><span>● Senare</span><span>◎ Båda</span></div>
+<div class="earJ"><div><button id="ear09" aria-pressed="false">Hör varje steg</button><button id="scan09" aria-pressed="false">Jämför ljuden</button><label>Volym<input type="range" min="0" max="100" value="52" id="earVol09"></label></div><small>Lyssna först på den orange konturen, sedan på de gröna rutorna. Flytta konturen tills tonerna stämmer.</small><output id="earStatus09" aria-live="off"></output></div>
 <div class="controls09"><button class="action" id="run09">Spela förloppet</button><button id="prev09" aria-label="Ett steg bakåt">←</button><button id="step09">Stega</button><button id="match09">Visa fynd</button></div>
 <div class="scrub09"><input type="range" min="0" max="32" id="seek09" aria-label="Tidpunkt"><output id="pos09"></output></div>
 </div>
@@ -532,6 +566,7 @@ nav{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:7px}
 <div>
 <div class="bar08"><strong id="tick08"></strong><span id="live08"></span><button id="zoom08" aria-pressed="false">Zoom ×2</button></div>
 <div id="view08"><div id="grid08" aria-label="Spelfält"></div></div>
+<div class="earJ"><div><button id="ear08" aria-pressed="false">Hör varje steg</button><button id="scan08" aria-pressed="false">Lyssna på fältet</button><label>Volym<input type="range" min="0" max="100" value="52" id="earVol08"></label></div><small>Varje kolumn är ett steg. Högre rutor ger ljusare toner. Välj Hör varje steg och tryck på Starta.</small><output id="earStatus08" aria-live="off"></output></div>
 <div class="bar08"><button id="run08" class="action">Starta</button><button id="step08">Stega</button><button id="reset08">Till start</button><button id="to09">Undersök i 09</button>
 <select id="rate08" aria-label="Visningshastighet"><option value="1">1 steg/s</option><option value="2" selected>2 steg/s</option><option value="4">4 steg/s</option><option value="8">8 steg/s</option></select></div>
 <div class="bar08"><label for="seek08">Historik</label><input id="seek08" type="range" min="0" max="0" value="0"><output id="pos08"></output></div>
@@ -567,7 +602,7 @@ nav{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:7px}
 <div class="sequencer" id="seq07"><span class="small">Steg</span><span class="stepNo" id="num070">1</span><span class="stepNo" id="num071">2</span><span class="stepNo" id="num072">3</span><span class="stepNo" id="num073">4</span><span class="stepNo" id="num074">5</span><span class="stepNo" id="num075">6</span><span class="stepNo" id="num076">7</span><span class="stepNo" id="num077">8</span><strong class="seqLabel" style="--tint:#77f6cd">A</strong><button class="pad07" style="--tint:#77f6cd" id="pada0"></button><button class="pad07" style="--tint:#77f6cd" id="pada1"></button><button class="pad07" style="--tint:#77f6cd" id="pada2"></button><button class="pad07" style="--tint:#77f6cd" id="pada3"></button><button class="pad07" style="--tint:#77f6cd" id="pada4"></button><button class="pad07" style="--tint:#77f6cd" id="pada5"></button><button class="pad07" style="--tint:#77f6cd" id="pada6"></button><button class="pad07" style="--tint:#77f6cd" id="pada7"></button><strong class="seqLabel" style="--tint:#ffbd75">B</strong><button class="pad07" style="--tint:#ffbd75" id="padb0"></button><button class="pad07" style="--tint:#ffbd75" id="padb1"></button><button class="pad07" style="--tint:#ffbd75" id="padb2"></button><button class="pad07" style="--tint:#ffbd75" id="padb3"></button><button class="pad07" style="--tint:#ffbd75" id="padb4"></button><button class="pad07" style="--tint:#ffbd75" id="padb5"></button><button class="pad07" style="--tint:#ffbd75" id="padb6"></button><button class="pad07" style="--tint:#ffbd75" id="padb7"></button><div class="divider07"></div><button class="lane07 seqLabel" style="--tint:#77f6cd" id="lane0"><span id="name0"></span><small id="gate070"></small></button><span class="pad07" style="--tint:#77f6cd" id="pad00"></span><span class="pad07" style="--tint:#77f6cd" id="pad01"></span><span class="pad07" style="--tint:#77f6cd" id="pad02"></span><span class="pad07" style="--tint:#77f6cd" id="pad03"></span><span class="pad07" style="--tint:#77f6cd" id="pad04"></span><span class="pad07" style="--tint:#77f6cd" id="pad05"></span><span class="pad07" style="--tint:#77f6cd" id="pad06"></span><span class="pad07" style="--tint:#77f6cd" id="pad07"></span><button class="lane07 seqLabel" style="--tint:#ffbd75" id="lane1"><span id="name1"></span><small id="gate071"></small></button><span class="pad07" style="--tint:#ffbd75" id="pad10"></span><span class="pad07" style="--tint:#ffbd75" id="pad11"></span><span class="pad07" style="--tint:#ffbd75" id="pad12"></span><span class="pad07" style="--tint:#ffbd75" id="pad13"></span><span class="pad07" style="--tint:#ffbd75" id="pad14"></span><span class="pad07" style="--tint:#ffbd75" id="pad15"></span><span class="pad07" style="--tint:#ffbd75" id="pad16"></span><span class="pad07" style="--tint:#ffbd75" id="pad17"></span><button class="lane07 seqLabel" style="--tint:#c1abff" id="lane2"><span id="name2"></span><small id="gate072"></small></button><span class="pad07" style="--tint:#c1abff" id="pad20"></span><span class="pad07" style="--tint:#c1abff" id="pad21"></span><span class="pad07" style="--tint:#c1abff" id="pad22"></span><span class="pad07" style="--tint:#c1abff" id="pad23"></span><span class="pad07" style="--tint:#c1abff" id="pad24"></span><span class="pad07" style="--tint:#c1abff" id="pad25"></span><span class="pad07" style="--tint:#c1abff" id="pad26"></span><span class="pad07" style="--tint:#c1abff" id="pad27"></span></div>
 <p class="hint07">En etta ger ett slag. Välj en trumrad för att ändra dess regel och ljud.</p>
 <div class="nrow"><button id="toSpace08">Öppna trumraden i 08</button><button id="import07">Hämta A och B från 06</button><button id="demo07">Grundrytm</button></div>
-<p class="recipe07" id="trackInfo07"></p>
+<p class="recipe07" id="trackInfo07"></p><div id="silentJ" hidden>Inga slag i den här raden. Ändra en bit eller välj en annan grind.</div>
 </div>
 <div class="pad" id="instrument07">
 <div class="nrow"><strong id="instrumentTitle"></strong><div class="pick"><button id="preview07">Provslag</button><button id="mute07" aria-pressed="false">Tysta spår</button></div></div>
@@ -602,12 +637,13 @@ nav{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:7px}
 <div class="board pad">
 <div class="nrow"><span class="small">05b · Historik</span><button id="seed06">Minne före start · 0</button></div>
 <div class="bits06" id="pastGrid"></div>
+<p class="text" id="flatJ" hidden>Alla bitar är lika. Bara första steget kan skilja sig från minnet. Prova gärna en annan rad.</p>
 <p class="text">A är signalen. M minns förra värdet. Tryck på rutorna i Y för att sätta en etta varje gång A skiljer sig från M.</p>
 <div class="audio06"><button id="historyA">Spela A</button><button id="historyY">Spela ditt Y</button><button id="historyTrue">Spela facit</button></div>
 <p id="pastAudio" class="text" role="status"></p>
 </div>
 <div class="lesson"><div><div class="small" id="pastRound"></div><h2 id="pastTitle"></h2><p id="pastNote" role="status" class="text"></p></div><button id="pastCheck">Kontrollera</button></div>
-<div class="nrow"><button id="pastReset">Börja om</button><button class="action" id="goBuild">Bygg XOR</button></div>
+<div class="nrow"><button id="inputJ" hidden>Prova A från 04b</button><button id="exampleJ">Prova exempel</button><button id="pastReset">Börja om</button><button class="action" id="goBuild">Bygg XOR</button></div>
 <details><summary>Vad har det med minnet att göra?</summary><p>M är ett minne på en bit, som det du byggde i 05. Vi jämför först och skriver sedan det nya värdet. Därför ligger M ett steg efter A. Ändra minnet före start och se vilken kolumn som påverkas.</p></details>
 </section>
 <section id="builder" class="new" hidden>
@@ -677,6 +713,7 @@ nav{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:7px}
 <p class="text">Tryck på Spela ljud. Vid tystnad kan du jämföra med Enbart A. Testtonen spelar ett kort pip på 440 Hz.</p>
 <p id="phaseWarning" role="status"></p></div></div>
 <div class="lesson"><div><div class="small" id="phaseLevel"></div><h2 id="phaseTask"></h2><p id="phaseTip" class="text" role="status"></p></div><button id="phaseCheck">Kontrollera</button></div>
+<div class="pick" id="phaseSwitchJ"><button id="sineJ">Sinus för uppdraget</button><button id="mineJ">Tillbaka till min klang</button></div>
 <button id="goGate">Mellanbana · Från våg till bit</button>
 <section id="resonator" class="board pad">
 <div class="small">Extra experiment · Resonans</div>
@@ -945,7 +982,7 @@ nav{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:7px}
 <p>Ljudet markerar varje steg där biten går från 0 till 1. Hastigheten ändrar hur fort du ser stegen. Mönstret förblir detsamma.</p>
 <p>Tangenter · B växlar biten, K kopplar slingan, S stegar, mellanslag startar eller pausar, R börjar om. Du kan också dra från UT till BIT.</p></details>
 <button hidden id="continue">Fortsätt till frekvens</button></section>
-<footer><span>v0.7 · Composition</span><a href="https://github.com/std3rr/the-operative-loop">GitHub</a></footer>
+<footer><span>v0.9.1 · The Operative Loop</span><a href="https://github.com/std3rr/the-operative-loop">GitHub</a></footer>
 </main>
 <script id="engine">
 function start(q=0) {
@@ -1238,6 +1275,35 @@ function record09(start,birth,stay,wrap,steps){
   while(frames.length<=steps)frames.push(next08(frames[frames.length-1],birth,stay,wrap));
   return frames;
 }
+// A field is a score. Time runs left to right, pitch rises up the grid.
+function gridScore(field){
+  const pitch=[659.255,554.365,440,369.994,329.628,277.183,220,184.997];
+  const notes=[];
+  for(let col=0;col<8;col++)for(let row=0;row<8;row++){
+    if(field[8*row+col]==='1')notes.push({row,col,hz:pitch[row],pan:(2*col-7)/10});
+  }
+  return notes;
+}
+function gridTable(patch){
+  const wave=spectrum(patch);
+  const clipped={re:wave.re.slice(0,17),im:wave.im.slice(0,17)};
+  const table=Float32Array.from({length:2048},(_,i)=>sampleShape(clipped,i/2048));
+  let peak=0;for(const value of table)peak=Math.max(peak,Math.abs(value));
+  return table.map(value=>value/(peak||1));
+}
+function gridPCM(field,patch,rate,beat,table=gridTable(patch)){
+  const width=Math.round(rate*beat),life=Math.min(width*2,Math.round(rate*.38));
+  const channels=[new Float32Array(7*width+life),new Float32Array(7*width+life)];
+  for(const {col,hz,pan} of gridScore(field)){
+    const left=Math.sqrt((1-pan)/2),right=Math.sqrt((1+pan)/2),start=col*width;
+    for(let i=0;i<life;i++){
+      const u=i/life,env=Math.min(1,i/(.004*rate))*(1-u)**3;
+      const v=.12*env*table[Math.floor(i*hz*2048/rate)&2047];
+      channels[0][start+i]+=v*left;channels[1][start+i]+=v*right;
+    }
+  }
+  return channels;
+}
 </script>
 <script>
 const el=id=>document.getElementById(id);
@@ -1275,6 +1341,10 @@ function draw(){
   const bonus=phase!==null;
   const correct=!bonus || (q^(count%2))===phase;
   const text=(id,value)=>{if(el(id).textContent!==String(value))el(id).textContent=String(value)};
+  if(page==='clock'){
+    el('thread07').textContent=won?'Två perioder! Nu kan du mäta hur ofta pulsen upprepas.':wired?'Tryck på Starta eller Stega. Följ bitens väg tillbaka.':'Koppla ihop UT och BIT. Tryck sedan på Starta och följ biten.';
+    el('next07').textContent=won?'02 · Mät pulsen →':'02 · Prova frekvens →';
+  }
   text('level',bonus?'01 / Fasbyte':'01 / Förändring');
   text('goal',bonus?'Starta på '+phase+' och bygg två perioder i motsatt fas.':'Få biten att blinka i två hela perioder.');
   text('progress',won?'✓ 2 / 2 perioder':Math.min(2,Math.floor((correct?count:0)/2))+' / 2 perioder');
@@ -1489,7 +1559,7 @@ el('saveBlock').onclick=()=>{
   bank();
 };
 function chapter(lab){
-  pause();stopVoice();stop03();stop04();pause05();end06();stop07();lab08.pause();lab09.stop();
+  ears.leave();pause();stopVoice();stop03();stop04();pause05();end06();stop07();lab08.pause();lab09.stop();
   page=lab===true?'lab':lab||'clock';
   if(page!=='phase')pushMode=false;
   for(const [key,panel,tab] of [['phase','phaseLab','phaseTab'],['bridge','logicPlay','gateTab'],['memory','memory','memoryTab'],['past','past','pastTab'],['build','builder','buildTab'],['compose','composer','composeTab'],['space','space08','spaceTab'],['emerge','emerge09','emergeTab']]){
@@ -1968,7 +2038,7 @@ el('memRun').onclick=()=>{if(timer05)pause05();else timer05=setInterval(step05,5
 el('memReset').onclick=()=>{pause05();mem=memStart();goal05=0;render05()};
 el('phaseTab').onclick=()=>chapter('phase');
 el('gateTab').onclick=el('goGate').onclick=()=>chapter('bridge');
-el('memoryTab').onclick=el('goMemory').onclick=()=>chapter('memory');
+el('memoryTab').onclick=()=>chapter('memory');
 el('shapeNext').onclick=()=>{chapter('phase');choose04(sources.length-1)};
 document.addEventListener('visibilitychange',()=>{if(document.hidden){stop04();pause05();render05()}});
 
@@ -2140,9 +2210,11 @@ function bitRows(id,rows){
   }
 }
 const flip06=(s,i)=>s.slice(0,i)+(s[i]==='0'?'1':'0')+s.slice(i+1);
-const series='00110100';
+let series='00110100',firstSeed=0;
 let seed06=0,guess06='00000000',progress06=0;
 function past06(mark=false){
+  el('inputJ').hidden=!inputTrail||inputTrail===series;
+  el('flatJ').hidden=series.includes('1')&&series.includes('0');
   const right=transitions(series,seed06);
   const errors=Array.from(guess06,(v,i)=>v!==right[i]);
   bitRows('pastGrid',[['A',series],['M',seed06+series.slice(0,7)],['Y',guess06,i=>{
@@ -2151,19 +2223,19 @@ function past06(mark=false){
   },mark?errors:null]]);
   el('seed06').textContent='Minne före start · '+seed06;
   el('pastRound').textContent=['Försök 1 / 2','Försök 2 / 2','✓ Båda spåren klara'][progress06];
-  el('pastTitle').textContent=['Börja med 0 i minnet. Hitta alla växlingar.','Byt startminnet till 1. Vad ändras i Y?','Du har byggt en förändringsdetektor.'][progress06];
+  el('pastTitle').textContent=['Börja med '+firstSeed+' i minnet. Hitta alla växlingar.','Byt startminnet till '+(1-firstSeed)+'. Vad ändras i Y?','Du har byggt en förändringsdetektor.'][progress06];
   el('pastCheck').textContent=progress06===2?'Till XOR':'Kontrollera';
   el('pastNote').textContent=progress06===2?'Första svaret beror på historiken. Regeln som jämför A och M är XOR.':
-    seed06!==progress06?'Tryck på Minne före start för att byta till '+progress06+'.':
+    seed06!==(firstSeed^progress06)?'Tryck på Minne före start för att byta till '+(firstSeed^progress06)+'.':
     mark?'Kontrollera de markerade stegen. Y ska vara 1 bara när A och M är olika.':'Jämför A med M lodrätt, ett steg i taget.';
 }
 el('seed06').onclick=()=>{end06();seed06^=1;if(progress06===2)progress06=0;past06()};
 el('pastCheck').onclick=()=>{
-  if(progress06===2){chapter('build');return}
-  if(seed06===progress06&&guess06===transitions(series,seed06)){progress06++;past06()}
+  if(progress06===2){el('goBuild').click();return}
+  if(seed06===(firstSeed^progress06)&&guess06===transitions(series,seed06)){progress06++;past06()}
   else past06(true);
 };
-el('pastReset').onclick=()=>{end06();seed06=progress06=0;guess06='00000000';past06()};
+el('pastReset').onclick=()=>{end06();seed06=firstSeed;progress06=0;guess06='00000000';past06()};
 for(const [id,bits] of [['historyA',()=>series],['historyY',()=>guess06],['historyTrue',()=>transitions(series,seed06)]])
   el(id).onclick=()=>rhythmPlay(id,bits(),'pastAudio','pastGrid');
 const store06='operative-loop.xor.06';
@@ -2291,8 +2363,8 @@ el('verify06').onclick=()=>{
   }
   stage06++;example06=[1,3,7,7][stage06];build06();el('buildTitle').scrollIntoView?.({block:'start'});
 };
-el('pastTab').onclick=el('goPast').onclick=()=>chapter('past');
-el('buildTab').onclick=el('goBuild').onclick=()=>chapter('build');
+el('pastTab').onclick=()=>chapter('past');
+el('buildTab').onclick=()=>chapter('build');
 
 const clone07=obj=>JSON.parse(JSON.stringify(obj));
 const keys07=['operative-loop.songs.07','operative-loop.voices.07'];
@@ -2362,6 +2434,7 @@ function paint07(){
   }
   const v=song.tracks[lane];
   const rule={A:'A',B:'B',chip:'A '+song.chip?.[0]+' B · A '+song.chip?.[1]+' B · '+song.chip?.[2]}[v.gate]||'A '+v.gate+' B';
+  el('silentJ').hidden=mask07(song,v).includes('1');
   el('trackInfo07').textContent=rule+(v.offset?' · +'+v.offset:'')+' → '+mask07(song,v)+' → '+names07[lane];
   el('tempoVal').textContent=song.bpm+' BPM';
 }
@@ -2557,7 +2630,7 @@ el('check07').onclick=()=>{
   else el('help07').textContent=task07===0?'Välj Bas och AND utan förskjutning. Sikta på 10001000.':'Slå på virveln och välj XOR utan förskjutning. A och B måste skilja sig på minst ett steg.';
 };
 el('composeTab').onclick=()=>chapter('compose');
-el('from06').onclick=()=>{chapter('compose');bring07()};
+
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop07()});
 slots07();lesson07();
 el('timbre07').onclick=()=>{
@@ -2579,7 +2652,113 @@ el('bpm08').onclick=()=>{
   song.bpm=Math.round(hz*60);
   chapter('compose');
 };
+// Audio only consumes snapshots. Stopping a scan never advances the model.
+const ears=(()=>{
+  let armed=false,token=0,playing=null,raf=0,cacheKey='',table;
+  const panel=()=>page==='space'?'08':'09';
+  const status=msg=>{el('earStatus'+panel()).textContent=msg};
+  const paint=(id,col)=>{
+    for(const grid of ['grid08','a09','b09']){
+      if(grid!==id&&grid!==playing?.lastGrid)continue;
+      Array.from(el(grid).children).forEach((cell,i)=>cell.classList.toggle('scannedJ',grid===id&&col===i%8));
+    }
+    if(playing)playing.lastGrid=id;
+  };
+  function halt(){
+    token++;
+    if(raf)cancelAnimationFrame(raf);raf=0;
+    if(playing){
+      paint(null,-1);
+      const {gain,ctx,voices}=playing,t=ctx.currentTime;
+      gain.gain.setTargetAtTime(0,t,.004);
+      for(const voice of voices)voice.stop(t+.024);
+      playing=null;
+    }
+    for(const key of ['08','09']){
+      el('earStatus'+key).textContent='';
+      el('scan'+key).setAttribute('aria-pressed','false');
+      el('scan'+key).textContent=key==='08'?'Lyssna på fältet':'Jämför ljuden';
+    }
+  }
+  function set(on){
+    armed=on;
+    for(const key of ['08','09']){
+      el('ear'+key).setAttribute('aria-pressed',String(on));
+      el('ear'+key).textContent=on?'Tysta stegen':'Hör varje steg';
+    }
+  }
+  function leave(){halt();set(false)}
+  function level(){return .55*Math.pow(Number(el('earVol'+panel()).value)/100,1.3)}
+  async function hear(snapshot,manual=false){
+    halt();
+    const ticket=token,where=page,key=panel();
+    if(!manual&&!armed)return;
+    
+    const {fields,patch,beat}=snapshot;
+    if(!level()){status('Höj volymen för att lyssna.');return}
+    if(!fields.some(f=>f.includes('1'))){status('Tomt fält · tystnad');return}
+    try{
+      const ctx=await resume06();
+      if(ticket!==token||where!==page||document.hidden)return;
+      const sig=JSON.stringify(patch);
+      if(cacheKey!==sig){table=gridTable(patch);cacheKey=sig}
+      const voices=fields.map(f=>{
+        const pcm=gridPCM(f,patch,ctx.sampleRate,beat,table);
+        const buf=ctx.createBuffer(2,pcm[0].length,ctx.sampleRate);
+        pcm.forEach((v,i)=>buf.getChannelData(i).set(v));
+        const src=ctx.createBufferSource();src.buffer=buf;return src;
+      });
+      const gain=ctx.createGain();gain.gain.value=level();gain.connect(ctx.destination);
+      const start=ctx.currentTime+.012,span=10*beat;
+      playing={ctx,gain,voices,manual,lastGrid:null};
+      if(manual){el('scan'+key).setAttribute('aria-pressed','true');el('scan'+key).textContent='Stoppa ljud'}
+      voices.forEach((v,i)=>{v.connect(gain);v.start(start+span*i)});
+      let last=-1;
+      function follow(){
+        if(ticket!==token)return;
+        const t=Math.max(0,ctx.currentTime-start),i=Math.floor(t/span);
+        if(i>=fields.length){
+          halt();
+          if(fields.length===2)status(fields[0]===fields[1]?'Samma följd av toner.':'Två olika följder. Flytta konturen och jämför igen.');
+          return;
+        }
+        const col=Math.floor((t-i*span)/beat),pos=i*10+col;
+        if(last!==pos){
+          last=pos;
+          const id=key==='08'?'grid08':fields.length===2&&i===0?'a09':'b09';
+          const scanCol=id==='a09'?(col-(snapshot.dx||0)+8)%8:col;
+          paint(id,col<8?scanCol:-1);
+          if(col<8)status((fields.length===2?(i?'Senare':'Tidigare')+' · ':'')+'Kolumn · '+(col+1));
+        }
+        raf=requestAnimationFrame(follow);
+      }
+      follow();
+    }catch{
+      if(ticket!==token)return;
+      leave();status('Ljudet kunde inte starta. Tryck igen eller öppna spelet i en egen flik.');
+    }
+  }
+  for(const key of ['08','09']){
+    const model=()=>key==='08'?lab08:lab09;
+    el('ear'+key).onclick=()=>{
+      if(armed){leave();return}
+      set(true);return hear(model().listen(false));
+    };
+    el('scan'+key).onclick=()=>{
+      if(playing?.manual){halt();return}
+      model().pause();return hear(model().listen(true),true);
+    };
+    el('earVol'+key).oninput=()=>{if(playing)playing.gain.gain.setTargetAtTime(level(),playing.ctx.currentTime,.01)};
+  }
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)leave()});
+  return {leave,halt,live(get){if(armed)return hear(get());halt()}};
+})();
 const lab08=(()=>{
+  let timbre=patchFor(song.tracks[0].patch),tempo=song.bpm;
+  function listen(manual){
+    const duration=timer?1/Number(el('rate08').value):.85;
+    return {fields:[field()],patch:timbre,beat:manual?Math.min(.3,stepTime(tempo)):duration/10};
+  }
   let frames=[seed08('00111000')],at=0,timer=null,guess='00000000';
   const rules=['3','23'];
   const field=()=>frames[at];
@@ -2623,21 +2802,24 @@ const lab08=(()=>{
     el('seek08').max=frames.length-1;el('seek08').value=at;
     el('pos08').textContent=at+' / '+(frames.length-1);
     el('answer08').textContent='';guess='00000000';drawGuess();trace();
+    if(page==='space')ears.live(()=>listen(false));
   }
   function pause(){
-    clearInterval(timer);timer=null;el('run08').textContent='Starta';el('run08').setAttribute('aria-pressed','false');
+    ears.halt();clearInterval(timer);timer=null;el('run08').textContent='Starta';el('run08').setAttribute('aria-pressed','false');
   }
   function restart(f){pause();frames=[f];at=0;render()}
   function step(){
     if(at===frames.length-1)frames.push(future());
-    at++;render();if(at>=2048)pause();
+    at++;if(at>=2048)pause();render();
   }
   function start(){
     pause();if(at>=2048){at=0;render()}
     timer=setInterval(step,1000/+el('rate08').value);
+    ears.live(()=>listen(false));
     el('run08').textContent='Pausa';el('run08').setAttribute('aria-pressed','true');
   }
   function bring(i){
+    timbre=patchFor(song.tracks[i].patch);tempo=song.bpm;
     el('track08').value=String(i);
     restart(seed08(mask07(song,song.tracks[i])));
   }
@@ -2667,13 +2849,17 @@ const lab08=(()=>{
   };
   document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
   function snapshot(){
-    return {recording:frames.slice(0,at+1),steps:at,birth:rules[0],stay:rules[1],wrap:el('edge08').value==='1'};
+    return {timbre:patchFor(timbre),tempo,recording:frames.slice(0,at+1),steps:at,birth:rules[0],stay:rules[1],wrap:el('edge08').value==='1'};
   }
-  render();return {pause,bring,snapshot};
+  render();return {pause,bring,snapshot,listen};
 })();
 
 const lab09=(()=>{
   let frames,run,hit,at,anchor,x,y,timer=null,pinned=false,history=[];
+  function listen(manual){
+    return {fields:manual?[shift09(frames[anchor],x,y),frames[at]]:[frames[at]],
+      patch:run.timbre,beat:manual?Math.min(.24,stepTime(run.tempo)):.034,dx:x};
+  }
   const sides=['a09','b09'].map(id=>Array.from({length:64},()=>{
     const tile=document.createElement('i');el(id).append(tile);return tile;
   }));
@@ -2683,11 +2869,11 @@ const lab09=(()=>{
   const label=r=>r.seed===undefined?'08 · t='+r.steps:'#'+r.seed;
   const source=()=>label(run)+' · B'+run.birth+'/S'+run.stay+' · '+(run.wrap?'Kanter möts':'Utanför är 0');
   function stop(){
-    clearInterval(timer);timer=null;
+    ears.halt();clearInterval(timer);timer=null;
     el('run09').textContent='Spela förloppet';
     el('run09').setAttribute('aria-pressed','false');
   }
-  function draw(){
+  function draw(moving=false){
     const a=frames[anchor],b=frames[at],overlay=shift09(a,x,y);
     const diff=compare09(overlay,b),match=!diff&&count(b)>0&&at>anchor;
     const pair=hit&&anchor===hit.from&&at===hit.to;
@@ -2733,6 +2919,7 @@ const lab09=(()=>{
     el('guide09').textContent=hint;
     el('prompt09').textContent=pair&&hit.kind==='move'&&!match?'Kan du få de två bilderna att passa ihop?':'Vänster bild är din referens. Höger bild visar vad som ändrats.';
     el('result09').textContent='';
+    if(page==='emerge')ears.live(()=>moving?{...listen(false),fields:[overlay]}:listen(false));
   }
   function seek(t){
     at=t;
@@ -2748,7 +2935,7 @@ const lab09=(()=>{
     frames=r.recording?r.recording.slice():record09(r.initial,r.birth,r.stay,r.wrap,r.steps);
     hit=detect09(frames,r.wrap);
     el('error09').textContent='';
-    if(history.length)el('emerge09').scrollIntoView?.({block:'start'});
+    if(history.length)el('story07').scrollIntoView?.({block:'start'});
     el('info09').textContent=source();
     el('seek09').max=frames.length-1;
     el('seed09').value=r.seed??'';
@@ -2765,7 +2952,7 @@ const lab09=(()=>{
     focusMatch();
   }
   function seeded(seed){
-    load({seed,initial:random09(seed),birth:'3',stay:'23',wrap:true,steps:32});
+    load({seed,timbre:patchFor(song.tracks[lane].patch),tempo:song.bpm,initial:random09(seed),birth:'3',stay:'23',wrap:true,steps:32});
   }
   function take08(){
     const r=lab08.snapshot();
@@ -2795,14 +2982,14 @@ const lab09=(()=>{
     pinned=true;anchor=0;seek(0);
     el('run09').textContent='Pausa';el('run09').setAttribute('aria-pressed','true');
     timer=setInterval(()=>{
-      seek(at+1);if(at===frames.length-1)stop();
+      if(at===frames.length-1){stop();return}seek(at+1);
     },350);
   };
   for(const [id,dx,dy] of [['left',-1,0],['right',1,0],['up',0,-1],['down',0,1]]){
-    el(id+'09').onclick=()=>{stop();x=coord(x+dx);y=coord(y+dy);draw()};
+    el(id+'09').onclick=()=>{stop();x=coord(x+dx);y=coord(y+dy);draw(true)};
   }
-  el('zero09').onclick=()=>{stop();x=y=0;draw()};
-  el('solve09').onclick=()=>{stop();x=hit.dx;y=hit.dy;draw()};
+  el('zero09').onclick=()=>{stop();x=y=0;draw(true)};
+  el('solve09').onclick=()=>{stop();x=hit.dx;y=hit.dy;draw(true)};
   el('verify09').onclick=()=>{
     stop();
     const target=at+hit.period;
@@ -2814,31 +3001,164 @@ const lab09=(()=>{
   };
   document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
   seeded(3210);
-  return {stop};
+  return {stop,pause:stop,listen};
 })();
 
 const journeys=[
-  ['clock','Klocka','Koppla tillbaka den inverterade biten. Nu växlar den vid varje steg.'],
-  ['lab','Frekvens','Två växlingar ger en period. Hur många perioder ryms i en sekund?'],
-  ['studio','Klang','Klockan bestämmer när pulsen börjar. Formen bestämmer hur den låter.'],
-  ['phase','Fas','Vi skickar samma klang längs två vägar. Den ena vägen tar längre tid.'],
-  ['bridge','Grindar','Läs vågorna som ettor och nollor. Kan du höra när de skiljer sig?'],
-  ['memory','Minne','Koppla tillbaka två motsatser till varandra. Kan de hålla kvar ett värde?'],
-  ['past','Historik','Minnet ger oss gårdagens bit. Jämför den med dagens så hör du förändringen.'],
-  ['build','Bygg','Ge jämförelsen en egen krets. Samma XOR kan både räkna och spela.'],
-  ['compose','Komposition','I 01 byggde du en växling. Här väljer du tempo i BPM. Grindarna väljer slagen.'],
-  ['space','Rum','I 07 läste du bitarna efter varandra. Här ligger de bredvid varandra på rad 4.'],
-  ['emerge','Emergens','I 08 valde du reglerna. Nu letar vi efter former som återkommer.']
+  ['clock','01','Koppla ihop','Koppla ihop UT och BIT. Tryck sedan på Starta och följ biten.','02 · Mät pulsen','continue'],
+  ['lab','02','Mät','En hel period tar två steg. Ändra frekvensen tills du hör en ton.','03 · Forma tonen','toShape'],
+  ['studio','03','Forma','Behåll tonen i A. Ändra pulsbredden i B och lyssna på skillnaden.','04 · Fördröj B','shapeNext'],
+  ['phase','04','Fördröj','Din klang går två vägar. Förskjut kopian och lyssna på summan.','04b · Läs av vågorna','goGate'],
+  ['bridge','04b','Välj','Grinden läser åtta par av bitar. Vilka steg släpper den igenom?','05 · Skriv till minnet','goMemory'],
+  ['memory','05','Minns','Slut båda slingorna. Testa vilka bitpar som håller sig kvar.','05b · Jämför över tid','goPast'],
+  ['past','05b','Jämför','Jämför varje bit med den förra. Markera när värdet ändras.','06 · Bygg jämförelsen','goBuild'],
+  ['build','06','Bygg','Gör en krets som känner igen skillnader. Prova den på dina två rader.','07 · Spela raderna','from06'],
+  ['compose','07','Komponera','Välj en trumrad. Varje etta blir ett slag och sedan en plats i rummet.','08 · Lägg ut rytmen','toSpace08'],
+  ['space','08','Utforska','Stega framåt. Lyssna på hur raden blir ett helt fält.','09 · Sök efter återkomst','to09'],
+  ['emerge','09','Känn igen','Flytta konturen och jämför ljuden. När passar bilderna ihop?','01 · Från början','clockTab']
 ];
-function journey07(){
-  const idx=journeys.findIndex(r=>r[0]===page);
-  const next=journeys[(idx+1)%journeys.length];
-  el('thread07').textContent=journeys[idx][2];
-  el('next07').textContent=(idx===journeys.length-1?'Från början':'Nästa')+' · '+next[1];
-  el('next07').onclick=()=>next[0]==='studio'?el('toShape').onclick():next[0]==='emerge'?el('to09').click():next[0]==='space'?el('toSpace08').click():chapter(next[0]==='clock'?false:next[0]==='lab'?true:next[0]);
+let gateTrail=null,inputTrail=null,shapedTrail=null,undoSong=null;
+el('sineJ').onclick=()=>choose04(0);
+el('mineJ').onclick=()=>choose04(sources.length-1);
+el('inputJ').onclick=()=>{
+  end06();startHistoryJ(inputTrail,mem.pair[0]);past06();receipt('04b · A → 05b',series);
+};
+const memorySignal=()=>probe(original04,shift04.b).map(r=>r[maskGate]).join('');
+function receipt(text,bits=''){
+  el('cargoJ').hidden=!text;
+  el('fromJ').textContent=text;
+  el('ribbonJ').replaceChildren();
+  for(const bit of bits){
+    const cell=document.createElement('span');cell.textContent=bit;
+    cell.className=bit==='1'?'oneJ':'';
+    el('ribbonJ').append(cell);
+  }
 }
+function journey07(){
+  const idx=journeys.findIndex(r=>r[0]===page),item=journeys[idx];
+  const nav=el('chapterMapJ'),tab=nav.children[idx];
+  if(tab)nav.scrollLeft=tab.offsetLeft-nav.offsetLeft-(nav.clientWidth-tab.offsetWidth)/2;
+  el('stageJ').textContent=item[1]+' / '+item[2];
+  el('thread07').textContent=item[3];
+  el('mapHintJ').hidden=idx!==0;
+  el('backJ').disabled=idx===0;
+  el('backJ').onclick=()=>{
+    if(!idx)return;
+    const prev=journeys[idx-1][0];chapter(prev==='clock'?false:prev==='lab'?true:prev);
+  };
+  el('next07').textContent=item[4]+' →';
+  el('next07').onclick=()=>el(item[5]).onclick();
+  receipt('');el('undoJ').hidden=true;
+}
+function startHistoryJ(bits,first){
+  series=bits;firstSeed=seed06=Number(first);progress06=0;guess06='00000000';
+}
+el('exampleJ').onclick=()=>{end06();startHistoryJ('00110100',0);past06();receipt('05b · Exempel',series)};
+el('goMemory').onclick=()=>{
+  inputTrail=probe(original04,shift04.b).map(r=>r.a).join('');
+  gateTrail=memorySignal();
+  mem=memWrite(memStart(),gateTrail.slice(0,2));goal05=0;
+  chapter('memory');
+  receipt('04b · '+maskGate.toUpperCase()+' → AB = '+mem.pair,gateTrail);
+};
+el('goPast').onclick=()=>{
+  startHistoryJ(gateTrail||'00110100',mem.pair[0]);
+  chapter('past');
+  receipt((gateTrail?'04b · Y':'05b · Exempel')+' → A   ·   05 → M = '+firstSeed,series);
+};
+el('goBuild').onclick=()=>{
+  trackA=series;trackB=seed06+series.slice(0,7);
+  chapter('build');
+  receipt('05b · A, M → A, B',trackA);
+};
+el('from06').onclick=()=>{
+  undoSong=clone07(song);
+  chapter('compose');bring07();
+  const t=song.tracks[lane];
+  if(shapedTrail)t.patch=patchFor(shapedTrail);
+  if(!savedChip){t.gate='XOR';t.offset=0}
+  editor07();
+  if(!savedChip)el('status07').textContent='A och B från 06 spelas med en färdig XOR tills du sparar din egen.';
+  receipt((shapedTrail?'03 · '+desc03(t.patch)+'   +   ':'')+'06 · '+drawName(t.gate)+' → '+names07[lane],mask07(song,t));
+  el('undoJ').hidden=false;
+};
+el('undoJ').onclick=()=>{
+  if(undoSong){stop07();song=undoSong;undoSong=null;editor07();el('status07').textContent='';receipt('');el('undoJ').hidden=true}
+};
+function carry(button,after){
+  const action=el(button).onclick;
+  el(button).onclick=()=>{
+    const result=action();
+    after();
+    return result;
+  };
+}
+carry('continue',()=>receipt((state.wired?'01':'01 · Exempel')+' · '+el('speed').value+' steg/s → '+fmt(hz)+' Hz',state.wired?state.history.join(''):'01010'));
+carry('toShape',()=>receipt('02 · '+fmt(hz)+' Hz → A, B'));
+carry('shapeNext',()=>{shapedTrail=patchFor(edit);receipt('03 · B → '+desc03(edit))});
+carry('goGate',()=>receipt('04 · '+desc03(sources[chosen])+' · '+angle+'° → A',probe(original04,shift04.b).map(r=>r.a).join('')));
+carry('toSpace08',()=>receipt('07 · '+names07[lane]+' → Rad 4',mask07(song,song.tracks[lane])));
+carry('to09',()=>receipt('08 → 09 · '+el('info09').textContent));
 // Canonical Swedish text is kept per node. Translating a label never changes a recipe or a control value.
 const EN07={
+  "Hör varje steg": "Hear each step",
+  "Tysta stegen": "Mute steps",
+  "Följ pilen för att ta med det du bygger. Flikarna ovan är genvägar till alla experiment.": "Follow the arrow to carry your work forward. The tabs above take you straight to any experiment.",
+  "Föregående kapitel": "Previous chapter",
+  "Ångra import": "Undo import",
+  "Prova exempel": "Try example",
+  "Prova A från 04b": "Try A from 04b",
+  "Alla bitar är lika. Bara första steget kan skilja sig från minnet. Prova gärna en annan rad.": "All bits are equal. Only the first step can differ from memory. Try a different row.",
+  "Inga slag i den här raden. Ändra en bit eller välj en annan grind.": "No hits in this row. Change a bit or select another gate.",
+  "Sinus för uppdraget": "Sine for the challenge",
+  "Tillbaka till min klang": "Return to my sound",
+  "Stoppa ljud": "Stop sound",
+  "Lyssna på fältet": "Hear the grid",
+  "Varje kolumn är ett steg. Högre rutor ger ljusare toner. Välj Hör varje steg och tryck på Starta.": "Each column is a step. Higher cells play higher notes. Choose Hear each step and press Run.",
+  "Jämför ljuden": "Compare sounds",
+  "Lyssna först på den orange konturen, sedan på de gröna rutorna. Flytta konturen tills tonerna stämmer.": "Hear the orange outline first, then the mint cells. Move the outline until the notes match.",
+  "Höj volymen för att lyssna.": "Raise the volume to listen.",
+  "Tomt fält · tystnad": "Empty field · silence",
+  "Samma följd av toner.": "The notes match.",
+  "Två olika följder. Flytta konturen och jämför igen.": "Two different sequences. Shift the outline and compare again.",
+  "Mät": "Measure",
+  "Forma": "Shape",
+  "Fördröj": "Delay",
+  "Välj": "Select",
+  "Minns": "Remember",
+  "Jämför": "Compare",
+  "Komponera": "Compose",
+  "Utforska": "Explore",
+  "Känn igen": "Recognize",
+  "Exempel": "Example",
+  "Koppla ihop UT och BIT. Tryck sedan på Starta och följ biten.": "Connect OUT to BIT. Press Run and follow the bit.",
+  "Tryck på Starta eller Stega. Följ bitens väg tillbaka.": "Press Run or Step. Follow the bit back.",
+  "Två perioder! Nu kan du mäta hur ofta pulsen upprepas.": "Two cycles! Now measure how often the pulse repeats.",
+  "02 · Prova frekvens": "02 · Explore frequency",
+  "02 · Mät pulsen": "02 · Measure the pulse",
+  "En hel period tar två steg. Ändra frekvensen tills du hör en ton.": "One cycle takes two steps. Change the frequency until you hear a tone.",
+  "03 · Forma tonen": "03 · Shape the tone",
+  "Behåll tonen i A. Ändra pulsbredden i B och lyssna på skillnaden.": "Keep A as a reference. Adjust the pulse width of B and listen for the difference.",
+  "04 · Fördröj B": "04 · Delay B",
+  "Din klang går två vägar. Förskjut kopian och lyssna på summan.": "Your sound takes two paths. Delay the copy and listen to the sum.",
+  "04b · Läs av vågorna": "04b · Sample the waves",
+  "Grinden läser åtta par av bitar. Vilka steg släpper den igenom?": "The gate reads eight pairs of bits. Which steps pass through?",
+  "05 · Skriv till minnet": "05 · Write to memory",
+  "Slut båda slingorna. Testa vilka bitpar som håller sig kvar.": "Close both connections. Which pairs of bits stay unchanged?",
+  "05b · Jämför över tid": "05b · Compare over time",
+  "Jämför varje bit med den förra. Markera när värdet ändras.": "Compare each bit with its predecessor. Mark the changes.",
+  "06 · Bygg jämförelsen": "06 · Build the comparison",
+  "Gör en krets som känner igen skillnader. Prova den på dina två rader.": "Build a circuit that detects differences. Test it on your two rows.",
+  "07 · Spela raderna": "07 · Play the rows",
+  "Välj en trumrad. Varje etta blir ett slag och sedan en plats i rummet.": "Choose a drum row. Each one becomes a hit and then a place in space.",
+  "08 · Lägg ut rytmen": "08 · Lay out the rhythm",
+  "Stega framåt. Lyssna på hur raden blir ett helt fält.": "Step forward. Listen as the row grows into a field.",
+  "09 · Sök efter återkomst": "09 · Find a recurrence",
+  "Flytta konturen och jämför ljuden. När passar bilderna ihop?": "Shift the outline and compare the sounds. When do the images align?",
+  "01 · Från början": "01 · Start over",
+  "Börja med 1 i minnet. Hitta alla växlingar.": "Start with 1 in memory. Find all changes.",
+  "Byt startminnet till 0. Vad ändras i Y?": "Change initial memory to 0. What changes in Y?",
+  "A och B från 06 spelas med en färdig XOR tills du sparar din egen.": "A and B from 06 use a built-in XOR until you save your own.",
   "Höga deltoner · 9–16": "High harmonics · 9–16",
   "Delton 9": "Harmonic 9",
   "Delton 10": "Harmonic 10",
@@ -3467,6 +3787,6 @@ function initLanguage07(){
   switchTo();
 }
 
-addSources();choose04(0);hear04(true);render05();chapter('emerge');initLanguage07();
+addSources();choose04(0);hear04(true);render05();chapter(false);initLanguage07();
 </script>
 </html>

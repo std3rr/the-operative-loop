@@ -449,3 +449,65 @@ test('live width and harmonic 16 change the periodic wave without restarting pla
   assert.ok(Math.abs(waves.at(-1)[16]/waves.at(-1)[1]-.7)<1e-6);
   assert.deepEqual(notes,[220]);hide();
 });
+test('the guided route carries a pulse, waveform, bits, memory, circuit, song and recording from 01 to 09',()=>{
+ const {nodes:n,advance}=harness();
+ const next=()=>n.next07.click();
+ n.speed.value='4';n.wire.click();n.run.click();advance(4);next();
+ assert.equal(n.freq.value,'2');
+ n.freq.value='330';n.freq.onchange();next();assert.equal(n.hz03.textContent,'330 Hz');
+ n.width03.value='25';n.width03.oninput();next();assert.match(n.fromJ.textContent,/330 Hz/);
+ n.at90.click();next();assert.equal(n.probeDegrees.textContent,'90°');
+ n.useXOR.click();const row=n.mask05.children.slice(-8).map(c=>c.textContent).join('');
+ next();assert.equal(n.aValue.textContent+n.bValue.textContent,row.slice(0,2));
+ n.put10.click();next();assert.match(n.seed06.textContent,/1$/);
+ assert.equal(n.pastGrid.children.slice(1,9).map(c=>c.textContent).join(''),row);
+ next();assert.equal(n.buildGrid.children.slice(1,9).map(c=>c.textContent).join(''),row);
+ assert.equal(n.buildGrid.children.slice(10,18).map(c=>c.textContent).join(''),'1'+row.slice(0,7));
+ for(const [id,v] of [['slotP','OR'],['slotQ','NAND'],['slotY','AND']]){n[id].value=v;n[id].onchange()}
+ n.verify06.click();next();
+ assert.equal(n.op07.value,'chip');assert.match(n.instrumentTitle.textContent,/330 Hz/);
+ const hits=n.ribbonJ.children.map(c=>c.textContent).join('');next();
+ assert.equal(n.grid08.children.slice(24,32).map(c=>c.textContent).join(''),hits);
+ n.step08.click();next();assert.equal(n.pos09.textContent,'1 / 1');
+ n.backJ.click();assert.equal(n.pos08.textContent,'1 / 1');
+});
+test('08 and 09 scan in stereo, compare the shifted reference and cancel on exit',async()=>{
+ const starts=[];let stops=0;
+ class Context{
+   state='running';currentTime=1;sampleRate=24000;
+   createBuffer(n,len){const ch=Array.from({length:n},()=>new Float32Array(len));return {ch,getChannelData:i=>ch[i]}}
+   createGain(){return {gain:{setTargetAtTime(){}},connect(){}}}
+   createBufferSource(){return {connect(){},start(t){starts.push({t,data:this.buffer.ch})},stop(){stops++}}}
+ }
+ const {nodes:n,hide}=harness(false,{},Context);
+ n.spaceTab.click();n.step08.click();assert.equal(starts.length,0);
+ await n.scan08.onclick();assert.equal(starts.length,1);assert.equal(starts[0].data.length,2);
+ n.clear08.click();await n.scan08.onclick();assert.match(n.earStatus08.textContent,/tystnad/);
+ n.three08.click();await n.ear08.onclick();assert.equal(starts.length,2);
+ n.step08.click();await new Promise(r=>setImmediate(r));assert.equal(starts.length,3);
+ n.emergeTab.click();assert.equal(n.ear08['aria-pressed'],'false');
+ n.case2.click();await n.scan09.onclick();assert.notDeepEqual(starts[3].data,starts[4].data);
+ n.right09.click();n.down09.click();await n.scan09.onclick();
+ assert.deepEqual(starts[5].data,starts[6].data);assert.ok(starts[6].t>starts[5].t);
+ hide();assert.equal(stops,7);assert.equal(n.scan09['aria-pressed'],'false');
+});
+test('a late audio resume cannot play a field after navigation',async()=>{
+ let resume,voices=0;
+ class Context{
+   state='suspended';
+   resume(){return new Promise(done=>{resume=()=>{this.state='running';done()}})}
+   createBufferSource(){voices++}
+ }
+ const n=harness(false,{},Context).nodes;
+ n.spaceTab.click();const pending=n.scan08.onclick();n.clockTab.click();resume();await pending;
+ assert.equal(voices,0);
+});
+test('constant gate rows stay visible, memory can start at 1 and the drum import can be undone',()=>{
+ const n=harness().nodes;n.gateTab.click();n.makeProbe.click();n.useXOR.click();
+ n.next07.click();n.next07.click();assert.equal(n.flatJ.hidden,false);
+ assert.equal(n.seed06.textContent,'Minne före start · 1');
+ n.pastCheck.click();assert.match(n.pastRound.textContent,/2 \/ 2/);
+ n.seed06.click();n.pastGrid.children[19].click();n.pastCheck.click();assert.match(n.pastRound.textContent,/klara/);
+ n.pastCheck.click();n.next07.click();assert.equal(n.op07.value,'XOR');
+ assert.equal(n.undoJ.hidden,false);n.undoJ.click();assert.equal(n.op07.value,'A');
+});

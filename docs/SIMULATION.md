@@ -91,7 +91,7 @@ The first link drives A from NOT B. The second drives B from NOT A. Both read a 
 
 ## State and history · 05b
 
-Use A = 00110100. Before the first sample, M holds the player's seed. At each step compare A and M for inequality, then copy A into M. The expected Y is 00101110 from seed 0 and 10101110 from seed 1. Only the first answer changes. The history puzzle supplies a one-bit delay as an abstraction of the preceding memory chapter.
+The guided path uses the 04b output as A and starts with memory A from 05. The standalone example uses A = 00110100. Before the first sample, M holds the player's seed. At each step compare A and M for inequality, then copy A into M. The expected Y is 00101110 from seed 0 and 10101110 from seed 1. Only the first answer changes. The history puzzle supplies a one-bit delay as an abstraction of the preceding memory chapter.
 
 ## Patterns and arithmetic · 06
 
@@ -146,3 +146,11 @@ For a match F(t+p) = shift(F(t), d), test F(t+2p) = shift(F(t+p), d). Extend a s
 | 1 | None | Still populated at step 32 |
 
 The 08 transfer copies the prefix ending at the cursor. At zero it uses the start field to generate 32 updates under the original rules. Review retains up to twelve recipes or snapshots in page memory. A failed search is evidence about the observed window only.
+
+## 0.9.1 · Transport and sound
+
+The header carries values at the time of the transfer. The 01 simulator rate divided by two initializes 02. The 03 edit is copied for later use in 07. The phase lab can switch to a sine for a controlled test. The actual source and angle at transfer determine the sampled 04b rows. The first two Y bits initialize the crossed inverters. The full Y row is preserved separately. Memory A determines which of the two seeds is tested first in 05b. The builder receives the input and its one-step delay. The composition receives both tracks and uses the saved circuit or an explicit built-in XOR at offset zero.
+
+A manual scan reads columns 0–7 in order, at one eighth note per column capped at 300 ms in 08 and 240 ms in 09. A live scan fits the step duration. The field snapshot includes the 07 timbre and BPM. Each active cell excites the first 16 terms of that timbre at the row pitch. Row 0 is highest. Row frequencies in Hz are 659.255, 554.365, 440, 369.994, 329.628, 277.183, 220 and 184.997. The row sets pitch independently of the original drum tuning. The column sets stereo position from −0.7 to +0.7 with equal-power panning. A short attack and cubic decay let adjacent notes overlap. Empty fields generate silence.
+
+In 09 the manual comparison plays the translated earlier field followed by the later one. Both use the same waveform, timing and phase reset. Matching fields produce identical PCM. The detector never uses the audio as evidence. The visual cursor follows the audio clock. Audio is opt-in and cancelled when leaving the chapter or hiding the page.

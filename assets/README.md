@@ -55,3 +55,7 @@ Grid cells and row traces use browser controls and CSS. The starting pattern is 
 ## 09 · Emergence
 
 Both views use the same binary field data. Orange outlines, mint cells and overlap rings are CSS. Numbered examples are generated locally from seeds. The code includes no imported sprites or predefined object templates.
+
+## 08–09 · Field sounds
+
+The browser builds transient stereo buffers from a 2,048-sample table derived from the chosen drum waveform. The grid supplies all note positions. No imported recording or external music file is used. Experiment history keeps copies of the sound recipe and tempo in page memory.

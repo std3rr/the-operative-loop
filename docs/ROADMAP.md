@@ -16,9 +16,13 @@ A hit row from 07 seeds an editable 8 × 8 field. Predict row four, then inspect
 
 Import the observed prefix of an 08 run or simulate a numbered start field. Align two frames, then predict the next recurrence. Exact repeats, translations, symmetry, empty fields and negative results are covered by [detector tests](../tests/emergence.test.cjs). Touch and browser layout checks remain open.
 
-## Ready · Review the learning path
+## Implemented · 0.9.1 · Guided journey and field sound
 
-Treat the chapters as experiments. Observe a first playthrough before redesigning the whole sequence. Can someone say what they built, what the simulator supplied and what carries over? Try 01 → 02, 07 → 03 → 07 and 07 → 08 → 09 without verbal instructions. Record the first unclear action, any unexpected silence and whether the visual feedback explains the result. Compare direct entry with the guided route in both languages. Keep population experiments on the horizon until the path is clearer.
+The guided path opens at 01. Follow one pulse, its timbre, a sampled gate output, memory, a delayed comparison and a drum pattern into the field. The header arrow and the corresponding chapter action share handlers. See [journey tests](../tests/journey.test.cjs) for the sound mapping. The complete route is exercised in [control tests](../tests/controls.test.cjs).
+
+## Ready · Observe a first playthrough
+
+Ask a new player to proceed without verbal instructions. Record the first point of confusion and what they expect the arrow to carry. Compare the guided path with direct entry. In 08 try horizontal and vertical triples. In 09 check whether listeners can align seed 3210 and see why a silent grid is empty. Repeat on a phone and verify the controls with sound off. No observed user study is claimed.
 
 ## Implemented · 0.7 · Composition
 
