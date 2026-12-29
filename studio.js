@@ -129,11 +129,34 @@ function buttons(){
 }
 function queuePlan(){clearTimeout(pending);pending=setTimeout(()=>{rebuild();redraw()},90)}
 function audio(){
- if(!ctx){ctx=new (window.AudioContext||window.webkitAudioContext)();gain=ctx.createGain();compressor=ctx.createDynamicsCompressor();compressor.threshold.value=-5;compressor.knee.value=5;compressor.connect(gain);gain.connect(ctx.destination);gain.gain.value=muted?0:$('volume').value/100}
+ if(!ctx||ctx.state==="closed"){ctx=new (window.AudioContext||window.webkitAudioContext)();gain=ctx.createGain();compressor=ctx.createDynamicsCompressor();compressor.threshold.value=-5;compressor.knee.value=5;compressor.connect(gain);gain.connect(ctx.destination);gain.gain.value=muted?0:$('volume').value/100}
  return ctx
 }
 const pos=()=>playing?sectionPosition(offset,ctx.currentTime-started,region?from:0,region?to:duration,repeat||region):offset
+let clockTimer,lastClock
+function armClock(){
+ clearTimeout(clockTimer)
+ lastClock=ctx.currentTime
+ clockTimer=setTimeout(checkClock,1600)
+ clockTimer.unref?.()
+}
+function checkClock(){
+ clearTimeout(clockTimer)
+ if(!playing)return
+ if(ctx.currentTime>lastClock+.001&&ctx.state!=='closed')return armClock()
+ resetAudio(false)
+}
+function resetAudio(restart){
+ stop()
+ const old=ctx
+ ctx=gain=compressor=null
+ try{old?.close?.()?.catch(()=>{})}catch{}
+ if(restart)return play()
+ $('transportHint').textContent=tr('Ljudet stannade. Tryck Spela igen.|Audio stalled. Press Play again.')
+}
+$('restartAudio').onclick=()=>resetAudio(true)
 function stop(){
+ clearTimeout(clockTimer)
  cancelPreview()
  advance();offset=pos();playing=false
  if(node){
@@ -141,7 +164,8 @@ function stop(){
   old.onended=null
   out.gain.setTargetAtTime(0,ctx.currentTime,.004)
   old.onended=()=>{old.disconnect();out.disconnect()}
-  old.stop(ctx.currentTime+.025);node=null
+  try{old.stop(ctx.currentTime+.025)}catch{old.disconnect();out.disconnect()}
+  node=null
  }
  buttons();redraw()
 }
@@ -149,7 +173,9 @@ function play(){
  cancelPreview()
  if(playing)return stop()
  if(busy)return
- audio().resume().catch(()=>{stop();$('status').textContent=tr('Tryck Spela igen|Press Play again')})
+ $('transportHint').textContent=''
+ try{
+ const resumed=audio().resume()
  if(!buffer){buffer=ctx.createBuffer(1,288000,24000);buffer.copyToChannel(demoMix(),0)}
  if(region&&(offset<from||offset>=to))offset=from
  if(offset>=duration)offset=0
@@ -161,8 +187,11 @@ function play(){
  started=ctx.currentTime;ticked=0
  voiceGain.gain.setTargetAtTime(1,started,.004)
  const source=node
- node.onended=()=>{if(node===source){advance();offset=duration;playing=false;node.disconnect();voiceGain.disconnect();node=null;buttons();redraw()}}
+ node.onended=()=>{if(node===source){clearTimeout(clockTimer);advance();offset=duration;playing=false;node.disconnect();voiceGain.disconnect();node=null;buttons();redraw()}}
+ resumed.catch(()=>{if(node===source)resetAudio(false)})
  node.start(0,offset);playing=true
+ armClock()
+ }catch{resetAudio(false);return}
  buttons();redraw()
 }
 function seek(t){const again=playing;stop();offset=region?Math.max(from,Math.min(to-.001,t)):t;if(again)play();redraw()}
@@ -249,7 +278,7 @@ function frame(){
   const k=focus[z],canvas=$(z?'twin':'view')
   const m=routes.map((r,j)=>{
    const channel=r===10?(manual[z]||k):r
-   if(r===9||r===10&&!channel)return 0
+   if(r===9||r===10&&!channel||!graph[channel]||!plans[channel])return 0
    const value=interpolate(n=>response(graph[channel],plans[channel],Math.min(graph[channel].length-1,n),mode,lead,memory),t*100,width,custom[j]<0?curve:custom[j],mode===2)
    return Math.min(1,value*strength[j]/100)
   })

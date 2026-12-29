@@ -129,7 +129,7 @@ article{position:static!important}
 <div class="selectors">
 <label>01 <select id="focus0"></select></label><label>02 <select id="focus1"></select></label></div>
 <div class="deck"><div class="spread"><div class="track" id="track"></div><label class="file primary"><span data-t="＋ Egen musik|＋ Load music"></span><input id="music" type="file" accept="audio/*,.m4a,.wav,.mp3"></label></div>
-<p id="status" role="status"></p>
+<div class="spread"><p id="status" role="status"></p><button id="restartAudio" data-t="Starta om ljud|Restart audio"></button></div>
 <div class="recognize">
 <div class="spread"><h2 data-t="Igenkänning|Recognition"></h2><select id="specSource" aria-label="Signal"></select></div>
 <p class="hint" data-t="Dra en ruta runt ljudet. Höjd väljer frekvens, bredd väljer tid.|Draw a box around a sound. Height selects frequencies and width selects time."></p>
@@ -185,7 +185,7 @@ article{position:static!important}
 <div class="spread"><h2 data-t="Beteende|Behaviour"></h2><select id="mode"></select></div>
 <div id="controls"></div><p class="hint" id="explain"></p>
 <details><summary data-t="Vad hör amöban?|What does it hear?"></summary><p class="hint" data-t="Bas, lågt mellanregister, övre mellanregister och diskant är överlappande frekvensband. Anslag mäter snabba ökningar. Överraskning mäter skillnaden mellan väntad och faktisk puls i basen. Testa att koppla den till ena brynet.|Bass, low mids, high mids and treble are overlapping bands. Attack measures rapid increases. Surprise measures the gap between expected and actual bass pulse. Try routing it to one eyebrow."></p></details>
-</aside></main><footer><span>The Operative Loop　/　Studio 0.5.2 · Lite</span><span data-t="Lokalt ljud|Local audio"></span></footer>
-<div class="transport"><div class="bar"><div class="timeline"><canvas id="wave"></canvas><input id="seek" type="range" min="0" max="12" value="0" step=".01"></div>
+</aside></main><footer><span>The Operative Loop　/　Studio 0.5.3 · Lite</span><span data-t="Lokalt ljud|Local audio"></span></footer>
+<div class="transport"><div id="transportHint" role="status" style="text-align:center;color:#ffcf80;font-size:14px"></div><div class="bar"><div class="timeline"><canvas id="wave"></canvas><input id="seek" type="range" min="0" max="12" value="0" step=".01"></div>
 <div class="spread"><div class="row"><button id="play"></button><button id="reset">|◀</button><time id="clock"></time></div><div class="row"><button id="repeat">⟳</button><button id="mute">♪</button><input id="volume" type="range" min="0" max="100" value="45"></div></div>
-</div></div><script src="motion.js"></script><script src="render.js?v=052"></script><script src="separate.js"></script><script src="perception.js?v=052"></script><script src="recognition.js?v=052"></script><script src="recognition-ui.js?v=052"></script><script src="studio.js?v=052"></script></html>
+</div></div><script src="motion.js"></script><script src="render.js?v=052"></script><script src="separate.js"></script><script src="perception.js?v=052"></script><script src="recognition.js?v=052"></script><script src="recognition-ui.js?v=052"></script><script src="studio.js?v=053"></script></html>

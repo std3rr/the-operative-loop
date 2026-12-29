@@ -1,6 +1,6 @@
 # Studio Lite · Local separation
 
-Lite estimates six source masks from a mono spectrum. The browser runs a small feedforward network entirely in a worker. Training is offline. No user audio enters training. The model was trained from scratch on synthetic signals. It shares no weights with HTDemucs.
+Lite estimates six source masks from a mono spectrum. The browser runs a small feedforward network entirely in a worker. Training is offline. The browser never sends audio for training. The model was trained from scratch on synthetic signals. It shares no weights with HTDemucs.
 
 ## Reproduce
 
@@ -31,3 +31,16 @@ The test generator follows the same distribution as training. Voice-like leads u
 A 1024-sample sine-window FFT advances 256 samples per frame. A 19-frame ring provides temporal context. Each bin gets 29 features covering frequency, nearby spectral and temporal contrast, harmonic relationships and band energy changes. Two ReLU layers of 32 and 20 units feed a six-way softmax. Weights and biases use 1,746 signed bytes plus six scales. The bundled script includes Base64 encoding. Inference expands parameters to float32. Each mask multiplies the complex spectrum, retaining phase. The overlap-add outputs are signed 16-bit mono samples. The three percussion stems sum to the Drums parent.
 
 Memory for the model and context is fixed. The decoded recording, recognition analysis and output tracks still scale with duration. At 22.05 kHz the six output arrays alone require about 15.9 MB per minute. Start with a short clip on mobile. Switching methods temporarily retains the previous stems to avoid interrupting playback.
+
+## Aligned recordings
+
+Keep a private folder outside the repository with one subfolder per distinct song. Export at least two of `kick.wav`, `snare.wav`, `hat.wav`, `bass.wav`, `lead.wav` and `other.wav` per song. Use identical start times and durations including silence, with at least two active sources within a two-second window. Keep drum microphones separate where possible. Bleed in a microphone remains in its reference track. Export before shared bus limiting. Use at least two songs and keep alternate takes of the same recording out of other folders.
+
+Run from the repository root with NumPy and SciPy installed.
+
+```sh
+OPENBLAS_NUM_THREADS=1 python -B training/test_remix.py
+OPENBLAS_NUM_THREADS=1 python training/remix.py /path/to/songs --output ../candidate-weights.js
+```
+
+The trainer converts stems to mono at 22.05 kHz. It reserves one fifth of the songs rounded down, at least one, for validation. For each training window it selects two or more active sources and applies individual gains from −9 to +6 dB. A common scale sets the mix peak to 0.9 and preserves the exact sum. Spectral targets use relative source powers. Synthetic examples supplement the recordings. Validation keeps original relative gains and all sources. Held-out dominant-class accuracy alone cannot measure audible separation. Test the exported weights in a private copy of the Studio as `lite-weights.js` and compare against the original on additional unseen recordings. The test fixture uses generated tones only.

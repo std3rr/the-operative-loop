@@ -155,3 +155,9 @@ The entire page went black after the download reached 100 percent. The transitio
 ## 0.5.2 · Small local model for mobile
 
 Train a compact six-mask network on generated signals. Bundle signed 8-bit parameters with the app and use standard JavaScript arithmetic. Lite avoids initializing the large ONNX runtime and model on iOS. The desktop option remains available. Keep Quick for comparison and worker failure recovery. The [evaluation](LITE.md) compares both actual JavaScript paths and states why real multitrack validation is still required.
+
+## 0.5.3 · Use the audio clock as evidence of playback
+
+The demo showed Pause with a stationary clock after routing kick and snare to opposite brows. The device cause is unknown. Check elapsed audio time every 1.6 seconds during playback. When it stops advancing, retire the context, preserve position and routing, and invite a new user gesture. Ignore stale resume errors. Tests simulate both a stationary clock and a pending resume.
+
+Split local recordings by song before augmentation. Each training target comes from the same scaled sources as the input mix. Keep recordings and candidate weights private and separate from the published browser bundle.

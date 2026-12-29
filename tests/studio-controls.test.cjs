@@ -41,11 +41,12 @@ test('transport stays live across attention, routing, language, easing and prefe
  const sandbox={Worker,document:{getElementById:id=>els[id],documentElement:{},querySelectorAll:()=>[],addEventListener(){},createElement:()=>new Element()},
   window:{AudioContext:Context,addEventListener(){}},devicePixelRatio:1,Option:Element,clearTimeout,setTimeout,
   requestAnimationFrame:cb=>frame=cb,makeRenderer:()=> (w,h,t,s,m,tint,identity)=>{
-   draws++;assert.ok(m.every(Number.isFinite));assert.equal(tint.length,4);assert.ok([0,1].includes(identity))
+   sandbox.pose=m;draws++;assert.ok(m.every(Number.isFinite));assert.equal(tint.length,4);assert.ok([0,1].includes(identity))
   }}
  const run=s=>vm.runInNewContext(s,sandbox)
  run(read('separate.js')+'\n'+read('perception.js')+'\n'+read('recognition.js')+'\n'+read('recognition-ui.js')+'\n'+read('motion.js')+'\n'+read('studio.js'))
- worker.onmessage({data:{tracks:Array.from({length:6},(_,k)=>new Int16Array(worker.length).fill(100*k))}})
+ const realStems=require('../lite.js').liteSeparate(worker.last.x,worker.last.rate)
+ worker.onmessage({data:{tracks:realStems}})
  assert.equal(els.tree.children.length,7)
  const {analyze}=require('../recognition.js')
  scan.onmessage({data:analyze(run('sx'),24000)})
@@ -56,7 +57,29 @@ test('transport stays live across attention, routing, language, easing and prefe
  els.move.value='3';els.connect.onclick()
  assert.equal(run('routes[3]'),19)
  assert.ok(run('graph[18]!==graph[19]&&graph[18][48]===1'))
- frame();els.play.onclick();run('ctx.currentTime=4.3');frame()
+ for(const [source,gesture] of [[1,0],[2,1]]){
+  els.tree.children[source].children[0].onclick()
+  els.pads.children[gesture].onclick()
+ }
+ assert.deepEqual(Array.from(run('routes.slice(0,2)')),[12,13])
+ els.play.onclick()
+ run('checkClock()')
+ assert.equal(run('playing'),false)
+ assert.ok(els.transportHint.textContent.includes('Spela'))
+ els.restartAudio.onclick()
+ assert.equal(run('playing'),true)
+ assert.deepEqual(Array.from(run('routes.slice(0,2)')),[12,13])
+ els.play.onclick()
+ assert.equal(starts,2);assert.equal(stops,2)
+ starts=stops=0
+ const positions=[]
+ frame();els.play.onclick()
+ for(const clock of [.09,.3,.59,1.1,4.3]){
+  run('ctx.currentTime='+clock);frame()
+  assert.equal(run('pos()'),clock)
+  positions.push(sandbox.pose)
+ }
+ assert.ok(positions.some(m=>Math.abs(m[0]-m[1])>.05))
  assert.equal(els.now0.textContent,'Diskant')
  els.bands.children[0].onclick();frame();assert.equal(els.now0.textContent,'Bas')
  assert.ok(run('pair[0].weights[1]>pair[1].weights[1]'))
@@ -139,4 +162,12 @@ test('transport stays live across attention, routing, language, easing and prefe
  assert.equal(run('neuralReady'),true)
  assert.equal(run('signals[16]'),'Sång|Vocals')
  assert.equal(run('partRate'),22050)
+ run("ctx.state='interrupted';ctx.resume=()=>new Promise(()=>{})")
+ els.play.onclick()
+ run("checkClock()")
+ assert.equal(run('playing'),false)
+ assert.ok(els.play.textContent.includes('Play'))
+ els.play.onclick();run('ctx.currentTime=.5');frame()
+ assert.equal(run('playing'),true)
+ els.play.onclick()
 })

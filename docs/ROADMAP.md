@@ -1,5 +1,9 @@
 # From a distinction to a learning agent
 
+## Studio 0.5.3 · Playback and multitracks
+
+On iPhone, route the demo kick to the left brow and snare to the right. Check movement, lock and unlock the screen, then resume and test Restart audio. Check that the clock advances and assignments survive. For model evaluation, reserve unseen songs, compare both separators on identical mixes and listen for snare leakage on the kick track and false brow movements. Keep the shipped weights until a candidate proves useful.
+
 ## Studio 0.5.2 · Lite
 
 Local INT8 mask estimation is the default. Keep the desktop HTDemucs experiment separate. Compare the same A–B selection using Lite and Quick. Check that the selected stems, listeners and gesture routing survive a switch. Next, measure peak memory and elapsed time on a physical iPhone, then compare reference stems from real multitrack recordings. Synthetic tests alone cannot establish performance on those recordings.

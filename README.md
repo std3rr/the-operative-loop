@@ -5,7 +5,9 @@ A browser puzzle game about building a clock, memory and eventually a learning a
 
 **v2.0 · Pattern lab** is playable in Swedish and English. Choose SV or EN in the header. The browser remembers the choice when storage is available. Download [index.html](index.html) and open it directly in a modern browser. It works offline and requires no installation. For a local web server run `python3 -m http.server 8000` in the repository root and visit http://localhost:8000.
 
-## [The Operative Studio 0.5.2 · Lite](studio.html)
+## [The Operative Studio 0.5.3 · Lite](studio.html)
+
+If playback stalls, press Play again when prompted or choose Restart audio. Your routes and position are preserved. [Train a candidate locally](docs/LITE.md#aligned-recordings) from your own multitracks. The browser still uses the original Lite weights.
 
 [Open the studio](https://operative-loop-clock-std3rr.tileddot128.chatgpt.site/studio.html) or serve the repository as described above. Keep studio.html, motion.js, render.js, separate.js, perception.js, recognition.js, recognition-ui.js, neural.js, lite.js, lite-weights.js and studio.js together. Use a local HTTP server for the worker.
 

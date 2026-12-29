@@ -35,8 +35,8 @@ def mixture():
             x=x/max(.01,np.max(abs(x)))
             stems[k,i:i+len(t)]+=x*u(.13,.93)
     return stems
-def examples():
-    s=mixture()
+def examples(s=None):
+    if s is None: s=mixture()
     z=np.fft.rfft(np.lib.stride_tricks.sliding_window_view(s,N,axis=1)[:,::H]*np.sin(np.pi*(np.arange(N)+.5)/N))
     a=abs(z.sum(0)); power=abs(z)**2
     y=power.sum(0)
@@ -55,11 +55,11 @@ def examples():
         env=np.sqrt((a[:,lo:hi]**2).sum(axis=1))
         features.extend([diff(env[i]),np.clip(np.log((env[i]+.0001)/(env[np.maximum(0,i-4)]+.0001)),-4,4)*.5])
     return np.stack(features,1).astype('f'),(power[:,i,k]/y[i,k]).T.astype('f')
-if __name__ == '__main__':
-    data=[examples() for _ in range(450)]
+def fit(data,validation_count=20,epochs=20,output='lite-weights.js'):
     x,y=[np.concatenate(v) for v in zip(*data)]
     print('training',x.shape,flush=True)
-    val=x[-36000:],y[-36000:];x,y=x[:-36000],y[:-36000]
+    split=sum(len(block[0]) for block in data[:-validation_count])
+    val=x[split:],y[split:];x,y=x[:split],y[:split]
     params=[]
     for a,b in [(29,32),(32,20),(20,6)]:params.extend([(rng.normal(size=(a,b))*np.sqrt(2/a)).astype('f'),np.zeros(b,'f')])
     mom=[0]*6;var=[0]*6;step=0
@@ -67,9 +67,9 @@ if __name__ == '__main__':
         a=np.maximum(0,x@p[0]+p[1]);b=np.maximum(0,a@p[2]+p[3])
         z=b@p[4]+p[5];q=np.exp(z-z.max(1,keepdims=True))
         return a,b,q/q.sum(1,keepdims=True)
-    for epoch in range(20):
+    for epoch in range(epochs):
         order=rng.permutation(len(x))
-        for idx in np.array_split(order,500):
+        for idx in np.array_split(order,min(500,len(order))):
             v=x[idx];a,b,q=forward(v,params);d=(q-y[idx])/len(idx)
             db=(d@params[4].T)*(b>0);da=(db@params[2].T)*(a>0)
             step+=1
@@ -84,4 +84,8 @@ if __name__ == '__main__':
             decoded.append(q.astype('f')*scale)
         pred=forward(val[0],decoded)[2]
         print(epoch,'held out top class',np.mean(pred.argmax(1)==val[1].argmax(1)),flush=True)
-        open('lite-weights.js','w').write('const liteWeights='+json.dumps(quant)+';\nif(typeof module!=="undefined")module.exports=liteWeights\n')
+        with open(output,'w') as stream:
+            stream.write('const liteWeights='+json.dumps(quant)+';\nif(typeof module!=="undefined")module.exports=liteWeights\n')
+
+if __name__ == '__main__':
+    fit([examples() for _ in range(450)])
