@@ -584,3 +584,33 @@ test('02 applies level compensation on start, live tuning, master edits and tran
   await n.toShape.onclick();assert.ok(targets.at(-1).v>0&&targets.at(-1).v<=high);
   hide();
 });
+test('03 skew, Fourier sum, live edits and reload share the same loop',()=>{
+ const store={},n=harness('studio',store).nodes;
+ n.sine.click();assert.equal(n.width03.disabled,false);
+ assert.equal(n.v2.textContent,'0 %');
+ const initial=n.edited.d;
+ n.width03.value='25';n.width03.oninput();
+ assert.notEqual(n.v2.textContent,'0 %');assert.notEqual(n.edited.d,initial);
+ const skew=n.edited.d;
+ n.sumCount03.value='1';n.sumCount03.oninput();const first=n.sumPath03.d;
+ n.sumCount03.value='16';n.sumCount03.oninput();assert.notEqual(n.sumPath03.d,first);
+ assert.equal(n.sumPath03.d,n.fullPath03.d);
+ n.part2.value='80';n.part2.oninput();assert.notEqual(n.edited.d,skew);
+ assert.equal(n.sumPath03.d,n.fullPath03.d);
+ n.save03.click();const copy=harness('studio',store).nodes;
+ copy.library03.children[0].onclick();assert.equal(copy.edited.d,n.edited.d);
+ copy.clearMix.click();assert.equal(copy.edited.d,skew);
+ copy.center03.click();assert.equal(copy.edited.d,initial);
+});
+test('a skewed sine does not qualify as a pure sine in 04',()=>{
+ const n=harness('studio').nodes;
+ n.sine.click();n.width03.value='25';n.width03.oninput();n.shapeNext.click();
+ n.at0.click();n.phaseCheck.click();assert.match(n.phaseTip.textContent,/ren sinus/);
+});
+test('slow clock partials can exceed the fundamental without clipping the bars',()=>{
+ const n=harness(true).nodes;
+ n.freq.value='2';n.freq.onchange();n.toShape.click();n.revert.click();
+ n.width03.value='10';n.width03.oninput();
+ assert.ok(Number(n.part9.value)>100&&Number(n.part9.max)>=Number(n.part9.value));
+ assert.ok(parseFloat(n.bar9.style.height)<=100);
+});

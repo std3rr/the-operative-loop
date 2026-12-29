@@ -58,7 +58,15 @@ Hold f fixed. Over phase x in cycles, add a cosine term and a sine term for each
 | Sawtooth | Sine k has weight 1/k |
 | Legacy | Original adaptive pulse spectrum from chapter 02 |
 
-The four new presets omit the DC component and stop at k = 16. The displayed width describes the ideal pulse before truncation. For a 50 percent pulse, even components vanish. Overrides for k = 2 through 16 specify magnitude relative to k = 1. Preserve the preset sign for nonzero terms. An added component at a zero starts positive. Shape or width changes clear overrides. Scale new forms to the peak on a 2048-point phase grid. Legacy edits use the sum of absolute weights. The chart shows only the first 16 terms even if an old pulse has more.
+The four new presets omit the DC component and stop at k = 16. The displayed width describes the ideal pulse before truncation. For a 50 percent pulse, even components vanish. Overrides for k = 2 through 16 specify magnitude relative to k = 1. Preserve the preset phase for nonzero terms. An added component at a zero starts positive. Shape or width changes clear overrides. Scale new forms to the peak on a 2048-point phase grid. Legacy edits use the sum of absolute weights. The chart shows only the first 16 terms even if an old pulse has more.
+
+### One loop in time and frequency · 0.9.3
+
+The table describes the centered presets. A preset click starts at 50%. The symmetry control spans 10–90%. Pulse uses the analytic duty fraction above. Sine fits a positive half-wave of duration d around phase zero and a negative half-wave in the remaining time. For triangle and saw, remap [0,d] and [d,1] linearly onto the two equal halves of the original cycle. The triangle reaches its trough at d. The saw reaches the midpoint of its ramp there. For an imported clock pulse, only warp the first 16 terms. Retain the higher terms for slow clicks.
+
+Sample one warped cycle at x = j/1024, j = 0…1023. For each k from 1 through 16, sum the samples times cos(2πkx) and sin(2πkx) separately and multiply both sums by 2/1024. This partial discrete Fourier transform drops DC and higher bins. Truncation and sampling can shift zero crossings. Symmetry describes the input before analysis. At 50% the original coefficients are used directly.
+
+Manual edits rescale coefficient pairs together. A slow warped clock can have stronger upper harmonics than its fundamental, so these controls allow 200% and bars scale to the largest magnitude. The green sum uses terms 1…N with their phases. The dashed gold curve uses all of B. Both use a shared vertical scale. The displayed frequency is the upper included bin. The sum leaves playback, saved data and gate timing untouched.
 
 ## Logic bonus
 

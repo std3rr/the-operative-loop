@@ -162,6 +162,10 @@ nav button[aria-pressed=true],.rates button[aria-pressed=true]{color:var(--mint)
 #studio .task03 .small{color:var(--gold)}
 #verify03{background:var(--gold);color:#27190b;border-color:transparent}
 #studio .linkbtn{border:none;background:none;text-decoration:underline;color:var(--dim);padding:4px;font-size:.875rem}
+.fourier03{border-top:1px solid var(--edge);margin-top:14px;padding-top:14px}
+.fourier03 svg{display:block;width:100%;margin:12px 0;background:#081822;border-radius:10px;fill:none}
+.fourier03 .widthrow{grid-template-columns:auto minmax(0,1fr) 56px}
+.fourier03 details{font-size:.875rem;line-height:1.55}
 #bars{display:grid;grid-template-columns:repeat(16,1fr);gap:4px;align-items:end;height:75px;margin:12px 0 6px}
 #bars span{background:var(--mint);border-radius:3px 3px 0 0;min-height:1px}
 #studio .sfoot{font-size:.8rem;color:var(--dim)}
@@ -865,8 +869,25 @@ nav{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:7px}
 <button id="triangle"><svg viewBox="0 0 42 24" aria-hidden="true"><path d="M1 12L11 3L31 21L41 12"/></svg>Triangel</button>
 <button id="saw"><svg viewBox="0 0 42 24" aria-hidden="true"><path d="M1 21L20 3V21L40 3V21"/></svg>Sågtand</button>
 </div>
-<label class="widthrow">Pulsbredd<input type="range" min="10" max="90" value="50" id="width03"><output id="duty"></output></label>
+<label class="widthrow">Symmetri<input type="range" min="10" max="90" value="50" id="width03"><output id="duty"></output></label>
 <p class="tiny" id="shapeInfo"></p>
+<div class="sbar" style="padding:0"><button class="linkbtn" id="center03">Till 50 %</button><span class="tiny">Ny symmetri återställer mixen.</span></div>
+<section class="fourier03">
+<div class="small">Fourier · En period</div>
+<svg viewBox="0 0 400 132" role="img" aria-label="B i streckat guld och summan av valda deltoner i grönt">
+<path d="M0 66H400 M100 0V132 M200 0V132 M300 0V132" stroke="#284553"/>
+<path id="fullPath03" stroke="#ffbf7f" stroke-width="4" stroke-dasharray="5 6"/>
+<path id="sumPath03" stroke="#77f6cd" stroke-width="2"/>
+</svg>
+<div class="sfoot"><span style="color:var(--gold)">B · Hela vågen</span><span style="color:var(--mint)">Σ · Delsumma</span></div>
+<label class="widthrow">Deltoner<input type="range" min="1" max="16" value="3" id="sumCount03"><output id="sumN03"></output></label>
+<div class="tiny" id="sumHz03"></div>
+<p class="tiny">Dra från 1 till 16. När följer summan hela vågen? Bara bilden ändras.</p>
+<p class="tiny" id="sumMore03">Klockpulsen har fler än 16 deltoner. Summan visar de första 16 som mest.</p>
+<details><summary>Prova en Fouriertransform</summary>
+<p>Välj Sinus. Vid 50 % räcker grundtonen. Dra symmetrin till 25 % och titta på delton 2. Vad händer om du sänker den till noll?</p>
+<p>Vi tar 1 024 prov under ett varv av den skeva sinusen. En diskret Fouriertransform mäter hur väl varje sinus och cosinus passar. Staplarna visar styrkan. När vi bygger upp vågen igen använder vi även fasen. Prova att lägga till en delton i taget.</p>
+</details></section>
 </div>
 <div class="edit">
 <div class="sbar" style="padding:0"><span class="small">Deltoner</span><button class="linkbtn" id="clearMix">Återställ mix</button></div>
@@ -902,7 +923,7 @@ nav{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:7px}
 <details><summary>Hur blir formen till en klang?</summary>
 <p>Du ser två perioder. A är det valda blocket. B är en kopia du kan ändra. Lyssna på A och B eller jämför den streckade linjen med den heldragna. Välj ett nytt utgångsblock för att byta frekvens. Spara först om du vill behålla dina ändringar.</p>
 <p>En puls med 25 % bredd är hög under en fjärdedel av perioden. Vid 50 % försvinner de jämna deltonerna i den rena pulsen. Våra fyra vågformer byggs av högst 16 deltoner, så branta kanter blir avrundade och kan få små krusningar.</p>
-<p>Delton 2 är den första övertonen och har dubbla grundfrekvensen. Reglagen anger amplituden i procent av grundtonen. Varje vågform har en egen startmix. När du ändrar formen eller pulsbredden återgår mixen till den formens värden.</p>
+<p>Delton 2 är den första övertonen och har dubbla grundfrekvensen. Reglagen anger amplituden i procent av grundtonen. Varje vågform har en egen startmix. När du ändrar formen eller symmetrin återgår mixen till den formens värden.</p>
 <p>Tryck på ett sparat block för att göra det till nytt original. De åtta senaste klangerna sparas här i webbläsaren. Dina pulser från kapitel 02 har en egen plats och ändras aldrig här.</p>
 </details>
 <section id="logic03">
@@ -1027,7 +1048,7 @@ nav{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:7px}
 <p>Ljudet markerar varje steg där biten går från 0 till 1. Hastigheten ändrar hur fort du ser stegen. Mönstret förblir detsamma.</p>
 <p>Tangenter · B växlar biten, K kopplar slingan, S stegar, mellanslag startar eller pausar, R börjar om. Du kan också dra från UT till BIT.</p></details>
 <button hidden id="continue">Fortsätt till frekvens</button></section>
-<footer><span>v0.9.2 · The Operative Loop</span><a href="https://github.com/std3rr/the-operative-loop">GitHub</a></footer>
+<footer><span>v0.9.3 · The Operative Loop</span><a href="https://github.com/std3rr/the-operative-loop">GitHub</a></footer>
 </main>
 <script id="engine">
 function start(q=0) {
@@ -1095,14 +1116,29 @@ function fromBlock(b){
 const forms=['legacy','pulse','sine','triangle','saw'];
 const fresh=()=>Array(15).fill(null);
 function patchFor(b){
-  if(validPatch(b))return {...b,partials:Object.assign(fresh(),b.partials)};
+  if(validPatch(b))return {...b,width:b.form==="pulse"||b.warp===true?b.width:50,partials:Object.assign(fresh(),b.partials)};
   if(fromBlock(b)===null)throw Error('Unknown pulse');
   return {version:3,hz:b.hz,form:'legacy',width:50,partials:fresh()};
 }
 function validPatch(p){
   return p?.version===3&&Number.isFinite(p.hz)&&limit(p.hz)===p.hz&&forms.includes(p.form)
-    &&Number.isInteger(p.width)&&p.width>=10&&p.width<=90
-    &&Array.isArray(p.partials)&&[7,15].includes(p.partials.length)&&Array.from(p.partials).every(v=>v===null||(Number.isInteger(v)&&v>=0&&v<=100));
+    &&(p.warp===undefined||typeof p.warp==="boolean")&&Number.isInteger(p.width)&&p.width>=10&&p.width<=90
+    &&Array.isArray(p.partials)&&[7,15].includes(p.partials.length)&&Array.from(p.partials).every(v=>v===null||(Number.isInteger(v)&&v>=0&&v<=(p.form==="legacy"&&p.warp?200:100)));
+}
+// One cycle, positive-frequency DFT with Web Audio's cosine/sine convention.
+function analyze03(at){
+  const re=Array(17).fill(0),im=re.slice(),N=1024;
+  for(let i=0;i<N;i++){
+    const x=i/N,y=at(x)*2/N,a=2*Math.PI*x,c=Math.cos(a),s=Math.sin(a);
+    let u=c,v=s;
+    for(let k=1;k<=16;k++){
+      re[k]+=u*y;im[k]+=v*y;
+      const next=u*c-v*s;
+      v=v*c+u*s;u=next;
+    }
+  }
+  for(const a of [re,im])for(let k=1;k<=16;k++)if(Math.abs(a[k])<1e-12)a[k]=0;
+  return {re,im};
 }
 function spectrum(p){
   const legacy=p.form==='legacy'?shapeFor(p.hz):null;
@@ -1113,16 +1149,32 @@ function spectrum(p){
     if(p.form==='sine'&&k===1)re[k]=1;
     if(p.form==='saw')im[k]=1/k;
   }
+  if(p.warp&&p.width!==50&&p.form!=='pulse'){
+    const d=p.width/100,source={re:re.slice(0,17),im:im.slice(0,17)};
+    const bent=analyze03(x=>{
+      // Center the positive lobe at phase zero. Other presets keep the start fixed.
+      if(p.form==='sine'){
+        const t=Math.min(x,1-x);
+        return Math.cos(Math.PI*(t<=d/2?t/d:.5+(t-d/2)/(1-d)));
+      }
+      return sampleShape(source,x<d ? .5*x/d:.5+.5*(x-d)/(1-d));
+    });
+    for(let k=1;k<=16;k++){re[k]=bent.re[k];im[k]=bent.im[k]}
+  }
   const first=Math.hypot(re[1],im[1]);
   p.partials.forEach((value,i)=>{
     if(value===null)return;
     const k=i+2,axis=p.form==='saw'?im:re;
-    axis[k]=(axis[k]<-1e-10?-1:1)*first*value/100;
+    const mag=Math.hypot(re[k],im[k]);
+    if(mag>1e-10){
+      const factor=first*value/(100*mag);
+      re[k]*=factor;im[k]*=factor;
+    }else axis[k]=first*value/100;
   });
   const w={re,im};
-  if(legacy&&p.partials.every(x=>x===null))return w;
+  if(legacy&&(!p.warp||p.width===50)&&p.partials.every(x=>x===null))return w;
   let scale=0;
-  if(legacy)scale=re.reduce((sum,v)=>sum+Math.abs(v),0);
+  if(legacy)scale=re.reduce((sum,v,k)=>sum+Math.hypot(v,im[k]),0);
   else for(let i=0;i<2048;i++)scale=Math.max(scale,Math.abs(sampleShape(w,i/2048)));
   for(let i=1;i<re.length;i++){re[i]/=scale;im[i]/=scale}
   return w;
@@ -1139,7 +1191,7 @@ function sampleShape(w,x){
 }
 function solved(i,p){
   if(i===0)return p.form==='pulse'&&p.width===25&&p.partials.every(x=>x===null);
-  if(i===1)return p.form==='sine'&&p.partials[1]===50&&p.partials.every((x,j)=>j===1||!x);
+  if(i===1)return p.form==='sine'&&(!p.warp||p.width===50)&&p.partials[1]===50&&p.partials.every((x,j)=>j===1||!x);
   return false;
 }
 // Two cycles, sampled at the middle of each of eight steps. B lags by one step.
@@ -1720,7 +1772,7 @@ try{
   if(Array.isArray(list))bank03=list.filter(validPatch).slice(-8).map(patchFor);
 }catch{}
 
-const desc03=p=>labels[p.form]+(p.form==='pulse'?' '+p.width+'%':'')+' · '+fmt(p.hz)+' Hz';
+const desc03=p=>labels[p.form]+(p.form==='pulse'||p.warp?' '+p.width+'%':'')+' · '+fmt(p.hz)+' Hz';
 function populate(selected){
   sourceList=[];el('source').replaceChildren();el('library03').replaceChildren();
   function add(p,label,startPulse=fromBlock(p)!==null){
@@ -1770,16 +1822,23 @@ function refresh03(){
   current=spectrum(edit);listenTo('B');
   el('edited').setAttribute('d',trace03(current));
   for(const f of forms.slice(1))el(f).setAttribute('aria-pressed',String(edit.form===f));
-  el('width03').value=edit.width;el('width03').disabled=edit.form!=='pulse';
-  el('duty').textContent=edit.form==='pulse'?edit.width+' %':'–';
-  el('shapeInfo').textContent=edit.form==='pulse'?'Hög i '+fmt(edit.width*10/edit.hz)+' ms per period.':labels[edit.form]+'. Välj Puls för att ändra bredden.';
-  const ratios=[];
+  el('width03').value=edit.width;el('width03').disabled=false;
+  el('duty').textContent=edit.width+' %';
+  el('shapeInfo').textContent=edit.form==='pulse'?'Hög i '+fmt(edit.width*10/edit.hz)+' ms per period.':{
+    sine:'Andel av perioden för sinusens positiva halva.',
+    triangle:'Tid från topp till dal som andel av perioden.',
+    saw:'Här når sågtanden mitten av sin lutning.',
+    legacy:'Här slutar första halvvarvet för delton 1–16.'
+  }[edit.form];
+  drawSum03();
+  const ratios=Array.from({length:16},(_,i)=>mixValue(i+1));
+  const top=Math.max(...ratios);
   for(let k=1;k<=16;k++){
-    const amp=mixValue(k);
-    ratios.push(amp);
-    el('bar'+k).style.height=amp+'%';
+    const amp=ratios[k-1];
+    el('bar'+k).style.height=(100*amp/top)+'%';
     if(k>=2){
       el('hzPart'+k).textContent=fmt(edit.hz*k)+' Hz';
+      el('part'+k).max=edit.form==='legacy'&&edit.warp?200:100;
       el('part'+k).value=amp;
       el('v'+k).textContent=amp+' %';
       el('part'+k).setAttribute('aria-valuetext',amp+' procent vid '+fmt(edit.hz*k)+' Hz');
@@ -1885,8 +1944,29 @@ function selectSource03(index){
 }
 el('source').onchange=()=>selectSource03(el('source').value);
 el('revert').onclick=()=>{edit=patchFor(base);refresh03()};
-for(const f of forms.slice(1))el(f).onclick=()=>{edit.form=f;edit.partials=fresh();refresh03()};
-el('width03').oninput=()=>{edit.width=Number(el('width03').value);edit.partials=fresh();refresh03()};
+for(const f of forms.slice(1))el(f).onclick=()=>{edit.form=f;edit.width=50;delete edit.warp;edit.partials=fresh();refresh03()};
+el('width03').oninput=()=>{edit.width=Number(el('width03').value);
+  if(edit.width!==50&&edit.form!=='pulse')edit.warp=true;else delete edit.warp;
+  edit.partials=fresh();refresh03()};
+el('center03').onclick=()=>{el('width03').value='50';el('width03').oninput()};
+el('sumCount03').oninput=drawSum03;
+function drawSum03(){
+  const n=Number(el('sumCount03').value);
+  const sum={re:current.re.slice(0,n+1),im:current.im.slice(0,n+1)};
+  const full=[],part=[];
+  let peak=1;
+  const points=Math.max(400,4*(current.re.length-1));
+  for(let i=0;i<=points;i++){
+    full.push(sampleShape(current,i/points));part.push(sampleShape(sum,i/points));
+    peak=Math.max(peak,Math.abs(full[i]),Math.abs(part[i]));
+  }
+  const path=a=>a.map((y,i)=>(i?'L':'M')+(400*i/points).toFixed(2)+' '+(66-58*y/peak).toFixed(3)).join('');
+  el('fullPath03').setAttribute('d',path(full));
+  el('sumPath03').setAttribute('d',path(part));
+  el('sumN03').textContent=n+' / 16';
+  el('sumHz03').textContent=n+' × '+fmt(edit.hz)+' Hz = '+fmt(n*edit.hz)+' Hz';
+  el('sumMore03').hidden=current.re.length<=17;
+}
 el('clearMix').onclick=()=>{edit.partials=fresh();refresh03()};
 for(let k=2;k<=16;k++)el('part'+k).oninput=()=>{
   edit.partials[k-2]=Number(el('part'+k).value);refresh03();
@@ -2087,7 +2167,7 @@ el('phaseDial').oninput=()=>{angle=Number(el('phaseDial').value);render04()};
 for(const d of [0,90,180,270,360])el('at'+d).onclick=()=>{angle=d;render04()};
 el('phaseCheck').onclick=()=>{
   if(round04===3){round04=0;angle=60;choose04(0);return}
-  if(sources[chosen].form!=='sine'||sources[chosen].partials.some(Boolean)){
+  if(sources[chosen].form!=='sine'||original04.re.some((v,k)=>k>1&&Math.hypot(v,original04.im[k])>1e-9)){
     el('phaseTip').textContent='Välj demo Sinus eller en ren sinus utan övertoner.';return;
   }
   if([[0,360],[90,270],[180]][round04].includes(angle)){round04++;task04()}
@@ -3303,7 +3383,7 @@ const lab09=(()=>{
 const journeys=[
   ['clock','01','Koppla ihop','Koppla ihop UT och BIT. Tryck sedan på Starta och följ biten.','02 · Mät pulsen','continue'],
   ['lab','02','Mät','En hel period tar två steg. Ändra frekvensen tills du hör en ton.','03 · Forma tonen','toShape'],
-  ['studio','03','Forma','Behåll tonen i A. Ändra pulsbredden i B och lyssna på skillnaden.','04 · Fördröj B','shapeNext'],
+  ['studio','03','Forma','Behåll tonen i A. Ändra symmetrin i B och lyssna på skillnaden.','04 · Fördröj B','shapeNext'],
   ['phase','04','Fördröj','Din klang går två vägar. Förskjut kopian och lyssna på summan.','04b · Läs av vågorna','goGate'],
   ['bridge','04b','Välj','Grinden läser åtta par av bitar. Vilka steg släpper den igenom?','05 · Skriv till minnet','goMemory'],
   ['memory','05','Minns','Slut båda slingorna. Testa vilka bitpar som håller sig kvar.','05b · Jämför över tid','goPast'],
@@ -3397,6 +3477,23 @@ carry('toSpace08',()=>receipt('07 · '+names07[lane]+' → Rad 4',mask07(song,so
 carry('to09',()=>receipt('08 → 09 · '+el('info09').textContent));
 // Canonical Swedish text is kept per node. Translating a label never changes a recipe or a control value.
 const EN07={
+  "Symmetri": "Symmetry",
+  "Till 50 %": "Reset to 50%",
+  "Ny symmetri återställer mixen.": "Changing symmetry resets the mix.",
+  "Andel av perioden för sinusens positiva halva.": "Fraction of the cycle for the positive half of the sine.",
+  "Tid från topp till dal som andel av perioden.": "Fraction of the cycle from peak to trough.",
+  "Här når sågtanden mitten av sin lutning.": "The saw reaches the middle of its slope here.",
+  "Här slutar första halvvarvet för delton 1–16.": "The first half-cycle of harmonics 1–16 ends here.",
+  "Fourier · En period": "Fourier · One cycle",
+  "B i streckat guld och summan av valda deltoner i grönt": "B in dashed gold and the sum of selected harmonics in green",
+  "B · Hela vågen": "B · Full wave",
+  "Σ · Delsumma": "Σ · Partial sum",
+  "Dra från 1 till 16. När följer summan hela vågen? Bara bilden ändras.": "Slide from 1 to 16. When does the sum match the full wave? Only the plot changes.",
+  "Klockpulsen har fler än 16 deltoner. Summan visar de första 16 som mest.": "The clock pulse has more than 16 harmonics. The sum includes at most the first 16.",
+  "Prova en Fouriertransform": "Try a Fourier transform",
+  "Välj Sinus. Vid 50 % räcker grundtonen. Dra symmetrin till 25 % och titta på delton 2. Vad händer om du sänker den till noll?": "Select Sine. At 50% the fundamental is enough. Move symmetry to 25% and watch harmonic 2. What happens if you turn it down to zero?",
+  "Vi tar 1 024 prov under ett varv av den skeva sinusen. En diskret Fouriertransform mäter hur väl varje sinus och cosinus passar. Staplarna visar styrkan. När vi bygger upp vågen igen använder vi även fasen. Prova att lägga till en delton i taget.": "We take 1,024 samples of one cycle of the skewed sine. A discrete Fourier transform measures how well each sine and cosine fits. The bars show magnitude. To rebuild the wave we also use phase. Try adding one harmonic at a time."
+,
   "Automatisk dämpning":"Automatic attenuation",
   "Jämför klanger": "Compare tones",
   "Forma ljud": "Shape sound",
@@ -3482,7 +3579,7 @@ const EN07={
   "02 · Mät pulsen": "02 · Measure the pulse",
   "En hel period tar två steg. Ändra frekvensen tills du hör en ton.": "One cycle takes two steps. Change the frequency until you hear a tone.",
   "03 · Forma tonen": "03 · Shape the tone",
-  "Behåll tonen i A. Ändra pulsbredden i B och lyssna på skillnaden.": "Keep A as a reference. Adjust the pulse width of B and listen for the difference.",
+  "Behåll tonen i A. Ändra symmetrin i B och lyssna på skillnaden.": "Keep A as a reference. Adjust the symmetry of B and listen for the difference.",
   "04 · Fördröj B": "04 · Delay B",
   "Din klang går två vägar. Förskjut kopian och lyssna på summan.": "Your sound takes two paths. Delay the copy and listen to the sum.",
   "04b · Läs av vågorna": "04b · Sample the waves",
@@ -3722,7 +3819,7 @@ const EN07={
   "Hur blir formen till en klang?": "How does shape become sound?",
   "Du ser två perioder. A är det valda blocket. B är en kopia du kan ändra. Lyssna på A och B eller jämför den streckade linjen med den heldragna. Välj ett nytt utgångsblock för att byta frekvens. Spara först om du vill behålla dina ändringar.": "You see two cycles. A is the source. B is an editable copy. Listen to both or compare the dashed and solid lines. Pick another source to change frequency. Save first to keep your changes.",
   "En puls med 25 % bredd är hög under en fjärdedel av perioden. Vid 50 % försvinner de jämna deltonerna i den rena pulsen. Våra fyra vågformer byggs av högst 16 deltoner, så branta kanter blir avrundade och kan få små krusningar.": "At 25% width a pulse stays high for a quarter cycle. At 50% the even harmonics disappear from a pure pulse. The four shapes use up to 16 harmonics, which soften sharp edges and may produce small ripples.",
-  "Delton 2 är den första övertonen och har dubbla grundfrekvensen. Reglagen anger amplituden i procent av grundtonen. Varje vågform har en egen startmix. När du ändrar formen eller pulsbredden återgår mixen till den formens värden.": "Harmonic 2 is the first overtone, at twice the fundamental frequency. The controls show amplitudes relative to the fundamental. Changing shape or pulse width restores its default mix.",
+  "Delton 2 är den första övertonen och har dubbla grundfrekvensen. Reglagen anger amplituden i procent av grundtonen. Varje vågform har en egen startmix. När du ändrar formen eller symmetrin återgår mixen till den formens värden.": "Harmonic 2 is the first overtone, at twice the fundamental frequency. The controls show amplitudes relative to the fundamental. Changing shape or symmetry restores its default mix.",
   "Tryck på ett sparat block för att göra det till nytt original. De åtta senaste klangerna sparas här i webbläsaren. Dina pulser från kapitel 02 har en egen plats och ändras aldrig här.": "Select a saved block to make it the new original. The last eight timbres are stored in this browser. Pulses from 02 have a separate bank and stay untouched.",
   "Bonus · Logisk rytm": "Bonus · Logic rhythm",
   "Vilken grind ger mönstret 10101010?": "Which gate gives the pattern 10101010?",

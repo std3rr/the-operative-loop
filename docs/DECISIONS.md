@@ -91,3 +91,10 @@ Map position to onset, pitch and stereo placement. A horizontal triple becomes a
 ## 020 · Separate shape recurrence from audible recurrence
 
 Keep spatial scans available for exact alignment. The second comparison uses the chosen sound mapping, which can discard position. Use two recorded cycles for the audible return measurement and avoid claiming that a short observation proves indefinite recurrence. Save one frame as a conventional 03 sound block so the player can reuse it in 07.
+
+
+## 0.9.3 · Symmetry is a construction parameter
+
+A spectrum edited by hand need not match any single preset symmetry. Keep the last construction setting visible while redrawing B from the actual coefficients. Choosing a new symmetry clears overrides. Reset mix restores the chosen symmetry. Keep the Fourier comparison visual so changing N cannot silently alter a saved block or a playing track.
+
+Older version 3 non-pulse blocks could retain an unused pulse width. Only apply a non-pulse warp when the optional warp flag is true. Unmarked blocks reopen centered. Pulse widths and storage keys stay unchanged. The phase challenge checks the resulting spectrum for upper harmonics before accepting a pure sine.

@@ -1,5 +1,13 @@
 # From a distinction to a learning agent
 
+## Implemented · 0.9.3 · Symmetry and Fourier
+
+In 03, reshape a loop and rebuild one cycle from harmonics 1–16. Compare a 25% sine with a 50% sine in 04 at 180°. Only the pure sine should cancel completely. Check touch, keyboard, 320 px layout, SV/EN switching and audio on a device.
+
+## Candidate for 2.0 · Symbols derived from patterns
+
+Can a player recognize a saved sound across 03, 07 and 09 without reading a name? Try a closed contour traced from one period and a ring of 16 radial marks whose lengths encode harmonic magnitudes. Mark phase zero and provide a text equivalent. Compare equal magnitudes with different phases, a time shift and the same recipe transposed. Ask which symbols should count as the same pattern. Keep the recipe inspectable and test recognition before replacing labels.
+
 ## Frequency monitoring · 02 → 03
 
 Automatic attenuation is active in 02. Listening check for speakers and headphones — sweep from a slow pulse through 55, 220, 440 and 880 Hz at low volume, then continue into 03. Check for sudden jumps and confirm mute stays silent.

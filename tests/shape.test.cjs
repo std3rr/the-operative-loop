@@ -68,3 +68,22 @@ test('old seven-value mixes retain their exact spectrum and add independent cont
  assert.ok(validPatch(p));assert.equal(validPatch({...p,partials:Array(14).fill(null)}),false);
  p.partials[14]=101;assert.equal(validPatch(p),false);
 });
+test('symmetry bends each preset without changing pitch or old dormant widths',()=>{
+ for(const form of ['legacy','pulse','triangle','saw','sine']){
+  const p={...patchFor(recipe(220)),form};
+  const center=spectrum(p);
+  if(form!=='pulse')assert.deepEqual(spectrum(patchFor({...p,width:25})),center);
+  const bent={...p,width:25,warp:true};
+  const w=spectrum(bent);
+  assert.notDeepEqual(w,center);
+  assert.deepEqual(spectrum(patchFor(JSON.parse(JSON.stringify(bent)))),w);
+  assert.ok(Math.abs(sampleShape(w,.37)-sampleShape(w,1.37))<1e-8);
+  assert.deepEqual(spectrum({...bent,width:50}),center);
+ }
+});
+test('DFT reads the two quadratures and synthesis recovers the loop',()=>{
+ const analyze=Function(src+';return analyze03')();
+ const w=analyze(x=>.7*Math.cos(2*Math.PI*x)-.35*Math.sin(6*Math.PI*x)+.2);
+ assert.ok(Math.abs(w.re[1]-.7)<1e-10&&Math.abs(w.im[3]+.35)<1e-10);
+ assert.ok(Math.abs(sampleShape(w,.25)-.35)<1e-10);
+});

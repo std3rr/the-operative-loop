@@ -3,7 +3,7 @@
 
 A browser puzzle game about building a clock, memory and eventually a learning agent from small local operations. The central question is what a player can construct from rules they can inspect.
 
-**v0.9.2 · Pattern sound** is playable in Swedish and English. Choose SV or EN in the header. The browser remembers the choice when storage is available. Download [index.html](index.html) and open it directly in a modern browser. It works offline and requires no installation. For a local web server run `python3 -m http.server 8000` in the repository root and visit http://localhost:8000.
+**v0.9.3 · Symmetry and Fourier** is playable in Swedish and English. Choose SV or EN in the header. The browser remembers the choice when storage is available. Download [index.html](index.html) and open it directly in a modern browser. It works offline and requires no installation. For a local web server run `python3 -m http.server 8000` in the repository root and visit http://localhost:8000.
 
 ## Play
 
@@ -27,7 +27,9 @@ Watch **Automatisk dämpning** while doubling 220 Hz to 440 Hz. The monitor redu
 
 **Spara puls** keeps up to four local recipes. Select a saved frequency to recall it. Nothing is uploaded. If browser storage is blocked, blocks last for this session only.
 
-In **03 · Klang**, pick a saved pulse or a demo. The dashed amber curve is A, the reference. The solid green curve is B, the edit. When you enter 03 from 02 through Shape, Next or the chapter tab, A keeps the original waveform and B starts as a 50% pulse at the same frequency. Adjust the width immediately. Try 25% and compare the even harmonics. Expand the two groups under the spectrum to edit harmonics 4–8 and 9–16. Each slider shows its source frequency. Set the width before mixing, since changing width restores the pulse preset. Select **Återställ B** for an exact copy of A. Compare A and B at low volume or work silently.
+In **03 · Klang**, pick a saved pulse or a demo. The dashed amber curve is A, the reference. The solid green curve is B, the edit. When you enter 03 from 02 through Shape, Next or the chapter tab, A keeps the original waveform and B starts as a 50% pulse at the same frequency. Adjust the width immediately. Try 25% and compare the even harmonics. Expand the two groups under the spectrum to edit harmonics 4–8 and 9–16. Each slider shows its source frequency. Set symmetry before mixing. A new symmetry regenerates the preset spectrum and clears manual edits. Select **Återställ B** for an exact copy of A. Compare A and B at low volume or work silently.
+
+**Try Fourier in 03.** Pick Sine at 50% symmetry. In the one-cycle plot, move the sum to 1. The green trace already covers the gold trace. Move symmetry to 25%. Harmonic 2 appears at about 30% of the fundamental. Increase the sum to 16, then lower harmonic 2 to zero. Can you see what it contributed? The sum slider only changes the comparison plot. The harmonic sliders update the full B waveform and its sound during playback. Reset the mix to undo individual edits or return to 50% to recover a pure sine. Try the same steps on Triangle and Sawtooth.
 
 If Klang seems silent, press **Testton · 440 Hz** for an independent beep. Press **Spela ljud** for the selected waveform. Blocks below 20 Hz start in 220 Hz preview mode. The monitor switch plays the alternate pitch. It leaves the original display and saved recipe intact. Check the volume and audio status before changing system volume.
 
@@ -103,7 +105,7 @@ Run `node --test tests/*.cjs` with Node.js 22 or later. These dependency-free te
 
 For GitHub Pages, the repository owner can select **Deploy from a branch**, **main**, **/ (root)** in [Pages settings](https://github.com/std3rr/the-operative-loop/settings/pages). The game needs no build step.
 
-For chapter 03, verify that a saved 02 block survives the upgrade on the same origin. Check that the A/B switch keeps pitch stable, pulse width affects only the pulse preset, and a custom mix survives reload. Listen to a gate mask and compare it with Y. Hide the tab mid-pattern and check that sound stops.
+For chapter 03, verify that a saved 02 block survives the upgrade on the same origin. Check that the A/B switch keeps pitch stable, symmetry reshapes every preset, and a custom mix survives reload. Listen to a gate mask and compare it with Y. Hide the tab mid-pattern and check that sound stops.
 
 For chapters 04–05, test audio comparison and silence at 180°, then move to the interlude during playback. Check the inherited masks. Test all four writes, a broken connection, interruption by hiding the page and restart. Include touch and keyboard at 320 px. See [phase and memory tests](tests/phase-memory.test.cjs) for numeric expectations.
 
