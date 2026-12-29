@@ -5,11 +5,13 @@ A browser puzzle game about building a clock, memory and eventually a learning a
 
 **v2.0 · Pattern lab** is playable in Swedish and English. Choose SV or EN in the header. The browser remembers the choice when storage is available. Download [index.html](index.html) and open it directly in a modern browser. It works offline and requires no installation. For a local web server run `python3 -m http.server 8000` in the repository root and visit http://localhost:8000.
 
-## [The Operative Studio 0.1](studio.html)
+## [The Operative Studio 0.2 · Attention](studio.html)
 
-[Open the studio](https://operative-loop-clock-std3rr.tileddot128.chatgpt.site/studio.html) or serve the repository as described above. Keep studio.html, motion.js, render.js and studio.js together. Press Play and watch the left eyebrow and mouth at the orange mark (7.5 s). Compare Prediction with Reflex and Look ahead. Mute to watch silently. Space toggles playback when the page body has focus. Escape leaves stage view.
+[Open the studio](https://operative-loop-clock-std3rr.tileddot128.chatgpt.site/studio.html) or serve the repository as described above. Keep studio.html, motion.js, render.js and studio.js together. Press Play. At 4.2 s watch the new high tone attract attention. At the orange mark (7.5 s) a beat is missing. Tap a band to hold it and Auto to let the amoeba choose again. The colored bars show attention scores. Route Focus to a gesture to follow the selected sound. Compare Prediction with Reflex and Look ahead. Mute to watch silently. Space toggles playback when the page body has focus. Escape leaves stage view.
 
-Load a mix, set its BPM and route any of eight gestures to a signal. For independent instruments add time-aligned files A and B after loading the mix. They take over the two eyebrows and can be reassigned. All decoding is local. Use browser-supported audio up to 100 MB and 10 minutes per file. Large files can exhaust mobile memory. The session resets on reload. See [the motion model](docs/SIMULATION.md#studio-01--the-missing-beat).
+Use the fixed transport while editing. Change reverb amount and length to hear the room and see its violet tail. Choose an easing curve and transition duration, then override a single gesture with Step to compare. All follows the global curve. Compare Reflex with Look ahead to see when a target becomes available.
+
+Load a mix, set its BPM and route any of eight gestures to a signal. For independent instruments add time-aligned files A and B after loading the mix. They take over the two eyebrows and can be reassigned. All decoding is local. Use browser-supported audio up to 100 MB and 10 minutes per file. Large files can exhaust mobile memory. The session resets on reload. See [the motion model](docs/SIMULATION.md#studio-02--attention).
 
 ## Play
 

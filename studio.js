@@ -4,21 +4,31 @@ let en=false
 try{en=localStorage.getItem('operative-loop.language')==='en'}catch{}
 const tr=s=>s.split('|')[+en]||s.split('|')[0]
 const labels=['Vänster bryn|Left brow','Höger bryn|Right brow','Pupiller|Pupils','Kropp|Body','Gung|Sway','Nickning|Nod','Membran|Membrane','Mun|Mouth']
-const signals=['Mix','Bas|Bass','Låg mitt|Low mids','Hög mitt|High mids','Diskant|Treble','Anslag|Attack','Spår A|Track A','Spår B|Track B','Överraskning|Surprise','Av|Off']
-const initial=[1,4,0,1,2,1,4,8]
+const signals=['Mix','Bas|Bass','Låg mitt|Low mids','Hög mitt|High mids','Diskant|Treble','Anslag|Attack','Spår A|Track A','Spår B|Track B','Överraskning|Surprise','Av|Off','Fokus|Focus']
+const initial=[1,4,0,1,2,10,4,8]
 let routes=initial.slice(),strength=routes.map(()=>100),mode=1,style=0,bpm=120,lead=12,memory=34
 let graph=[],plans=[],buffer=null,duration=12,offset=0,playing=false,started=0,ctx,gain,node,muted=false,title='',stems=['',''],busy=false
 const draw=makeRenderer($('view')),canvas=$('view')
 function opts(el,list,val){
  el.replaceChildren(...list.map((x,i)=>new Option(tr(x),i,false,i===val)))
 }
+let listen,lock=0,curve=3,width=10,custom=initial.map(()=>-1),room,compressor,tail=0
+let pending
+const hues=['#8999a8','#ffac75','#ffdd87','#7ae7be','#88baff','#ffffff','#ff96cb','#ccadff']
+const names=['','Bas|Bass','Låg|Low','Hög|High','Diskant|Treble','','A','B']
+const curves=['Linjär|Linear','Ease in','Ease out','Ease in-out','Steg|Step']
 function rebuild(){
+ clearTimeout(pending)
  const p=Math.round(6000/bpm)
  plans=graph.slice(0,8).map(x=>plan(x,p,lead))
  graph[8]=plans[1].error
  plans[8]=plan(graph[8],p,lead)
+ listen=attention(graph,p)
+ graph[10]=lock?graph[lock]:listen.signal
+ plans[10]=plan(graph[10],p,lead)
 }
 function initDemo(){
+ lock=0
  mode=1;lead=12;memory=34;strength.fill(100)
  const x=demo(24000)
  graph=trace(x,24000);graph.push(new Float32Array(1200),new Float32Array(1200))
@@ -32,7 +42,7 @@ function ui(){
  opts($('mode'),['Reflex','Förväntan|Prediction','Förhandslyssna|Look ahead'],mode)
  for(let [key,label] of Object.entries({reset:'Till början|Restart',volume:'Volym|Volume',expand:'Scenläge|Stage view',styleSel:'Stil|Style',mode:'Beteende|Behaviour',seek:'Position',view:'Dansande amöba|Dancing amoeba'}))$(key).setAttribute('aria-label',tr(label))
  $('track').textContent=title||tr('Demo · Det saknade slaget|Demo · The missing beat')
- $('experiment').textContent=title?tr('Ställ in låtens tempo för att förutsäga pulsen. Ändra en koppling medan musiken spelar.|Set the track tempo to predict its pulse. Change one connection as it plays.'):tr('Vid 7,5 s uteblir slaget. Titta på vänster bryn och munnen. Spola tillbaka och jämför med Reflex.|At 7.5 s the beat drops out. Watch the left brow and mouth. Rewind and compare with Reflex.')
+ $('experiment').textContent=title?tr('Ställ in låtens tempo för att förutsäga pulsen. Ändra en koppling medan musiken spelar.|Set the track tempo to predict its pulse. Change one connection as it plays.'):tr('Vid 4,2 s hörs en ny ljus ton. Vid 7,5 s saknas ett slag. Följ blicken och nickningen när fokus skiftar.|At 4.2 s a high tone arrives. At 7.5 s a beat disappears. Follow the eyes and nod as attention shifts.')
  $('seek').max=duration
  $('aName').textContent=stems[0]?'A · '+stems[0]:'＋ A'
  $('bName').textContent=stems[1]?'B · '+stems[1]:'＋ B'
@@ -43,6 +53,13 @@ function ui(){
   row.innerHTML='<span>'+tr(name)+'<i class="meter"><b></b></i></span><select></select><input type="range" min="0" max="160">'
   const sel=row.querySelector('select'),slider=row.querySelector('input')
   opts(sel,signals,routes[i]);sel.setAttribute('aria-label',tr(name))
+  const how=document.createElement('select')
+  opts(how,['Alla|All','╱','⌟','⌜','∿','▟'],custom[i]+1)
+  how.ariaLabel=tr(name)+tr(' kurva| curve')
+  Array.from(how.options).forEach((o,j)=>{if(j)o.textContent=tr(curves[j-1])})
+  how.title=tr('Egen kurva eller följ alla|Own curve or follow all')
+  how.onchange=()=>{custom[i]=+how.value-1;redraw()}
+  row.append(how)
   slider.value=strength[i];slider.setAttribute('aria-label',tr(name)+tr(' styrka| strength'))
   sel.onchange=()=>{
    routes[i]=+sel.value
@@ -55,7 +72,7 @@ function ui(){
   slider.oninput=()=>{strength[i]=+slider.value;redraw()}
   $('routes').append(row)
  })
- controls();buttons();redraw()
+ attentionUI();controls();buttons();redraw()
 }
 function controls(){
  $('controls').replaceChildren()
@@ -67,8 +84,8 @@ function controls(){
   slider.oninput=()=>{update(+slider.value);out.value=fmt(slider.value);redraw()}
   $('controls').append(el)
  }
- range('Tempo',45,200,bpm,' bpm',v=>{bpm=v;rebuild()})
- if(mode)range('Försprång|Lead',0,28,lead,' ms',v=>{lead=v;rebuild()})
+ range('Tempo',45,200,bpm,' bpm',v=>{bpm=v;queuePlan()})
+ if(mode)range('Försprång|Lead',0,28,lead,' ms',v=>{lead=v;queuePlan()})
  range('Minne|Memory',0,120,memory,' ms',v=>memory=v)
  $('explain').textContent=tr(['Amöban reagerar på det den hör. Minne låter rörelser klinga av. Överraskning använder alltid pulsmodellen.|The amoeba follows the sound. Memory lets gestures decay. Surprise always uses the pulse model.','Amöban jämför de tre senaste pulserna i ditt tempo. Ett återkommande ljud kan nu ge en rörelse innan det hörs.|The amoeba compares the last three pulses at your tempo. A recurring sound can move it before you hear it.','Amöban får läsa framåt i ljudfilen. Prova vad som händer vid ett oväntat avbrott.|The amoeba reads ahead in the file. Try an unexpected break.'][mode])
 }
@@ -77,23 +94,25 @@ function buttons(){
  $('bigPlay').textContent=playing?'Ⅱ':'▶';$('bigPlay').ariaLabel=$('play').textContent
  $('mute').textContent=muted?'× ♪':'♪';$('mute').ariaLabel=tr(muted?'Slå på ljudet|Unmute':'Tysta|Mute')
 }
+function queuePlan(){clearTimeout(pending);pending=setTimeout(()=>{rebuild();redraw()},90)}
 function audio(){
- if(!ctx){ctx=new (window.AudioContext||window.webkitAudioContext)();gain=ctx.createGain();gain.connect(ctx.destination);gain.gain.value=muted?0:$('volume').value/100}
+ if(!ctx){ctx=new (window.AudioContext||window.webkitAudioContext)();gain=ctx.createGain();compressor=ctx.createDynamicsCompressor();compressor.threshold.value=-5;compressor.knee.value=5;compressor.connect(gain);gain.connect(ctx.destination);gain.gain.value=muted?0:$('volume').value/100}
  return ctx
 }
 const pos=()=>playing?(ctx.currentTime-started+offset)%duration:offset
 function stop(){
  offset=pos();playing=false
  if(node){node.stop();node.disconnect();node=null}
+ if(room){room.nodes.forEach(n=>n.disconnect());room=null;tail=0}
  buttons();redraw()
 }
 function play(){
- if(busy)return
  if(playing)return stop()
+ if(busy)return
  audio().resume().catch(()=>{stop();$('status').textContent=tr('Tryck Spela igen|Press Play again')})
  if(!buffer){buffer=ctx.createBuffer(1,288000,24000);buffer.copyToChannel(demo(24000),0)}
  if(offset>=duration)offset=0
- node=ctx.createBufferSource();node.buffer=buffer;node.loop=true;node.connect(gain);started=ctx.currentTime;node.start(0,offset);playing=true
+ node=ctx.createBufferSource();node.buffer=buffer;node.loop=true;node.connect(compressor);room=makeRoom();updateRoom();started=ctx.currentTime;node.start(0,offset);playing=true
  buttons();redraw()
 }
 function seek(t){const again=playing;stop();offset=t;if(again)play();redraw()}
@@ -104,9 +123,9 @@ function volume(){if(gain)gain.gain.setTargetAtTime(muted?0:$('volume').value/10
 $('volume').oninput=()=>{muted=false;volume()}
 $('mute').onclick=()=>{muted=!muted;volume()}
 $('lang').onclick=()=>{en=!en;try{localStorage.setItem('operative-loop.language',en?'en':'sv')}catch{}ui()}
-$('mode').onchange=e=>{mode=+e.target.value;controls();redraw()}
+$('mode').onchange=e=>{mode=+e.target.value;showCurve();controls();redraw()}
 $('styleSel').onchange=e=>{style=+e.target.value;redraw()}
-$('defaults').onclick=()=>{routes=initial.slice();strength.fill(100);mode=1;memory=34;lead=12;bpm=120;rebuild();ui()}
+$('defaults').onclick=()=>{curve=3;width=10;custom.fill(-1);lock=0;$('wet').value=22;$('decay').value=17;routes=initial.slice();strength.fill(100);mode=1;memory=34;lead=12;bpm=120;rebuild();ui()}
 $('expand').onclick=()=>{$('stage').classList.toggle('big');redraw()}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('stage').classList.remove('big');redraw()}if(e.code==='Space'&&e.target===document.body){e.preventDefault();play()}})
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()})
@@ -114,8 +133,9 @@ window.addEventListener('pagehide',stop)
 $('demoBtn').onclick=()=>{stop();initDemo();$('status').textContent='';ui()}
 async function load(file,index){
  if(!file||busy)return
- stop();busy=true
- const inputs=document.querySelectorAll('input[type=file],#demoBtn,#play')
+ if(index<0)stop()
+ busy=true
+ const inputs=document.querySelectorAll('input[type=file],#demoBtn')
  inputs.forEach(x=>x.disabled=true)
  $('status').textContent=tr('Analyserar lokalt …|Analysing locally …')
  try{
@@ -129,21 +149,24 @@ async function load(file,index){
   }
   const analysis=trace(mono,decoded.sampleRate)
   if(index<0){
-   title=file.name;buffer=decoded;duration=decoded.duration;graph=analysis
+   lock=0;title=file.name;buffer=decoded;duration=decoded.duration;graph=analysis
    graph.push(new Float32Array(graph[0].length),new Float32Array(graph[0].length))
    stems=['',''];routes=routes.map((r,i)=>r===6||r===7?initial[i]:r)
   }else{
    const target=graph[index+6];target.fill(0);target.set(analysis[0].subarray(0,target.length))
    stems[index]=file.name;routes[index]=6+index
   }
-  offset=0;rebuild();ui();$('status').textContent=''
+  if(index<0)offset=0
+  rebuild();ui();$('status').textContent=''
  }catch(e){$('status').textContent=tr(e.message==='size'?'Välj 0,1 s–10 min, max 100 MB.|Choose 0.1 s–10 min, max 100 MB.':'Kan inte läsa filen. Prova WAV eller MP3.|Unable to read file. Try WAV or MP3.')}
  finally{busy=false;inputs.forEach(x=>x.disabled=false)}
 }
 ;['music','stemA','stemB'].forEach((id,i)=>$(id).onchange=e=>{load(e.target.files[0],i-1);e.target.value=''})
 const stamp=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')
 function wave(t){
- const el=$('wave'),w=el.width=el.clientWidth*2,h=el.height=116,c=el.getContext('2d'),x=graph[0]
+ const el=$('wave'),w=el.clientWidth*2,h=116,c=el.getContext('2d'),x=graph[0]
+ if(el.width!==w||el.height!==h){el.width=w;el.height=h}
+ c.clearRect(0,0,w,h)
  for(let j=0;j<w;j+=6){
   const a=Math.floor(x.length*j/w),b=Math.ceil(x.length*(j+6)/w)
   let v=0;for(let i=a;i<b&&i<x.length;i++)v=Math.max(v,x[i])
@@ -156,13 +179,100 @@ let scheduled=false
 function redraw(){if(!scheduled){scheduled=true;requestAnimationFrame(frame)}}
 function frame(){
  scheduled=false
- const t=pos(),i=Math.floor(t*100),m=routes.map((r,j)=>r===9?0:Math.min(1,response(graph[r],plans[r],i,mode,lead,memory)*strength[j]/100))
- document.querySelectorAll('.meter b').forEach((b,j)=>b.style.transform='scaleX('+m[j]+')')
+ const t=pos(),i=Math.min(graph[0].length-1,Math.floor(t*100)),{tint,echo}=highlight(i)
+ const m=routes.map((r,j)=>{
+  if(r===9)return 0
+  const value=interpolate(k=>response(graph[r],plans[r],Math.min(graph[r].length-1,k),mode,lead,memory),t*100,width,custom[j]<0?curve:custom[j],mode===2)
+  return Math.min(1,value*strength[j]/100)
+ })
+ document.querySelectorAll('.route .meter b').forEach((b,j)=>b.style.transform='scaleX('+m[j]+')')
  const scale=Math.min(devicePixelRatio,1.6,1120/Math.max(canvas.clientWidth,canvas.clientHeight))
  const w=Math.round(scale*canvas.clientWidth),h=Math.round(scale*canvas.clientHeight)
  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
- draw(w,h,t,style,m);wave(t);$('seek').value=t;$('clock').textContent=stamp(t)+' / '+stamp(duration)
+ draw(w,h,t,style,m,tint,echo);wave(t);$('seek').value=t;$('clock').textContent=stamp(t)+' / '+stamp(duration)
  if(playing)redraw()
 }
 window.addEventListener('resize',redraw)
+function makeRoom(){
+ const meter=ctx.createAnalyser(),mix=ctx.createGain(),nodes=[meter,mix],lines=[]
+ meter.fftSize=1024
+ mix.gain.value=0;mix.connect(meter);meter.connect(compressor)
+ for(const seconds of [.0297,.0371,.0411,.0533,.0671,.0797]){
+  const d=ctx.createDelay(.1),lp=ctx.createBiquadFilter(),fb=ctx.createGain(),tap=ctx.createGain()
+  d.delayTime.value=seconds;lp.type='lowpass';lp.frequency.value=4800;tap.gain.value=.18
+  node.connect(d);d.connect(lp);lp.connect(fb);fb.connect(d);lp.connect(tap);tap.connect(mix)
+  lines.push({fb,seconds});nodes.push(d,lp,fb,tap)
+ }
+ return {meter,mix,nodes,lines,data:new Float32Array(1024)}
+}
+function updateRoom(){
+ const seconds=$('decay').value/10,wet=+$('wet').value
+ $('wetValue').textContent=wet+'% · '+seconds.toFixed(1)+' s'
+ if(room){
+  room.mix.gain.setTargetAtTime(wet/100,ctx.currentTime,.024)
+  for(const {fb,seconds:delay} of room.lines)
+   fb.gain.setTargetAtTime(Math.pow(.001,delay/seconds),ctx.currentTime,.024)
+ }
+}
+function readRoom(){
+ if(!room)return 0
+ room.meter.getFloatTimeDomainData(room.data)
+ let power=0
+ for(const x of room.data)power+=x*x
+ tail=Math.max(tail*.88,Math.min(1,Math.sqrt(power/room.data.length)*32))
+ return tail
+}
+function showCurve(){
+ const path=Array.from({length:61},(_,i)=>(i?'L':'M')+(2+i*2)+' '+(52-48*(curve===4||!width?+(i===60):easing(i/60,curve))))
+ $('line').setAttribute('d',path.join(' '))
+ $('ms').textContent=width*10+' ms'
+ $('curveNote').textContent=tr(mode===2?'Kurvan får läsa framtida mål. Varje rörelse kan ha en egen kurva.|The curve can read future targets. Override the curve for any gesture.':'Varje nytt mål nås gradvis. Välj Steg för direkt respons eller en egen kurva per rörelse.|Each target is approached over time. Select Step for instant response or override any gesture.')
+}
+function choose(k){
+ lock=k
+ graph[10]=lock?graph[lock]:listen.signal
+ plans[10]=plan(graph[10],Math.round(6000/bpm),lead)
+ $('auto').setAttribute('aria-pressed',String(!lock));redraw()
+}
+function attentionUI(){
+ opts($('curve'),curves,curve);$('duration').value=width
+ for(const [id,label] of Object.entries({curve:'Rörelsekurva|Motion curve',wet:'Mängd efterklang|Reverb amount',decay:'Efterklangstid|Decay time'}))$(id).ariaLabel=tr(label)
+ $('bands').replaceChildren()
+ for(const k of [1,2,3,4,6,7]){
+  if(k>=6&&!stems[k-6])continue
+  const b=document.createElement('button');b.dataset.k=k;b.style.setProperty('--band',hues[k])
+  b.innerHTML=tr(names[k])+'<i class="meter"><b></b></i>'
+  b.title=tr(signals[k]);b.onclick=()=>choose(k===lock?0:k);$('bands').append(b)
+ }
+ $('auto').setAttribute('aria-pressed',String(!lock))
+ updateRoom();showCurve()
+}
+function highlight(i){
+ const k=lock||listen.focus[i]||0
+ $('focusName').textContent=k?tr(signals[k]):tr('Vila|Rest')
+ $('focusName').style.color=hues[k]
+ $('why').textContent=tr(lock?'Låst|Locked':!k?'Svag signal|Low signal':['Följer pulsen|Tracking','Nytt anslag|New accent','Svagare än väntat|Below prediction'][listen.reason[i]])
+ for(const b of $('bands').children){
+  const n=+b.dataset.k
+  b.setAttribute('aria-pressed',String(k===n))
+  b.querySelector('b').style.transform='scaleX('+Math.min(1,listen.scores[n][i]||0)+')'
+ }
+ const echo=readRoom(),light=$('tail').firstElementChild
+ light.style.opacity=.22+.78*echo;light.style.boxShadow='0 0 '+(echo*20)+'px '+(echo*6)+'px #be86ff'
+ $('specimen').textContent='02 / '+$('focusName').textContent.toUpperCase()
+ const tint=hues[k].slice(1).match(/../g).map(s=>parseInt(s,16)/255)
+ tint.push([0,-1,-.38,.38,1,0,-.8,.8][k])
+ return {tint,echo}
+}
+$('auto').onclick=()=>choose(0)
+$('curve').onchange=e=>{curve=+e.target.value;showCurve();redraw()}
+$('duration').oninput=e=>{width=+e.target.value;showCurve();redraw()}
+$('wet').oninput=$('decay').oninput=updateRoom
+function dock(){
+ const stage=$('stage'),pin=innerWidth<=900&&scrollY>Math.max(260,innerHeight*.44)
+ if(!document.body.classList.contains('pinned')&&!stage.classList.contains('big'))document.body.style.setProperty('--stageH',stage.offsetHeight+'px')
+ document.body.classList.toggle('pinned',pin);redraw()
+}
+window.addEventListener('scroll',dock,{passive:true});window.addEventListener('resize',dock)
+canvas.onclick=()=>{if(document.body.classList.contains('pinned'))window.scrollTo(0,0)}
 initDemo();ui()

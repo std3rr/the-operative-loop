@@ -40,7 +40,8 @@ function demo(rate){
   const kick=j===15?0:.72*Math.sin(6.283*(53*q+1.6*(1-Math.exp(-35*q))))*Math.exp(-14*q)
   const hat=j===15?0:noise*Math.exp(-105*r)*(r===q?.09:.26)
   const snare=j%2&&j!==15?noise*.28*Math.exp(-24*q):0
-  x[i]=kick+hat+snare
+  const shimmer=t-4.18
+  x[i]=kick+hat+snare+(shimmer>=0&&shimmer<.32?.34*Math.sin(6.283*5200*shimmer)*Math.sin(9.817*shimmer):0)
  }
  return x
 }
@@ -57,3 +58,49 @@ function response(x,p,i,mode,lead,memory){
  return v
 }
 if(typeof module!=='undefined')module.exports.response=response
+
+// Compare like phases and local level. A decaying score and a margin
+// let an established focus survive brief, near-equal competitors.
+function attention(x,period){
+ const n=x[0].length,focus=new Uint8Array(n),reason=focus.slice()
+ const scores=x.map(()=>new Float32Array(n)),signal=scores[0]
+ const avg=new Float32Array(8),last=avg.slice(),why=new Uint8Array(8)
+ let active=0,since=0
+ for(let i=0;i<n;i++){
+  let best=0,top=.052
+  for(const k of [1,2,3,4,6,7]){
+   const y=x[k],v=y[i],prior=avg[k]
+   const expected=i>=period*3?Math.min(y[i-period],y[i-period*2],y[i-period*3]):prior
+   const gap=Math.abs(v-expected),burst=Math.max(0,v-prior)
+   const novelty=.64*gap+.38*burst+.17*v
+   if(novelty>=last[k]*.953)why[k]=gap>.22?(expected>v?2:1):burst>.14?1:0
+   last[k]=scores[k][i]=Math.max(novelty,last[k]*.953)
+   avg[k]+=.035*(v-prior)
+   if(last[k]>top){best=k;top=last[k]}
+  }
+  if(!best||!active||top>last[active]+(i-since<23?.38:.095)){
+   if(active!==best)since=i
+   active=best
+  }
+  focus[i]=active;reason[i]=why[active]
+  signal[i]=active?x[active][i]:0
+ }
+ return {focus,reason,scores,signal}
+}
+function easing(t,c){
+ return c===1?t*t:c===2?t*(2-t):c===3?t*t*(3-2*t):t
+}
+// A weighted history of changes. Each step reaches its target after width frames.
+// Only the explicit preview setting moves that window into the future.
+function interpolate(read,t,width,curve,preview){
+ if(width===0||curve===4)return read(Math.floor(t))
+ const end=t+(preview?width:0),start=end-width
+ let sum=0,previous=0
+ for(let k=Math.floor(end);k>=Math.floor(start);k--){
+  const weight=easing(Math.min(1,(end-k)/width),curve)
+  if(k>=0)sum+=(weight-previous)*read(k)
+  previous=weight
+ }
+ return sum
+}
+if(typeof module!=='undefined')Object.assign(module.exports,{attention,easing,interpolate})

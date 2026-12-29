@@ -1,5 +1,9 @@
 # From a distinction to a learning agent
 
+## Implemented · Studio 0.2 · Attention
+
+Follow and override automatic focus across bands and isolated tracks. Route Focus, compare easing per gesture, and map actual reverb to light. Run tests/studio.test.cjs and tests/studio-controls.test.cjs. Device QA remains open. On iPhone, load a mix, add A while playing, drag the room controls, change curve and confirm continuous playback and a visible focus label. Compare a repeated section with and without a locked source. Next experiment: can a longer attention span reveal a phrase that short-term novelty misses?
+
 ## Implemented · Studio 0.1
 
 Compare a reflex, a three-period forecast and actual lookahead on one missing beat. Map audio features, aligned tracks or a bass prediction error to independent gestures. See tests/studio.test.cjs. Next, check file decoding, shader speed and audio alignment on an iPhone. Explore saving routing presets, automatic tempo estimation and independent timing per gesture.

@@ -119,3 +119,9 @@ Keep the offline HTML release and its audio graph. Evaluate a possible Blood imp
 ## Studio 0.1 · Let players assign causes
 
 Keep Studio beside the pattern lab so a musical experiment can run independently of chapter state. Make the prediction error a routable signal in its own right. Compare the same silent beat under three modes. Manual BPM keeps the tested interval visible. Independent instrument control uses local synchronized stems, since overlapping filters cannot reliably recover isolated instruments. Keep imported samples out of storage and source control.
+
+## Studio 0.2 · Make selection visible
+
+The gaze, rim color and default nod share the selected channel. Separate the score from the amplitude so a missing beat can attract attention without inventing sound. A manual lock gives a comparison against Auto during the same playback. The model is a deterministic heuristic, with no training or claim of awareness.
+
+Use a persistent transport inside Studio. Live edits keep the source playing and reverb gains ramp over 24 ms. Tempo and lead analysis waits 90 ms after the last edit. Loading a new mix, changing to the demo or hiding the page stops playback. Studio and the chapter player remain separate pages. Give Look ahead explicit future access for interpolation and keep the other curves causal on the prepared envelopes.
