@@ -168,7 +168,7 @@ void main(){
    gl.enableVertexAttribArray(pos);gl.vertexAttribPointer(pos,2,gl.FLOAT,false,0,0)
    const loc=name=>gl.getUniformLocation(shaderProgram,name)
    const u=['res','time','style','face','body','attentionLight','identity'].map(loc)
-   let fallback,rigRenderer,skinRenderer
+   let fallback,rigRenderer,skinRenderer,morphRenderer
    function recover(){
     if(fallback)return
     const replacement=canvas.cloneNode()
@@ -182,6 +182,7 @@ void main(){
     if(fallback)return fallback(w,h,t,style,m,tint,identity)
     if(style>=6){
      try{
+      if(style===11){morphRenderer??=makeMorph(gl,shader);return morphRenderer(w,h,t,m)}
       if(style===10){skinRenderer??=bodyRenderer(gl,shader);return skinRenderer(w,h,m,identity)}
       rigRenderer??=makeRig(gl,shader)
       return rigRenderer(w,h,t,style,m,tint,identity)
@@ -198,6 +199,16 @@ void main(){
  const c=canvas.getContext('2d')
  let puppet
  return (w,h,t,s,m,tint,identity)=>{
+  if(s===11){
+   $('renderer').textContent=tr('2D · övertoning, WebGL krävs för hår|2D · dissolve, WebGL required for hair')
+   if(!morphPair)return
+   const {a,b}=morphPair,k=Math.min(w/a.width,h/a.height)
+   c.setTransform(1,0,0,1,0,0);c.fillStyle='#061116';c.fillRect(0,0,w,h)
+   for(const img of [a,b]){
+    c.globalAlpha=img===a?1:m[0];c.drawImage(img,(w-k*a.width)/2,(h-k*a.height)/2,k*a.width,k*a.height)
+   }
+   c.globalAlpha=1;return
+  }
   if(s===9||s===10){
    const image=mediaSource(),iw=filmReady?image.videoWidth:image.naturalWidth,ih=filmReady?image.videoHeight:image.naturalHeight
    c.setTransform(1,0,0,1,0,0);c.fillStyle='#061116';c.fillRect(0,0,w,h)

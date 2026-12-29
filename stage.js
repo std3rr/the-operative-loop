@@ -25,6 +25,7 @@ function nearestPart(scene,x,y,max){
  return index
 }
 function stageControls(){
+ morphControls()
  const pose=style===10,body=style===7||pose,face=style===9
  $('puppet').hidden=style!==7
  $('stage').dataset.pose=String(pose)

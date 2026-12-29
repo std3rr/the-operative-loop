@@ -5,6 +5,15 @@ A browser puzzle game about building a clock, memory and eventually a learning a
 
 **v2.0 · Pattern lab** is playable in Swedish and English. Choose SV or EN in the header. The browser remembers the choice when storage is available. Download [index.html](index.html) and open it directly in a modern browser. It works offline and requires no installation. For a local web server run `python3 -m http.server 8000` in the repository root and visit http://localhost:8000.
 
+## [The Operative Studio 1.1 · Metamorphosis](studio.html?scene=morph)
+
+1. Drag **A → B** in silence to compare the bundled portrait and its alternate hairstyle. The slider temporarily overrides all sound controls. Press **Follow audio** and Play to hear the demo. Bass changes the shape and treble moves the locks.
+2. Select **Image A** and **Image B**. Use two stills of the same person with a similar angle, crop and background. Keep both eyes visible. The face comes from A, even at 100% B. Matching the eyes corrects small changes in position, scale and roll. A very different pose or fringe can produce seams. **Demo pair** restores both originals.
+3. For a new B, expand **Create image B in ChatGPT**. Edit and copy the prompt, save or share A, attach A to the chat and paste the prompt. Save the generated image and choose it as B, or use Paste B when supported. Sharing is explicit. Opening ChatGPT does not transfer a picture or sign the site into an API. No API credentials are required or stored.
+4. Choose **Load music** or a ZIP of aligned stems. Try Kick for **Hair A → B** and Snare for **Wind in hair**. The wider routing table also controls tips, volume, waves, shine, warmth and rim light. Use inversion to make a hit return to A, or change the motion curve. Audio and images stay in memory until replaced or reloaded.
+
+The built-in pair has precomputed masks. Custom photos require the MediaPipe face and hair models over the network. The browser processes one photo at a time locally. WebGL provides the hair effect. The 2D fallback crossfades whole aligned portraits. This style is for stills. Select Possession or Full body for video.
+
 ## [The Operative Studio 1.0 · Full body](studio.html?scene=body)
 
 1. Press Play. In the demo the left foot lands on the kick. Tap the other knee or ankle, then choose **Kick → stomp**. Try assigning a snare manually to the second knee. Toggle **Show joints** to hide the handles. They never enter video exports.

@@ -1,5 +1,11 @@
 # From a distinction to a learning agent
 
+## Studio 1.1 · Metamorphosis
+
+Compare the demo at 0, 50 and 100 percent, then try two portraits with different crops. On iPhone check the share sheet, returning with a saved image, model downloads, backgrounding and memory when replacing a photo. Assign two ZIP stems independently, switch languages during playback, seek, restart, export and check the roots at the temples. Verify failure on a landscape without a face retains the last valid pair.
+
+Future work includes manual mask brushes, jaw and shoulder occlusion, and a user-authorized generation endpoint. Any paid API integration needs authenticated owner access, a server secret, request limits and an explicit choice to submit an image. Keep the local path usable without credentials.
+
 ## Studio 1.0 · Full body
 
 Shipped controls cover both arms, head, body lift and sway, torso and two knees. Test on a physical iPhone with a tall still, a horizontal clip and a ZIP with kick and snare. Drag one knee for four beats. Compare its learned motion to the other knee on a later passage. Scrub across a cut, leave and reenter the frame, switch to face tracking and clear the file. Check 9:16 export with guides enabled. They should be absent from the recording.

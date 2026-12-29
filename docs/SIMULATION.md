@@ -262,3 +262,9 @@ Reduce 33 landmarks to 13 joint anchors and shoulder and hip midpoints. Assign s
 Stamp lift equals 1 − min(1, 1.35 × drive). A strong hit restores the filmed stance. This assumes a planted foot in the source. Direct stomp bypasses the normal anticipation and easing path. A finger drag controls a scalar per joint, sampled at 100 Hz.
 
 For a routed frequency band, attack, external track or stem, use its level, positive and negative first differences and two exponential averages with update fractions 0.2 and 0.04. Other routes use mix features. Ridge regression sees nine past offsets up to 1.01 s. The horizon shifts the target forward. Source separation and normalization may use the complete file. This experiment predicts movement within the loaded track. Replacing the input and demonstrating again starts a new set of examples for that joint.
+
+## Studio 1.1 · Hair morph
+
+Use the similarity transform mapping the pupil centres of B onto A. Apply it to the photo and mask together. For each mask row measure the furthest hair pixel on each side of the eye midpoint. Smooth the distances along the vertical axis and encode the four radii in a one-pixel-wide RGBA texture. Interpolate the radii, then inverse-map each fragment to both source images relative to the anchored inner radius. Blend the sampled colors within the union of the masks, protecting the centre of the face. Suppress contributions beyond the texture boundaries.
+
+Distances are in eye spacings. A rounded procedural cross section modulates perspective, highlights and wind. Movement varies with distance from the roots, the mapped input envelopes and playback time. The eight slots drive interpolation, wind, tip swing, volume, ripple, sheen, warmth and rim lighting. Manual audition replaces the first value and sets the other seven to zero. Follow audio restores all eight. Changing images does not restart playback.

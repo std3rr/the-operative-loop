@@ -207,3 +207,11 @@ Use one local Pose Landmarker Lite instance with a person mask. Face and body mo
 The video texture and segmentation map must come from the same frame. Double-buffer input frames, retain the last matched image during inference and discard results more than 450 ms from the playhead. This trades video frame rate for coherent edges. The audio clock runs independently. No hidden surface can be recovered reliably from one view. Estimate the background from adjacent unmasked pixels and keep the original frame when tracking fails.
 
 Checks included five shifted inputs to native Pose Landmarker, an offscreen GLES render of three poses and simulated photo import, point selection, stem routing and training. Browser and physical iPhone playback remain unverified.
+
+## 1.1 · Register portraits before changing hair
+
+Keep A as the reference face. Only the hair region of aligned B contributes to the WebGL effect. A row-wise silhouette map drives geometric interpolation, with a rounded depth profile to separate lock motion. This keeps the demo small and works with uncalibrated stills. The depth profile is a rendering assumption. It cannot reveal hidden geometry or recover the background behind hair.
+
+The static client offers a prompt, manual file sharing and import. It has no generation endpoint and never requests an API key. Opening the page from ChatGPT gives the page no implicit permission to use a chat session. Keep generated images under the user's control.
+
+Verification covered eye registration, contour packing, manual override and instrument routing, native model inference on the built-in pair and offscreen GLES checks at three blend positions. Browser preview and physical iPhone sharing remain unverified.
