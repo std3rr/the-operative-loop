@@ -1,5 +1,9 @@
 # From a distinction to a learning agent
 
+## Studio 1.3 · Alternating movements and registered endpoints
+
+Try different patterns on two regions with the same isolated drum stem. Seek across the missing kick, then repeat in tempo mode. Compare tapped previews with saved endpoints. On a physical phone test portrait crops, swapping A while B loads, manual alignment after a missing face, and side-by-side export. Next measure false triggers in sustained instruments and consider a sensitivity control.
+
 ## Studio 1.2 · Visual Instruments
 
 Test the left and right brow on separate stems while driving the smile manually. Replace the portrait with a nonhuman subject. Position two regions, invert one signal and check alignment at both vertical and horizontal export ratios. On iPhone check the file picker, downloads and a short A-to-B clip in both directions. Compare the 16 sampled frames with the source near fast cuts.

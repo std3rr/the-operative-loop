@@ -48,10 +48,27 @@ async function openVision(withHair,body=false){
   }
  }
 }
+// Independent stills must not inherit tracking state from each other.
+async function stillLandmarks(frames){
+ const base='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14'
+ const {FilesetResolver,FaceLandmarker}=await import(base+'/vision_bundle.mjs')
+ const files=await FilesetResolver.forVisionTasks(base+'/wasm')
+ const model=await FaceLandmarker.createFromOptions(files,{
+  baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task',delegate:'CPU'},
+  runningMode:'IMAGE',numFaces:1,minFaceDetectionConfidence:.45
+ })
+ try{
+  return frames.map(frame=>{
+   const points=model.detect(frame).faceLandmarks[0]
+   return points?[33,133,362,263,168,6,197,195,4,234,454].map(i=>[points[i].x,points[i].y]):null
+  })
+ }finally{model.close()}
+}
 if(typeof self!=='undefined'&&typeof document==='undefined'){
  let engine
  self.onmessage=async({data})=>{
   try{
+   if(data.stills){self.postMessage({pair:await stillLandmarks(data.stills)});return}
    if(data.init){
     engine=await openVision(data.hair,data.body)
     self.postMessage({ready:true,hair:engine.hair});return

@@ -5,11 +5,17 @@ A browser puzzle game about building a clock, memory and eventually a learning a
 
 **v2.0 · Pattern lab** is playable in Swedish and English. Choose SV or EN in the header. The browser remembers the choice when storage is available. Download [index.html](index.html) and open it directly in a modern browser. It works offline and requires no installation. For a local web server run `python3 -m http.server 8000` in the repository root and visit http://localhost:8000.
 
+## [The Operative Studio 1.3 · Visual Instruments](studio.html?scene=visual)
+
+- **Shape and extremes** shows two close-ups of the selected region. Tap A or B to audition just that endpoint, then choose **Follow audio**. Use **Size and motion** to change the bounds or the local effect range.
+- For alternating eyebrows select **Kick** for both. Choose **Every second**, starting on 1, 3, 5 for one and 2, 4, 6 for the other. The selection filters motion only. Detected hits follow the source, including gaps. Tempo counts from track time zero at the shared BPM. Try both on the missing beat at 7.5 seconds in the demo.
+- Import or generate B to align it to A. If A is empty the original is used. A single frontal face in each image works best. The face model downloads on demand and compares stills on the device. Toggle matching off for nonhuman subjects. Fine-tune horizontal and vertical shift, scale and rotation under **Fine-tune B**. Reset sliders keeps the automatic fit. Align again clears manual adjustments and repeats the fit. Large changes of viewpoint or facial shape can still produce doubled edges.
+
 ## [The Operative Studio 1.2 · Visual Instruments](studio.html?scene=visual)
 
 1. Press Play or drag the feature slider silently. Start with the smile. Select one eyebrow and choose a different source. **Follow audio** releases the selected control without stopping the track. Use the existing sound tree to solo a source, load music or import aligned ZIP stems.
 2. Select one of eight slots and name it. Tap the image to move its centre or drag across the desired area. Adjust the ellipse in **Shape and extremes**. The outline is a guide and stays out of exports. **New subject** replaces all eight regions and their images. Save any edits first.
-3. Choose a local effect, set A and B amounts and audition each end. Save A or B to render a still of that feature alone. For arbitrary changes, import one or two matched images with the same crop as the original. A missing endpoint uses the original. The Prompt buttons copy instructions for manual editing in ChatGPT. Use **Save original** for a clean reference.
+3. Choose a local effect, set A and B amounts and audition each end. Save A or B to render a still of that feature alone. For arbitrary changes, import one or two images. Keep A framed like the original. A missing endpoint uses the original. The Prompt buttons copy instructions for manual editing in ChatGPT. Use **Save original** for a clean reference.
 4. Import a short muted transformation clip such as a Kling export. The first frame corresponds to 0%, the last sampled frame to 100%. Drag backwards or invert a sound. A 16-frame sample grid keeps memory bounded. Large motions may show double edges.
 5. Recording uses the existing export controls. Session settings and media live in the tab. Local deformation and endpoint rendering require WebGL. Without it, imported images and clips use a simpler ellipse composite.
 

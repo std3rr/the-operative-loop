@@ -213,7 +213,7 @@ void main(){
     c.save();c.beginPath();c.ellipse(f.x*W,f.y*H,f.rx*W,f.ry*H,0,0,Math.PI*2);c.clip()
     if(f.kind===8){
      if(f.ends[0])c.drawImage(f.ends[0],0,0,W,H)
-     c.globalAlpha=m[j];c.drawImage(f.ends[1]||visualBase,0,0,W,H)
+     c.globalAlpha=m[j];c.drawImage(bImage(f)||visualBase,0,0,W,H)
     }else if(f.clip){
      const n=Math.round(15*m[j]),u=f.clip.width/4,v=f.clip.height/4
      c.drawImage(f.clip,n%4*u,Math.floor(n/4)*v,u,v,0,0,W,H)

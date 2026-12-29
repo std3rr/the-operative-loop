@@ -221,3 +221,7 @@ Verification covered eye registration, contour packing, manual override and inst
 A slot consists of a name, a normalized ellipse, an effect or media pair and an existing audio route. The subject can be a face, an object or an abstract texture. Only the demo assumes facial coordinates. Ellipses keep placement explicit and offer a soft boundary. They do not follow a moving subject.
 
 The local editor computes endpoint images on demand. A short video supplies intermediate samples when endpoint blending produces double contours. A separate authenticated server handler can request an image edit. The paid action requires confirmation and is unavailable without a server credential. The per-isolate cooldown reduces accidental repeats and is not an account spending limit. Automated tests stub the upstream edit. No image generation key is included in source or browser storage.
+
+## 1.3 · Count attacks and preserve expressions
+
+Use track-relative counters so playback speed and animation frame drops never change the selected beat. Offer an explicit BPM alternative for rests. Prefer a rigid similarity fit over deforming lips and brows to match A. Test the transform on an edited smile, scaled to 90%, rotated 7 degrees and shifted on a 512 px frame. Mean anchor distance fell from 20.67 px to 0.66 px in native inference. This single fixture does not establish accuracy on unrelated faces. The bundled smile is already framed, so loading the demo alone does not download the detector.

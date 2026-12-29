@@ -137,7 +137,7 @@ function controls(){
   slider.oninput=()=>{update(+slider.value);out.value=fmt(slider.value);redraw()}
   $('controls').append(el)
  }
- range('Tempo',45,200,bpm,' bpm',v=>{bpm=v;queuePlan()})
+ range('Tempo',45,200,bpm,' bpm',v=>{bpm=v;if(style===12){$('viBpm').value=v;$('viRateValue').textContent=v+' bpm'}queuePlan()})
  if(mode)range('Försprång|Lead',0,28,lead,' ms',v=>{lead=v;queuePlan()})
  range('Minne|Memory',0,120,memory,' ms',v=>memory=v)
  $('explain').textContent=tr(['Amöban reagerar på det den hör. Minne låter rörelser klinga av. Överraskning använder alltid pulsmodellen.|The amoeba follows the sound. Memory lets gestures decay. Surprise always uses the pulse model.','Amöban jämför de tre senaste pulserna i ditt tempo. Ett återkommande ljud kan nu ge en rörelse innan det hörs.|The amoeba compares the last three pulses at your tempo. A recurring sound can move it before you hear it.','Amöban får läsa framåt i ljudfilen. Prova vad som händer vid ett oväntat avbrott.|The amoeba reads ahead in the file. Try an unexpected break.'][mode])
@@ -311,8 +311,9 @@ function frame(schedule=true){
    if(stroke?.j===j)return stroke.value
    const channel=r===10?(manual[z]||k):r
    if(r===9||r===10&&!channel||!graph[channel]||!plans[channel])return 0
-   if(sweepSlots.has(channel)||style===10&&j>=6&&stomp[j-6])return motionAmount(graph[channel][i],j)
-   const value=interpolate(n=>response(graph[channel],plans[channel],Math.min(graph[channel].length-1,n),mode,lead,memory),t*100,width,custom[j]<0?curve:custom[j],mode===2)
+   const [input,prediction]=style===12?accentInput(visuals[j],graph[channel],plans[channel]):[graph[channel],plans[channel]]
+   if(sweepSlots.has(channel)||style===10&&j>=6&&stomp[j-6])return motionAmount(input[i],j)
+   const value=interpolate(n=>response(input,prediction,Math.min(input.length-1,n),mode,lead,memory),t*100,width,custom[j]<0?curve:custom[j],mode===2)
    return motionAmount(value,j)
   })
   if(style===12)m=visualFrame(m,z,canvas)

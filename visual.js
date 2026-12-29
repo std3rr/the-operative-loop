@@ -80,6 +80,7 @@ function visualControls(){
  $('viLocal').hidden=f.kind>=8
  $('viFlip').setAttribute('aria-pressed',String(inverted[visualIndex]))
  $('viEnable').checked=!f.disabled
+ accentControls(f)
  if(visualBase&&!visualEdited)$('viMark').hidden=true
 }
 function visualFrame(m,z,canvas){
@@ -141,7 +142,7 @@ async function visualImport(file,type){
   }else{
    if(!visuals.includes(f))return
    if(type==='clip'){f.clip=img;f.kind=9}
-   else{f.ends[type]=img;f.kind=8}
+   else{f.ends[type]=img;f.kind=8;pairChanged(f)}
    visualSelect(visuals.indexOf(f))
    visualManual=type==='clip'?0:+type
   }
@@ -171,6 +172,7 @@ function saveVisualState(end){
  link.click()
 }
 function wireVisual(){
+ wireAccents()
  $('viOriginal').onclick=()=>saveVisualState(null)
  for(const k of [0,1])$('viSave'+k).onclick=()=>saveVisualState(k)
  visualConnect();for(const n of [0,1])$('viGen'+n).onclick=()=>visualGenerate(n)
@@ -187,6 +189,7 @@ function wireVisual(){
  $('viGuide').onchange=()=>{visualEdited=true;redraw()}
  $('viEnable').onchange=e=>{get().disabled=!e.target.checked;redraw()}
  for(const k of ['rx','ry','low','high'])$('vi'+k).oninput=e=>{
+  scheduleThumbs()
   get()[k]=+e.target.value/(k.length===2?1000:1);visualEdited=true
   if(k==='low'||k==='high')visualManual=+(k==='high')
   $('viAuto').setAttribute('aria-pressed',String(visualManual===null));redraw()
@@ -200,7 +203,7 @@ function wireVisual(){
    try{await navigator.clipboard.writeText(a.value);visualMsg('Kopierad · bifoga originalet i ChatGPT.|Copied · attach the original in ChatGPT.')}
    catch{a.focus();a.select()}
   }
-  $('viReset'+k).onclick=()=>{get().ends[k]=null;get().seq=(get().seq||0)+1;if(get().kind===8&&!get().ends.some(Boolean))get().kind=1;visualControls();redraw()}
+  $('viReset'+k).onclick=()=>{get().ends[k]=null;pairChanged(get());get().seq=(get().seq||0)+1;if(get().kind===8&&!get().ends.some(Boolean))get().kind=1;visualControls();redraw()}
  }
  for(const [z,id] of ['view','twin'].entries()){
   const canvas=$(id)
@@ -210,7 +213,7 @@ function wireVisual(){
    if(style!==12||!visualBase||e.button!==0||document.body.classList.contains('pinned'))return
    const uv=point(e);if(!uv)return
    who=z;origin={id:e.pointerId,x:uv[0],y:uv[1]};canvas.setPointerCapture(e.pointerId)
-   Object.assign(get(),{x:uv[0],y:uv[1]});visualEdited=true;$('viGuide').checked=true;redraw()
+   Object.assign(get(),{x:uv[0],y:uv[1]});visualEdited=true;$('viGuide').checked=true;scheduleThumbs();redraw()
   })
   canvas.addEventListener?.('pointermove',e=>{
    if(style!==12||origin?.id!==e.pointerId)return
@@ -218,7 +221,7 @@ function wireVisual(){
    const rx=Math.abs(uv[0]-origin.x)/2,ry=Math.abs(uv[1]-origin.y)/2
    if(Math.max(rx,ry)<.012)return
    Object.assign(get(),{x:(uv[0]+origin.x)/2,y:(uv[1]+origin.y)/2,rx:Math.max(.01,rx),ry:Math.max(.01,ry)})
-   $('virx').value=get().rx*1000;$('viry').value=get().ry*1000;redraw()
+   $('virx').value=get().rx*1000;$('viry').value=get().ry*1000;scheduleThumbs();redraw()
   })
   canvas.addEventListener?.('lostpointercapture',()=>{origin=null})
  }
@@ -253,7 +256,7 @@ async function visualGenerate(k){
   if(!res.ok)throw Error('generation')
   const data=await res.json(),img=await visualImage('data:image/png;base64,'+data.image,832)
   if(visualEpoch!==epoch||f.seq!==seq||!visuals.includes(f)){visualMsg('Motivet ändrades. Resultatet används inte.|Subject changed. Result skipped.');return}
-  f.ends[k]=img;f.kind=8;visualSelect(visuals.indexOf(f));visualManual=k;visualControls();redraw()
+  f.ends[k]=img;f.kind=8;pairChanged(f);visualSelect(visuals.indexOf(f));visualManual=k;visualControls();redraw()
  }catch{visualMsg('Kunde inte generera. Kontrollera API-behörighet och saldo.|Generation failed. Check API access and credit.')}
  finally{visualGenerating=false;for(const n of [0,1])$('viGen'+n).disabled=false}
 }

@@ -1,13 +1,14 @@
 const visualVertex=`
 attribute vec2 point;
 uniform vec2 fit;
+uniform vec4 crop;
 uniform vec4 region;
 varying vec2 uv;
 varying vec2 local;
 void main(){
  local=point*vec2(1.,-1.);
  uv=region.xy+local*region.zw;
- gl_Position=vec4((uv-.5)*vec2(2.,-2.)*fit,0.,1.);
+ gl_Position=vec4((uv-crop.xy)/crop.zw*vec2(2.,-2.)*fit,0.,1.);
 }`
 const visualFragment=`
 precision highp float;
@@ -54,7 +55,7 @@ function makeVisual(gl,shader){
  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW)
  const u={}
  gl.useProgram(program)
- for(const name of ['region','fit','amount','kind','frames','atlasInset'])u[name]=gl.getUniformLocation(program,name)
+ for(const name of ['region','crop','fit','amount','kind','frames','atlasInset'])u[name]=gl.getUniformLocation(program,name)
  ;['original','lowImg','highImg'].forEach((name,i)=>gl.uniform1i(gl.getUniformLocation(program,name),i))
  const cache=new Map()
  function bind(i,img){
@@ -66,15 +67,16 @@ function makeVisual(gl,shader){
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR)
   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img)
  }
- return (w,h,m,solo=-1)=>{
+ return (w,h,m,solo=-1,crop=null)=>{
   const base=visualBase
   gl.viewport(0,0,w,h);gl.clearColor(.023,.055,.067,1);gl.clear(gl.COLOR_BUFFER_BIT)
   if(!base)return
-  const keep=new Set([base,...visuals.flatMap(f=>f.kind===9?[f.clip]:f.kind===8?f.ends:[])])
+  const keep=new Set([base,...visuals.flatMap(f=>f.kind===9?[f.clip]:f.kind===8?[f.ends[0],bImage(f)]:[])])
   for(const [img,tex] of cache)if(!keep.has(img)){gl.deleteTexture(tex);cache.delete(img)}
   gl.useProgram(program);gl.bindBuffer(gl.ARRAY_BUFFER,buf)
   gl.enableVertexAttribArray(pos);gl.vertexAttribPointer(pos,2,gl.FLOAT,false,0,0)
-  const ratio=base.width/base.height*h/w
+  gl.uniform4fv(u.crop,crop||[.5,.5,1,1])
+  const ratio=crop?1:base.width/base.height*h/w
   gl.uniform2f(u.fit,Math.min(1,ratio),Math.min(1,1/ratio))
   for(let i=0;i<3;i++)bind(i,base)
   gl.uniform4f(u.region,.5,.5,.5,.5);gl.uniform1f(u.kind,-1)
@@ -84,7 +86,7 @@ function makeVisual(gl,shader){
    if(solo===-1?f.disabled:j!==solo)return
    const x=m[j]
    if(!x&&!(f.kind===8&&f.ends[0]||f.kind===9||f.kind<8&&f.low))return
-   if(f.kind===8){bind(1,f.ends[0]||base);bind(2,f.ends[1]||base)}
+   if(f.kind===8){bind(1,f.ends[0]||base);bind(2,bImage(f)||base)}
    if(f.kind===9){
     if(!f.clip)return
     bind(1,f.clip)

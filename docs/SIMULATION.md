@@ -274,3 +274,9 @@ Distances are in eye spacings. A rounded procedural cross section modulates pers
 Map pointer input into the aspect-fitted source rectangle. Reject touches in the margins. Evaluate eight existing routes at the Studio clock. A manual value replaces only the selected route. For a local transformation the amount is (A + (B − A) × drive) / 100. Inverse sampling changes the pixels inside each ellipse. The coverage fades between normalized radius 0.59 and 1. Later active slots paint over earlier ones in overlapping areas.
 
 For an image pair, interpolate aligned image coordinates using the drive. The user supplies matching framing. For clips, seek 16 times from zero to 25 ms before the end and pack a four by four texture. The long edge per frame is 320 pixels. Given p = 15 × drive, use frames floor(p) and min(15, floor(p) + 1), weighted by the fractional part of p. No video clock or audio from this clip enters playback.
+
+## Studio 1.3 · Counting and alignment
+
+Each slot passes every Nth detected attack or tempo interval, where N is 1, 2, 3, 4 or 8. Count from the track start, even when seeking or entering a section. At 100 Hz, interval index = floor(frame × BPM / 6000). Hit mode requires level 0.09 or more, at least 100 ms between attacks, a trough and a renewed rise. Filter the source envelope before prediction, easing and memory so the previous tail can decay across a skipped event. Inversion operates on the result. The audio monitor remains unchanged.
+
+Detect each still independently. Fit the least-squares translation, uniform scale and rotation from 11 eye-corner, nasal and cheek landmarks in B to A. Apply manual corrections around A's centre. Fill uncovered pixels with A. The untouched B remains available for refitting. Close-ups render the single selected slot at both endpoints through the same shader as playback.
