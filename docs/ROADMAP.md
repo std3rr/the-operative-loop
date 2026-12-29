@@ -1,5 +1,9 @@
 # From a distinction to a learning agent
 
+## Studio 0.6.0 · Motion
+
+Test a real stem export on iPhone. Check the original ZIP naming and decoding, listen to each solo and reverse one arc. Record a 9:16 duet from A to B, reopen it in Photos and check the first and last transient against movement. Compare with a square solo recording. Browser codec availability, device memory and sustained frame rate still need physical testing.
+
 ## Studio 0.5.3 · Playback and multitracks
 
 On iPhone, route the demo kick to the left brow and snare to the right. Check movement, lock and unlock the screen, then resume and test Restart audio. Check that the clock advances and assignments survive. For model evaluation, reserve unseen songs, compare both separators on identical mixes and listen for snare leakage on the kick track and false brow movements. Keep the shipped weights until a candidate proves useful.

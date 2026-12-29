@@ -4,7 +4,9 @@ const inks=['#ffbb86','#ff977d','#ffc788','#ffe69c','#9dc6ff','#c6a9ff','#71e4cf
 let partsPCM=null,partRate,job,jobId=0,monitor=0,picked=0,userTracks=[],from=0,to=12,region=false
 let cached=null,manual=[0,0],voiceGain,drag=null,ghostFrame,branchRows=[]
 let method='lite',activeMethod='',separating=false
+function partIds(){return !partsPCM?[]:activeMethod==='zip'?partsPCM.map((_,j)=>11+j):[11,12,13,14,15,16,17]}
 function partLabel(){
+ if(activeMethod==='zip')return 'ZIP'
  return activeMethod==='lite'?'Lite · INT8':tr('Snabb|Quick')
 }
 function separateAgain(){
@@ -18,11 +20,13 @@ function separateAgain(){
  if(left!==right)for(let i=0;i<mono.length;i++)mono[i]=(mono[i]+right[i])*.5
  isolate(mono,track.sampleRate,true)
 }
-function isolate(mono,rate,rerun=false){
+function isolate(mono,rate,rerun=false,archive=null){
  const id=++jobId
  if(job)job.terminate()
  job=null;cached=null;separating=true
  if(!rerun){
+  activeMethod=archive?'zip':''
+  $('modelBox').hidden=!!archive
   partsPCM=null;manual=[0,0];monitor=picked=0;userTracks=[];from=0;to=duration;region=false
   signals.length=11
   signals.push(...parts)
@@ -34,6 +38,12 @@ function isolate(mono,rate,rerun=false){
  modelUI()
  $('result').textContent=''
  $('progress').textContent=tr('Separerar lokalt …|Separating locally …')
+ if(archive){
+  partsPCM=archive.tracks;partRate=rate;separating=false;picked=11
+  for(let k=11;k<=17;k++)signals[k]=archive.names[k-11]||'—'
+  for(const k of partIds())graph[k]=stemLevel(partsPCM,k,rate,graph[0].length)
+  return
+ }
  const input=reduceMix(mono,rate)
  // Drop the full-rate temporary downmix while the worker is running.
  mono=null
@@ -118,6 +128,7 @@ function isolate(mono,rate,rerun=false){
  }
 }
 function samplePart(tracks,k,i){
+ if(activeMethod==='zip')return tracks[k-11][i]/32767
  return (k===11?tracks[0][i]+tracks[1][i]+tracks[2][i]:tracks[k-12][i])/32767
 }
 function stemLevel(tracks,k,rate,count){
@@ -242,19 +253,19 @@ function perceptionUI(){
  cutUI()
  for(let j=0;j<2;j++){
   const sel=$('focus'+j)
-  const ids=[0,...(partsPCM?[11,12,13,14,15,16,17]:[]),...([6,7].filter(k=>userTracks[k-6]))]
+  const ids=[0,...partIds(),...([6,7].filter(k=>userTracks[k-6]))]
   sel.replaceChildren(...ids.map(k=>new Option(k?tr(signals[k]):'Auto',k,false,manual[j]===k)))
   sel.ariaLabel=tr('Fokus för amöba |Focus for amoeba ')+(j+1)
   sel.onchange=()=>{advance();manual[j]=+sel.value;locks[j]=0;statusUI();redraw()}
  }
  $('tree').replaceChildren();$('pads').replaceChildren();branchRows=[]
- if(partsPCM&&!separating)$('progress').textContent=partLabel()+tr(' · 6 spår · mono| · 6 stems · mono')
- for(const k of [11,12,13,14,15,16,17,6,7]){
+ if(partsPCM&&!separating)$('progress').textContent=partLabel()+' · '+(activeMethod==='zip'?partsPCM.length:6)+tr(' spår · mono| stems · mono')
+ for(const k of [...partIds(),6,7]){
   if(k>=11?!partsPCM:!userTracks[k-6])continue
   const row=document.createElement('div'),leaf=document.createElement('button'),solo=document.createElement('button')
-  row.className='branch'+(k>=12&&k<=14?' child':'')
+  row.className='branch'+(activeMethod!=='zip'&&k>=12&&k<=14?' child':'')
   leaf.className='leaf';leaf.style.setProperty('--ink',inks[k-11]||hues[k])
-  leaf.innerHTML=tr(signals[k])+'<i class="meter"><b></b></i>'
+  leaf.innerHTML=tr(signals[k]).replaceAll('&','&amp;').replaceAll('<','&lt;')+'<i class="meter"><b></b></i>'
   leaf.onpointerdown=e=>pointerDrag(e,k);leaf.onclick=()=>selectPart(k)
   solo.className='solo';solo.textContent='Solo';solo.ariaLabel='Solo '+tr(signals[k])
   solo.onclick=()=>{selectPart(k);monitorTrack(k===monitor?0:k)}

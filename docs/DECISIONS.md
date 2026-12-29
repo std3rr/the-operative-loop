@@ -161,3 +161,11 @@ Train a compact six-mask network on generated signals. Bundle signed 8-bit param
 The demo showed Pause with a stationary clock after routing kick and snare to opposite brows. The device cause is unknown. Check elapsed audio time every 1.6 seconds during playback. When it stops advancing, retire the context, preserve position and routing, and invite a new user gesture. Ignore stale resume errors. Tests simulate both a stationary clock and a pending resume.
 
 Split local recordings by song before augmentation. Each training target comes from the same scaled sources as the input mix. Keep recordings and candidate weights private and separate from the published browser bundle.
+
+## 0.6.0 · Motion
+
+Keep eight motion channels across styles. Invert the interpolated unit value before applying strength. An explicitly disabled route stays off. Microscope uses a double membrane, transmitted light and moving vacuoles. It is an artistic visualization. Orbits maps the first two channels to opposite halves of a ring family. Both models reuse the existing audio clock.
+
+ZIP imports use channels 11–17 as independent named stems. Decode entries sequentially and retain mono signed 16-bit samples. Skip separation and derive the listening mix and motion envelopes from the same material. Equal durations cannot establish synchronization. The user supplies aligned starts.
+
+Capture the existing canvases at panel resolution and the post-volume audio bus through MediaRecorder. The duet stacks in portrait and sits side by side otherwise. Stop at a transport change, a hidden tab or the first recording limit. The limit bounds recording length. Actual frame pacing and codec support depend on the browser. Node tests use a simulated recorder.

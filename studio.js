@@ -3,7 +3,12 @@ const $=s=>document.getElementById(s)
 let en=false
 try{en=localStorage.getItem('operative-loop.language')==='en'}catch{}
 const tr=s=>s.split('|')[+en]||s.split('|')[0]
-const labels=['Vänster bryn|Left brow','Höger bryn|Right brow','Pupiller|Pupils','Kropp|Body','Gung|Sway','Nickning|Nod','Membran|Membrane','Mun|Mouth']
+const faceLabels=['Vänster bryn|Left brow','Höger bryn|Right brow','Pupiller|Pupils','Kropp|Body','Gung|Sway','Nickning|Nod','Membran|Membrane','Mun|Mouth']
+const orbitLabels=['Vänster båge|Left arc','Höger båge|Right arc','Kärna|Core','Bredd|Width','Rotation','Höjd|Height','Vågor|Ripples','Glöd|Glow']
+const cellLabels=['Vänster vakuol|Left vacuole','Höger vakuol|Right vacuole','Cellkärna|Nucleus',...faceLabels.slice(3,7),'Glöd|Glow']
+let labels=faceLabels
+const inverted=Array(8).fill(false)
+function motionAmount(v,i){const a=Math.max(0,Math.min(1,v));return Math.min(1,(inverted[i]?1-a:a)*strength[i]/100)}
 const signals=['Mix','Bas|Bass','Låg mitt|Low mids','Hög mitt|High mids','Diskant|Treble','Anslag|Attack','Spår A|Track A','Spår B|Track B','Överraskning|Surprise','Av|Off','Fokus|Focus']
 function demoMix(){
  const data=demo(24000)
@@ -62,7 +67,7 @@ function rebuild(){
 }
 function initDemo(){
  restartLearning();repeat=true
- mode=1;lead=12;memory=34;strength.fill(100)
+ mode=1;lead=12;memory=34;inverted.fill(false);strength.fill(100)
  const x=demoMix()
  graph=trace(x,24000);graph.push(new Float32Array(1200),new Float32Array(1200))
  buffer=null;duration=12;offset=0;title='';stems=['',''];routes=initial.slice();bpm=120
@@ -71,7 +76,9 @@ function initDemo(){
 function ui(){
  document.documentElement.lang=en?'en':'sv';$('lang').textContent=en?'SV':'EN'
  document.querySelectorAll('[data-t]').forEach(x=>x.textContent=tr(x.dataset.t))
- opts($('styleSel'),['Bioljus|Biolight','Röntgen|X-ray','Pop'],style)
+ opts($('styleSel'),['Bioljus|Biolight','Röntgen|X-ray','Pop','Mikroskop|Microscope','Pärlemor|Nacre','Omloppsbanor|Orbits'],style)
+ labels=style===5?orbitLabels:style===3?cellLabels:faceLabels
+ if(typeof movieUI==='function')movieUI()
  opts($('mode'),['Reflex','Förväntan|Prediction','Förhandslyssna|Look ahead'],mode)
  for(let [key,label] of Object.entries({reset:'Till början|Restart',volume:'Volym|Volume',expand:'Scenläge|Stage view',styleSel:'Stil|Style',mode:'Beteende|Behaviour',seek:'Position',view:'Dansande amöba|Dancing amoeba'}))$(key).setAttribute('aria-label',tr(label))
  $('track').textContent=title||tr('Demo · Det saknade slaget|Demo · The missing beat')
@@ -85,7 +92,7 @@ function ui(){
   row.className='route'
   row.innerHTML='<span>'+tr(name)+'<i class="meter"><b></b></i></span><select></select><input type="range" min="0" max="160">'
   const sel=row.querySelector('select'),slider=row.querySelector('input')
-  opts(sel,signals,routes[i]);for(let k=11;k<=17;k++)sel.options[k].disabled=!partsPCM;sel.setAttribute('aria-label',tr(name))
+  opts(sel,signals,routes[i]);for(let k=11;k<=17;k++)sel.options[k].disabled=!partIds().includes(k);sel.setAttribute('aria-label',tr(name))
   const how=document.createElement('select')
   opts(how,['Alla|All','╱','⌟','⌜','∿','▟'],custom[i]+1)
   how.ariaLabel=tr(name)+tr(' kurva| curve')
@@ -93,6 +100,13 @@ function ui(){
   how.title=tr('Egen kurva eller följ alla|Own curve or follow all')
   how.onchange=()=>{custom[i]=+how.value-1;redraw()}
   row.append(how)
+  const flip=document.createElement('button')
+  flip.className='flip';flip.textContent='±'
+  flip.title=tr('Invertera|Invert')+' · '+tr(name)
+  flip.setAttribute('aria-label',flip.title)
+  flip.setAttribute('aria-pressed',String(inverted[i]))
+  flip.onclick=()=>{inverted[i]=!inverted[i];flip.setAttribute('aria-pressed',String(inverted[i]));redraw()}
+  row.append(flip)
   slider.value=strength[i];slider.setAttribute('aria-label',tr(name)+tr(' styrka| strength'))
   sel.onchange=()=>{
    routes[i]=+sel.value;treeState()
@@ -156,6 +170,7 @@ function resetAudio(restart){
 }
 $('restartAudio').onclick=()=>resetAudio(true)
 function stop(){
+ if(typeof finishMovie==="function")finishMovie()
  clearTimeout(clockTimer)
  cancelPreview()
  advance();offset=pos();playing=false
@@ -187,7 +202,7 @@ function play(){
  started=ctx.currentTime;ticked=0
  voiceGain.gain.setTargetAtTime(1,started,.004)
  const source=node
- node.onended=()=>{if(node===source){clearTimeout(clockTimer);advance();offset=duration;playing=false;node.disconnect();voiceGain.disconnect();node=null;buttons();redraw()}}
+ node.onended=()=>{if(node===source){if(typeof finishMovie==="function")finishMovie();clearTimeout(clockTimer);advance();offset=duration;playing=false;node.disconnect();voiceGain.disconnect();node=null;buttons();redraw()}}
  resumed.catch(()=>{if(node===source)resetAudio(false)})
  node.start(0,offset);playing=true
  armClock()
@@ -203,8 +218,8 @@ $('volume').oninput=()=>{muted=false;volume()}
 $('mute').onclick=()=>{muted=!muted;volume()}
 $('lang').onclick=()=>{en=!en;try{localStorage.setItem('operative-loop.language',en?'en':'sv')}catch{}ui()}
 $('mode').onchange=e=>{mode=+e.target.value;showCurve();controls();redraw()}
-$('styleSel').onchange=e=>{style=+e.target.value;redraw()}
-$('defaults').onclick=()=>{curve=3;width=10;custom.fill(-1);routes=initial.slice();strength.fill(100);mode=1;memory=34;lead=12;bpm=120;rebuild();ui()}
+$('styleSel').onchange=e=>{style=+e.target.value;ui()}
+$('defaults').onclick=()=>{curve=3;width=10;custom.fill(-1);routes=initial.slice();inverted.fill(false);strength.fill(100);mode=1;memory=34;lead=12;bpm=120;rebuild();ui()}
 $('expand').onclick=()=>{$('stage').classList.toggle('big');redraw()}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('stage').classList.remove('big');redraw()}if(e.code==='Space'&&e.target===document.body){e.preventDefault();play()}})
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()})
@@ -267,8 +282,8 @@ function wave(t){
 }
 let scheduled=false
 function redraw(){if(!scheduled){scheduled=true;requestAnimationFrame(frame)}}
-function frame(){
- scheduled=false
+function frame(schedule=true){
+ if(schedule!==false)scheduled=false
  advance()
  const t=pos(),i=Math.min(graph[0].length-1,Math.floor(t*100))
  const focus=pair.map((state,j)=>selectFocus(state,listen.scores,i,guided(j)))
@@ -280,18 +295,19 @@ function frame(){
    const channel=r===10?(manual[z]||k):r
    if(r===9||r===10&&!channel||!graph[channel]||!plans[channel])return 0
    const value=interpolate(n=>response(graph[channel],plans[channel],Math.min(graph[channel].length-1,n),mode,lead,memory),t*100,width,custom[j]<0?curve:custom[j],mode===2)
-   return Math.min(1,value*strength[j]/100)
+   return motionAmount(value,j)
   })
   if(who===z)document.querySelectorAll('.route .meter b').forEach((b,j)=>b.style.transform='scaleX('+m[j]+')')
   const scale=Math.min(devicePixelRatio,modelJob?1:1.6,(modelJob?560:900)/Math.max(canvas.clientWidth,canvas.clientHeight))
-  const w=Math.round(scale*canvas.clientWidth),h=Math.round(scale*canvas.clientHeight)
+  const [w,h]=typeof movieSize==="function"&&movieSize(z)||[Math.round(scale*canvas.clientWidth),Math.round(scale*canvas.clientHeight)]
   if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
   const tint=(inks[manual[z]-11]||hues[manual[z]||k]).slice(1).match(/../g).map(s=>parseInt(s,16)/255)
   tint.push([0,-1,-.38,.38,1,0,-.8,.8,0,0,0,0,-1,-.35,1,-.75,.4,.7][manual[z]||k])
   painters[z](w,h,t,style,m,tint,z)
  }
+ if(typeof paintMovie==="function")paintMovie(t)
  wave(t);$('seek').value=t;$('clock').textContent=stamp(t)+' / '+stamp(duration)
- if(playing)redraw()
+ if(playing&&schedule!==false)redraw()
 }
 window.addEventListener('resize',redraw)
 function showCurve(){
@@ -373,4 +389,5 @@ function dock(){
 }
 window.addEventListener('scroll',dock,{passive:true});window.addEventListener('resize',dock)
 $('stage').querySelector('.duet').onclick=()=>{if(document.body.classList.contains('pinned'))window.scrollTo(0,0)}
+if(typeof wireArchive==="function")wireArchive()
 initRecognition();wireTree();initDemo();ui()

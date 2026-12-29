@@ -85,7 +85,57 @@ void main(){
  float rad=length(fract(bubble)-.5);
  float h=hash(floor(bubble));
  gel+=step(.71,h)*edge(rad-.14*h,52.)*vec3(.39,.68,.53);
- if(style>1.5){
+ if(style>4.5){
+   // Two independently excited half-rings around a pulsating aperture.
+   float side=smoothstep(-.14,.14,p.x);
+   float lift=mix(face.x,face.y,side);
+   float rr=.51+.145*lift+.052*body.z*sin(9.*a-3.*t);
+   vec3 ice=mix(vec3(.21,.89,1.),vec3(1.,.44,.19),side);
+   ice=mix(ice,attentionLight.rgb,.26);
+   if(identity>.5)ice=ice.brg;
+   col*=.36;
+   for(int j=0;j<9;j++){
+    float u=float(j)/8.;
+    float wave=.085*sin(3.*a+t*1.3+u*3.1)+.038*sin(6.*a-t+u*4.);
+    float ring=r-rr-wave-.16*(u-.5);
+    float strand=.32+.68*pow(.5+.5*cos(2.*a-u*4.+t),2.);
+    col+=mix(ice,vec3(.85,.65,1.),u*.53)*strand*(.52*edge(ring,260.)+.053*edge(ring,31.))*(.8+body.w);
+   }
+   float core=r-.115-.165*face.z;
+   col+=ice*(.82*edge(core,180.)+.2*edge(core,19.));
+   col+=vec3(.8,.92,1.)*edge(core+.023,260.);
+   col+=ice*.3*edge(r-.82,280.)*step(.22,cos(90.*a));
+   gl_FragColor=vec4(col,1.);return;
+ }else if(style>3.5){
+   // Iridescence follows the local surface normal and thickness.
+   float phase=13.*normal.z+3.4*n+2.*body.w;
+   vec3 pearl=.54+.36*cos(phase+vec3(.0,2.1,4.2));
+   mint=vec3(.95,.83,.68);
+   gel=mix(pearl,vec3(.94,.83,.77),.48)*(.34+.68*diff+.27*z);
+   gel+=.48*pow(1.-normal.z,3.)*pearl+vec3(1.,.92,.8)*spec;
+   gel+=.27*vec3(.62,.85,1.)*edge(normal.y+.48,18.);
+ }else if(style>2.5){
+   // Transmitted light, a double membrane, granules and a drifting nucleus.
+   vec2 local=p+normal.xy*.05*z;
+   vec2 nucleus=local-vec2(.068*sin(.85*t),-.065+.045*cos(t));
+   float cell=length(nucleus*vec2(1.,1.16))-.215-.085*face.z+.04*(n-.8);
+   float micro=noise(local*92.+n*1.3);
+   vec3 tissue=mix(vec3(.08,.16,.13),vec3(.68,.75,.49),clamp(.19+.22*n+.32*diff+.16*micro,0.,1.));
+   gel=mix(col,tissue,.43+.45*z);
+   gel*=1.-.45*disk(cell,0.);
+   gel+=vec3(.94,.71,.36)*(.52*edge(cell,110.)+.23*edge(cell+.035,80.));
+   gel+=vec3(.48,.66,.48)*(.55*edge(d+.056,98.)+.21*folds);
+   for(int j=0;j<2;j++){
+    float index=float(j),stim=j==0?face.x:face.y;
+    vec2 vac=local-vec2((index-.5)*.71,.12+.17*stim);
+    float vd=length(vac)-.09-.02*sin(t+index*3.);
+    gel*=1.-.27*disk(vd,0.);
+    gel+=vec3(.88,.97,.69)*edge(vd,122.)*(.44+vac.y*3.);
+   }
+   gel+=step(.43,h)*edge(rad-.22*h,32.)*vec3(.4,.35,.18);
+   gel+=spec*.55+body.w*.15*vec3(1.,.59,.18);
+   mint=vec3(.68,.79,.48);
+ }else if(style>1.5){
    gel=mix(vec3(.40,.16,.76),vec3(.97,.43,.77),z*.7+diff*.3);
    gel+=.24*step(.6,diff)+.4*step(.81,spec);
    mint=vec3(1.,.68,.96);
@@ -100,10 +150,12 @@ void main(){
  col+=vec3(.49,.24,.055)*body.w*edge(d,14.);
  col+=attentionLight.rgb*(.33*edge(d,5.)+.28*edge(d+.082,34.));
  col=mix(col,col.brg,identity*.67*disk(d,.018));
+ if(style<2.5||style>3.5){
  col=eye(col,p,-1.,face.x);
  col=eye(col,p,1.,face.y);
  float smile=length(vec2(max(abs(p.x)-.076,0.),p.y+.174-2.8*p.x*p.x));
  col=mix(col,vec3(.018,.083,.101),disk(smile,.014+.021*body.w));
+ }
  col+=.026*(hash(gl_FragCoord.xy)-.5);
  gl_FragColor=vec4(col,1.);
 }`))
@@ -136,14 +188,32 @@ void main(){
  document.getElementById('renderer').textContent='2D'
  const c=canvas.getContext('2d')
  return (w,h,t,s,m,tint,identity)=>{
-  const k=Math.min(w,h)/2,color=(identity?['#d8a1ff','#efa7c9','#84dffa']:['#73f8cc','#70d7ff','#ef93ff'])[s]
+  const k=Math.min(w,h)/2,color=(identity?['#d8a1ff','#efa7c9','#84dffa','#d5aa80','#a7cafb','#f2a4ff']:['#73f8cc','#70d7ff','#ef93ff','#afc78d','#ffe4db','#85e3ff'])[s]
   c.setTransform(k,0,0,k,w/2,h/2);c.clearRect(-10,-10,20,20)
   c.save();c.translate(.11*m[4]*Math.sin(t*4),.045+.115*m[5]);c.rotate(.17*m[4]+.08*Math.sin(t*1.5));c.scale(1+.1*m[3],1-.11*m[3])
+  if(s===5){
+   for(let j=0;j<9;j++){
+    c.strokeStyle=j%2?color:'#ffbd8b';c.lineWidth=.003+.003*m[7];c.beginPath()
+    for(let i=0;i<=240;i++){
+     const a=i*Math.PI/120,lift=(1+Math.tanh(Math.cos(a)*7))/2
+     const r=.51+.145*(m[1]*lift+m[0]*(1-lift))+.052*m[6]*Math.sin(9*a+t*3)+.085*Math.sin(3*a-t*1.3+j*.39)+.02*(j-4)
+     c.lineTo(r*Math.cos(a),r*Math.sin(a))
+    }
+    c.stroke()
+   }
+   c.beginPath();c.arc(0,0,.115+.165*m[2],0,7);c.stroke();c.restore();return
+  }
   c.beginPath()
   for(let i=0;i<241;i++){let a=i*Math.PI/120,r=.69+.066*Math.sin(a*5+t*1.7)+(.03+.07*m[6])*Math.cos(8*a+t);c.lineTo(r*Math.cos(a),r*Math.sin(a))}
   let g=c.createRadialGradient(-.2,-.37,.02,0,0,.8);g.addColorStop(0,'white');g.addColorStop(.29,color);g.addColorStop(.87,s===1?'#102342':'#135665');g.addColorStop(1,color)
   c.fillStyle=g;c.shadowColor=identity?"#e1a3ff":color;c.shadowBlur=27;c.fill();c.strokeStyle="rgb("+tint.slice(0,3).map(v=>Math.round(255*v)).join(",")+")";c.lineWidth=.018;c.stroke();c.shadowBlur=0
   function dot(x,y,r,f){c.fillStyle=f;c.beginPath();c.arc(x,y,r,0,7);c.fill()}
+  if(s===3){
+   dot(.05*Math.sin(t),.06,.21+.085*m[2],'#443728aa')
+   for(let i=0;i<2;i++)dot(i?.33:-.33,-.12-.17*m[i],.09,'#f8ffdaa0')
+   for(let j=0;j<65;j++)dot(.55*Math.cos(j+t*.05)*Math.sin(j*17),.54*Math.sin(j+t*.05)*Math.sin(j*17),.012,'#f8ffd866')
+   c.restore();return
+  }
   for(let i=0;i<2;i++){let x=i?.22:-.22,y=-.27-.115*m[i];dot(x,-.04,.14,'#dcfff7');dot(x+.031*tint[3],-.04,.106,'#ffb34e');dot(x+.031*tint[3],-.04,.046+.044*m[2],'#081a21');dot(x-.04,-.09,.025,'white');c.strokeStyle='#072831';c.lineWidth=.044;c.lineCap='round';c.beginPath();c.moveTo(x-.108,y);c.quadraticCurveTo(x,y-.07,x+.108,y);c.stroke()}
   c.lineWidth=.024+.046*m[7];c.beginPath();c.arc(0,.08,.105,.76,2.38);c.stroke();c.restore()
  }

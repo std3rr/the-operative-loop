@@ -120,6 +120,26 @@ article{position:static!important}
 #desktopModel{border-top:1px solid #444156;margin-top:12px;padding-top:12px}
 #method{color:#a7f6d8;border-color:#487e72}
 #progress{min-height:1.5em}
+.production{border-block:1px solid #33434d;padding:12px 0;margin:6px 0 16px}
+.production summary{cursor:pointer;color:#abf4dc;font-weight:600}
+.production .row{flex-wrap:wrap;margin-top:12px}
+.production select{min-width:76px;flex:1}
+#movieLink{color:#8cf5d4;text-decoration:underline}
+#movie[aria-pressed=true]{color:white;background:#9c344a}
+#zipList{max-height:210px;overflow:auto}
+#zipList label{display:flex;align-items:center;gap:8px;overflow-wrap:anywhere;min-height:40px}
+#zipList input{width:20px;flex:none;accent-color:#75e3c2}
+.route .flip{padding:3px;min-height:36px;font-size:15px}
+.flip[aria-pressed=true]{background:#97edd3;color:#0a201f}
+#routes .route{grid-template-columns:minmax(0,1.3fr) minmax(0,1.35fr) minmax(38px,.73fr) minmax(44px,.9fr) 36px;gap:4px}
+#routes .route select{padding:6px 3px;min-width:0;width:100%}
+#routes .route span{overflow-wrap:anywhere}
+#styleSel{max-width:58%}
+.duet canvas{object-fit:contain}
+.branch .leaf{overflow-wrap:anywhere}
+@media(max-width:500px){#routes .route{grid-template-columns:1fr 1fr 38px;gap:6px;padding-block:10px}
+#routes .route input{grid-area:2/1/3/2;width:100%}
+#routes .flip{grid-area:1/3/3/4;height:100%}}
 </style>
 <div id="ghost"></div><header><h1><strong>∿</strong> The Operative Studio</h1><div class="row"><a href="./index.html" id="home" aria-label="The Operative Loop">← <span>Loop</span></a><button id="lang">EN</button></div></header>
 <main><article><section>
@@ -130,6 +150,14 @@ article{position:static!important}
 <label>01 <select id="focus0"></select></label><label>02 <select id="focus1"></select></label></div>
 <div class="deck"><div class="spread"><div class="track" id="track"></div><label class="file primary"><span data-t="＋ Egen musik|＋ Load music"></span><input id="music" type="file" accept="audio/*,.m4a,.wav,.mp3"></label></div>
 <div class="spread"><p id="status" role="status"></p><button id="restartAudio" data-t="Starta om ljud|Restart audio"></button></div>
+<div class="spread"><label class="file"><span data-t="Öppna ZIP med spår|Open ZIP of stems"></span><input id="zipFile" type="file" accept=".zip,application/zip"></label><small data-t="Lokalt · 2–7 spår|Local · 2–7 stems"></small></div>
+<div id="zipPanel" hidden><p class="note" data-t="Välj synkade spår. Avmarkera originalmixen. Spåren mixas i mono.|Select aligned stems. Uncheck the original mix. Stems are mixed in mono."></p><div id="zipList"></div><button id="zipGo" data-t="Använd spåren|Use stems"></button> <button id="zipCancel" data-t="Avbryt|Cancel"></button></div>
+<p class="note" role="status" id="zipNote"></p>
+<details class="production"><summary data-t="Exportera video|Export video"></summary>
+<div class="row"><select id="ratio" aria-label="Format"><option>9:16</option><option>1:1</option><option>16:9</option><option>4:5</option></select>
+<select id="cast" aria-label="Motiv"><option value="both" data-t="Båda|Both"></option><option value="0">01</option><option value="1">02</option></select></div>
+<p class="note" data-t="Spelar in från aktuell position eller hela A–B med det ljud du hör. Håll sidan öppen, max 90 s.|Records from the playhead or the full A–B range with monitored audio. Keep this tab open, up to 90 s."></p>
+<div class="row"><button id="movie" aria-pressed="false"></button><a id="movieLink" hidden data-t="Spara video|Save video"></a></div><output id="movieNote" role="status"></output></details>
 <div class="recognize">
 <div class="spread"><h2 data-t="Igenkänning|Recognition"></h2><select id="specSource" aria-label="Signal"></select></div>
 <p class="hint" data-t="Dra en ruta runt ljudet. Höjd väljer frekvens, bredd väljer tid.|Draw a box around a sound. Height selects frequencies and width selects time."></p>
@@ -160,7 +188,7 @@ article{position:static!important}
 <div class="note" data-t="Välj en amöba och tryck på ett band för att styra vad den övar på. Auto släpper fokus fritt.|Select an amoeba and tap a band to train it. Auto releases its focus."></div></div>
 </details><p class="hint" id="experiment"></p></section></article>
 <aside><div class="spread"><h2 data-t="Ljudträd|Sound tree"></h2><button id="mix" data-t="Hela mixen|Full mix"></button></div>
-<div class="model">
+<div class="model" id="modelBox">
 <div class="spread"><b data-t="Lokal separation|Local separation"></b><select id="method" aria-label="Separation"><option hidden disabled value="">HTDemucs</option><option value="lite">Lite · INT8</option><option value="fast" data-t="Snabb|Quick">Snabb</option></select></div>
 <p class="note" data-t="Lite kör ett litet neuralt nät på enheten. Spåren är uppskattningar. Sång och melodi kan blandas.|Lite runs a small neural network on your device. Stems are estimates. Voice and melody may overlap."></p>
 <div id="desktopModel"><div class="spread"><b>HTDemucs · ONNX</b><button id="neural"></button></div>
@@ -181,11 +209,11 @@ article{position:static!important}
 <p class="hint" data-t="Båda börjar på noll. I Olika start följer 01 basen och 02 diskanten i tre sekunder. Sedan väljer de fritt. Lyssnande stärker ett band, medan dess vikt avtar med tiden. Kurvorna visar vikten från 0 till 100 %.|Both start at zero. With Split start, 01 follows bass and 02 treble for three seconds. They then choose freely. Listening reinforces a band and its weight fades over time. Lines show weights from 0 to 100%."></p>
 <p class="hint" data-t="Byt minnen under låten. Följer dansen med? Prova sedan Samma start. Koppla fler rörelser till Fokus för att se skillnaden.|Swap memories during playback. Does the dance follow? Then try Same start. Route more gestures to Focus to see the difference."></p></details><hr><div class="spread"><h2 data-t="Kopplingar|Connections"></h2><button id="defaults" data-t="Återställ|Reset"></button></div>
 <div class="spread hint"><span data-t="Rörelse|Motion"></span><span data-t="Källa · Styrka · Kurva|Source · Gain · Curve"></span></div>
-<div id="routes"></div>
+<p class="note" data-t="± vänder en rörelse. Svaga ljud ger stora rörelser och tvärtom.|± reverses a motion. Quiet sounds give large movements and vice versa."></p><div id="routes"></div>
 <div class="spread"><h2 data-t="Beteende|Behaviour"></h2><select id="mode"></select></div>
 <div id="controls"></div><p class="hint" id="explain"></p>
 <details><summary data-t="Vad hör amöban?|What does it hear?"></summary><p class="hint" data-t="Bas, lågt mellanregister, övre mellanregister och diskant är överlappande frekvensband. Anslag mäter snabba ökningar. Överraskning mäter skillnaden mellan väntad och faktisk puls i basen. Testa att koppla den till ena brynet.|Bass, low mids, high mids and treble are overlapping bands. Attack measures rapid increases. Surprise measures the gap between expected and actual bass pulse. Try routing it to one eyebrow."></p></details>
-</aside></main><footer><span>The Operative Loop　/　Studio 0.5.3 · Lite</span><span data-t="Lokalt ljud|Local audio"></span></footer>
+</aside></main><footer><span>The Operative Loop　/　Studio 0.6.0 · Lite</span><span data-t="Lokalt ljud|Local audio"></span></footer>
 <div class="transport"><div id="transportHint" role="status" style="text-align:center;color:#ffcf80;font-size:14px"></div><div class="bar"><div class="timeline"><canvas id="wave"></canvas><input id="seek" type="range" min="0" max="12" value="0" step=".01"></div>
 <div class="spread"><div class="row"><button id="play"></button><button id="reset">|◀</button><time id="clock"></time></div><div class="row"><button id="repeat">⟳</button><button id="mute">♪</button><input id="volume" type="range" min="0" max="100" value="45"></div></div>
-</div></div><script src="motion.js"></script><script src="render.js?v=052"></script><script src="separate.js"></script><script src="perception.js?v=052"></script><script src="recognition.js?v=052"></script><script src="recognition-ui.js?v=052"></script><script src="studio.js?v=053"></script></html>
+</div></div><script src="motion.js"></script><script src="render.js?v=060"></script><script src="separate.js"></script><script src="perception.js?v=060"></script><script src="recognition.js?v=052"></script><script src="recognition-ui.js?v=060"></script><script src="capture.js?v=060"></script><script src="archive.js?v=060"></script><script src="studio.js?v=060"></script></html>

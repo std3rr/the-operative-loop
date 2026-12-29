@@ -5,7 +5,13 @@ A browser puzzle game about building a clock, memory and eventually a learning a
 
 **v2.0 · Pattern lab** is playable in Swedish and English. Choose SV or EN in the header. The browser remembers the choice when storage is available. Download [index.html](index.html) and open it directly in a modern browser. It works offline and requires no installation. For a local web server run `python3 -m http.server 8000` in the repository root and visit http://localhost:8000.
 
-## [The Operative Studio 0.5.3 · Lite](studio.html)
+## [The Operative Studio 0.6.0 · Motion](studio.html)
+
+Select Microscope to drive two vacuoles and a nucleus, Nacre for an iridescent face or Orbits for an abstract instrument. Route Kick and Snare to the first two controls. Tap ± beside one control to reverse its response. The strength slider still sets its maximum.
+
+Use **Open ZIP of stems** and select 2–7 aligned recordings. Exclude the master mix. The sound tree uses those recordings directly for solo, manual focus, motion and spectrogram search. Use an unencrypted standard ZIP with stored or Deflate entries. Choose browser-decodable audio such as WAV or MP3, up to 120 MB and five minutes per file. Start with short clips on mobile. Durations must match the first stem within 250 ms. The studio pads short tails and plays a 24 kHz mono mix. The files stay local and do not enter training.
+
+In **Export video**, choose 9:16, 1:1, 16:9 or 4:5 and either performer or both. Enable A–B for a single pass, or seek to a starting point. Record with the page visible. Pause or stop to finish early, then choose Save video. Real-time capture includes the current monitor output, volume and mute. Changing solo or seeking ends the take. Recording requires canvas capture, Web Audio and MediaRecorder. The browser selects MP4 or WebM, up to 90 seconds. Save before recording again.
 
 If playback stalls, press Play again when prompted or choose Restart audio. Your routes and position are preserved. [Train a candidate locally](docs/LITE.md#aligned-recordings) from your own multitracks. The browser still uses the original Lite weights.
 

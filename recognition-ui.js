@@ -169,7 +169,7 @@ function drawSelection(){
  area.onpointercancel=()=>{origin=null;findSounds()}
 }
 function recognitionUI(){
- const ids=[0,...(partsPCM?[11,12,13,14,15,16,17]:[]),...([6,7].filter(k=>userTracks[k-6]))]
+ const ids=[0,...partIds(),...([6,7].filter(k=>userTracks[k-6]))]
  $('specSource').replaceChildren(...ids.map(k=>new Option(tr(signals[k]),k,false,k===scanSource)))
  opts($('move'),labels,+$('move').value||0)
  for(const [id,title] of Object.entries({pan:'Tidsfönster|Time window',prev:'Bakåt|Back',next:'Framåt|Forward',out:'Zooma ut|Zoom out',in:'Zooma in|Zoom in',move:'Kroppsdel|Body part'}))$(id).ariaLabel=tr(title)
