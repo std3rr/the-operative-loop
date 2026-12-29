@@ -104,3 +104,39 @@ function interpolate(read,t,width,curve,preview){
  return sum
 }
 if(typeof module!=='undefined')Object.assign(module.exports,{attention,easing,interpolate})
+
+// Learned weights follow played experience, independently of absolute song time.
+const channels=[1,2,3,4,6,7]
+function listener(){
+ return {weights:new Float64Array(8),focus:0,held:0,trail:[],ticks:0}
+}
+function selectFocus(state,scores,i,guide){
+ if(guide)return guide
+ let best=0,top=.052
+ for(const k of channels){
+  const level=scores[k][i]
+  if(level<.052)continue
+  const bias=state.weights[k]
+  const score=level*(1+1.3*bias)+.24*bias+
+    (state.focus===k?(state.held<20?.21:.045):0)
+  if(score>top){top=score;best=k}
+ }
+ return best
+}
+function learn(state,x,scores,i,guide=0,frozen=false){
+ const k=selectFocus(state,scores,i,guide)
+ state.held=k===state.focus?state.held+1:0
+ state.focus=k
+ if(!frozen){
+  for(const n of channels)state.weights[n]*=.99938
+  if(k){
+   const strength=Math.sqrt(x[k][i])
+   state.weights[k]+=(1-state.weights[k])*.013*strength
+  }
+ }
+ if(++state.ticks%10===0){
+  state.trail.push(state.weights.slice())
+  if(state.trail.length>240)state.trail.shift()
+ }
+}
+if(typeof module!=='undefined')Object.assign(module.exports,{listener,learn,selectFocus})

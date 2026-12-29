@@ -15,7 +15,7 @@ precision highp float;
 uniform vec2 res;
 uniform float time,style;
 uniform vec4 face,body,attentionLight;
-uniform float echoLevel;
+uniform float identity;
 float hash(vec2 p){return fract(sin(dot(mod(p,1000.),vec2(41.3,289.1)))*15731.74);}
 float noise(vec2 p){
  vec2 i=floor(p),u=fract(p);u=u*u*(3.-2.*u);
@@ -99,7 +99,7 @@ void main(){
  col+=mint*(.72*edge(d,125.)+.38*edge(d+.02,190.));
  col+=vec3(.49,.24,.055)*body.w*edge(d,14.);
  col+=attentionLight.rgb*(.33*edge(d,5.)+.28*edge(d+.082,34.));
- col+=vec3(.52,.19,.82)*echoLevel*(edge(d-.13,12.)+.58*edge(d-.245,17.)+.44*edge(d-.32,22.)+.38*folds);
+ col=mix(col,col.brg,identity*.67*disk(d,.018));
  col=eye(col,p,-1.,face.x);
  col=eye(col,p,1.,face.y);
  float smile=length(vec2(max(abs(p.x)-.076,0.),p.y+.174-2.8*p.x*p.x));
@@ -115,23 +115,23 @@ void main(){
    const pos=gl.getAttribLocation(shaderProgram,'point')
    gl.enableVertexAttribArray(pos);gl.vertexAttribPointer(pos,2,gl.FLOAT,false,0,0)
    const loc=name=>gl.getUniformLocation(shaderProgram,name)
-   const u=['res','time','style','face','body','attentionLight','echoLevel'].map(loc)
-   return (w,h,t,style,m,tint,echo)=>{
+   const u=['res','time','style','face','body','attentionLight','identity'].map(loc)
+   return (w,h,t,style,m,tint,identity)=>{
     gl.viewport(0,0,w,h);gl.uniform2f(u[0],w,h);gl.uniform1f(u[1],t);gl.uniform1f(u[2],style)
-    gl.uniform4fv(u[3],m.slice(0,4));gl.uniform4fv(u[4],m.slice(4));gl.uniform4fv(u[5],tint);gl.uniform1f(u[6],echo);gl.drawArrays(gl.TRIANGLES,0,3)
+    gl.uniform4fv(u[3],m.slice(0,4));gl.uniform4fv(u[4],m.slice(4));gl.uniform4fv(u[5],tint);gl.uniform1f(u[6],identity);gl.drawArrays(gl.TRIANGLES,0,3)
    }
   }catch(e){console.error(e);let alt=canvas.cloneNode();canvas.replaceWith(alt);canvas=alt}
  }
  document.getElementById('renderer').textContent='2D'
  const c=canvas.getContext('2d')
- return (w,h,t,s,m,tint,echo)=>{
-  const k=Math.min(w,h)/2,color=['#73f8cc','#70d7ff','#ef93ff'][s]
+ return (w,h,t,s,m,tint,identity)=>{
+  const k=Math.min(w,h)/2,color=(identity?['#d8a1ff','#efa7c9','#84dffa']:['#73f8cc','#70d7ff','#ef93ff'])[s]
   c.setTransform(k,0,0,k,w/2,h/2);c.clearRect(-10,-10,20,20)
   c.save();c.translate(.11*m[4]*Math.sin(t*4),.045+.115*m[5]);c.rotate(.17*m[4]+.08*Math.sin(t*1.5));c.scale(1+.1*m[3],1-.11*m[3])
   c.beginPath()
   for(let i=0;i<241;i++){let a=i*Math.PI/120,r=.69+.066*Math.sin(a*5+t*1.7)+(.03+.07*m[6])*Math.cos(8*a+t);c.lineTo(r*Math.cos(a),r*Math.sin(a))}
   let g=c.createRadialGradient(-.2,-.37,.02,0,0,.8);g.addColorStop(0,'white');g.addColorStop(.29,color);g.addColorStop(.87,s===1?'#102342':'#135665');g.addColorStop(1,color)
-  c.fillStyle=g;c.shadowColor=echo>.16?"#cd86ff":color;c.shadowBlur=27+80*echo;c.fill();c.strokeStyle="rgb("+tint.slice(0,3).map(v=>Math.round(255*v)).join(",")+")";c.lineWidth=.018;c.stroke();c.shadowBlur=0
+  c.fillStyle=g;c.shadowColor=identity?"#e1a3ff":color;c.shadowBlur=27;c.fill();c.strokeStyle="rgb("+tint.slice(0,3).map(v=>Math.round(255*v)).join(",")+")";c.lineWidth=.018;c.stroke();c.shadowBlur=0
   function dot(x,y,r,f){c.fillStyle=f;c.beginPath();c.arc(x,y,r,0,7);c.fill()}
   for(let i=0;i<2;i++){let x=i?.22:-.22,y=-.27-.115*m[i];dot(x,-.04,.14,'#dcfff7');dot(x+.031*tint[3],-.04,.106,'#ffb34e');dot(x+.031*tint[3],-.04,.046+.044*m[2],'#081a21');dot(x-.04,-.09,.025,'white');c.strokeStyle='#072831';c.lineWidth=.044;c.lineCap='round';c.beginPath();c.moveTo(x-.108,y);c.quadraticCurveTo(x,y-.07,x+.108,y);c.stroke()}
   c.lineWidth=.024+.046*m[7];c.beginPath();c.arc(0,.08,.105,.76,2.38);c.stroke();c.restore()

@@ -70,3 +70,40 @@ test('an isolated instrument wins and interpolation follows the selected directi
   assert.equal(interpolate(read,20,10,4,false),1)
  }
 })
+const {listener,learn}=require('../motion.js')
+test('equal experience yields equal preferences, selective experience changes later choices',()=>{
+ const x=Array.from({length:8},()=>new Float32Array(500))
+ x[1].fill(.75);x[4].fill(.75)
+ const s=attention(x,50).scores
+ const a=listener(),b=listener(),c=listener()
+ for(let i=0;i<500;i++){
+  learn(a,x,s,i,i<300?1:0);learn(b,x,s,i,i<300?4:0);learn(c,x,s,i,i<300?1:0)
+ }
+ assert.deepEqual(a,c);assert.equal(a.focus,1);assert.equal(b.focus,4)
+ assert.ok(a.weights[1]>.5&&b.weights[4]>.5)
+ const before=a.weights.slice()
+ learn(a,x,s,20,4,true);assert.deepEqual(a.weights,before)
+})
+test('silent training creates no preference and an unexpected loud band can break focus',()=>{
+ const x=Array.from({length:8},()=>new Float32Array(500))
+ x[1].fill(.3,100);x[4].fill(1,450)
+ const s=attention(x,50).scores,l=listener()
+ for(let i=0;i<100;i++)learn(l,x,s,i,4)
+ assert.ok(l.weights.every(v=>v===0))
+ for(let i=100;i<450;i++)learn(l,x,s,i,1)
+ learn(l,x,s,450,0)
+ assert.equal(l.focus,4)
+})
+test('demo diverges after guidance but a new high tone briefly reunites both listeners',()=>{
+ const x=trace(demo(24000),24000)
+ x.push(new Float32Array(1200),new Float32Array(1200))
+ const s=attention(x,50).scores,a=listener(),b=listener()
+ let different=0
+ for(let i=0;i<1200;i++){
+  learn(a,x,s,i,i<300?1:0);learn(b,x,s,i,i<300?4:0)
+  if(i>=300&&a.focus!==b.focus)different++
+  if(i===430){assert.equal(a.focus,4);assert.equal(b.focus,4)}
+ }
+ assert.equal(different,760)
+ assert.equal(a.trail.length,120)
+})

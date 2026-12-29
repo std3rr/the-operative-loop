@@ -125,3 +125,13 @@ Keep Studio beside the pattern lab so a musical experiment can run independently
 The gaze, rim color and default nod share the selected channel. Separate the score from the amplitude so a missing beat can attract attention without inventing sound. A manual lock gives a comparison against Auto during the same playback. The model is a deterministic heuristic, with no training or claim of awareness.
 
 Use a persistent transport inside Studio. Live edits keep the source playing and reverb gains ramp over 24 ms. Tempo and lead analysis waits 90 ms after the last edit. Loading a new mix, changing to the demo or hiding the page stops playback. Studio and the chapter player remain separate pages. Give Look ahead explicit future access for interpolation and keep the other curves causal on the prepared envelopes.
+
+## Studio 0.3 · Separate attention from preference
+
+Expose a deterministic intervention with two initial listening histories and identical learning rules. Swap just the learned weights during playback. Preserve history charts and keep guidance visible. Do not assign a hidden, permanent favorite to either listener. Tests compare equal histories, brief convergence, silent guidance, freeze and exchange.
+
+Remove the entire Studio reverb path after a sustained tone was reported. Each play uses one buffer source, one compressor and a master gain with no feedback connections. Demo repeat is on. A newly loaded mix plays once by default. Consider a finite impulse response with a bounded tail in Space and Emergence separately.
+
+### Candidate stem tree
+
+Evaluate [HT Demucs](https://github.com/facebookresearch/demucs) on a full mix, then [LarsNet](https://github.com/polimi-ispl/larsnet) on the drums only. Keep the parent drums available. LarsNet groups toms together, crash and ride together, and open and closed hats together. The pretrained weights have a CC BY-NC 4.0 license. Check licensing and compare onset timing and leakage against isolated recordings before integration. Studio 0.3 only accepts two user-supplied aligned tracks. It neither downloads models nor sends audio to an inference service.

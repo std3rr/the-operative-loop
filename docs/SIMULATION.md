@@ -217,3 +217,14 @@ For each candidate compute 0.64 × absolute deviation from reference + 0.38 × p
 Each step in a gesture contributes a transition from its old value to its new one over 0–600 ms. Overlapping changes add using differences of consecutive easing weights. Linear uses t, Ease in uses t², Ease out uses 2t − t², Ease in-out uses 3t² − 2t³. Step bypasses smoothing. Reflex and Prediction use available gesture targets. Look ahead places the end of the transition at the target, so the transition duration adds to the explicit lead. The focus indicator always reports the current analysis frame. Complete file normalization remains a preprocessing step.
 
 Six damped feedback delays between 29.7 and 79.7 ms form the room. Feedback per delay d is 0.001 raised to d/T for nominal decay T in seconds. High frequencies decay faster. Wet RMS from the analyser drives the violet light before master mute. Pause and seeking clear delay memory. Unlike the gesture trace the glow depends on audio playback history.
+
+## Studio 0.3 · Preferences
+
+Two independent listeners share the mix and observe the same salience scores. Each starts at zero. Split start directs listener 01 to bass and listener 02 to treble for 300 control frames. Same start lets both select immediately. No personality is hardcoded. Per-channel selection is deterministic. Fixed ties use channel order. Auto releases guidance for the selected listener, even during the introduction.
+
+1. For each raw attention score s of at least 0.052, compute s × (1 + 1.3w) + 0.24w, where w is the learned weight. The current focus receives a bonus of 0.21 for its first 20 frames and 0.045 thereafter. Pick the maximum unless guided. With no candidate, rest.
+2. Every 10 ms of playback multiply all weights by 0.99938. For the attended channel add (1 − w) × 0.013 × sqrt(amplitude). Repeated listening raises its influence on future selection. Guided silence earns nothing. Freeze skips both decay and reinforcement.
+3. Retain one sample every 100 ms for 24 seconds. Percentages are independent strengths, so they need not sum to 100. The two charts retain their owners when weights are exchanged. Swap clears short-term focus inertia and keeps manual guidance attached to its owner.
+4. The transport clock advances experience, including repeats. Pause and seeking add no experience for skipped time. New mixes, start condition changes and Clear reset learning. Restart only seeks. Listening history lives in the current page. Focus drives the current channel's envelope with the same motion settings for both bodies. The shader palette identifies the listener independently of learned behavior.
+
+In the 24 kHz test loop with 120 BPM and Split start, focus differs for 760 of the 900 unguided frames. At 4.30 s both choose treble. Compare Same start and avoid manual guidance for the control. This models reinforcement of exposure, not evidence of subjective enjoyment.

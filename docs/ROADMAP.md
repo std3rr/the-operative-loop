@@ -1,8 +1,12 @@
 # From a distinction to a learning agent
 
+## Implemented · Studio 0.3 · Preferences
+
+Two listeners share a song, learn from guided or free attention and retain 24 seconds of visible weight history. Compare equal starts and exchange memories. The Studio feedback effect has been removed. Run the Studio control and simulation tests. Next, check on iPhone with a local mix, repeated playback and a headset at low volume. Evaluate hierarchical drum separation as a separate experiment using the candidates in DECISIONS.md.
+
 ## Implemented · Studio 0.2 · Attention
 
-Follow and override automatic focus across bands and isolated tracks. Route Focus, compare easing per gesture, and map actual reverb to light. Run tests/studio.test.cjs and tests/studio-controls.test.cjs. Device QA remains open. On iPhone, load a mix, add A while playing, drag the room controls, change curve and confirm continuous playback and a visible focus label. Compare a repeated section with and without a locked source. Next experiment: can a longer attention span reveal a phrase that short-term novelty misses?
+Automatic focus, fixed playback controls and gesture easing remain available. The feedback reverb experiment ended with 0.3.
 
 ## Implemented · Studio 0.1
 
