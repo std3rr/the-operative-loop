@@ -1,7 +1,7 @@
 const test=require('node:test'),assert=require('node:assert/strict')
 const fs=require('node:fs'),vm=require('node:vm')
 const read=name=>fs.readFileSync(__dirname+'/../'+name,'utf8')
-test('transport stays live across attention, routing, language, easing and preference changes',()=>{
+test('transport stays live across attention, routing, language, easing and preference changes',async ()=>{
  class Element{
   constructor(){
    this.children=[];this.parts={};this.style={setProperty(){}};this.dataset={}
@@ -44,7 +44,7 @@ test('transport stays live across attention, routing, language, easing and prefe
    sandbox.pose=m;draws++;assert.ok(m.every(Number.isFinite));assert.equal(tint.length,4);assert.ok([0,1].includes(identity))
   }}
  const run=s=>vm.runInNewContext(s,sandbox)
- run(read('separate.js')+'\n'+read('perception.js')+'\n'+read('recognition.js')+'\n'+read('modulation.js')+'\n'+read('recognition-ui.js')+'\n'+read('motion.js')+'\n'+read('capture.js')+'\n'+read('archive.js')+'\n'+read('embodiment.js')+'\n'+read('footage.js')+'\n'+read('stage.js')+'\n'+read('tracking.js')+'\n'+read('studio.js'))
+ run(read('separate.js')+'\n'+read('perception.js')+'\n'+read('recognition.js')+'\n'+read('modulation.js')+'\n'+read('recognition-ui.js')+'\n'+read('motion.js')+'\n'+read('capture.js')+'\n'+read('archive.js')+'\n'+read('embodiment.js')+'\n'+read('footage.js')+'\n'+read('body.js')+'\n'+read('stage.js')+'\n'+read('tracking.js')+'\n'+read('studio.js'))
  els.styleSel.onchange({target:{value:'5'}})
  assert.equal(run('labels[2]'),'Kärna|Core')
  els.routes.children[0].children.at(-1).onclick()
@@ -261,4 +261,40 @@ test('transport stays live across attention, routing, language, easing and prefe
  assert.equal(worker.last.init,true)
  els.trackStop.onclick()
  assert.equal(run('trackEngine'),null)
+
+ els.styleSel.onchange({target:{value:'10'}})
+ sandbox.Image=class {naturalWidth=360;naturalHeight=480;async decode(){}}
+ let revoked=false
+ sandbox.URL={createObjectURL:()=> 'blob:local',revokeObjectURL:()=>{revoked=true}}
+ await els.photoFile.onchange({target:{files:[{name:'dancer.webp'}]}})
+ assert.ok(revoked)
+ assert.equal(worker.last.body,true)
+ assert.equal(run('mediaSource().naturalHeight'),480)
+ const data=require('../dancer.js')
+ worker.onmessage({data:{points:data.joints,mask:{width:1,height:1,bytes:new Uint8Array([255])}}})
+ assert.equal(run('observedPose.coords.length'),15)
+ run('bodyScenes[0]=bodyProjection(articulate(observedPose,Array(8).fill(0),.75,[false,false]),390,400,.75)')
+ sandbox.document.body={classList:{contains:()=>false}}
+ const canvas=els.view
+ canvas.setPointerCapture=()=>{}
+ canvas.getBoundingClientRect=()=>({left:0,top:0,width:390,height:400})
+ const knee=run('bodyScenes[0].targets.find(t=>t.index===10)')
+ const press={pointerId:9,button:0,clientX:knee.x,clientY:knee.y}
+ canvas.onpointerdown(press);canvas.onpointerup(press)
+ assert.equal(run('teachJoint'),7)
+ run("partsPCM=[[],[]];activeMethod='zip';signals[11]='Kick';signals[12]='Snare';graph[11]=graph[1];plans[11]=plans[1]")
+ els.kickBind.onclick()
+ assert.equal(run('routes[7]'),11)
+ canvas.onpointerdown(press)
+ for(let t=0;t<12;t++){
+  canvas.onpointermove({...press,clientY:knee.y+30*Math.cos(t)})
+  run('ctx.currentTime+=.1')
+ }
+ canvas.onpointerup({pointerId:9,type:'pointerup'})
+ assert.equal(run('lessons[7].source'),11)
+ assert.equal(run('lessons[7].horizon'),0)
+ assert.ok(run('lessons[7].predicted.every(Number.isFinite)'))
+ els.play.onclick()
+ els.filmClear.onclick()
+ assert.ok(run('!observedPose&&!stillImage&&!trackEngine'))
 })

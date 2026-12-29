@@ -168,7 +168,7 @@ void main(){
    gl.enableVertexAttribArray(pos);gl.vertexAttribPointer(pos,2,gl.FLOAT,false,0,0)
    const loc=name=>gl.getUniformLocation(shaderProgram,name)
    const u=['res','time','style','face','body','attentionLight','identity'].map(loc)
-   let fallback,rigRenderer
+   let fallback,rigRenderer,skinRenderer
    function recover(){
     if(fallback)return
     const replacement=canvas.cloneNode()
@@ -182,6 +182,7 @@ void main(){
     if(fallback)return fallback(w,h,t,style,m,tint,identity)
     if(style>=6){
      try{
+      if(style===10){skinRenderer??=bodyRenderer(gl,shader);return skinRenderer(w,h,m,identity)}
       rigRenderer??=makeRig(gl,shader)
       return rigRenderer(w,h,t,style,m,tint,identity)
      }catch(e){console.error(e);recover();return fallback(w,h,t,style,m,tint,identity)}
@@ -197,20 +198,20 @@ void main(){
  const c=canvas.getContext('2d')
  let puppet
  return (w,h,t,s,m,tint,identity)=>{
-  if(s===9){
-   const image=filmReady?$('footage'):faceAsset(),iw=filmReady?image.videoWidth:image.naturalWidth,ih=filmReady?image.videoHeight:image.naturalHeight
+  if(s===9||s===10){
+   const image=mediaSource(),iw=filmReady?image.videoWidth:image.naturalWidth,ih=filmReady?image.videoHeight:image.naturalHeight
    c.setTransform(1,0,0,1,0,0);c.fillStyle='#061116';c.fillRect(0,0,w,h)
    const scale=Math.min(w/iw,h/ih)
    if(iw&&ih)c.drawImage(image,(w-iw*scale)/2,(h-ih*scale)/2,iw*scale,ih*scale)
-   $('renderer').textContent='2D · WebGL required for facial effects'
+   $('renderer').textContent='2D · WebGL required for tracking effects'
    return
   }
   if(s===8){
-   const video=$('footage')
+   const video=mediaSource()
    if(video.readyState<2)return
-   const scale=Math.max(w/video.videoWidth,h/video.videoHeight)*(1+.5*m[3])
+   const scale=Math.max(w/(video.videoWidth||video.naturalWidth),h/(video.videoHeight||video.naturalHeight))*(1+.5*m[3])
    c.setTransform(1,0,0,1,0,0);c.save();c.translate(w/2,h/2);c.rotate(.22*m[0])
-   c.scale(scale,scale);c.drawImage(video,-video.videoWidth/2,-video.videoHeight/2);c.restore()
+   c.scale(scale,scale);c.drawImage(video,-(video.videoWidth||video.naturalWidth)/2,-(video.videoHeight||video.naturalHeight)/2);c.restore()
    $('renderer').textContent='2D · Zoom + rotation'
    return
   }

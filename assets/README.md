@@ -13,6 +13,7 @@ Use `audio/` for short MP3 or Ogg playback files, `images/` for optimized WebP o
 
 | File | Creator and source | Date and plan if applicable | Terms and evidence | Required credit | Use in game |
 | --- | --- | --- | --- | --- | --- |
+| [dancer.webp](images/dancer.webp) | OpenAI image generation, original fictional adult dancer | 2026-12-29 | Text prompt for this project, no user media. Derived landmarks and mask runs in dancer.js | No external credits supplied | Full body demo |
 | [iris.webp](images/iris.webp) | OpenAI image generation, original fictional adult portrait | 2026-12-29 | Generated for this project from text, no reference photographs or user media | No external credits supplied | WebGL facial mesh texture and still fallback |
 
 ## Generated during play · v0.2
@@ -94,6 +95,7 @@ lite-weights.js contains locally trained INT8 parameters. training/train.py gene
 The app loads these resources on demand. No model binaries or private videos are committed.
 
 - [MediaPipe Tasks Vision 0.10.14](https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs) and its matching WASM runtime.
+- [Pose Landmarker Lite float16 v1](https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task) for one body and the foreground mask. The model weights are fetched on demand.
 - [Face Landmarker float16 v1](https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task) for a single face.
 - [Hair Segmenter float32](https://storage.googleapis.com/mediapipe-models/image_segmenter/hair_segmenter/float32/latest/hair_segmenter.tflite) for the optional hair mask. Category 1 represents hair.
 

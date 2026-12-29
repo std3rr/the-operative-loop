@@ -1,9 +1,24 @@
 // Loaded only on request, in a classic worker or a throttled main-thread fallback.
-async function openVision(withHair){
+async function openVision(withHair,body=false){
  const base='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14'
  const models='https://storage.googleapis.com/mediapipe-models/'
- const {FilesetResolver,FaceLandmarker,ImageSegmenter}=await import(base+'/vision_bundle.mjs')
+ const {FilesetResolver,PoseLandmarker,FaceLandmarker,ImageSegmenter}=await import(base+'/vision_bundle.mjs')
  const files=await FilesetResolver.forVisionTasks(base+'/wasm')
+ if(body){
+  const pose=await PoseLandmarker.createFromOptions(files,{
+   baseOptions:{modelAssetPath:models+'pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task',delegate:'CPU'},
+   runningMode:'VIDEO',numPoses:1,outputSegmentationMasks:true,minPoseDetectionConfidence:.45,minPosePresenceConfidence:.45,minTrackingConfidence:.45
+  })
+  let last=0
+  return {hair:false,close:()=>pose.close(),detect(input){
+   const result=pose.detectForVideo(input,last=Math.max(last+1,Math.floor(performance.now())))
+   try{
+    const seg=result.segmentationMasks?.[0]
+    const mask=seg?{width:seg.width,height:seg.height,bytes:Uint8Array.from(seg.getAsFloat32Array(),v=>Math.round(v*255))}:null
+    return {points:result.landmarks[0],mask}
+   }finally{result.close?.()}
+  }}
+ }
  const face=await FaceLandmarker.createFromOptions(files,{
   baseOptions:{modelAssetPath:models+'face_landmarker/face_landmarker/float16/1/face_landmarker.task',delegate:'CPU'},
   runningMode:'VIDEO',numFaces:1,minFaceDetectionConfidence:.45,minTrackingConfidence:.45
@@ -38,7 +53,7 @@ if(typeof self!=='undefined'&&typeof document==='undefined'){
  self.onmessage=async({data})=>{
   try{
    if(data.init){
-    engine=await openVision(data.hair)
+    engine=await openVision(data.hair,data.body)
     self.postMessage({ready:true,hair:engine.hair});return
    }
    const result=engine.detect(data.frame,data.hair)

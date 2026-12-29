@@ -5,10 +5,19 @@ A browser puzzle game about building a clock, memory and eventually a learning a
 
 **v2.0 · Pattern lab** is playable in Swedish and English. Choose SV or EN in the header. The browser remembers the choice when storage is available. Download [index.html](index.html) and open it directly in a modern browser. It works offline and requires no installation. For a local web server run `python3 -m http.server 8000` in the repository root and visit http://localhost:8000.
 
-## [The Operative Studio 0.9.0 · Possession](studio.html)
+## [The Operative Studio 1.0 · Full body](studio.html?scene=body)
+
+1. Press Play. In the demo the left foot lands on the kick. Tap the other knee or ankle, then choose **Kick → stomp**. Try assigning a snare manually to the second knee. Toggle **Show joints** to hide the handles. They never enter video exports.
+2. Drag a knee vertically for several beats and release. In stomp mode drag down on each hit, then up between hits. The local model learns how you move from recent changes in the selected sound. Repeat to add examples. **Kick → stomp** starts at zero lead. Compare a longer prediction horizon under **Teach the body**. Use **Forget** to recover the direct sound route.
+3. Choose **My photo** or **Video**. Tracking starts on import in Full body or Possession. Keep one person in frame with hips, knees and ankles visible. A still needs only one detection. Choose **Track face** for portraits or select **Video · FX** to process the entire image. Videos loop silently against the Studio soundtrack. Load your own audio or ZIP separately.
+4. For clean hits use a ZIP containing a named kick stem. The shortcut prefers Kick, then Drums, then the bass band. Check the source dropdown. Estimated stems can contain other sounds. Import music before teaching because changing the mix clears lessons.
+
+Body motion requires WebGL and a browser that can decode your file. Tracking loads MediaPipe and its weights over the network. The demo has built-in pose data. Your files stay on the device. Fast motion, crossings and busy backgrounds can expose outlines or gaps. Try shorter clips, a still or lower movement strength on mobile.
+
+### Possession and Ragdoll
 
 - Open [Possession](studio.html?scene=face) and press Play to experiment with the portrait. Its built-in anchors work without downloading the tracker. Choose a target and sound below the stage or use Map sounds for a starting assignment. Map sounds replaces all eight routes and resets strength and inversion.
-- Load your own music or ZIP, then a clip with **Video clip · FX**. Choose **Track face**. If already in Possession, choose **Start tracking**. Use a well-lit frontal shot of one person. Screen left and right control separate brows and pupils. Other destinations are mouth, skin, hair length and hair wave. These controls also accept learned gestures and frequency sweeps.
+- Load your own music or ZIP, then a clip with **Video**. Choose **Track face**. If tracking was stopped, choose **Start tracking**. Use a well-lit frontal shot of one person. Screen left and right control separate brows and pupils. Other destinations are mouth, skin, hair length and hair wave. These controls also accept learned gestures and frequency sweeps.
 - With Hair checked, the segmenter supplies a mask for expanding and waving existing hair. Effects require WebGL. Tracking needs internet access to load MediaPipe Tasks Vision 0.10.14 from jsDelivr and model weights from Google Storage. The app processes frames locally. Turn off tracking to release the models. Leave Hair unchecked for a lighter session.
 - Open [Stomp](studio.html?scene=stamp). Press Play and tap a knee, foot, arm, head or torso. Choose its sound below the stage. For either knee, toggle **Stomp** and try Kick. Zoom follows the selected control, Rotation turns the camera in the image plane and Reset view restores the framing. Both legs support stomping independently.
 - Choose **01**, **02** or **Duet** in the stage toolbar. The initial view is 01. The choice sets the default export cast. Export can still override the cast. The two attention histories continue to evolve.
@@ -17,12 +26,12 @@ A browser puzzle game about building a clock, memory and eventually a learning a
 
 Start with Ragdoll. In **Teach the body**, choose Left arm and drag vertically in time with the music for several beats. Touch starts playback. Release to fit a small local regression model. Repeat on a different passage to add examples. With the pad focused, Space starts and ends a take and the arrow keys change its height. The amber line shows your last gesture and mint shows model output at the same playback times. Try a later passage you did not demonstrate.
 
-- **React now** estimates your movement from recent mix levels.
+- **React now** estimates your movement from recent input levels.
 - **Predict** estimates your movement 0–400 ms ahead. The default horizon is 150 ms. The model learns regularities and can miss unexpected events.
 - **My gesture** plays recorded values at their original positions and returns to zero elsewhere. The latest take wins where gestures overlap.
 - **Play from take** jumps to the last example. **Forget** clears the selected control. The model retains up to six takes per control, 0.6–30 seconds each. Lessons live in memory until a mix change or reload. Each style shares the same eight control slots.
 
-Use **Video clip · FX** to open a local MP4 or another browser-supported clip, including a downloaded Kling export. The clip loops muted against Studio time. Select Twist, Waves, RGB split, Zoom, Pan, Lift, Mirror or Glow in the teaching panel, or route a stem to that effect. Set other routes to Off to isolate one effect. The default export for footage is performer 01. The Video FX style processes the whole frame. Switch to Possession for tracked local effects. The 2D fallback offers zoom and rotation. No video or music is sent to a generation service.
+Use **Video** to open a local MP4 or another browser-supported clip, including a downloaded Kling export. The clip loops muted against Studio time. Select Twist, Waves, RGB split, Zoom, Pan, Lift, Mirror or Glow in the teaching panel, or route a stem to that effect. Set other routes to Off to isolate one effect. The default export for footage is performer 01. The Video FX style processes the whole frame. Switch to Possession for tracked local effects. The 2D fallback offers zoom and rotation. No video or music is sent to a generation service.
 
 ### Modulation
 
@@ -34,7 +43,7 @@ Portrait uses a fictional face on a WebGL relief mesh. It supports small turns a
 
 Select Microscope to drive two vacuoles and a nucleus, Nacre for an iridescent face or Orbits for an abstract instrument. Route Kick and Snare to the first two controls. Tap ± beside one control to reverse its response. The strength slider still sets its maximum.
 
-Use **Open ZIP of stems** and select 2–7 aligned recordings. Exclude the master mix. The sound tree uses those recordings directly for solo, manual focus, motion and spectrogram search. Use an unencrypted single-volume ZIP or ZIP64 archive with stored or Deflate entries. Choose browser-decodable audio such as WAV or MP3, up to 120 MB and five minutes per file. Start with short clips on mobile. Durations must match the first stem within 250 ms. The studio pads short tails and plays a 24 kHz mono mix. The files stay local. Teaching a gesture uses features of the mix in memory. It does not update the separation model.
+Use **Open ZIP of stems** and select 2–7 aligned recordings. Exclude the master mix. The sound tree uses those recordings directly for solo, manual focus, motion and spectrogram search. Use an unencrypted single-volume ZIP or ZIP64 archive with stored or Deflate entries. Choose browser-decodable audio such as WAV or MP3, up to 120 MB and five minutes per file. Start with short clips on mobile. Durations must match the first stem within 250 ms. The studio pads short tails and plays a 24 kHz mono mix. The files stay local. Teaching with a stem selected uses its envelope in memory. It does not update the separation model.
 
 In **Export video**, choose 9:16, 1:1, 16:9 or 4:5 and either performer or both. Start recording during playback to capture from the current playhead. Pause first to capture a whole A–B section. Keep the page visible. Stop recording leaves the music running. Pause ends both. Choose Save video once encoding completes. Real-time capture includes the current monitor output, volume and mute. Changing solo or seeking ends the take. Recording requires canvas capture, Web Audio and MediaRecorder. The browser selects MP4 or WebM, up to 90 seconds. Save before recording again.
 

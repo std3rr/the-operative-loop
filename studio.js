@@ -78,13 +78,13 @@ function initDemo(){
 function ui(){
  document.documentElement.lang=en?'en':'sv';$('lang').textContent=en?'SV':'EN'
  document.querySelectorAll('[data-t]').forEach(x=>x.textContent=tr(x.dataset.t))
- opts($('styleSel'),['Bioljus|Biolight','Röntgen|X-ray','Pop','Mikroskop|Microscope','Pärlemor|Nacre','Omloppsbanor|Orbits','Porträtt|Portrait','Marionett|Ragdoll','Video · FX','Possession'],style)
- $('styleSel').options[8].disabled=!filmReady
- labels=style===9?anatomyLabels:style===8?filmLabels:style===7?bodyLabels:style===6?portraitLabels:style===5?orbitLabels:style===3?cellLabels:faceLabels
+ opts($('styleSel'),['Bioljus|Biolight','Röntgen|X-ray','Pop','Mikroskop|Microscope','Pärlemor|Nacre','Omloppsbanor|Orbits','Porträtt|Portrait','Marionett|Ragdoll','Video · FX','Possession','Helkropp|Full body'],style)
+ $('styleSel').options[8].disabled=!filmReady&&!stillImage
+ labels=style===9?anatomyLabels:style===8?filmLabels:(style===7||style===10)?bodyLabels:style===6?portraitLabels:style===5?orbitLabels:style===3?cellLabels:faceLabels
  gestureUI();stageControls()
  if(typeof movieUI==='function')movieUI()
  opts($('mode'),['Reflex','Förväntan|Prediction','Förhandslyssna|Look ahead'],mode)
- for(let [key,label] of Object.entries({reset:'Till början|Restart',volume:'Volym|Volume',expand:'Scenläge|Stage view',styleSel:'Stil|Style',mode:'Beteende|Behaviour',seek:'Position',view:'Dansande amöba|Dancing amoeba'}))$(key).setAttribute('aria-label',tr(label))
+ for(let [key,label] of Object.entries({reset:'Till början|Restart',volume:'Volym|Volume',expand:'Scenläge|Stage view',styleSel:'Stil|Style',mode:'Beteende|Behaviour',seek:'Position',view:style===10?'Kropp · välj led|Body · select joint':'Dansande amöba|Dancing amoeba'}))$(key).setAttribute('aria-label',tr(label))
  $('track').textContent=title||tr('Demo · Det saknade slaget|Demo · The missing beat')
  $('experiment').textContent=tr('Välj vad 01 och 02 ska följa ovan. Manuellt fokus pausar inlärningen för den amöban. Solo ändrar bara det du hör.|Choose what 01 and 02 follow above. Manual focus pauses learning for that amoeba. Solo changes only what you hear.')
  $('seek').max=duration
@@ -224,7 +224,12 @@ $('volume').oninput=()=>{muted=false;volume()}
 $('mute').onclick=()=>{muted=!muted;volume()}
 $('lang').onclick=()=>{en=!en;try{localStorage.setItem('operative-loop.language',en?'en':'sv')}catch{}ui()}
 $('mode').onchange=e=>{mode=+e.target.value;showCurve();controls();redraw()}
-$('styleSel').onchange=e=>{style=+e.target.value;if(style!==9&&trackEngine)stopTracking();ui()}
+$('styleSel').onchange=e=>{
+ endStroke(true);stopTracking();style=+e.target.value
+ if(style===10)teachJoint=6
+ ui()
+ if((style===9||style===10)&&(filmReady||stillImage))startTracking()
+}
 $('defaults').onclick=()=>{curve=3;width=10;custom.fill(-1);routes=initial.slice();inverted.fill(false);strength.fill(100);mode=1;memory=34;lead=12;bpm=120;rebuild();ui()}
 $('expand').onclick=()=>{$('stage').classList.toggle('big');redraw()}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('stage').classList.remove('big');redraw()}if(e.code==='Space'&&e.target===document.body){e.preventDefault();play()}})
@@ -302,7 +307,7 @@ function frame(schedule=true){
    if(stroke?.j===j)return stroke.value
    const channel=r===10?(manual[z]||k):r
    if(r===9||r===10&&!channel||!graph[channel]||!plans[channel])return 0
-   if(sweepSlots.has(channel))return motionAmount(graph[channel][i],j)
+   if(sweepSlots.has(channel)||style===10&&j>=6&&stomp[j-6])return motionAmount(graph[channel][i],j)
    const value=interpolate(n=>response(graph[channel],plans[channel],Math.min(graph[channel].length-1,n),mode,lead,memory),t*100,width,custom[j]<0?curve:custom[j],mode===2)
    return motionAmount(value,j)
   })
@@ -314,6 +319,7 @@ function frame(schedule=true){
   tint.push([0,-1,-.38,.38,1,0,-.8,.8,0,0,0,0,-1,-.35,1,-.75,.4,.7][manual[z]||k])
   painters[z]??=makeRenderer(canvas)
   painters[z](w,h,t,style,m,tint,z)
+  if(style===10)poseGuides(z,canvas)
  }
  if(typeof paintMovie==="function")paintMovie(t)
  wave(t);$('seek').value=t;$('clock').textContent=stamp(t)+' / '+stamp(duration)
@@ -400,13 +406,17 @@ function dock(){
 window.addEventListener('scroll',dock,{passive:true});window.addEventListener('resize',dock)
 $('stage').querySelector('.duet').onclick=()=>{if(document.body.classList.contains('pinned'))window.scrollTo(0,0)}
 if(typeof wireArchive==="function")wireArchive()
-wireStage();wireTracking();wireGesture();wireFilm();wireSweep();initRecognition();wireTree()
+wireBody();wireStage();wireTracking();wireGesture();wireFilm();wireSweep();initRecognition();wireTree()
 const sweepDemo=typeof location!=='undefined'&&new URLSearchParams(location.search).get('sweep')
 if(sweepDemo&&typeof AudioBuffer==='function')initSweepDemo(sweepDemo)
 else {
  initDemo()
  const demoMode=typeof location!=='undefined'&&new URLSearchParams(location.search).get('scene')
  style=demoMode==='face'?9:7
+ if(demoMode==='body'||demoMode===null){
+  style=10;teachJoint=6;stomp[0]=true
+  routes=[9,9,9,9,9,9,kickIndex(),9];$('ahead').value=0
+ }
  if(demoMode==='stamp'){teachJoint=6;dollFocus=6;stomp[0]=true;routes[6]=1;routes[3]=9}
 }
 ui()

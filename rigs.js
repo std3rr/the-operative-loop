@@ -273,12 +273,13 @@ function makeRig(gl,shader){
   gl.clearColor(.023,.055,.067,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
   gl.bindTexture(gl.TEXTURE_2D,textures[style-6])
   if(style===9){
-   const src=filmReady?$('footage'):faceAsset()
+   gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,maskTexture);gl.activeTexture(gl.TEXTURE0)
+   const src=mediaSource()
    if(filmReady?src.readyState<2:!src.naturalWidth)return
    gl.uniform2f(filmSize,filmReady?src.videoWidth:src.naturalWidth,filmReady?src.videoHeight:src.naturalHeight)
    gl.uniform1f(filmTime,t)
    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src)
-   const f=faceCoords||(!filmReady?portraitPoints:null)
+   const f=faceCoords||(!filmReady&&!stillImage?portraitPoints:null)
    if(f)for(let j=0;j<4;j++)gl.uniform4fv(anchors[j],f.slice(4*j,4*j+4))
    gl.uniform4f(anchors[4],f?.[16]||0,f?.[17]||0,hairMask?1:0,f?1:0)
    if(hairMask&&hairMask!==previousMask){
@@ -289,9 +290,9 @@ function makeRig(gl,shader){
     previousMask=hairMask
    }
   }else if(style===8){
-   const video=$('footage')
+   const video=mediaSource()
    if(video.readyState<2)return
-   gl.uniform2f(filmSize,video.videoWidth,video.videoHeight);gl.uniform1f(filmTime,t)
+   gl.uniform2f(filmSize,(video.videoWidth||video.naturalWidth),(video.videoHeight||video.naturalHeight));gl.uniform1f(filmTime,t)
    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,video)
   }else if(style===7){
    if(layer.width!==w||layer.height!==h){layer.width=w;layer.height=h}

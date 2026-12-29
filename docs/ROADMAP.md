@@ -1,5 +1,11 @@
 # From a distinction to a learning agent
 
+## Studio 1.0 · Full body
+
+Shipped controls cover both arms, head, body lift and sway, torso and two knees. Test on a physical iPhone with a tall still, a horizontal clip and a ZIP with kick and snare. Drag one knee for four beats. Compare its learned motion to the other knee on a later passage. Scrub across a cut, leave and reenter the frame, switch to face tracking and clear the file. Check 9:16 export with guides enabled. They should be absent from the recording.
+
+Next measure frame delay and memory pressure on Safari. Evaluate a background plate for removing motion trails, then compare learned foot contact timing with held-out kick events. Keep per-frame visibility and prediction error visible in diagnostics.
+
 ## Studio 0.9.0 · Possession
 
 Check Safari on a physical iPhone with a short, well-lit performance. Verify portrait and landscape framing, tracking after seeking, one face leaving the frame and turning Hair off and on. Review the saved video for lag at quick cuts. Compare Solo 01, Solo 02 and Duet. Tap each knee before and after a 90° camera turn and route Kick to one foot. Record a zoomed stomp without touching the stage during the take.

@@ -199,3 +199,11 @@ Screen-space left and right are sorted by iris position. Use eye separation and 
 One view skips rendering the other canvas unless requested for export. The puppet uses the same camera transform for rendering and hit testing. Stomping replaces spring motion on the chosen leg with a two-link inverse kinematics solution. A strong input extends the leg toward the floor. The camera follows the chosen control and rotates in the stage plane.
 
 Local verification included native inference with both model files on three horizontally offset portrait inputs, checking 478 landmarks per frame and a nonempty mask. The WebGL shader was compiled and rendered with these outputs separately. This does not verify end-to-end video inference on Safari.
+
+## 1.0 · Full body
+
+Use one local Pose Landmarker Lite instance with a person mask. Face and body modes release each other's model. Stills reuse the detected pose across audio frames. A bundled fictional dancer includes precomputed landmarks and a mask for immediate interaction. The detector supplies joint locations. Gesture learning only changes motion controls.
+
+The video texture and segmentation map must come from the same frame. Double-buffer input frames, retain the last matched image during inference and discard results more than 450 ms from the playhead. This trades video frame rate for coherent edges. The audio clock runs independently. No hidden surface can be recovered reliably from one view. Estimate the background from adjacent unmasked pixels and keep the original frame when tracking fails.
+
+Checks included five shifted inputs to native Pose Landmarker, an offscreen GLES render of three poses and simulated photo import, point selection, stem routing and training. Browser and physical iPhone playback remain unverified.

@@ -254,3 +254,11 @@ The optional module worker resamples the two input channels to 44.1 kHz. As of 0
 ## Studio 0.5.2 · Lite
 
 [Lite](LITE.md) supplies six estimates to the same drum parent, solo controls, normalized envelopes and gesture routes as Quick. Switching estimators leaves listener memory and existing recognition snapshots intact. Reanalyze a stem before assigning a new match. The worker result is accepted only for the current job.
+
+## Studio 1.0 · Pose and gesture
+
+Reduce 33 landmarks to 13 joint anchors and shoulder and hip midpoints. Assign screen sides at acquisition and preserve them until tracking is lost. Rotate limbs in estimated depth about the observed joints. Project the posed skeleton and blend nearby bone transforms on a masked 112 × 112 mesh. The overlay and hit test use the projected coordinates and the same aspect fit. Invisible joints have no handles. A hidden hip, knee or ankle disables flexion for that leg.
+
+Stamp lift equals 1 − min(1, 1.35 × drive). A strong hit restores the filmed stance. This assumes a planted foot in the source. Direct stomp bypasses the normal anticipation and easing path. A finger drag controls a scalar per joint, sampled at 100 Hz.
+
+For a routed frequency band, attack, external track or stem, use its level, positive and negative first differences and two exponential averages with update fractions 0.2 and 0.04. Other routes use mix features. Ridge regression sees nine past offsets up to 1.01 s. The horizon shifts the target forward. Source separation and normalization may use the complete file. This experiment predicts movement within the loaded track. Replacing the input and demonstrating again starts a new set of examples for that joint.

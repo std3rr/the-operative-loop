@@ -39,7 +39,7 @@ function forecastGesture(audio,weights){
  }
  return out
 }
-let gestureAudio=null,lessons=[],stroke=null,teachJoint=0
+let beginGesture,gestureAudio=null,lessons=[],stroke=null,teachJoint=0
 function resetLessons(mono,rate){
  lessons=[];stroke=null
  gestureAudio=trace(mono,rate,true)
@@ -67,10 +67,23 @@ function plotLesson(){
  $('myPath').setAttribute('d',gesturePath(take))
  $('brainPath').setAttribute('d',!stroke&&lesson?gesturePath(take.map(([i])=>[i,lesson.predicted[i]])):'')
 }
+// An explicit sound supplies only its own level, onset, release and two memories.
+function lessonInput(source){
+ if(!source)return gestureAudio
+ const level=graph[source],features=[level,...Array.from({length:4},()=>new Float32Array(level.length))]
+ for(let i=0;i<level.length;i++){
+  const d=level[i]-(level[i-1]||0)
+  features[1][i]=Math.max(0,d);features[2][i]=Math.max(0,-d)
+  features[3][i]=.2*level[i]+.8*(features[3][i-1]||0)
+  features[4][i]=.04*level[i]+.96*(features[4][i-1]||0)
+ }
+ return features
+}
 function fitLesson(j){
  const lesson=lessons[j],h=lesson.mode==='now'?0:lesson.horizon
- const weights=learnGesture(gestureAudio,lesson.samples,h)
- lesson.predicted=forecastGesture(gestureAudio,weights)
+ const input=lessonInput(lesson.source)
+ const weights=learnGesture(input,lesson.samples,h)
+ lesson.predicted=forecastGesture(input,weights)
  const data=lesson.predicted.slice()
  if(lesson.mode==='copy'){
   data.fill(0)
@@ -99,14 +112,15 @@ function endStroke(cancel=false){
   $('lessonNote').textContent=tr(cancel?'Avbrutet.|Cancelled.':'Håll kvar och rör fingret i minst 0,6 s.|Hold and move for at least 0.6 s.')
   plotLesson();redraw();return
  }
- const old=lessons[j]
- const lesson=lessons[j]=old||{slot:signals.length,takes:[],previous:routes[j],flip:inverted[j],strength:strength[j]}
+ const old=lessons[j],r=routes[j]
+ const source=old?.slot===r?old.source:((r>=1&&r<=7||r>=11&&r<=17)&&graph[r]?r:0)
+ const lesson=lessons[j]=old&&old.source===source?old:{source,slot:old?.slot??signals.length,takes:[],previous:routes[j],flip:inverted[j],strength:strength[j]}
  lesson.takes.push(points)
  if(lesson.takes.length>6)lesson.takes.shift()
  lesson.samples=lesson.takes.flat()
  lesson.horizon=+$('ahead').value;lesson.mode='predict'
  fitLesson(j)
- $('lessonNote').textContent=tr('Inlärt. Lägg till fler drag eller jämför med ditt senaste.|Learned. Add takes or compare with your latest.')
+ $('lessonNote').textContent=tr(signals[source])+' · '+tr('Inlärt. Lägg till fler drag eller jämför med ditt senaste.|Learned. Add takes or compare with your latest.')
 }
 function gestureFrame(i){
  if(stroke){
@@ -131,6 +145,7 @@ function wireGesture(){
   pad.classList.add('teaching');$('lessonNote').textContent=tr('Visar rörelse …|Teaching …')
   redraw()
  }
+ beginGesture=begin
  pad.onpointerdown=e=>{
   if(e.button!==0||stroke)return
   e.preventDefault();pad.setPointerCapture(e.pointerId);begin(e.pointerId,value(e))

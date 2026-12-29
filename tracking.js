@@ -18,6 +18,8 @@ let trackEngine=null,faceCoords=null,hairMask=null,trackSerial=0,trackBusy=false
 let lastScan=-1,lastDetect=-1,maskTime=-1,scanSurface,trackTimer,trackingFallback=false
 function trackMessage(s){$('trackingNote').textContent=tr(s)}
 function stopTracking(){
+ if(typeof resetBody==='function')resetBody()
+ poseFrame=pendingFrame=null
  ++trackSerial;clearTimeout(trackTimer)
  trackEngine?.terminate?.();trackEngine?.close?.();trackEngine=null
  faceCoords=hairMask=null;trackReady=trackBusy=trackHair=false
@@ -29,28 +31,28 @@ function stopTracking(){
 }
 async function startTracking(fallback=false){
  stopTracking()
- const id=trackSerial,want=$('hairAI').checked
+ const id=trackSerial,body=style===10,want=!body&&$('hairAI').checked
  trackingFallback=fallback
  $('trackStart').disabled=true;$('trackStop').hidden=false;$('hairAI').disabled=true
  trackMessage('Hämtar modeller …|Loading models …')
  function failure(){
   if(id!==trackSerial)return
   if(!fallback&&typeof openVision==='function'){startTracking(true);return}
-  stopTracking();trackMessage('Kunde inte köra modellen. Prova utan hår eller kontrollera nätet.|Model unavailable. Try without hair or check the network.')
+  stopTracking();trackMessage(body?'Kroppsmodellen kunde inte starta. Kontrollera nätet.|Body model unavailable. Check your connection.':'Kunde inte köra modellen. Prova utan hår eller kontrollera nätet.|Model unavailable. Try without hair or check the network.')
  }
  function ready(hair){
   if(id!==trackSerial)return
   clearTimeout(trackTimer);trackReady=true;trackHair=hair
-  trackMessage('Söker ansikte …|Looking for a face …');redraw()
+  trackMessage(body?'Söker kropp …|Looking for body …':'Söker ansikte …|Looking for a face …');redraw()
  }
  trackTimer=setTimeout(failure,45000)
  try{
   if(fallback){
-   const engine=await openVision(want)
+   const engine=await openVision(want,body)
    if(id!==trackSerial){engine.close();return}
    trackEngine=engine;ready(engine.hair)
   }else{
-   const w=trackEngine=new Worker('vision.js?v=090')
+   const w=trackEngine=new Worker('vision.js?v=100')
    w.onerror=failure
    w.onmessage=({data})=>{
     if(id!==trackSerial)return
@@ -58,17 +60,40 @@ async function startTracking(fallback=false){
     if(data.ready)return ready(data.hair)
     applyDetection(data)
    }
-   w.postMessage({init:true,hair:want})
+   w.postMessage({init:true,body,hair:want})
   }
  }catch{failure()}
+}
+// Double buffer so the mask and texture always describe the same video frame.
+let poseFrame=null,pendingFrame=null
+function savePoseFrame(video){
+ const frame=pendingFrame??=document.createElement('canvas')
+ const scale=Math.min(1,1280/Math.max(video.videoWidth,video.videoHeight))
+ const w=Math.round(video.videoWidth*scale),h=Math.round(video.videoHeight*scale)
+ if(frame.width!==w||frame.height!==h){frame.width=w;frame.height=h}
+ frame.naturalWidth=w;frame.naturalHeight=h
+ frame.getContext('2d').drawImage(video,0,0,w,h)
+ return frame
 }
 let scanAspect=1,scanAt=0
 function applyDetection({points,mask,hasHair}){
  if(hasHair===false){trackHair=false;hairMask=null}
  clearTimeout(trackTimer);trackBusy=false
- if(style!==9)return
+ if(style!==9&&style!==10)return
  const video=$('footage')
- if(filmReady&&Math.abs(video.currentTime-scanAt)>.45){faceCoords=hairMask=null;redraw();return}
+ if(filmReady&&Math.abs(video.currentTime-scanAt)>.45){faceCoords=hairMask=null;if(style===10)resetBody();redraw();return}
+ if(style===10){
+  const pose=readBody(points,poseSide)
+  if(pose&&mask){
+   if(filmReady)[poseFrame,pendingFrame]=[pendingFrame,poseFrame]
+   observedPose=pose;poseSide=pose.left;personMask=mask
+   const legs=[6,7,8,9,10,11].every(i=>pose.coords[i][3]>=.5&&pose.coords[i].slice(0,2).every(v=>v>=0&&v<=1))
+   trackMessage(legs?'Kropp hittad · välj en led|Body found · select a joint':'Visa höfter, knän och fötter för stamp|Keep hips, knees and feet in frame to stomp')
+  }else{
+   resetBody();trackMessage('Ingen kropp hittad · visa en person i helfigur|No body found · show one full figure')
+  }
+  redraw();return
+ }
  const next=readFace(points,scanAspect)
  if(!next){faceCoords=hairMask=null;trackMessage('Inget ansikte · visa ansiktet framifrån|No face · try a frontal view')}
  else{
@@ -81,12 +106,12 @@ function applyDetection({points,mask,hasHair}){
  redraw()
 }
 function scanVideo(){
- if(style!==9||!trackReady||trackBusy)return
- const src=filmReady?$('footage'):faceAsset()
+ if(style!==9&&style!==10||!trackReady||trackBusy)return
+ const src=mediaSource()
  if(filmReady?src.readyState<2||src.seeking:!src.naturalWidth)return
  const now=performance.now(),at=filmReady?src.currentTime:0
  if(lastScan>=0&&(at===lastScan||playing&&now-lastDetect<(trackingFallback?156:72)))return
- if(Math.abs(at-lastScan)>.45)faceCoords=hairMask=null
+ if(Math.abs(at-lastScan)>.45){faceCoords=hairMask=null;if(style===10)resetBody()}
  const width=filmReady?src.videoWidth:src.naturalWidth,height=filmReady?src.videoHeight:src.naturalHeight
  const scale=Math.min(1,480/Math.max(width,height))
  if(!scanSurface)scanSurface=document.createElement('canvas')
@@ -94,7 +119,7 @@ function scanVideo(){
  scanSurface.width=Math.max(1,Math.round(width*scale));scanSurface.height=Math.max(1,Math.round(height*scale))
  scanAspect=width/height;scanAt=lastScan=at;lastDetect=now
  try{
-  c.drawImage(src,0,0,scanSurface.width,scanSurface.height)
+  c.drawImage(style===10&&filmReady?savePoseFrame(src):src,0,0,scanSurface.width,scanSurface.height)
   const frame=c.getImageData(0,0,scanSurface.width,scanSurface.height)
   const hair=trackHair&&(!hairMask||Math.abs(at-maskTime)>.13)
   trackBusy=true
@@ -108,7 +133,7 @@ function scanVideo(){
 function wireTracking(){
  $('trackStart').onclick=()=>startTracking()
  $('trackStop').onclick=stopTracking
- $('possess').onclick=()=>{style=9;ui();if(!trackEngine)startTracking()}
+ $('possess').onclick=()=>{if(style!==9)stopTracking();style=9;ui();if(!trackEngine)startTracking()}
  $('trackPreset').onclick=()=>{
   const keys=signals.slice(0,18).map(s=>s.toLowerCase())
   const match=(pattern,other)=>partIds().find(k=>pattern.test(keys[k]))??other

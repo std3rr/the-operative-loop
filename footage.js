@@ -1,5 +1,7 @@
 const filmLabels=['Virvel|Twist','Vågor|Waves','Färgsplittring|RGB split','Zoom','Sidled|Pan','Vertikalt|Lift','Spegel|Mirror','Glöd|Glow']
 let filmReady=false,filmURL='',lastFilmStyle=7,filmPlaying=false,filmBlocked=false
+let stillImage=null
+function mediaSource(){return filmReady?$('footage'):stillImage||(style===10?prepareDancer():faceAsset())}
 function pauseFilm(){
  if(filmReady&&filmPlaying)$('footage').pause()
  filmPlaying=false;filmBlocked=false
@@ -7,7 +9,7 @@ function pauseFilm(){
 function syncFilm(t){
  if(!filmReady)return
  const video=$('footage')
- if(style!==8&&style!==9){pauseFilm();return}
+ if(style!==8&&style!==9&&style!==10){pauseFilm();return}
  if(!Number.isFinite(video.duration)||!video.duration)return
  const target=t%video.duration
  if(!video.seeking&&Math.abs(video.currentTime-target)>(playing&&filmPlaying?.14:.025))video.currentTime=target
@@ -22,7 +24,9 @@ function syncFilm(t){
 }
 function wireFilm(){
  const video=$('footage')
+ let revision=0
  function clear(){
+  revision++;stillImage=null;video.onloadeddata=video.onerror=null
   pauseFilm();filmReady=false
   if(filmURL){video.removeAttribute('src');video.load();URL.revokeObjectURL(filmURL);filmURL=''}
   if(style>=8)style=lastFilmStyle
@@ -32,20 +36,46 @@ function wireFilm(){
   ui()
  }
  $('filmClear').onclick=clear
+ function present(file,target){
+  style=target;teachJoint=style===10?6:0
+  $('filmClear').hidden=false
+  $('filmNote').textContent=file.name+(filmReady?tr(' · tyst loop| · muted loop'):'')
+  ui();syncFilm(pos());redraw()
+  if(style===9||style===10)startTracking()
+ }
+ $('photoFile').onchange=async e=>{
+  const file=e.target.files[0];e.target.value=''
+  if(!file)return
+  const target=style>=8?style:10
+  if(style<8)lastFilmStyle=style
+  clear()
+  const id=revision,url=URL.createObjectURL(file)
+  try{
+   const img=new Image();img.src=url;await img.decode()
+   if(id!==revision)return
+   const scale=Math.min(1,1920/Math.max(img.naturalWidth,img.naturalHeight))
+   if(scale<1){
+    const c=document.createElement('canvas')
+    c.naturalWidth=c.width=Math.round(img.naturalWidth*scale)
+    c.naturalHeight=c.height=Math.round(img.naturalHeight*scale)
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height)
+    stillImage=c
+   }else stillImage=img
+   present(file,target)
+  }catch{if(id===revision)$('filmNote').textContent=tr('Prova en JPEG- eller PNG-bild.|Try a JPEG or PNG image.')}
+  finally{URL.revokeObjectURL(url)}
+ }
  $('filmFile').onchange=e=>{
   const file=e.target.files[0];e.target.value=''
   if(!file)return
-  const follow=style===9
+  const target=style>=8?style:10
   if(style<8)lastFilmStyle=style
-  if(filmURL)clear()
+  clear()
   const url=filmURL=URL.createObjectURL(file)
   video.muted=true;video.playsInline=true;video.loop=true
   video.onloadeddata=()=>{
    if(url!==filmURL||filmReady)return
-   filmReady=true;style=follow?9:8;faceCoords=hairMask=null;lastScan=-1;$('filmClear').hidden=false
-   ui();$('cast').value=soloView
-   $('filmNote').textContent=file.name+' · '+tr('Tyst loop · välj en effekt ovan|Silent loop · select an effect above')
-   syncFilm(pos());redraw()
+   filmReady=true;present(file,target)
   }
   video.onseeked=redraw
   video.onerror=()=>{

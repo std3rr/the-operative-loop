@@ -70,6 +70,7 @@ function isolate(mono,rate,rerun=false,archive=null){
    graph[k]=stemLevel(tracks,k,partRate,graph[0].length)
    plans[k]=plan(graph[k],Math.round(6000/bpm),lead)
   }
+  if(typeof style!=='undefined'&&style===10&&!title&&stomp[0]&&routes[6]===1&&!rerun)routes[6]=12
   if(!picked)picked=12
   $('progress').textContent=tr('6 uppskattade spår · mono|6 estimated stems · mono')
   if(rerun&&scanSource>=11)useSignal(scanSource)

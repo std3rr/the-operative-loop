@@ -25,9 +25,16 @@ function nearestPart(scene,x,y,max){
  return index
 }
 function stageControls(){
- const body=style===7,face=style===9
- $('puppet').hidden=!body
- $('trackPanel').hidden=!face
+ const pose=style===10,body=style===7||pose,face=style===9
+ $('puppet').hidden=style!==7
+ $('stage').dataset.pose=String(pose)
+ for(const id of ['hairLabel','faceHint','trackPreset'])$(id).hidden=!face
+ $('poseHint').hidden=!pose
+ $('kickBind').hidden=!pose||teachJoint<6
+ $('kneeNote').hidden=!pose
+ $('kneeNote').textContent=pose?$('lessonNote').textContent:''
+ for(const id of ['bones0','bones1'])$(id).hidden=true
+ $('trackPanel').hidden=!face&&!pose
  $('patch').hidden=!body&&!face
  $('stage').dataset.cast=soloView
  $('stage').dataset.body=String(body)
