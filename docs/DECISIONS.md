@@ -98,3 +98,8 @@ Keep spatial scans available for exact alignment. The second comparison uses the
 A spectrum edited by hand need not match any single preset symmetry. Keep the last construction setting visible while redrawing B from the actual coefficients. Choosing a new symmetry clears overrides. Reset mix restores the chosen symmetry. Keep the Fourier comparison visual so changing N cannot silently alter a saved block or a playing track.
 
 Older version 3 non-pulse blocks could retain an unused pulse width. Only apply a non-pulse warp when the optional warp flag is true. Unmarked blocks reopen centered. Pulse widths and storage keys stay unchanged. The phase challenge checks the resulting spectrum for upper harmonics before accepting a pure sine.
+
+
+## 0.9.4 · Smooth live waveform edits
+
+Replacing an audible periodic wave can cause a discontinuity at the current phase. Use two synchronized slots and linear gains summing to one so identical waveforms maintain the same level. Bound the work during fast drags by replacing a pending edit with the latest settings. This trades a short monitoring delay and one additional oscillator for smoother transitions. Automated checks cover scheduling and cleanup. Actual device dropouts require a listening test.

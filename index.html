@@ -1048,7 +1048,7 @@ nav{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:7px}
 <p>Ljudet markerar varje steg där biten går från 0 till 1. Hastigheten ändrar hur fort du ser stegen. Mönstret förblir detsamma.</p>
 <p>Tangenter · B växlar biten, K kopplar slingan, S stegar, mellanslag startar eller pausar, R börjar om. Du kan också dra från UT till BIT.</p></details>
 <button hidden id="continue">Fortsätt till frekvens</button></section>
-<footer><span>v0.9.3 · The Operative Loop</span><a href="https://github.com/std3rr/the-operative-loop">GitHub</a></footer>
+<footer><span>v0.9.4 · The Operative Loop</span><a href="https://github.com/std3rr/the-operative-loop">GitHub</a></footer>
 </main>
 <script id="engine">
 function start(q=0) {
@@ -1583,7 +1583,8 @@ let labOpen=false, hz=1, zoom=0, stage=0, voice=null, request=0, frame=0;
 let shape=shapeFor(hz);
 let originTime=0, basePhase=0, blocks=[], savedOK=true;
 const storeKey='operative-loop.pulses.02';
-const fmt=n=>Number(n.toPrecision(4)).toLocaleString(document.documentElement?.lang==='en'?'en-US':'sv-SE',{maximumFractionDigits:4});
+const formats=['sv-SE','en-US'].map(locale=>new Intl.NumberFormat(locale,{maximumFractionDigits:4}));
+const fmt=n=>formats[document.documentElement?.lang==='en'?1:0].format(Number(n.toPrecision(4)));
 function oscPhase(t){return basePhase+Math.max(0,t-originTime)*hz}
 function cursor(){
   if(!voice || hz>3 || zoom || (typeof matchMedia==='function' && matchMedia('(prefers-reduced-motion: reduce)').matches)){
@@ -1593,6 +1594,68 @@ function cursor(){
   frame=requestAnimationFrame(cursor);
 }
 function refreshCursor(){if(frame)cancelAnimationFrame(frame);frame=0;cursor()}
+// Keep two phase-locked sources running. Only the muted slot changes waveform.
+function liveOscillator(){
+  const ctx=audio;
+  const slots=[0,1].map(i=>{
+    const tone=ctx.createOscillator(),level=ctx.createGain();
+    level.gain.value=i===0?1:0;
+    tone.connect(level);
+    return {tone,level};
+  });
+  let active=0,ready=0,running=false,closed=false,queued=null,frameId=null,startedAt=0;
+  function flush(){
+    frameId=null;
+    if(closed||!queued)return;
+    if(ctx.currentTime<ready){
+      frameId=requestAnimationFrame(flush);
+      return;
+    }
+    const build=queued;
+    queued=null;
+    const old=slots[active],fresh=slots[1-active];
+    fresh.tone.setPeriodicWave(build());
+    const t=Math.max(startedAt,ctx.currentTime+.004),end=t+.016;
+    old.level.gain.setValueAtTime(1,t);
+    fresh.level.gain.setValueAtTime(0,t);
+    old.level.gain.linearRampToValueAtTime(0,end);
+    fresh.level.gain.linearRampToValueAtTime(1,end);
+    ready=end+.003;
+    active=1-active;
+  }
+  return {
+    frequency:{
+      set value(f){for(const s of slots)s.tone.frequency.value=f},
+      setValueAtTime(f,t){for(const s of slots)s.tone.frequency.setValueAtTime(f,t)}
+    },
+    updateWave(build){
+      if(closed)return;
+      if(!running){
+        const initial=build();
+        for(const s of slots)s.tone.setPeriodicWave(initial);
+        return;
+      }
+      queued=build;
+      if(frameId===null)flush();
+    },
+    connect(dest){for(const s of slots)s.level.connect(dest);return dest},
+    start(t=ctx.currentTime+.006){
+      startedAt=t;running=true;
+      for(const s of slots)s.tone.start(t);
+    },
+    stop(t){
+      closed=true;queued=null;
+      if(frameId!==null)cancelAnimationFrame(frameId);
+      for(const s of slots)s.tone.stop(t);
+    }
+  };
+}
+function pulseWave02(osc,shape){
+  osc.updateWave(()=>{
+    const real=Float32Array.from(shape.real);
+    return audio.createPeriodicWave(real,new Float32Array(real.length),{disableNormalization:true});
+  });
+}
 function stopVoice(){
   request++;
   if(voice){
@@ -1613,13 +1676,12 @@ el('listen').onclick=async()=>{
     audio??=new AudioContext();
     await audio.resume();
     if(ticket!==request||!labOpen||document.hidden)return;
-    const osc=audio.createOscillator(),gain=audio.createGain();
-    const real=Float32Array.from(shape.real);
-    osc.setPeriodicWave(audio.createPeriodicWave(real,new Float32Array(real.length),{disableNormalization:true}));
+    const gain=audio.createGain(),osc=liveOscillator();
+    pulseWave02(osc,shape);
     osc.frequency.value=hz;
     gain.gain.value=0;
     osc.connect(gain).connect(audio.destination);
-    originTime=audio.currentTime;basePhase=0;
+    originTime=audio.currentTime+.006;basePhase=0;
     gain.gain.setTargetAtTime(volume(),originTime,.004);
     osc.start(originTime);voice={osc,gain};
     el('listen').textContent='Pausa ljud';el('listen').setAttribute('aria-pressed','true');
@@ -1669,8 +1731,7 @@ function setHz(value){
   el('trim02').textContent=(cut?'−'+fmt(cut):'0')+' dB';
   if(voice){
     if(shape.r!==newShape.r){
-      const real=Float32Array.from(newShape.real);
-      voice.osc.setPeriodicWave(audio.createPeriodicWave(real,new Float32Array(real.length),{disableNormalization:true}));
+      pulseWave02(voice.osc,newShape);
     }
     const t=audio.currentTime;basePhase=oscPhase(t)%4;originTime=t;
     if(previous!==trim02Gain)voice.gain.gain.setTargetAtTime(volume(),t,trim02Gain < previous ? .0015 : .025);
@@ -1862,7 +1923,9 @@ function status03(){
 function setWave(osc,w,preview=false){
   // Keep the stored coefficients unchanged. Limit the audition to audible partials.
   const limit=preview?1+Math.floor(15000/220):w.re.length;
-  osc.setPeriodicWave(audio.createPeriodicWave(Float32Array.from(w.re.slice(0,limit)),Float32Array.from(w.im.slice(0,limit)),{disableNormalization:!preview}));
+  const build=()=>audio.createPeriodicWave(Float32Array.from(w.re.slice(0,limit)),Float32Array.from(w.im.slice(0,limit)),{disableNormalization:!preview});
+  if(osc.updateWave)osc.updateWave(build);
+  else osc.setPeriodicWave(build());
 }
 const level03=()=>.18*Number(el('vol03').value)/100;
 function release03(node){
@@ -1895,8 +1958,9 @@ async function start03(beat){
   try{
     await resume06();
     if(ticket!==token03||!studioOpen||document.hidden)return;
-    const osc=audio.createOscillator(),gain=audio.createGain(),t=audio.currentTime+.015;
+    const gain=audio.createGain(),osc=beat?audio.createOscillator():liveOscillator();
     setWave(osc,beat||listening==='B'?current:reference,monitor03);
+    const t=audio.currentTime+.015;
     osc.frequency.value=monitor03?220:edit.hz;
     gain.gain.value=0;
     osc.connect(gain);gain.connect(audio.destination);
@@ -1952,17 +2016,18 @@ el('center03').onclick=()=>{el('width03').value='50';el('width03').oninput()};
 el('sumCount03').oninput=drawSum03;
 function drawSum03(){
   const n=Number(el('sumCount03').value);
-  const sum={re:current.re.slice(0,n+1),im:current.im.slice(0,n+1)};
+  const sum=n+1===current.re.length?current:{re:current.re.slice(0,n+1),im:current.im.slice(0,n+1)};
   const full=[],part=[];
   let peak=1;
   const points=Math.max(400,4*(current.re.length-1));
   for(let i=0;i<=points;i++){
-    full.push(sampleShape(current,i/points));part.push(sampleShape(sum,i/points));
+    full.push(sampleShape(current,i/points));part.push(sum===current?full[i]:sampleShape(sum,i/points));
     peak=Math.max(peak,Math.abs(full[i]),Math.abs(part[i]));
   }
   const path=a=>a.map((y,i)=>(i?'L':'M')+(400*i/points).toFixed(2)+' '+(66-58*y/peak).toFixed(3)).join('');
-  el('fullPath03').setAttribute('d',path(full));
-  el('sumPath03').setAttribute('d',path(part));
+  const fullTrace=path(full);
+  el('fullPath03').setAttribute('d',fullTrace);
+  el('sumPath03').setAttribute('d',sum===current?fullTrace:path(part));
   el('sumN03').textContent=n+' / 16';
   el('sumHz03').textContent=n+' × '+fmt(edit.hz)+' Hz = '+fmt(n*edit.hz)+' Hz';
   el('sumMore03').hidden=current.re.length<=17;
@@ -1996,20 +2061,24 @@ el('verify03').onclick=()=>{
   if(solved(step03,edit)){step03++;task03();return}
   el('hint03').textContent=step03===0?'Välj Puls, ställ in 25 % och använd formens startmix.':'Tryck på Sinus och ställ sedan delton 3 på 50 %.';
 };
-let secret=null,discovered=false;
+let secret=null,discovered=false,lastGrid03='';
 function gateRule(){return secret||gate}
 function showGate(){
   const width=Number(el('gateWidth').value);
   el('gateDuty').textContent=width+' %';
   const mask=gateMask(width,gateRule());
   for(const g of ['AND','OR','XOR'])el(g).setAttribute('aria-pressed',String(gate===g));
-  el('logicGrid').replaceChildren();
-  for(const [name,row] of Object.entries(mask)){
-    const label=document.createElement('b');label.textContent=name;el('logicGrid').append(label);
-    for(const bit of row){
-      const cell=document.createElement('span');cell.textContent=bit;
-      if(bit)cell.className=name==='B'?'lag':'hot';
-      el('logicGrid').append(cell);
+  const gridKey=mask.A.join('')+mask.B.join('')+mask.Y.join('');
+  if(gridKey!==lastGrid03){
+    lastGrid03=gridKey;
+    el('logicGrid').replaceChildren();
+    for(const [name,row] of Object.entries(mask)){
+      const label=document.createElement('b');label.textContent=name;el('logicGrid').append(label);
+      for(const bit of row){
+        const cell=document.createElement('span');cell.textContent=bit;
+        if(bit)cell.className=name==='B'?'lag':'hot';
+        el('logicGrid').append(cell);
+      }
     }
   }
   const rule={AND:'Båda måste vara 1.',OR:'Minst en måste vara 1.',XOR:'Exakt en måste vara 1.'};
@@ -2084,7 +2153,11 @@ function apply04(){
   const w=listenSum?shift04.sum:original04;
   // Do not hand an all-zero PeriodicWave to an implementation that normalizes it.
   const silent=listenSum&&peak04<1e-8;
-  if(!silent)setWave(sound04.osc,w);
+  const target=silent?original04:w;
+  if(sound04.last!==target){
+    setWave(sound04.osc,target);
+    sound04.last=target;
+  }
   sound04.gain.gain.setTargetAtTime(silent?0:gain04(),audio.currentTime,.009);
   el(page==='bridge'?'gateAudio':'phaseWarning').textContent=silent?'A + B är tyst i motfas. Prova Testton.':
     gain04()===0?'Volymen i Fas är noll.':sources[chosen].hz<20?'Mycket låg frekvens. Prova demo Sinus.':'Spelar '+(listenSum?'A + B':'A')+' · '+fmt(sources[chosen].hz)+' Hz';
@@ -2099,9 +2172,8 @@ el('phaseSound').onclick=async()=>{
   try{
     await resume06();
     if(ticket!==ticket04||!['phase','bridge'].includes(page)||document.hidden)return;
-    const osc=audio.createOscillator(),gain=audio.createGain();
+    const gain=audio.createGain(),mod=audio.createGain(),osc=liveOscillator();
     gain.gain.value=0;osc.frequency.value=sources[chosen].hz;
-    const mod=audio.createGain();
     const pulse=page==='phase'&&pushMode;
     mod.gain.value=pulse?0:1;
     osc.connect(gain);gain.connect(mod);mod.connect(audio.destination);

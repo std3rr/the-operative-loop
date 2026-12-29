@@ -174,3 +174,8 @@ Choose a mapping from the classification of the recording. Each live cell contri
 Base frequency is 55–440 Hz. Fixed pitch uses that value unchanged. Height uses a factor of 2 raised to mean row height divided by 7, with the bottom at zero. Population uses 2 raised to the fraction of occupied cells. Period divides the base by the detected period or by one for an unmatched run. Clamp to 55–880 Hz. Rendering uses the 03 coefficients with a short attack and release. A saved block keeps the pitch and spectrum.
 
 The tone period display examines two consecutive recorded shape periods starting at the first match origin. It reports the smallest positive gap up to the shape period with equal pitch and overtone parameters throughout that window. No match or insufficient history is reported separately. For seed 3210, the first two shape cycles have a four-step translation and a two-step neighbor-based tone pattern. A different mapping may distinguish the same frames. Audio settings never affect detection.
+
+
+## Continuous playback during edits · 0.9.4
+
+The 02–04 monitors start two oscillators together and route them through complementary gains to one shared volume control. Both receive the same frequency changes. When the spectrum changes, load the replacement into the muted oscillator. Schedule a 16 ms linear crossfade on the audio clock with 4 ms scheduling lead and a 3 ms guard after completion before reusing a slot. Keep only the latest pending spectrum. Animation frames check readiness, while gain automation runs on the audio timeline. Stop cancels queued edits and releases both oscillators. The ideal plot, logic, saved coefficients and single-shot rhythm events stay independent of these playback transitions.

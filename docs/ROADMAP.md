@@ -1,5 +1,9 @@
 # From a distinction to a learning agent
 
+## Implemented · 0.9.4 · Smooth live editing
+
+Continuous monitors in 02, 03 and 04 crossfade live waveform edits. The simulated audio graph checks rapid edits, final waveform, aligned starts and pending work on hide. Device check pending on iPhone 17. Try slow sweeps and rapid reversals in Symmetry, partial 2 and phase. Compare with the visual-only Fourier sum while holding a steady note. Check a slow pulse in 220 Hz preview, mute, pause, restart and chapter changes.
+
 ## Implemented · 0.9.3 · Symmetry and Fourier
 
 In 03, reshape a loop and rebuild one cycle from harmonics 1–16. Compare a 25% sine with a 50% sine in 04 at 180°. Only the pure sine should cancel completely. Check touch, keyboard, 320 px layout, SV/EN switching and audio on a device.

@@ -3,7 +3,7 @@
 
 A browser puzzle game about building a clock, memory and eventually a learning agent from small local operations. The central question is what a player can construct from rules they can inspect.
 
-**v0.9.3 · Symmetry and Fourier** is playable in Swedish and English. Choose SV or EN in the header. The browser remembers the choice when storage is available. Download [index.html](index.html) and open it directly in a modern browser. It works offline and requires no installation. For a local web server run `python3 -m http.server 8000` in the repository root and visit http://localhost:8000.
+**v0.9.4 · Smooth live editing** is playable in Swedish and English. Choose SV or EN in the header. The browser remembers the choice when storage is available. Download [index.html](index.html) and open it directly in a modern browser. It works offline and requires no installation. For a local web server run `python3 -m http.server 8000` in the repository root and visit http://localhost:8000.
 
 ## Play
 
@@ -28,6 +28,8 @@ Watch **Automatisk dämpning** while doubling 220 Hz to 440 Hz. The monitor redu
 **Spara puls** keeps up to four local recipes. Select a saved frequency to recall it. Nothing is uploaded. If browser storage is blocked, blocks last for this session only.
 
 In **03 · Klang**, pick a saved pulse or a demo. The dashed amber curve is A, the reference. The solid green curve is B, the edit. When you enter 03 from 02 through Shape, Next or the chapter tab, A keeps the original waveform and B starts as a 50% pulse at the same frequency. Adjust the width immediately. Try 25% and compare the even harmonics. Expand the two groups under the spectrum to edit harmonics 4–8 and 9–16. Each slider shows its source frequency. Set symmetry before mixing. A new symmetry regenerates the preset spectrum and clears manual edits. Select **Återställ B** for an exact copy of A. Compare A and B at low volume or work silently.
+
+**Live editing in 02–04.** At low volume, play a 220 Hz pulse and sweep Symmetry between 10% and 90%. Listen for a smooth change in timbre. Repeat with harmonic 2 and the phase dial in 04. During a fast drag, audio follows the latest requested shape through a short crossfade. The graph and saved block use the selected settings immediately.
 
 **Try Fourier in 03.** Pick Sine at 50% symmetry. In the one-cycle plot, move the sum to 1. The green trace already covers the gold trace. Move symmetry to 25%. Harmonic 2 appears at about 30% of the fundamental. Increase the sum to 16, then lower harmonic 2 to zero. Can you see what it contributed? The sum slider only changes the comparison plot. The harmonic sliders update the full B waveform and its sound during playback. Reset the mix to undo individual edits or return to 50% to recover a pure sine. Try the same steps on Triangle and Sawtooth.
 

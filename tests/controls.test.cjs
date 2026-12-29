@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const html = require('node:fs').readFileSync(__dirname+'/../index.html','utf8');
 
 // Exercise handlers without a browser. Layout and native event delivery require manual QA.
-function harness(lab=false, storage={}, AudioContext){
+function harness(lab=false, storage={}, AudioContext,frames={}){
   const nodes={}, handlers={};
   let timer,delay; 
   for(const [,id] of html.matchAll(/ id="([^"]+)"/g)) nodes[id]={
@@ -13,7 +13,7 @@ function harness(lab=false, storage={}, AudioContext){
   const doc={createElement:()=>({style:{},classList:{toggle(){}},setAttribute(k,v){this[k]=v},click(){this.onclick()}}),getElementById:id=>nodes[id],addEventListener:(k,fn)=>handlers[k]=[...(handlers[k]||[]),fn]};
   const source=[...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)].map(m=>m[1]).join('\n');
   const store={getItem:k=>storage[k],setItem:(k,v)=>storage[k]=v};
-  Function('document','setInterval','clearInterval','localStorage','AudioContext','requestAnimationFrame','cancelAnimationFrame',source)(doc,(fn,ms)=>{delay=ms;return timer=fn},()=>timer=null,store,AudioContext,()=>1,()=>{});
+  Function('document','setInterval','clearInterval','localStorage','AudioContext','requestAnimationFrame','cancelAnimationFrame',source)(doc,(fn,ms)=>{delay=ms;return timer=fn},()=>timer=null,store,AudioContext,frames.request||(()=>1),frames.cancel||(()=>{}));
   if(lab==='studio')nodes.studioTab.click();
   if(lab==='studio')return {nodes,hide:()=>{doc.hidden=true;handlers.visibilitychange.forEach(fn=>fn())}};
   if(lab)nodes.labTab.click();else nodes.clockTab.click();
@@ -65,7 +65,7 @@ test('silent chapter, exact entry, time zoom, four saved slots and reload',()=>{
 });
 test('audio starts only on request, retunes, stops on hide and on chapter switch',async()=>{
   let starts=0,stops=0,frequency;
-  const parameter={setTargetAtTime(){},setValueAtTime(v){frequency=v}};
+  const parameter={linearRampToValueAtTime(){},setTargetAtTime(){},setValueAtTime(v){frequency=v}};
   class Context {
     currentTime=0;
     resume(){}
@@ -76,9 +76,9 @@ test('audio starts only on request, retunes, stops on hide and on chapter switch
   const {nodes:n,hide}=harness(true,{},Context);
   assert.equal(starts,0);
   await n.listen.onclick();n.twice.click();assert.equal(frequency,2);
-  n.clockTab.click();assert.equal(stops,1);
+  n.clockTab.click();assert.equal(stops,2);
   n.labTab.click();await n.listen.onclick();hide();
-  assert.equal(starts,2);assert.equal(stops,2);
+  assert.equal(starts,4);assert.equal(stops,4);
 });
 test('chapter handoff converts steps to periods',()=>{
   const {nodes:n,press}=harness();
@@ -121,8 +121,8 @@ test('shape playback, compare, gated rhythm and hidden page stop',async()=>{
   }
   const {nodes:n,hide}=harness('studio',{},Context);
   assert.equal(waves,0);await n.play03.onclick();n.compareA.click();n.compareB.click();
-  assert.equal(waves,3);n.XOR.click();await n.hearGate.onclick();
-  assert.equal(hits,4);hide();assert.equal(stops,3);
+  assert.equal(waves,2);n.XOR.click();await n.hearGate.onclick();
+  assert.equal(hits,6);hide();assert.equal(stops,4);
   assert.equal(n.hearGate.textContent,'Spela 8 steg');
 });
 test('hidden gate requires evidence before a guess counts',()=>{
@@ -160,14 +160,14 @@ test('phase player silences the sum, restores A and releases on navigation',asyn
     currentTime=0;
     resume(){}
     createPeriodicWave(){return {}}
-    createGain(){return {gain:{setTargetAtTime(v){gain=v}},connect(){}}}
+    createGain(){return {gain:{setValueAtTime(){},linearRampToValueAtTime(){},setTargetAtTime(v){gain=v}},connect(){}}}
     createOscillator(){return {frequency:{},setPeriodicWave(){},connect:g=>g,start(){},stop(){stops++}}}
   }
   const {nodes:n}=harness(false,{},Context);
   n.phaseTab.click();n.at0.click();await n.phaseSound.onclick();
   assert.ok(gain>0);n.at180.click();assert.equal(gain,0);
   n.hearA.click();assert.ok(gain>0);
-  n.goGate.click();assert.equal(stops,1);
+  n.goGate.click();assert.equal(stops,2);
 });
 test('solve history, build XOR, use the actual chip twice and reload',()=>{
   const storage={},n=harness(false,storage).nodes;
@@ -209,7 +209,7 @@ test('bridge plays source sum and separate masks, reports silent rows, stops on 
   await n.beata.onclick();assert.equal(hits,12);
   await n.beatb.onclick();assert.equal(hits,16);
   await n.testBridge.onclick();assert.equal(hits,17);hide();
-  assert.equal(starts,5);assert.ok(stops>=starts);assert.equal(n.testBridge['aria-pressed'],'false');
+  assert.equal(starts,6);assert.ok(stops>=starts);assert.equal(n.testBridge['aria-pressed'],'false');
 });
 test('07 combines older blocks and saves an independent playable recipe',()=>{
   const storage={'operative-loop.xor.06':'["OR","NAND","AND"]'};
@@ -291,11 +291,11 @@ test('03 previews a slow pulse audibly without retuning the source, handles mute
   }
   const {nodes:n,hide}=harness(true,{},Context);
   n.freq.value='2';n.freq.onchange();n.toShape.click();n.sine.click();
-  await n.play03.onclick();assert.deepEqual(notes,[220]);assert.equal(n.hz03.textContent,'2 Hz');
+  await n.play03.onclick();assert.deepEqual(notes,[220,220]);assert.equal(n.hz03.textContent,'2 Hz');
   assert.match(n.warn03.textContent,/220 Hz/);
-  await n.monitor03.onclick();assert.deepEqual(notes,[220,2]);
+  await n.monitor03.onclick();assert.deepEqual(notes,[220,220,2,2]);
   n.vol03.value='0';n.vol03.oninput();assert.match(n.warn03.textContent,/noll/);
-  await n.test03.onclick();assert.deepEqual(notes,[220,2,440]);hide();
+  await n.test03.onclick();assert.deepEqual(notes,[220,220,2,2,440]);hide();
   assert.equal(n.test03['aria-pressed'],'false');
 });
 test('03 explains a failed audio resume and does not claim playback',async()=>{
@@ -309,19 +309,19 @@ test('07 to 03 opens and auditions the actual drum patch, follows edits and stop
   class Context {
     currentTime=0;state='running';
     createPeriodicWave(){waves++;return {}}
-    createGain(){return {gain:{setTargetAtTime(){}},connect(){}}}
+    createGain(){return {gain:{setValueAtTime(){},linearRampToValueAtTime(){},setTargetAtTime(){}},connect(){}}}
     createOscillator(){return {frequency:{},setPeriodicWave(){},connect(){},start(){notes.push(this.frequency.value)},stop(){stops++}}}
   }
   const {nodes:n,hide}=harness(false,{},Context);
   n.composeTab.click();await n.timbre07.onclick();
   assert.equal(n.hz03.textContent,'62 Hz');assert.equal(n.sine['aria-pressed'],'true');
-  assert.deepEqual(notes,[220]);assert.equal(n.play03['aria-pressed'],'true');
+  assert.deepEqual(notes,[220,220]);assert.equal(n.play03['aria-pressed'],'true');
   n.triangle.click();assert.equal(waves,2);
-  n.send07.click();assert.equal(stops,1);assert.match(n.instrumentTitle.textContent,/62 Hz/);
+  n.send07.click();assert.equal(stops,2);assert.match(n.instrumentTitle.textContent,/62 Hz/);
   n.lane1.click();await n.timbre07.onclick();
-  assert.equal(n.hz03.textContent,'185 Hz');assert.deepEqual(notes,[220,185]);
-  n.source.value='2';await n.source.onchange();assert.deepEqual(notes,[220,185,440]);
-  hide();assert.equal(stops,3);
+  assert.equal(n.hz03.textContent,'185 Hz');assert.deepEqual(notes,[220,220,185,185]);
+  n.source.value='2';await n.source.onchange();assert.deepEqual(notes,[220,220,185,185,440,440]);
+  hide();assert.equal(stops,6);
   assert.equal(n.play03['aria-pressed'],'false');
 });
 test('07 to 03 honors silent mode, master volume, track mute, track level and studio volume',async()=>{
@@ -374,14 +374,14 @@ test('04 resonance follows the 12 bars, changes the live tone and respects phase
     createPeriodicWave(){return {}}
     createGain(){
       const events=[];
-      const node={events,connect(){},gain:{setTargetAtTime(v,t){events.push([v,t])},cancelScheduledValues(){events.length=0}}};
+      const node={events,connect(){},gain:{setValueAtTime(){},linearRampToValueAtTime(){},setTargetAtTime(v,t){events.push([v,t])},cancelScheduledValues(){events.length=0}}};
       this.gains.push(node);return node;
     }
     createOscillator(){return {connect:g=>g,frequency:{},setPeriodicWave(){},start(){starts++},stop(){}}}
   }
   const {nodes:n,advance,hide}=harness(false,{},Context);
   n.phaseTab.click();n.at0.click();n.wholePush.click();assert.equal(starts,0);
-  await n.pushPlay.onclick();assert.equal(starts,1);
+  await n.pushPlay.onclick();assert.equal(starts,2);
   const [main,envelope]=ctx.gains;
   const peaks=()=>envelope.events.filter((_,i)=>!(i%2)).slice(0,12);
   assert.equal(peaks().length,12);assert.ok(peaks()[11][0]>5*peaks()[0][0]);
@@ -389,7 +389,7 @@ test('04 resonance follows the 12 bars, changes the live tone and respects phase
   ctx.currentTime=3.62;advance(1);assert.equal(envelope.events[24][0],peaks()[0][0]);
   assert.match(n.pushPosition.textContent,/^1 .*12/);
   ctx.currentTime=3.94;advance(1);assert.match(n.pushPosition.textContent,/2 .*12/);
-  n.halfPush.click();assert.equal(starts,1);
+  n.halfPush.click();assert.equal(starts,2);
   assert.ok(peaks()[0][0]<.05);
   assert.ok(Math.abs(peaks()[1][1]-peaks()[0][1]-.15)<1e-6);
   n.at180.click();assert.equal(main.events.at(-1)[0],0);
@@ -434,20 +434,20 @@ test('saved 02 frequency reopens with width control, high partials survive savin
   assert.equal(JSON.parse(storage['operative-loop.songs.07'])[0].tracks[0].patch.partials[14],65);
 });
 test('live width and harmonic 16 change the periodic wave without restarting playback',async()=>{
-  const waves=[],notes=[];
+  const waves=[],notes=[];let ctx,flush;
   class Context {
-    currentTime=0;state='running';
+    currentTime=0;state='running';constructor(){ctx=this}
     createPeriodicWave(re){waves.push(re);return {}}
-    createGain(){return {gain:{setTargetAtTime(){}},connect(){}}}
+    createGain(){return {gain:{setValueAtTime(){},linearRampToValueAtTime(){},setTargetAtTime(){}},connect(){}}}
     createOscillator(){return {frequency:{},setPeriodicWave(){},connect(){},start(){notes.push(this.frequency.value)},stop(){}}}
   }
-  const {nodes:n,hide}=harness(true,{},Context);
+  const {nodes:n,hide}=harness(true,{},Context,{request(fn){flush=fn;return 1}});
   n.freq.value='220';n.freq.onchange();n.toShape.click();await n.play03.onclick();
   assert.ok(Math.abs(waves.at(-1)[2])<1e-8);
   n.width03.value='25';n.width03.oninput();assert.ok(waves.at(-1)[2]>.1);
-  n.part16.value='70';n.part16.oninput();
+  n.part16.value='70';n.part16.oninput();ctx.currentTime=.1;flush();
   assert.ok(Math.abs(waves.at(-1)[16]/waves.at(-1)[1]-.7)<1e-6);
-  assert.deepEqual(notes,[220]);hide();
+  assert.deepEqual(notes,[220,220]);hide();
 });
 test('the guided route carries a pulse, waveform, bits, memory, circuit, song and recording from 01 to 09',()=>{
  const {nodes:n,advance}=harness();
@@ -568,7 +568,7 @@ test('02 applies level compensation on start, live tuning, master edits and tran
   class Context {
     currentTime=1;state='running';resume(){}
     createPeriodicWave(){return {}}
-    createGain(){return {gain:{setTargetAtTime(v,t,tau){targets.push({v,tau})}},connect(){}}}
+    createGain(){return {gain:{setValueAtTime(){},linearRampToValueAtTime(){},setTargetAtTime(v,t,tau){targets.push({v,tau})}},connect(){}}}
     createOscillator(){return {frequency:{setValueAtTime(){}},connect:g=>g,setPeriodicWave(){},start(){},stop(){}}}
   }
   const {nodes:n,hide}=harness(true,{},Context);
@@ -613,4 +613,40 @@ test('slow clock partials can exceed the fundamental without clipping the bars',
  n.width03.value='10';n.width03.oninput();
  assert.ok(Number(n.part9.value)>100&&Number(n.part9.max)>=Number(n.part9.value));
  assert.ok(parseFloat(n.bar9.style.height)<=100);
+});
+test('dragging width crossfades only muted slots, coalesces peaks and cancels pending edits',async()=>{
+ let ctx,next,created=0;
+ const slots=[],frames={request(fn){next=fn;return 42},cancel(id){if(id===42)next=null}};
+ class Context{
+  state='running';currentTime=1;
+  constructor(){ctx=this}
+  createPeriodicWave(r){created++;return r}
+  createGain(){
+   const events=[];
+   return {connect(){},gain:{events,setTargetAtTime(){},setValueAtTime(v,t){events.push([v,t])},linearRampToValueAtTime(v,t){events.push([v,t])}}};
+  }
+  createOscillator(){
+   const osc={frequency:{},connect(g){this.level=g.gain},setPeriodicWave(w){
+    if(this.startTime!=null){
+     const last=this.level.events.at(-1);
+     assert.ok(last?last[0]===0&&last[1]<=ctx.currentTime:this.level.value===0);
+    }
+    this.wave=w;
+   },start(t){this.startTime=t},stop(t){this.stopTime=t}};
+   slots.push(osc);return osc;
+  }
+ }
+ const {nodes:n,hide}=harness('studio',{},Context,frames);
+ n.pulse.click();await n.play03.onclick();
+ assert.equal(slots.length,2);assert.equal(slots[0].startTime,slots[1].startTime);
+ ctx.currentTime=1.1;
+ for(let i=10;i<=90;i++){n.width03.value=String(i);n.width03.oninput()}
+ assert.equal(created,2);
+ const [down,up]=slots.map(o=>o.level.events);
+ assert.deepEqual(down.map(e=>e[0]),[1,0]);assert.deepEqual(up.map(e=>e[0]),[0,1]);
+ assert.equal(down[1][1],up[1][1]);assert.ok(down[1][1]-down[0][1]>.009);
+ ctx.currentTime=1.14;next();
+ assert.equal(created,3);assert.ok(slots[0].wave[2]<0);
+ n.part2.value='80';n.part2.oninput();hide();
+ assert.equal(next,null);assert.ok(slots.every(o=>o.stopTime>ctx.currentTime));
 });
