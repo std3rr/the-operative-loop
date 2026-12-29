@@ -5,8 +5,9 @@ A browser puzzle game about building a clock, memory and eventually a learning a
 
 **v2.0 · Pattern lab** is playable in Swedish and English. Choose SV or EN in the header. The browser remembers the choice when storage is available. Download [index.html](index.html) and open it directly in a modern browser. It works offline and requires no installation. For a local web server run `python3 -m http.server 8000` in the repository root and visit http://localhost:8000.
 
-## [The Operative Studio 1.3 · Visual Instruments](studio.html?scene=visual)
+## [The Operative Studio 1.3.1 · Visual Instruments](studio.html?scene=visual)
 
+- **Reuse a pair.** Load or generate A, B or both in slot 1. Switch to an empty slot and choose **Images A/B**. It copies the last visited pair with its alignment and follows the destination sound. Use **Copy A/B from** to pick another source explicitly. Each slot keeps its own region, sound, beat settings and prompts. Replacing, clearing or adjusting one copy leaves the others intact. Files live in the current tab until reset or reload.
 - **Shape and extremes** shows two close-ups of the selected region. Tap A or B to audition just that endpoint, then choose **Follow audio**. Use **Size and motion** to change the bounds or the local effect range.
 - For alternating eyebrows select **Kick** for both. Choose **Every second**, starting on 1, 3, 5 for one and 2, 4, 6 for the other. The selection filters motion only. Detected hits follow the source, including gaps. Tempo counts from track time zero at the shared BPM. Try both on the missing beat at 7.5 seconds in the demo.
 - Import or generate B to align it to A. If A is empty the original is used. A single frontal face in each image works best. The face model downloads on demand and compares stills on the device. Toggle matching off for nonhuman subjects. Fine-tune horizontal and vertical shift, scale and rotation under **Fine-tune B**. Reset sliders keeps the automatic fit. Align again clears manual adjustments and repeats the fit. Large changes of viewpoint or facial shape can still produce doubled edges.

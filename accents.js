@@ -99,6 +99,7 @@ function pairChanged(f,auto=true){
  f.fit=null;f.trim={};f.aligned=null;f.fitState=''
  const token=f.fitToken=(f.fitToken||0)+1
  if(!auto||!f.ends[1]||f.autoFit===false)return
+ f.fitPending=token
  f.fitState='Passar in ansikten …|Matching faces …'
  const a=f.ends[0]||visualBase,b=f.ends[1]
  faceQueue=faceQueue.then(async()=>{
@@ -111,7 +112,7 @@ function pairChanged(f,auto=true){
    if(f.fitToken!==token)return
    f.fitState=e.message==='missing'?'Hittade inte två ansikten. Justera B för hand.|No face pair. Adjust B manually.':'Inpassning saknas. Prova igen eller justera B för hand.|Alignment unavailable. Retry or adjust B manually.'
   }
-  redrawB(f)
+  f.fitPending=null;redrawB(f)
   if(visuals[visualIndex]===f&&style===12){accentControls(f);redraw()}
  }).catch(()=>{})
 }

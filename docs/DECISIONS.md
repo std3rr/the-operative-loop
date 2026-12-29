@@ -225,3 +225,7 @@ The local editor computes endpoint images on demand. A short video supplies inte
 ## 1.3 · Count attacks and preserve expressions
 
 Use track-relative counters so playback speed and animation frame drops never change the selected beat. Offer an explicit BPM alternative for rests. Prefer a rigid similarity fit over deforming lips and brows to match A. Test the transform on an edited smile, scaled to 90%, rotated 7 degrees and shifted on a 512 px frame. Mean anchor distance fell from 20.67 px to 0.66 px in native inference. This single fixture does not establish accuracy on unrelated faces. The bundled smile is already framed, so loading the demo alone does not download the detector.
+
+## 1.3.1 · Reuse endpoints across slots
+
+Selecting Images A/B in a slot without media takes a snapshot of the last available pair, falling back to the first populated slot. An explicit selector handles multiple sources. Share read-only image buffers and copy alignment parameters so later edits are independent. If the detector is still running, request a fit for the destination using the same cached landmarks. Keep the destination region and audio mapping. No new generation request is made.

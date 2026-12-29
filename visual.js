@@ -49,10 +49,33 @@ async function visualDemo(reset=false){
  try{
   const [base,smile]=await Promise.all(['iris','smile'].map(n=>visualImage('assets/images/'+n+'.webp')))
   if(id!==visualEpoch)return
-  visualBase=base;visuals=visualPreset();visuals[0].ends[1]=smile
+  recentPair=null;visualBase=base;visuals=visualPreset();visuals[0].ends[1]=smile
   if(reset){routes=[1,4,5,9,9,9,9,9];strength.fill(100);inverted.fill(false)}
   visualIndex=0;visualManual=null;visualMsg('');ui()
  }catch{visualMsg('Kunde inte öppna demon.|Demo unavailable.')}
+}
+let recentPair=null
+function hasPair(f){return f.ends.some(Boolean)}
+function pairSources(f){
+ const sources=visuals.filter(v=>v!==f&&hasPair(v))
+ if(sources.includes(recentPair))return [recentPair,...sources.filter(v=>v!==recentPair)]
+ return sources
+}
+function reusePair(source){
+ const f=visuals[visualIndex]
+ if(!source||source===f||!hasPair(source))return
+ if(hasPair(f)&&!confirm(tr('Ersätt bilderna A och B i den valda egenskapen?|Replace images A and B in the selected feature?'))){
+  visualControls();return
+ }
+ // Canvases are read-only after import. A trim edit always creates a new canvas.
+ f.seq=(f.seq||0)+1;f.fitToken=(f.fitToken||0)+1
+ f.ends=source.ends.slice();f.autoFit=source.autoFit
+ f.fit=source.fit?.slice()||null;f.trim={...source.trim}
+ f.aligned=source.aligned;f.fitState=source.fitState
+ if(source.fitPending===source.fitToken&&source.fitPending)pairChanged(f)
+ f.kind=8;visualManual=null
+ visualControls();redraw()
+ visualMsg('A/B kopierat från egenskap '+(visuals.indexOf(source)+1)+'|A/B copied from feature '+(visuals.indexOf(source)+1))
 }
 function visualControls(){
  const on=style===12
@@ -63,7 +86,15 @@ function visualControls(){
  const f=visuals[visualIndex]
  opts($('viSlot'),visuals.map((v,j)=>(j+1)+' · '+tr(v.name)),visualIndex)
  opts($('viEffect'),visualEffects,f.kind)
- for(const i of [8,9])$('viEffect').options[i].disabled=i===8?!f.ends.some(Boolean):!f.clip
+ const sources=pairSources(f)
+ $('viEffect').options[8].disabled=!hasPair(f)&&!sources.length
+ $('viEffect').options[9].disabled=!f.clip
+ $('viReuseRow').hidden=!sources.length
+ const hint=sources.length&&!hasPair(f)?tr('Bilder A/B använder egenskap |Images A/B uses feature ')+(visuals.indexOf(sources[0])+1):tr('Välj egenskap …|Choose feature …')
+ $('viReuse').replaceChildren(new Option(hint,'',true,true),...sources.map(v=>{
+  const j=visuals.indexOf(v)
+  return new Option((j+1)+' · '+tr(v.name),String(j))
+ }))
  const sel=$('viSound')
  opts(sel,signals,routes[visualIndex])
  Array.from(sel.options).forEach((o,k)=>{
@@ -100,6 +131,7 @@ function visualFrame(m,z,canvas){
  return result
 }
 function visualSelect(j){
+ if(hasPair(visuals[visualIndex]))recentPair=visuals[visualIndex]
  $('viPrompt').hidden=true;visualIndex=teachJoint=j;visualEdited=true;visualManual=null;visualMsg('');ui()
 }
 function viEvent(v,name){
@@ -136,7 +168,7 @@ async function visualImport(file,type){
   const img=type==='clip'?await visualClip(url):await visualImage(url,type==='base'?1080:832)
   if(id!==visualEpoch||f.seq!==seq)return
   if(type==='base'){
-   visualBase=img;visuals=Array.from({length:8},(_,j)=>feature('Egenskap '+(j+1)+'|Feature '+(j+1)))
+   recentPair=null;visualBase=img;visuals=Array.from({length:8},(_,j)=>feature('Egenskap '+(j+1)+'|Feature '+(j+1)))
    routes=[1,9,9,9,9,9,9,9];inverted.fill(false);strength.fill(100)
    visualSelect(0)
   }else{
@@ -183,7 +215,12 @@ function wireVisual(){
  }
  $('viSlot').onchange=e=>visualSelect(+e.target.value)
  $('viName').onchange=e=>{get().name=visualName(e.target.value)||get().name;ui()}
- $('viEffect').onchange=e=>{get().kind=+e.target.value;visualManual=1;visualControls();redraw()}
+ $('viReuse').onchange=e=>{if(e.target.value!=='')reusePair(visuals[+e.target.value])}
+ $('viEffect').onchange=e=>{
+  const kind=+e.target.value
+  if(kind===8&&!hasPair(get()))return reusePair(pairSources(get())[0])
+  get().kind=kind;visualManual=kind===8?null:1;visualControls();redraw()
+ }
  $('viSound').onchange=e=>{routes[visualIndex]=+e.target.value;visualManual=null;ui()}
  $('viFlip').onclick=()=>{inverted[visualIndex]=!inverted[visualIndex];visualManual=null;ui()}
  $('viGuide').onchange=()=>{visualEdited=true;redraw()}
