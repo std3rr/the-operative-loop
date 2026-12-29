@@ -173,3 +173,11 @@ Capture the existing canvases at panel resolution and the post-volume audio bus 
 ## 0.6.1 · ZIP64 exports
 
 Some audio apps always use ZIP64, even for small archives. Resolve directory offsets through the locator and extended end record. Read per-entry extended values only for fields marked as missing in the standard header. Keep the existing size limits and reject multi-volume archives and unsafe integer offsets. The regression test constructs its own archive in memory.
+
+## 0.7 · Measure a sweep, share a motion curve
+
+Read the existing 96-band spectrogram every 20 ms. The peak is the strongest band centre. The spectral centre is the mean band frequency weighted by power. Both use a user-selected frequency interval. These measures can jump between harmonics. Neither estimates a fundamental reliably in a dense mix.
+
+Map frequency logarithmically to a unit interval. Silence drives the target toward zero. Smooth with a one-pole filter at 100 Hz, independent of display frame rate. The alternative sinusoidal control uses playback time. Store each binding as an independent snapshot and apply strength and inversion at the destination. This is a fixed mapping. Regression would require fitting a relationship to examples.
+
+The portrait uses a textured depth surface with local brow, cheek and smile controls, a radial pupil shader and limited head rotation. The puppet integrates angular springs, damping and gravity in substeps up to 1/120 s. Seeking backwards or jumping over 400 ms reinitializes the motors. The rendered pose depends on recent motion.

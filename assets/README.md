@@ -1,6 +1,6 @@
 # Media register
 
-No media files have been added yet.
+The Studio portrait is bundled for local rendering.
 
 Use `audio/` for short MP3 or Ogg playback files, `images/` for optimized WebP or PNG images and `icons/` for self-contained SVGs. Prefer lowercase descriptive names. Keep large editing masters and frequent binary revisions outside normal Git history. Evaluate [Git LFS](https://docs.github.com/en/repositories/working-with-files/managing-large-files/about-git-large-file-storage) for large files that need versioning.
 
@@ -13,6 +13,7 @@ Use `audio/` for short MP3 or Ogg playback files, `images/` for optimized WebP o
 
 | File | Creator and source | Date and plan if applicable | Terms and evidence | Required credit | Use in game |
 | --- | --- | --- | --- | --- | --- |
+| [iris.webp](images/iris.webp) | OpenAI image generation, original fictional adult portrait | 2026-12-29 | Generated for this project from text, no reference photographs or user media | No external credits supplied | WebGL facial mesh texture and still fallback |
 
 ## Generated during play · v0.2
 

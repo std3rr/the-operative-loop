@@ -168,7 +168,7 @@ void main(){
    gl.enableVertexAttribArray(pos);gl.vertexAttribPointer(pos,2,gl.FLOAT,false,0,0)
    const loc=name=>gl.getUniformLocation(shaderProgram,name)
    const u=['res','time','style','face','body','attentionLight','identity'].map(loc)
-   let fallback
+   let fallback,rigRenderer
    function recover(){
     if(fallback)return
     const replacement=canvas.cloneNode()
@@ -180,6 +180,14 @@ void main(){
    return (w,h,t,style,m,tint,identity)=>{
     if(!fallback&&gl.isContextLost())recover()
     if(fallback)return fallback(w,h,t,style,m,tint,identity)
+    if(style>=6){
+     try{
+      rigRenderer??=makeRig(gl,shader)
+      return rigRenderer(w,h,t,style,m,tint,identity)
+     }catch(e){console.error(e);recover();return fallback(w,h,t,style,m,tint,identity)}
+    }
+    gl.useProgram(shaderProgram);gl.bindBuffer(gl.ARRAY_BUFFER,buf)
+    gl.enableVertexAttribArray(pos);gl.vertexAttribPointer(pos,2,gl.FLOAT,false,0,0)
     gl.viewport(0,0,w,h);gl.uniform2f(u[0],w,h);gl.uniform1f(u[1],t);gl.uniform1f(u[2],style)
     gl.uniform4fv(u[3],m.slice(0,4));gl.uniform4fv(u[4],m.slice(4));gl.uniform4fv(u[5],tint);gl.uniform1f(u[6],identity);gl.drawArrays(gl.TRIANGLES,0,3)
    }
@@ -187,7 +195,19 @@ void main(){
  }
  document.getElementById('renderer').textContent='2D'
  const c=canvas.getContext('2d')
+ let puppet
  return (w,h,t,s,m,tint,identity)=>{
+  if(s===7){
+   puppet??=jointRig()
+   return drawDoll(c,w,h,puppet(t,m),tint,identity)
+  }
+  if(s===6){
+   const image=faceAsset(),size=Math.min(w,h)
+   c.setTransform(1,0,0,1,0,0);c.fillStyle='#061116';c.fillRect(0,0,w,h)
+   if(image.complete&&image.naturalWidth)c.drawImage(image,(w-size)/2,(h-size)/2,size,size)
+   document.getElementById('renderer').textContent='2D · WebGL required for facial motion'
+   return
+  }
   const k=Math.min(w,h)/2,color=(identity?['#d8a1ff','#efa7c9','#84dffa','#d5aa80','#a7cafb','#f2a4ff']:['#73f8cc','#70d7ff','#ef93ff','#afc78d','#ffe4db','#85e3ff'])[s]
   c.setTransform(k,0,0,k,w/2,h/2);c.clearRect(-10,-10,20,20)
   c.save();c.translate(.11*m[4]*Math.sin(t*4),.045+.115*m[5]);c.rotate(.17*m[4]+.08*Math.sin(t*1.5));c.scale(1+.1*m[3],1-.11*m[3])

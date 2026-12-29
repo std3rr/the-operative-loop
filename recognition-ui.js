@@ -8,11 +8,13 @@ function analysisSource(data,rate){
  cancelPreview()
  if(scanJob)scanJob.terminate()
  const n=++scanId
+ if(!scanSource&&signals.length===18)sweepSlots.clear()
  field=null;found=[];hitPage=0;viewStart=0;span=Math.min(duration,12)
  const reduced=reduceMix(data,rate)
  sx=reduced.x;sr=reduced.rate
  mark={start:title?0:24,len:Math.min(10,Math.ceil(duration*50)),low:30,high:175}
  if(mark.start+mark.len>Math.ceil(duration*50))mark.start=0
+ refreshSweep()
  $('hits').replaceChildren();$('linked').textContent=''
  $('connect').disabled=true
  $('count').textContent=tr('Analyserar …|Analyzing …')
@@ -20,7 +22,7 @@ function analysisSource(data,rate){
  function ready(result){
   if(n!==scanId)return
   scanJob?.terminate();scanJob=null
-  field=result;findSounds()
+  field=result;refreshSweep();findSounds()
  }
  function fallback(){setTimeout(()=>{if(n===scanId)ready(analyze(sx,sr))},10)}
  try{
@@ -139,7 +141,7 @@ function installHits(slot){
 function saveRoute(){
  if(!found.length)return
  const j=+$('move').value
- const slot=routes[j]>=18&&routes.filter(r=>r===routes[j]).length===1?routes[j]:signals.length
+ const slot=!sweepSlots.has(routes[j])&&routes[j]>=18&&routes.filter(r=>r===routes[j]).length===1?routes[j]:signals.length
  installHits(slot)
  routes[j]=slot;ui()
  $('linked').textContent=tr('Träffar → |Matches → ')+tr(labels[j])
@@ -171,6 +173,7 @@ function drawSelection(){
 function recognitionUI(){
  const ids=[0,...partIds(),...([6,7].filter(k=>userTracks[k-6]))]
  $('specSource').replaceChildren(...ids.map(k=>new Option(tr(signals[k]),k,false,k===scanSource)))
+ opts($('flowTarget'),labels,+$('flowTarget').value||0)
  opts($('move'),labels,+$('move').value||0)
  for(const [id,title] of Object.entries({pan:'Tidsfönster|Time window',prev:'Bakåt|Back',next:'Framåt|Forward',out:'Zooma ut|Zoom out',in:'Zooma in|Zoom in',move:'Kroppsdel|Body part'}))$(id).ariaLabel=tr(title)
  if(field)showHits()

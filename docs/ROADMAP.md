@@ -1,5 +1,9 @@
 # From a distinction to a learning agent
 
+## Studio 0.7.0 · Modulation
+
+Compare both sweep demos on iPhone, then follow a synth stem with peak frequency and spectral centre. Verify that changing target preserves the first curve. Record a 9:16 take and check that the portrait is loaded before the first frame. Can a small regression model learn a movement curve from paired audio features and recorded gestures?
+
 ## Studio 0.6.1 · ZIP64
 
 Check an unencrypted ZIP64 export with several MP3 stems in Safari on iPhone. Verify track selection, solo and independent motion after import. A generated regression fixture covers extended offsets and sizes without storing any recordings.

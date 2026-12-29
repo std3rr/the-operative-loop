@@ -6,6 +6,8 @@ const tr=s=>s.split('|')[+en]||s.split('|')[0]
 const faceLabels=['Vänster bryn|Left brow','Höger bryn|Right brow','Pupiller|Pupils','Kropp|Body','Gung|Sway','Nickning|Nod','Membran|Membrane','Mun|Mouth']
 const orbitLabels=['Vänster båge|Left arc','Höger båge|Right arc','Kärna|Core','Bredd|Width','Rotation','Höjd|Height','Vågor|Ripples','Glöd|Glow']
 const cellLabels=['Vänster vakuol|Left vacuole','Höger vakuol|Right vacuole','Cellkärna|Nucleus',...faceLabels.slice(3,7),'Glöd|Glow']
+const portraitLabels=[...faceLabels.slice(0,3),'Lutning|Tilt','Vridning|Turn','Nickning|Nod','Kinder|Cheeks','Leende|Smile']
+const bodyLabels=['Vänster arm|Left arm','Höger arm|Right arm','Huvud|Head','Lyft|Lift','Gung|Sway','Bål|Torso','Vänster ben|Left leg','Höger ben|Right leg']
 let labels=faceLabels
 const inverted=Array(8).fill(false)
 function motionAmount(v,i){const a=Math.max(0,Math.min(1,v));return Math.min(1,(inverted[i]?1-a:a)*strength[i]/100)}
@@ -76,8 +78,8 @@ function initDemo(){
 function ui(){
  document.documentElement.lang=en?'en':'sv';$('lang').textContent=en?'SV':'EN'
  document.querySelectorAll('[data-t]').forEach(x=>x.textContent=tr(x.dataset.t))
- opts($('styleSel'),['Bioljus|Biolight','Röntgen|X-ray','Pop','Mikroskop|Microscope','Pärlemor|Nacre','Omloppsbanor|Orbits'],style)
- labels=style===5?orbitLabels:style===3?cellLabels:faceLabels
+ opts($('styleSel'),['Bioljus|Biolight','Röntgen|X-ray','Pop','Mikroskop|Microscope','Pärlemor|Nacre','Omloppsbanor|Orbits','Porträtt|Portrait','Marionett|Ragdoll'],style)
+ labels=style===7?bodyLabels:style===6?portraitLabels:style===5?orbitLabels:style===3?cellLabels:faceLabels
  if(typeof movieUI==='function')movieUI()
  opts($('mode'),['Reflex','Förväntan|Prediction','Förhandslyssna|Look ahead'],mode)
  for(let [key,label] of Object.entries({reset:'Till början|Restart',volume:'Volym|Volume',expand:'Scenläge|Stage view',styleSel:'Stil|Style',mode:'Beteende|Behaviour',seek:'Position',view:'Dansande amöba|Dancing amoeba'}))$(key).setAttribute('aria-label',tr(label))
@@ -287,13 +289,14 @@ function frame(schedule=true){
  advance()
  const t=pos(),i=Math.min(graph[0].length-1,Math.floor(t*100))
  const focus=pair.map((state,j)=>selectFocus(state,listen.scores,i,guided(j)))
- soundCursor(t);highlight(focus)
+ sweepTick(t,i);soundCursor(t);highlight(focus)
  for(const row of branchRows)row.meter.style.transform='scaleX('+graph[row.k][i]+')'
  for(let z=0;z<2;z++){
   const k=focus[z],canvas=$(z?'twin':'view')
   const m=routes.map((r,j)=>{
    const channel=r===10?(manual[z]||k):r
    if(r===9||r===10&&!channel||!graph[channel]||!plans[channel])return 0
+   if(sweepSlots.has(channel))return motionAmount(graph[channel][i],j)
    const value=interpolate(n=>response(graph[channel],plans[channel],Math.min(graph[channel].length-1,n),mode,lead,memory),t*100,width,custom[j]<0?curve:custom[j],mode===2)
    return motionAmount(value,j)
   })
@@ -390,4 +393,8 @@ function dock(){
 window.addEventListener('scroll',dock,{passive:true});window.addEventListener('resize',dock)
 $('stage').querySelector('.duet').onclick=()=>{if(document.body.classList.contains('pinned'))window.scrollTo(0,0)}
 if(typeof wireArchive==="function")wireArchive()
-initRecognition();wireTree();initDemo();ui()
+wireSweep();initRecognition();wireTree()
+const sweepDemo=typeof location!=='undefined'&&new URLSearchParams(location.search).get('sweep')
+if(sweepDemo&&typeof AudioBuffer==='function')initSweepDemo(sweepDemo)
+else initDemo()
+ui()

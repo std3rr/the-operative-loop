@@ -5,7 +5,13 @@ A browser puzzle game about building a clock, memory and eventually a learning a
 
 **v2.0 · Pattern lab** is playable in Swedish and English. Choose SV or EN in the header. The browser remembers the choice when storage is available. Download [index.html](index.html) and open it directly in a modern browser. It works offline and requires no installation. For a local web server run `python3 -m http.server 8000` in the repository root and visit http://localhost:8000.
 
-## [The Operative Studio 0.6.1 · Motion](studio.html)
+## [The Operative Studio 0.7.0 · Modulation](studio.html)
+
+Try [Portrait](studio.html?sweep=face) or [Ragdoll](studio.html?sweep=body). Press Play. A quiet test tone travels from 120 to 1920 Hz and back over 12 seconds. The first two controls follow opposite directions of the same sweep. Switch styles to compare the motion. Serve the repository over HTTP for the WebGL portrait texture.
+
+In Recognition, select a stem, then open Modulation. Choose peak frequency for an isolated tone or spectral centre for changing brightness. Enter lower and upper Hz limits, or take the frequency bounds of the spectrogram selection. These limits apply across the entire stem. Preview the curve and adjust smoothing. Select a target and press Route curve. The route stores a snapshot until a new mix loads. Adjust the settings and press Route curve again to update it. Reuse an existing curve in other routing menus and use ± for complementary motion. Each curve has its own smoothing and bypasses beat prediction. LFO uses playback position with a period of 1–60 seconds.
+
+Portrait uses a fictional face on a WebGL relief mesh. It supports small turns and expressions. The 2D fallback shows a still portrait. Ragdoll is a planar articulated puppet with damped joint motors and gravity. It has no ground collision solver.
 
 Select Microscope to drive two vacuoles and a nucleus, Nacre for an iridescent face or Orbits for an abstract instrument. Route Kick and Snare to the first two controls. Tap ± beside one control to reverse its response. The strength slider still sets its maximum.
 
