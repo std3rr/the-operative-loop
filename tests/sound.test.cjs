@@ -47,3 +47,14 @@ test('slow pulses have audible harmonics, fast ones stay below 15 kHz',()=>{
     }
   }
 });
+test('frequency playback only cuts level, preserving slow pulses and equalizing weighted energy above 55 Hz',()=>{
+  const {shapeFor,pulseTrim,weightedLevel}=Function(src+';return {shapeFor,pulseTrim,weightedLevel}')();
+  const ref=weightedLevel(55,shapeFor(55).real);
+  for(let i=0;i<=1000;i++){
+    const f=tune(i),r=shapeFor(f).real,trim=pulseTrim(f,r);
+    assert.ok(trim>0&&trim<=1);
+    if(f<50)assert.equal(trim,1);
+    if(f>=55)assert.ok(Math.abs(trim*weightedLevel(f,r)-ref)<1e-8);
+  }
+  assert.ok(pulseTrim(880,shapeFor(880).real)<.35);
+});

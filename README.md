@@ -23,6 +23,8 @@ In **01 · Klocka**, begin with one bit. Select **Koppla ihop** or drag UT to BI
 
 To design a different source, open **02 · Frekvens** and choose **Forma klangen** after tuning. Select **Spela ljud** at a low volume or work silently. Set one pulse per beat at 120 BPM. Use the slider or type a value in Hz, then press **Kontrollera**. Find A3 and double its frequency to discover the octave. Compare the four-period view with a fixed 10 ms window.
 
+Watch **Automatisk dämpning** while doubling 220 Hz to 440 Hz. The monitor reduces gain as pitch rises. The graph and saved pulse keep the original waveform. Continuing into 03 during playback can lower the volume slider there to ease the transition.
+
 **Spara puls** keeps up to four local recipes. Select a saved frequency to recall it. Nothing is uploaded. If browser storage is blocked, blocks last for this session only.
 
 In **03 · Klang**, pick a saved pulse or a demo. The dashed amber curve is A, the reference. The solid green curve is B, the edit. When you enter 03 from 02 through Shape, Next or the chapter tab, A keeps the original waveform and B starts as a 50% pulse at the same frequency. Adjust the width immediately. Try 25% and compare the even harmonics. Expand the two groups under the spectrum to edit harmonics 4–8 and 9–16. Each slider shows its source frequency. Set the width before mixing, since changing width restores the pulse preset. Select **Återställ B** for an exact copy of A. Compare A and B at low volume or work silently.

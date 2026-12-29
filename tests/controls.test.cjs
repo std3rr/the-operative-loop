@@ -563,3 +563,24 @@ test('09 compares two rendered timbres, changes mapping and stops a pending comp
  assert.notDeepEqual(notes[2].buffer.ch,notes[3].buffer.ch);
  n.pairTone.click();notes[3].onended();assert.equal(n.pairFeedback.textContent,'');
 });
+test('02 applies level compensation on start, live tuning, master edits and transfer to 03',async()=>{
+  const targets=[];
+  class Context {
+    currentTime=1;state='running';resume(){}
+    createPeriodicWave(){return {}}
+    createGain(){return {gain:{setTargetAtTime(v,t,tau){targets.push({v,tau})}},connect(){}}}
+    createOscillator(){return {frequency:{setValueAtTime(){}},connect:g=>g,setPeriodicWave(){},start(){},stop(){}}}
+  }
+  const {nodes:n,hide}=harness(true,{},Context);
+  n.volume.value='25';n.vol03.value='40';await n.listen.onclick();
+  const low=targets.at(-1).v;
+  n.freq.value='880';n.freq.onchange();const high=targets.at(-1).v;
+  assert.ok(high<low*.35);assert.match(n.trim02.textContent,/−9/);
+  n.volume.value='0';n.volume.oninput();assert.equal(targets.at(-1).v,0);
+  n.volume.value='25';n.volume.oninput();assert.equal(targets.at(-1).v,high);
+  n.half.click();assert.ok(targets.at(-1).v>high);
+  n.twice.click();await n.listen.onclick();await n.listen.onclick();
+  assert.equal(targets.at(-1).v,high);
+  await n.toShape.onclick();assert.ok(targets.at(-1).v>0&&targets.at(-1).v<=high);
+  hide();
+});

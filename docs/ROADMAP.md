@@ -1,5 +1,9 @@
 # From a distinction to a learning agent
 
+## Frequency monitoring · 02 → 03
+
+Automatic attenuation is active in 02. Listening check for speakers and headphones — sweep from a slow pulse through 55, 220, 440 and 880 Hz at low volume, then continue into 03. Check for sudden jumps and confirm mute stays silent.
+
 ## Implemented · 0.9.2 · Pattern sound
 
 Slow playback, resumable stepping and a loop of the first detected period support close listening. The tone editor remembers separate mappings per detected class and can freeze the current timbre into the 03 bank. [Signal tests](../tests/pattern-sound.test.cjs) and [control tests](../tests/controls.test.cjs) cover repeat detection, rendered samples, playback controls and storage. Check on a phone whether the difference between Compare tones and Compare sounds is clear, and listen for transitions at all five speeds.
