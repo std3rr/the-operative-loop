@@ -200,7 +200,7 @@ function selectPart(k){
  picked=k;treeState()
 }
 function assign(j){
- routes[j]=picked
+ routes[j]=picked;stageControls()
  $('routes').children[j].querySelector('select').value=picked
  $('result').textContent=tr(signals[picked])+' → '+tr(labels[j])
  treeState();redraw()

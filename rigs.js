@@ -24,26 +24,27 @@ function jointRig(){
   }
   last=t
   const a=state.map(s=>s[0]),point=([x,y],l,r)=>[x+l*Math.sin(r),y+l*Math.cos(r)]
-  const hip=[a[0]*.68,.084-.17*m[3]],neck=point(hip,-.36,a[1]),head=point(neck,-.162,a[1]+a[2])
+  const hip=[a[0]*.68,typeof stomp!=='undefined'&&stomp.some(Boolean) ? .149+.006*m[3]:.084-.17*m[3]],neck=point(hip,-.36,a[1]),head=point(neck,-.162,a[1]+a[2])
   const limbs=[]
   for(let j=0;j<2;j++){
    const k=j?1:-1,i=3+4*j
    const shoulder=point(neck,k*.145,Math.PI/2+a[1]),elbow=point(shoulder,.232,a[i])
    const socket=point(hip,k*.083,Math.PI/2+a[1]*.3),knee=point(socket,.31,a[i+2])
-   limbs.push([shoulder,elbow,point(elbow,.235,a[i+1]),socket,knee,point(knee,.31,a[i+3])])
+   const leg=typeof stomp!=='undefined'&&stomp[j]?stampLeg(socket,k,m[6+j]):[knee,point(knee,.31,a[i+3])]
+   limbs.push([shoulder,elbow,point(elbow,.235,a[i+1]),socket,...leg])
   }
   return {hip,neck,head,limbs,angle:a[1]+a[2]}
  }
 }
 function drawDoll(c,w,h,pose,tint,id){
  const {hip,neck,head,limbs,angle}=pose
- const k=Math.min(w,h)*.54
+ const scene=dollScenes[id]=projectDoll(pose,w,h,dollZoom,dollRotation,dollFocus)
  const accent=id?'#ffb27b':'#6ff6de'
  c.setTransform(1,0,0,1,0,0)
  const bg=c.createRadialGradient(w*.52,h*.39,1,w*.5,h*.45,Math.max(w,h)*.68)
  bg.addColorStop(0,id?'#3d2837':'#163849');bg.addColorStop(1,'#060910')
  c.fillStyle=bg;c.fillRect(0,0,w,h)
- c.setTransform(k,0,0,k,w/2,h/2)
+ c.setTransform(...scene.transform)
  function line(a,b,width,color){
   c.strokeStyle=color;c.lineWidth=width;c.beginPath();c.moveTo(...a);c.lineTo(...b);c.stroke()
  }
@@ -61,7 +62,11 @@ function drawDoll(c,w,h,pose,tint,id){
   line(a,b,2*r+.012,'#08101b');line(a,b,2*r,g)
  }
  function joint(a,r){bead(a,r,'#0b1421');bead(a,r*.62,accent);bead(a,r*.32,'#162533')}
- for(const [s,e,p,b,l,f] of limbs){
+ for(const [side,[s,e,p,b,l,f]] of limbs.entries()){
+  if(stomp[side]&&f[1]>.71){
+   c.save();c.globalAlpha=Math.min(1,(f[1]-.71)*20)
+   line([f[0]-.135,.81],[f[0]+.135,.81],.014,accent);c.restore()
+  }
   line([p[0],-3],p,.0025,accent+'65')
   bone(neck,s,.036);bone(s,e,.04);bone(e,p,.031)
   bone(hip,b,.05);bone(b,l,.054);bone(l,f,.042)
@@ -130,14 +135,74 @@ void main(){
 }`
 const rigFragment=`
 precision highp float;
-uniform sampler2D skin;
+uniform sampler2D skin,hairTex;
+uniform vec4 brows,eyes,lips,oval,irisInfo;
 uniform vec2 res,filmSize;
 uniform float filmTime;
 uniform vec4 face,body,light;
 uniform float actor,identity;
 varying vec2 uv;
 varying float shade;
+float spot(vec2 d,vec2 size){
+ vec2 p=d/max(size,vec2(.0002));
+ return exp(-dot(p,p));
+}
+vec2 dilate(vec2 p,vec2 center,float rad,float energy){
+ vec2 d=p-center;
+ float r=length(d)/max(rad,.0001);
+ return p-d*energy*.68*(1.-smoothstep(.19,1.,r));
+}
+vec3 perform(vec2 st){
+ vec2 scale=vec2(1.,filmSize.y/filmSize.x);
+ vec2 p=st*scale;
+ vec2 center=oval.xy*scale;
+ vec2 axis=normalize((eyes.zw-eyes.xy)*scale+vec2(.00001,0.));
+ vec2 down=vec2(-axis.y,axis.x);
+ mat2 toLocal=mat2(axis.x,down.x,axis.y,down.y);
+ float w=oval.z,h=oval.w;
+ vec2 loc=toLocal*(p-center);
+ vec2 b1=toLocal*(p-brows.xy*scale);
+ vec2 b2=toLocal*(p-brows.zw*scale);
+ float left=spot(b1-vec2(0.,-.061*w*face.x),w*vec2(.33,.155));
+ float right=spot(b2-vec2(0.,-.061*w*face.y),w*vec2(.33,.155));
+ vec2 q=p+down*w*.119*(left*face.x+right*face.y);
+ q=dilate(q,eyes.xy*scale,irisInfo.x,face.z);
+ q=dilate(q,eyes.zw*scale,irisInfo.y,face.w);
+ vec2 mouth=toLocal*(p-lips.xy*scale);
+ float lip=spot(mouth,vec2(lips.z*.67,max(lips.w,.16*w)));
+ q-=body.x*lip*(mouth.y*down*.58+mouth.x*axis*.32);
+ vec3 c=texture2D(skin,q/scale).rgb;
+ float zone=1.-smoothstep(.72,1.,length(loc/oval.zw));
+ float sockets=spot(toLocal*(p-eyes.xy*scale),w*vec2(.33,.16))+spot(toLocal*(p-eyes.zw*scale),w*vec2(.33,.16));
+ float luma=dot(c,vec3(.3,.59,.11));
+ float relief=dot(loc/oval.zw,loc/oval.zw);
+ vec3 shine=.66+.32*cos(3.2*luma+filmTime*1.25+relief*5.+loc.y/h*3.+vec3(.1,2.1,3.8));
+ shine+=.27*pow(luma,3.);
+ c=mix(c,shine*(.15+1.12*luma),body.y*zone*clamp(1.-sockets-lip-left-right,0.,1.));
+ if(irisInfo.z>.5){
+  vec2 root=center+down*h*.08;
+  vec2 delta=toLocal*(p-root);
+  float sway=body.w*w*.24*sin(delta.y/h*7.+filmTime*4.)*smoothstep(.36,1.3,length(delta/oval.zw));
+  float locks=smoothstep(.43,1.,abs(delta.x)/w)*smoothstep(-.36,.74,delta.y/h);
+  vec2 hp=root+axis*(delta.x-sway)/(1.+(.53-.36*locks)*body.z)+down*(delta.y-h*.53*locks*body.z)/(1.+body.z*.72);
+  vec2 huv=hp/scale;
+  vec2 edgeStep=vec2(.004,.003);
+  float mask=.4*texture2D(hairTex,huv).r+.15*(texture2D(hairTex,huv+edgeStep).r+texture2D(hairTex,huv-edgeStep).r+texture2D(hairTex,huv+vec2(-edgeStep.x,edgeStep.y)).r+texture2D(hairTex,huv+vec2(edgeStep.x,-edgeStep.y)).r);
+  float localMask=texture2D(hairTex,st).r;
+  float guard=1.-smoothstep(1.4,2.4,length(loc/oval.zw));
+  float opacity=mask*guard*smoothstep(0.,.12,body.z+body.w);
+  c=mix(c,texture2D(skin,huv).rgb,opacity*(1.-zone*(1.-localMask)));
+ }
+ return c;
+}
 void main(){
+ if(actor>8.5){
+  vec2 q=uv-.5;
+  float ratio=(res.x/res.y)/(filmSize.x/filmSize.y);
+  q*=vec2(max(1.,ratio),max(1.,1./ratio));
+  if(max(abs(q.x),abs(q.y))>.5){gl_FragColor=vec4(.023,.055,.067,1.);return;}
+  gl_FragColor=vec4(irisInfo.w>.5?perform(q+.5):texture2D(skin,q+.5).rgb,1.);return;
+ }
  if(actor>7.5){
   vec2 q=uv-.5;
   float aspect=(res.x/res.y)/(filmSize.x/filmSize.y);
@@ -187,19 +252,43 @@ function makeRig(gl,shader){
  idx.push(0,n,n*(n+1),n,(n+1)**2-1,n*(n+1))
  gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(v),gl.STATIC_DRAW)
  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,indices);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(idx),gl.STATIC_DRAW)
- const textures=[gl.createTexture(),gl.createTexture(),gl.createTexture()]
+ const textures=Array.from({length:5},()=>gl.createTexture())
+ const anchors=['brows','eyes','lips','oval','irisInfo'].map(loc)
+ const maskTexture=textures[4]
+ let previousMask
  const filmSize=loc('filmSize'),filmTime=loc('filmTime')
  for(const tex of textures){
   gl.bindTexture(gl.TEXTURE_2D,tex)
   for(const key of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,key,gl.CLAMP_TO_EDGE)
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR)
  }
+ gl.useProgram(program)
+ gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,maskTexture)
+ gl.texImage2D(gl.TEXTURE_2D,0,gl.LUMINANCE,1,1,0,gl.LUMINANCE,gl.UNSIGNED_BYTE,new Uint8Array([0]))
+ gl.uniform1i(loc('hairTex'),1)
+ gl.activeTexture(gl.TEXTURE0)
  let loaded=false
  return (w,h,t,style,m,tint,id)=>{
   gl.useProgram(program);gl.viewport(0,0,w,h)
   gl.clearColor(.023,.055,.067,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
   gl.bindTexture(gl.TEXTURE_2D,textures[style-6])
-  if(style===8){
+  if(style===9){
+   const src=filmReady?$('footage'):faceAsset()
+   if(filmReady?src.readyState<2:!src.naturalWidth)return
+   gl.uniform2f(filmSize,filmReady?src.videoWidth:src.naturalWidth,filmReady?src.videoHeight:src.naturalHeight)
+   gl.uniform1f(filmTime,t)
+   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src)
+   const f=faceCoords||(!filmReady?portraitPoints:null)
+   if(f)for(let j=0;j<4;j++)gl.uniform4fv(anchors[j],f.slice(4*j,4*j+4))
+   gl.uniform4f(anchors[4],f?.[16]||0,f?.[17]||0,hairMask?1:0,f?1:0)
+   if(hairMask&&hairMask!==previousMask){
+    gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,maskTexture)
+    gl.pixelStorei(gl.UNPACK_ALIGNMENT,1)
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.LUMINANCE,hairMask.width,hairMask.height,0,gl.LUMINANCE,gl.UNSIGNED_BYTE,hairMask.bytes)
+    gl.pixelStorei(gl.UNPACK_ALIGNMENT,4);gl.activeTexture(gl.TEXTURE0)
+    previousMask=hairMask
+   }
+  }else if(style===8){
    const video=$('footage')
    if(video.readyState<2)return
    gl.uniform2f(filmSize,video.videoWidth,video.videoHeight);gl.uniform1f(filmTime,t)

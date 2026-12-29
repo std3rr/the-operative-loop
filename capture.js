@@ -9,6 +9,7 @@ function composition(ratio,cast){
 function movieUI(){
  $('movie').textContent=tr(movie?'Stoppa inspelning|Stop recording':'Spela in video|Record video')
  $('movie').setAttribute('aria-pressed',String(!!movie))
+ $('sceneCast').disabled=!!movie
  $('ratio').disabled=$('cast').disabled=!!movie
  $('movie').disabled=savingClip
  $('movie').onclick=movie?finishMovie:startMovie

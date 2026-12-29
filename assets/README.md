@@ -88,3 +88,13 @@ The default path requires no model download. Load AI requests [ONNX Runtime Web 
 ## Studio 0.5.2 · Lite
 
 lite-weights.js contains locally trained INT8 parameters. training/train.py generates original synthetic calibration signals and weights. training/compare.py uses a separate seed. No external model weights, training recordings or user uploads were included. See docs/LITE.md.
+
+## Studio 0.9 · Runtime model dependencies
+
+The app loads these resources on demand. No model binaries or private videos are committed.
+
+- [MediaPipe Tasks Vision 0.10.14](https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs) and its matching WASM runtime.
+- [Face Landmarker float16 v1](https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task) for a single face.
+- [Hair Segmenter float32](https://storage.googleapis.com/mediapipe-models/image_segmenter/hair_segmenter/float32/latest/hair_segmenter.tflite) for the optional hair mask. Category 1 represents hair.
+
+The bundled portrait remains the local visual reference. The shader uses the detected hair pixels as source material.

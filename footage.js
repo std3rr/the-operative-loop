@@ -7,7 +7,7 @@ function pauseFilm(){
 function syncFilm(t){
  if(!filmReady)return
  const video=$('footage')
- if(style!==8){pauseFilm();return}
+ if(style!==8&&style!==9){pauseFilm();return}
  if(!Number.isFinite(video.duration)||!video.duration)return
  const target=t%video.duration
  if(!video.seeking&&Math.abs(video.currentTime-target)>(playing&&filmPlaying?.14:.025))video.currentTime=target
@@ -25,7 +25,8 @@ function wireFilm(){
  function clear(){
   pauseFilm();filmReady=false
   if(filmURL){video.removeAttribute('src');video.load();URL.revokeObjectURL(filmURL);filmURL=''}
-  if(style===8)style=lastFilmStyle
+  if(style>=8)style=lastFilmStyle
+  stopTracking()
   $('filmClear').hidden=true
   $('filmNote').textContent=tr($('filmNote').dataset.t||'')
   ui()
@@ -34,14 +35,15 @@ function wireFilm(){
  $('filmFile').onchange=e=>{
   const file=e.target.files[0];e.target.value=''
   if(!file)return
-  if(style!==8)lastFilmStyle=style
+  const follow=style===9
+  if(style<8)lastFilmStyle=style
   if(filmURL)clear()
   const url=filmURL=URL.createObjectURL(file)
   video.muted=true;video.playsInline=true;video.loop=true
   video.onloadeddata=()=>{
    if(url!==filmURL||filmReady)return
-   filmReady=true;style=8;$('filmClear').hidden=false
-   ui();$('cast').value='0'
+   filmReady=true;style=follow?9:8;faceCoords=hairMask=null;lastScan=-1;$('filmClear').hidden=false
+   ui();$('cast').value=soloView
    $('filmNote').textContent=file.name+' · '+tr('Tyst loop · välj en effekt ovan|Silent loop · select an effect above')
    syncFilm(pos());redraw()
   }

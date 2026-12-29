@@ -5,7 +5,15 @@ A browser puzzle game about building a clock, memory and eventually a learning a
 
 **v2.0 · Pattern lab** is playable in Swedish and English. Choose SV or EN in the header. The browser remembers the choice when storage is available. Download [index.html](index.html) and open it directly in a modern browser. It works offline and requires no installation. For a local web server run `python3 -m http.server 8000` in the repository root and visit http://localhost:8000.
 
-## [The Operative Studio 0.8.0 · Embodiment](studio.html)
+## [The Operative Studio 0.9.0 · Possession](studio.html)
+
+- Open [Possession](studio.html?scene=face) and press Play to experiment with the portrait. Its built-in anchors work without downloading the tracker. Choose a target and sound below the stage or use Map sounds for a starting assignment. Map sounds replaces all eight routes and resets strength and inversion.
+- Load your own music or ZIP, then a clip with **Video clip · FX**. Choose **Track face**. If already in Possession, choose **Start tracking**. Use a well-lit frontal shot of one person. Screen left and right control separate brows and pupils. Other destinations are mouth, skin, hair length and hair wave. These controls also accept learned gestures and frequency sweeps.
+- With Hair checked, the segmenter supplies a mask for expanding and waving existing hair. Effects require WebGL. Tracking needs internet access to load MediaPipe Tasks Vision 0.10.14 from jsDelivr and model weights from Google Storage. The app processes frames locally. Turn off tracking to release the models. Leave Hair unchecked for a lighter session.
+- Open [Stomp](studio.html?scene=stamp). Press Play and tap a knee, foot, arm, head or torso. Choose its sound below the stage. For either knee, toggle **Stomp** and try Kick. Zoom follows the selected control, Rotation turns the camera in the image plane and Reset view restores the framing. Both legs support stomping independently.
+- Choose **01**, **02** or **Duet** in the stage toolbar. The initial view is 01. The choice sets the default export cast. Export can still override the cast. The two attention histories continue to evolve.
+
+### Embodiment
 
 Start with Ragdoll. In **Teach the body**, choose Left arm and drag vertically in time with the music for several beats. Touch starts playback. Release to fit a small local regression model. Repeat on a different passage to add examples. With the pad focused, Space starts and ends a take and the arrow keys change its height. The amber line shows your last gesture and mint shows model output at the same playback times. Try a later passage you did not demonstrate.
 
@@ -14,7 +22,7 @@ Start with Ragdoll. In **Teach the body**, choose Left arm and drag vertically i
 - **My gesture** plays recorded values at their original positions and returns to zero elsewhere. The latest take wins where gestures overlap.
 - **Play from take** jumps to the last example. **Forget** clears the selected control. The model retains up to six takes per control, 0.6–30 seconds each. Lessons live in memory until a mix change or reload. Each style shares the same eight control slots.
 
-Use **Video clip · FX** to open a local MP4 or another browser-supported clip, including a downloaded Kling export. The clip loops muted against Studio time. Select Twist, Waves, RGB split, Zoom, Pan, Lift, Mirror or Glow in the teaching panel, or route a stem to that effect. Set other routes to Off to isolate one effect. The default export for footage is performer 01. The WebGL path processes the frame as a whole. The 2D fallback offers zoom and rotation. No video or music is sent to a generation service.
+Use **Video clip · FX** to open a local MP4 or another browser-supported clip, including a downloaded Kling export. The clip loops muted against Studio time. Select Twist, Waves, RGB split, Zoom, Pan, Lift, Mirror or Glow in the teaching panel, or route a stem to that effect. Set other routes to Off to isolate one effect. The default export for footage is performer 01. The Video FX style processes the whole frame. Switch to Possession for tracked local effects. The 2D fallback offers zoom and rotation. No video or music is sent to a generation service.
 
 ### Modulation
 

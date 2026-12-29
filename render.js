@@ -197,6 +197,14 @@ void main(){
  const c=canvas.getContext('2d')
  let puppet
  return (w,h,t,s,m,tint,identity)=>{
+  if(s===9){
+   const image=filmReady?$('footage'):faceAsset(),iw=filmReady?image.videoWidth:image.naturalWidth,ih=filmReady?image.videoHeight:image.naturalHeight
+   c.setTransform(1,0,0,1,0,0);c.fillStyle='#061116';c.fillRect(0,0,w,h)
+   const scale=Math.min(w/iw,h/ih)
+   if(iw&&ih)c.drawImage(image,(w-iw*scale)/2,(h-ih*scale)/2,iw*scale,ih*scale)
+   $('renderer').textContent='2D · WebGL required for facial effects'
+   return
+  }
   if(s===8){
    const video=$('footage')
    if(video.readyState<2)return

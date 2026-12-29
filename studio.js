@@ -7,7 +7,7 @@ const faceLabels=['Vänster bryn|Left brow','Höger bryn|Right brow','Pupiller|P
 const orbitLabels=['Vänster båge|Left arc','Höger båge|Right arc','Kärna|Core','Bredd|Width','Rotation','Höjd|Height','Vågor|Ripples','Glöd|Glow']
 const cellLabels=['Vänster vakuol|Left vacuole','Höger vakuol|Right vacuole','Cellkärna|Nucleus',...faceLabels.slice(3,7),'Glöd|Glow']
 const portraitLabels=[...faceLabels.slice(0,3),'Lutning|Tilt','Vridning|Turn','Nickning|Nod','Kinder|Cheeks','Leende|Smile']
-const bodyLabels=['Vänster arm|Left arm','Höger arm|Right arm','Huvud|Head','Lyft|Lift','Gung|Sway','Bål|Torso','Vänster ben|Left leg','Höger ben|Right leg']
+const bodyLabels=['Vänster arm|Left arm','Höger arm|Right arm','Huvud|Head','Lyft|Lift','Gung|Sway','Bål|Torso','Vänster knä|Left knee','Höger knä|Right knee']
 let labels=faceLabels
 const inverted=Array(8).fill(false)
 function motionAmount(v,i){const a=Math.max(0,Math.min(1,v));return Math.min(1,(inverted[i]?1-a:a)*strength[i]/100)}
@@ -26,7 +26,7 @@ function demoMix(){
 const initial=[1,4,0,10,10,10,4,8]
 let routes=initial.slice(),strength=routes.map(()=>100),mode=1,style=0,bpm=120,lead=12,memory=34
 let graph=[],plans=[],buffer=null,duration=12,offset=0,playing=false,started=0,ctx,gain,node,muted=false,title='',stems=['',''],busy=false
-const painters=['view','twin'].map(id=>makeRenderer($(id)))
+const painters=[]
 function opts(el,list,val){
  el.replaceChildren(...list.map((x,i)=>new Option(tr(x),i,false,i===val)))
 }
@@ -78,10 +78,10 @@ function initDemo(){
 function ui(){
  document.documentElement.lang=en?'en':'sv';$('lang').textContent=en?'SV':'EN'
  document.querySelectorAll('[data-t]').forEach(x=>x.textContent=tr(x.dataset.t))
- opts($('styleSel'),['Bioljus|Biolight','Röntgen|X-ray','Pop','Mikroskop|Microscope','Pärlemor|Nacre','Omloppsbanor|Orbits','Porträtt|Portrait','Marionett|Ragdoll','Video · FX'],style)
+ opts($('styleSel'),['Bioljus|Biolight','Röntgen|X-ray','Pop','Mikroskop|Microscope','Pärlemor|Nacre','Omloppsbanor|Orbits','Porträtt|Portrait','Marionett|Ragdoll','Video · FX','Possession'],style)
  $('styleSel').options[8].disabled=!filmReady
- labels=style===8?filmLabels:style===7?bodyLabels:style===6?portraitLabels:style===5?orbitLabels:style===3?cellLabels:faceLabels
- gestureUI()
+ labels=style===9?anatomyLabels:style===8?filmLabels:style===7?bodyLabels:style===6?portraitLabels:style===5?orbitLabels:style===3?cellLabels:faceLabels
+ gestureUI();stageControls()
  if(typeof movieUI==='function')movieUI()
  opts($('mode'),['Reflex','Förväntan|Prediction','Förhandslyssna|Look ahead'],mode)
  for(let [key,label] of Object.entries({reset:'Till början|Restart',volume:'Volym|Volume',expand:'Scenläge|Stage view',styleSel:'Stil|Style',mode:'Beteende|Behaviour',seek:'Position',view:'Dansande amöba|Dancing amoeba'}))$(key).setAttribute('aria-label',tr(label))
@@ -113,7 +113,7 @@ function ui(){
   row.append(flip)
   slider.value=strength[i];slider.setAttribute('aria-label',tr(name)+tr(' styrka| strength'))
   sel.onchange=()=>{
-   routes[i]=+sel.value;treeState()
+   routes[i]=+sel.value;treeState();stageControls()
    if([6,7].includes(routes[i])&&!stems[routes[i]-6]){
     $('more').open=true;$('status').textContent=tr('Lägg till spår |Load track ')+(routes[i]===6?'A':'B')
     $('more').scrollIntoView({block:'nearest'})
@@ -224,7 +224,7 @@ $('volume').oninput=()=>{muted=false;volume()}
 $('mute').onclick=()=>{muted=!muted;volume()}
 $('lang').onclick=()=>{en=!en;try{localStorage.setItem('operative-loop.language',en?'en':'sv')}catch{}ui()}
 $('mode').onchange=e=>{mode=+e.target.value;showCurve();controls();redraw()}
-$('styleSel').onchange=e=>{style=+e.target.value;ui()}
+$('styleSel').onchange=e=>{style=+e.target.value;if(style!==9&&trackEngine)stopTracking();ui()}
 $('defaults').onclick=()=>{curve=3;width=10;custom.fill(-1);routes=initial.slice();inverted.fill(false);strength.fill(100);mode=1;memory=34;lead=12;bpm=120;rebuild();ui()}
 $('expand').onclick=()=>{$('stage').classList.toggle('big');redraw()}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('stage').classList.remove('big');redraw()}if(e.code==='Space'&&e.target===document.body){e.preventDefault();play()}})
@@ -293,9 +293,10 @@ function frame(schedule=true){
  advance()
  const t=pos(),i=Math.min(graph[0].length-1,Math.floor(t*100))
  const focus=pair.map((state,j)=>selectFocus(state,listen.scores,i,guided(j)))
- gestureFrame(i);syncFilm(t);sweepTick(t,i);soundCursor(t);highlight(focus)
+ gestureFrame(i);syncFilm(t);scanVideo();sweepTick(t,i);soundCursor(t);highlight(focus)
  for(const row of branchRows)row.meter.style.transform='scaleX('+graph[row.k][i]+')'
  for(let z=0;z<2;z++){
+  if(soloView!=='both'&&+soloView!==z&&!movieSize(z))continue
   const k=focus[z],canvas=$(z?'twin':'view')
   const m=routes.map((r,j)=>{
    if(stroke?.j===j)return stroke.value
@@ -311,6 +312,7 @@ function frame(schedule=true){
   if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
   const tint=(inks[manual[z]-11]||hues[manual[z]||k]).slice(1).match(/../g).map(s=>parseInt(s,16)/255)
   tint.push([0,-1,-.38,.38,1,0,-.8,.8,0,0,0,0,-1,-.35,1,-.75,.4,.7][manual[z]||k])
+  painters[z]??=makeRenderer(canvas)
   painters[z](w,h,t,style,m,tint,z)
  }
  if(typeof paintMovie==="function")paintMovie(t)
@@ -398,8 +400,13 @@ function dock(){
 window.addEventListener('scroll',dock,{passive:true});window.addEventListener('resize',dock)
 $('stage').querySelector('.duet').onclick=()=>{if(document.body.classList.contains('pinned'))window.scrollTo(0,0)}
 if(typeof wireArchive==="function")wireArchive()
-wireGesture();wireFilm();wireSweep();initRecognition();wireTree()
+wireStage();wireTracking();wireGesture();wireFilm();wireSweep();initRecognition();wireTree()
 const sweepDemo=typeof location!=='undefined'&&new URLSearchParams(location.search).get('sweep')
 if(sweepDemo&&typeof AudioBuffer==='function')initSweepDemo(sweepDemo)
-else {initDemo();style=7}
+else {
+ initDemo()
+ const demoMode=typeof location!=='undefined'&&new URLSearchParams(location.search).get('scene')
+ style=demoMode==='face'?9:7
+ if(demoMode==='stamp'){teachJoint=6;dollFocus=6;stomp[0]=true;routes[6]=1;routes[3]=9}
+}
 ui()

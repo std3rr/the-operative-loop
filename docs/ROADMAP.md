@@ -1,5 +1,11 @@
 # From a distinction to a learning agent
 
+## Studio 0.9.0 · Possession
+
+Check Safari on a physical iPhone with a short, well-lit performance. Verify portrait and landscape framing, tracking after seeking, one face leaving the frame and turning Hair off and on. Review the saved video for lag at quick cuts. Compare Solo 01, Solo 02 and Duet. Tap each knee before and after a 90° camera turn and route Kick to one foot. Record a zoomed stomp without touching the stage during the take.
+
+Next, measure tracking latency and mask stability on live footage. Investigate temporal mask smoothing and a pre-analysis pass for repeatable offline exports. Keep any generative hairstyle model separate from the current texture extension.
+
 ## Studio 0.8.0 · Embodiment
 
 On iPhone, teach a left arm for four beats, release, listen through a break and compare React now with Predict on a later phrase. Check the original gesture against the trace. Record while already playing, stop recording, save and start another take. Test a portrait MP4 and a short generated clip across A–B boundaries. Verify lip and beat alignment on the saved file. Measure drift and dropped frames before promising exact sync.

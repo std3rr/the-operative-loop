@@ -145,7 +145,7 @@ function wireGesture(){
   }
  }
  pad.onblur=()=>{if(stroke?.id==='key')endStroke()}
- $('joint').onchange=e=>{endStroke(true);teachJoint=+e.target.value;$('lessonNote').textContent='';gestureUI()}
+ $('joint').onchange=e=>{endStroke(true);teachJoint=+e.target.value;$('lessonNote').textContent='';gestureUI();stageControls()}
  $('ahead').oninput=e=>{$('aheadValue').textContent=10*e.target.value+' ms'}
  $('ahead').onchange=e=>{
   const l=lessons[teachJoint]

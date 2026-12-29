@@ -167,14 +167,46 @@ article{position:static!important}
 #filmControls{margin:6px 0 14px;flex-wrap:wrap}
 #filmControls [hidden]{display:none}
 #footage{position:absolute;width:1px;height:1px;opacity:.001;pointer-events:none}
+.stage:not([data-cast=both]) :is(.duet,.pair){grid-template-columns:1fr}
+.stage[data-cast="0"] .duet #twin,.stage[data-cast="1"] .duet #view,.stage[data-cast="0"] .pair span:last-child,.stage[data-cast="1"] .pair span:first-child{display:none}
+.stage[data-cast="1"] .duet #twin{border:0}
+.stage[data-body=true] canvas{cursor:crosshair}
+.stage:not(.big) .duet canvas:is(#view,#twin){height:clamp(300px,42dvh,520px)}
+#sceneCast{max-width:29%;font-size:14px;padding:6px}
+.tools #styleSel{max-width:47%;min-width:0;padding:6px}
+.tools{gap:4px}
+#patch,#trackPanel{margin:0 12px 12px;background:#102029;border:1px solid #284651;border-radius:13px;padding:10px}
+#patch .row,#trackPanel .row{flex-wrap:wrap;gap:6px}
+#patch select{min-width:0;flex:1;padding:6px}
+#patch p,#trackPanel p{margin:6px 0}
+#patch [hidden],#trackPanel [hidden]{display:none}
+#stamp[aria-pressed=true]{color:#12211b;background:#ffbc83}
+#puppet label{display:flex;align-items:center;gap:6px;font-size:14px;flex:1}
+#puppet input[type=range]{width:75px;flex:1}
+#puppet button{padding:5px 8px}
+#cameraValue{font-size:13px}
+#trackingNote{display:block;color:#a6f5da;margin:6px 0 0}
+#trackPanel input{width:18px;height:18px;vertical-align:middle}
+@media(max-width:500px){.tools>*{font-size:13px;padding:6px}.stage.big .tools #styleSel{max-width:36%}}
+.stage[data-cast="0"]+.selectors label:last-child,.stage[data-cast="1"]+.selectors label:first-child{display:none}
+.stage:not([data-cast=both])+.selectors{grid-template-columns:1fr}
+#patch #stamp[hidden]{display:none}
 </style>
 <div id="ghost"></div><header><h1><strong>∿</strong> The Operative Studio</h1><div class="row"><a href="./index.html" id="home" aria-label="The Operative Loop">← <span>Loop</span></a><button id="lang">EN</button></div></header>
 <main><article><section>
-<div class="stage" id="stage"><div class="duet"><canvas id="view"></canvas><canvas id="twin"></canvas></div>
-<div class="tools spread"><select id="styleSel"></select><button id="bigPlay">▶</button><button id="expand">⛶</button></div>
+<div class="stage" id="stage" data-cast="0"><div class="duet"><canvas id="view"></canvas><canvas id="twin"></canvas></div>
+<div class="tools spread"><select id="styleSel"></select><select id="sceneCast" aria-label="Visa / View"><option value="0">01</option><option value="1">02</option><option value="both" data-t="Duett|Duet"></option></select><button id="bigPlay">▶</button><button id="expand">⛶</button></div>
 <div class="tag pair"><span>01 · <b id="now0"></b></span><span>02 · <b id="now1"></b></span></div><span id="renderer"></span></div>
 <div class="selectors">
 <label>01 <select id="focus0"></select></label><label>02 <select id="focus1"></select></label></div>
+<div id="trackPanel" hidden>
+<div class="row"><button id="trackStart" class="primary" data-t="Starta spårning|Start tracking"></button><button id="trackStop" hidden data-t="Stäng av|Turn off"></button><label><input id="hairAI" type="checkbox" checked> <span data-t="Hår|Hair"></span></label><button id="trackPreset" data-t="Fördela ljud|Map sounds"></button></div>
+<p class="note" data-t="Prova porträttet eller öppna Videoklipp nedan. Modeller hämtas vid start. Ett ansikte följs lokalt. Håreffekter kräver hårmodellen.|Try the portrait or open a clip below. Start downloads the models. Tracking follows one face locally. Hair effects require the hair model."></p>
+<output id="trackingNote" role="status"></output></div>
+<div id="patch" hidden><div class="row"><select id="targetPart" aria-label="Mål / Target"></select><select id="targetSound" aria-label="Ljud / Sound"></select><button id="stamp" hidden data-t="Stampa|Stomp"></button></div>
+<div id="puppet"><p class="note" data-t="Tryck på en led och välj ett ljud. Välj ett knä och aktivera Stampa. Zoom följer vald led.|Tap a joint and pick a sound. Choose a knee and enable Stomp. Zoom follows the selected joint."></p>
+<div class="row"><label>Zoom <input id="cameraZoom" type="range" min="100" max="450" value="100" step="5"></label><label>Rotation <input id="cameraRotate" type="range" min="-180" max="180" value="0"></label></div>
+<div class="spread"><output id="cameraValue"></output><button id="cameraReset" data-t="Återställ vy|Reset view"></button></div></div></div>
 <details class="teach" id="teach" open><summary data-t="Lär kroppen · Embodiment|Teach the body · Embodiment"></summary>
 <div class="row"><select id="joint" aria-label="Rörelse / Motion"></select><output id="lessonCount"></output></div>
 <p class="note" data-t="Dra upp och ner i takt i minst en sekund. Musiken startar vid beröring. Släpp för att lära. Fler drag tränar samma rörelse.|Drag up and down in time for at least a second. Touch starts playback. Release to teach. Repeat to add examples."></p>
@@ -190,7 +222,7 @@ article{position:static!important}
 <div class="spread"><label class="file"><span data-t="Öppna ZIP med spår|Open ZIP of stems"></span><input id="zipFile" type="file" accept=".zip,application/zip"></label><small data-t="Lokalt · 2–7 spår|Local · 2–7 stems"></small></div>
 <div id="zipPanel" hidden><p class="note" data-t="Välj synkade spår. Avmarkera originalmixen. Spåren mixas i mono.|Select aligned stems. Uncheck the original mix. Stems are mixed in mono."></p><div id="zipList"></div><button id="zipGo" data-t="Använd spåren|Use stems"></button> <button id="zipCancel" data-t="Avbryt|Cancel"></button></div>
 <p class="note" role="status" id="zipNote"></p>
-<div class="row" id="filmControls"><label class="file"><span data-t="＋ Videoklipp · FX|＋ Video clip · FX"></span><input type="file" id="filmFile" accept="video/*,.mp4,.mov,.webm"></label><button id="filmClear" hidden data-t="Ta bort klipp|Remove clip"></button><video muted playsinline loop id="footage"></video>
+<div class="row" id="filmControls"><label class="file"><span data-t="＋ Videoklipp · FX|＋ Video clip · FX"></span><input type="file" id="filmFile" accept="video/*,.mp4,.mov,.webm"></label><button id="possess" data-t="Spåra ansikte|Track face"></button><button id="filmClear" hidden data-t="Ta bort klipp|Remove clip"></button><video muted playsinline loop id="footage"></video>
 <small id="filmNote" role="status" data-t="Använd egen film eller en Kling-export. Klippet loopas tyst till studions ljud.|Use your footage or a Kling export. The clip loops silently to Studio audio."></small></div>
 <details class="production"><summary data-t="Exportera video|Export video"></summary>
 <div class="row"><select id="ratio" aria-label="Format"><option>9:16</option><option>1:1</option><option>16:9</option><option>4:5</option></select>
@@ -263,7 +295,7 @@ article{position:static!important}
 <div class="spread"><h2 data-t="Beteende|Behaviour"></h2><select id="mode"></select></div>
 <div id="controls"></div><p class="hint" id="explain"></p>
 <details><summary data-t="Vad hör amöban?|What does it hear?"></summary><p class="hint" data-t="Bas, lågt mellanregister, övre mellanregister och diskant är överlappande frekvensband. Anslag mäter snabba ökningar. Överraskning mäter skillnaden mellan väntad och faktisk puls i basen. Testa att koppla den till ena brynet.|Bass, low mids, high mids and treble are overlapping bands. Attack measures rapid increases. Surprise measures the gap between expected and actual bass pulse. Try routing it to one eyebrow."></p></details>
-</aside></main><footer><span>The Operative Loop　/　Studio 0.8.0 · Embodiment</span><span data-t="Lokalt ljud|Local audio"></span></footer>
+</aside></main><footer><span>The Operative Loop　/　Studio 0.9.0 · Possession</span><span data-t="Lokalt ljud|Local audio"></span></footer>
 <div class="transport"><div id="transportHint" role="status" style="text-align:center;color:#ffcf80;font-size:14px"></div><div class="bar"><div class="timeline"><canvas id="wave"></canvas><input id="seek" type="range" min="0" max="12" value="0" step=".01"></div>
 <div class="spread"><div class="row"><button id="play"></button><button id="reset">|◀</button><time id="clock"></time></div><div class="row"><button id="repeat">⟳</button><button id="mute">♪</button><input id="volume" type="range" min="0" max="100" value="45"></div></div>
-</div></div><script src="motion.js?v=080"></script><script src="rigs.js?v=080"></script><script src="render.js?v=080"></script><script src="separate.js"></script><script src="perception.js?v=080"></script><script src="recognition.js?v=052"></script><script src="modulation.js?v=070"></script><script src="recognition-ui.js?v=080"></script><script src="capture.js?v=080"></script><script src="archive.js?v=061"></script><script src="embodiment.js?v=080"></script><script src="footage.js?v=080"></script><script src="studio.js?v=080"></script></html>
+</div></div><script src="motion.js?v=080"></script><script src="rigs.js?v=090"></script><script src="render.js?v=090"></script><script src="separate.js"></script><script src="perception.js?v=090"></script><script src="recognition.js?v=052"></script><script src="modulation.js?v=070"></script><script src="recognition-ui.js?v=080"></script><script src="capture.js?v=090"></script><script src="archive.js?v=061"></script><script src="embodiment.js?v=090"></script><script src="footage.js?v=090"></script><script src="stage.js?v=090"></script><script src="vision.js?v=090"></script><script src="tracking.js?v=090"></script><script src="studio.js?v=090"></script></html>

@@ -189,3 +189,13 @@ Sample the vertical control on the audio clock at 100 Hz, interpolating between 
 Video FX uses a local muted loop. The music clock sets the loop phase, correcting drift over 140 ms during playback. Motion slots drive WebGL uniforms directly. This accepts rendered video from an external generator without sending media outside the browser. The shader does not track objects or anatomy.
 
 A recording owns the capture stream and its branch of the volume bus. It attaches to active playback without stopping or starting a second source. Stopping capture leaves transport alone. A six-second finalization timeout releases the controls if a browser omits the stop event. A timed-out clip may be lost. Tests simulate that failure and check that another recording can start.
+
+## 0.9 · Possession
+
+Use a single Face Landmarker and an optional hair segmenter on frames reduced to a maximum edge of 480 pixels. Start models on explicit request. A worker runs at most one inference at a time. A lower-rate main-thread fallback supports browsers without a working worker path. Model assets are remote and inference stays local. Losing the face clears both anchors and mask. Large time jumps discard stale results. Fast motion and cuts can still expose tracking lag.
+
+Screen-space left and right are sorted by iris position. Use eye separation and orientation to define a local frame. Brow distortion, iris-centred magnification and lip expansion are independent. The skin shader uses a feathered oval excluding facial features. A binary hair mask controls growth and waves by resampling the source texture. The system does not generate a new haircut or recognize identity. The portrait uses calibrated controls before activation. Imported footage stays unmodified without a detected face.
+
+One view skips rendering the other canvas unless requested for export. The puppet uses the same camera transform for rendering and hit testing. Stomping replaces spring motion on the chosen leg with a two-link inverse kinematics solution. A strong input extends the leg toward the floor. The camera follows the chosen control and rotates in the stage plane.
+
+Local verification included native inference with both model files on three horizontally offset portrait inputs, checking 478 landmarks per frame and a nonempty mask. The WebGL shader was compiled and rendered with these outputs separately. This does not verify end-to-end video inference on Safari.
