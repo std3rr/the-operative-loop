@@ -3,50 +3,99 @@ const parts=['Trummor|Drums','Bastrumma|Kick','Virvel|Snare','Hi-hat|Hi-hat','Ba
 const inks=['#ffbb86','#ff977d','#ffc788','#ffe69c','#9dc6ff','#c6a9ff','#71e4cf']
 let partsPCM=null,partRate,job,jobId=0,monitor=0,picked=0,userTracks=[],from=0,to=12,region=false
 let cached=null,manual=[0,0],voiceGain,drag=null,ghostFrame,branchRows=[]
-function isolate(mono,rate){
+let method='lite',activeMethod='',separating=false
+function partLabel(){
+ return activeMethod==='lite'?'Lite · INT8':tr('Snabb|Quick')
+}
+function separateAgain(){
+ const next=$('method').value
+ if(busy||modelJob||!['lite','fast'].includes(next)){$('method').value=method;return}
+ method=next
+ const track=buffer
+ if(!title){isolate(demoMix(),24000,true);return}
+ const left=track.getChannelData(0),right=track.getChannelData(Math.min(1,track.numberOfChannels-1))
+ const mono=left===right?left:left.slice()
+ if(left!==right)for(let i=0;i<mono.length;i++)mono[i]=(mono[i]+right[i])*.5
+ isolate(mono,track.sampleRate,true)
+}
+function isolate(mono,rate,rerun=false){
  const id=++jobId
  if(job)job.terminate()
- job=null;cached=null;partsPCM=null;manual=[0,0];monitor=picked=0;userTracks=[];from=0;to=duration;region=false
- signals.length=11
- signals.push(...parts)
- neuralReady=false;endModel('')
- scanSource=0;analysisSource(mono,rate)
- routes=routes.map((r,j)=>r>=11?initial[j]:r)
+ job=null;cached=null;separating=true
+ if(!rerun){
+  partsPCM=null;manual=[0,0];monitor=picked=0;userTracks=[];from=0;to=duration;region=false
+  signals.length=11
+  signals.push(...parts)
+  neuralReady=false;endModel('')
+  scanSource=0;analysisSource(mono,rate)
+  routes=routes.map((r,j)=>r>=11?initial[j]:r)
+ }
+ $('method').value=method
+ modelUI()
  $('result').textContent=''
  $('progress').textContent=tr('Separerar lokalt …|Separating locally …')
  const input=reduceMix(mono,rate)
- partRate=input.rate
+ // Drop the full-rate temporary downmix while the worker is running.
+ mono=null
+ function retryInput(){
+  if(!title)return reduceMix(demoMix(),24000)
+  const left=buffer.getChannelData(0),right=buffer.getChannelData(Math.min(1,buffer.numberOfChannels-1))
+  const factor=Math.max(1,Math.round(rate/23000))
+  const x=new Float32Array(Math.ceil(left.length/factor))
+  for(let i=0;i<left.length;i++)x[Math.floor(i/factor)]+=(left[i]+right[i])/(2*factor)
+  return {x,rate:rate/factor}
+ }
+ let using=method
  function done(tracks){
   if(id!==jobId)return
   if(job)job.terminate()
-  job=null;partsPCM=tracks
+  const resume=rerun&&playing&&monitor>=11
+  if(resume)stop()
+  job=null;cached=null;partsPCM=tracks;partRate=input.rate
+  activeMethod=method=using;separating=false;neuralReady=false;modelStatus=''
+  signals[16]=using==='lite'?'Sång / melodi|Voice / lead':parts[5]
+  $('method').value=method
   for(let k=11;k<=17;k++){
    graph[k]=stemLevel(tracks,k,partRate,graph[0].length)
    plans[k]=plan(graph[k],Math.round(6000/bpm),lead)
   }
   if(!picked)picked=12
   $('progress').textContent=tr('6 uppskattade spår · mono|6 estimated stems · mono')
+  if(rerun&&scanSource>=11)useSignal(scanSource)
   ui()
+  if(resume)play()
  }
  function fail(){
   if(id!==jobId)return
   if(job)job.terminate()
-  job=null
+  job=null;separating=false;modelUI()
   $('progress').textContent=tr('Separationen avbröts. Prova en kortare fil.|Separation interrupted. Try a shorter file.')
  }
 
- try{
-  job=new Worker('separate.js')
-  job.onmessage=e=>{
+ function launch(data){
+  if(id!==jobId)return
+  const retry=()=>{
    if(id!==jobId)return
-   if(e.data.tracks)done(e.data.tracks)
-   else $('progress').textContent=tr('Separerar lokalt|Separating locally')+' · '+Math.floor(100*e.data.progress)+'%'
+   job?.terminate();job=null
+   if(using==='lite'){
+    using='fast'
+    $('status').textContent=tr('Lite kunde inte starta. Byter till Snabb.|Lite could not start. Switching to Quick.')
+    launch(retryInput())
+   }else fallback(retryInput())
   }
-  job.onerror=()=>fallback(reduceMix(mono,rate))
-  job.postMessage(input,[input.x.buffer])
- }catch{
-  fallback(input.x.length?input:reduceMix(mono,rate))
+  try{
+   const w=new Worker(using==='lite'?'lite.js?v=052':'separate.js')
+   job=w
+   w.onmessage=e=>{
+    if(id!==jobId||job!==w)return
+    if(e.data.tracks)done(e.data.tracks)
+    else $('progress').textContent=(using==='lite'?'Lite · INT8':'Quick')+' · '+Math.floor(100*e.data.progress)+'%'
+   }
+   w.onerror=w.onmessageerror=()=>{if(job===w)retry()}
+   w.postMessage(data,[data.x.buffer])
+  }catch{retry()}
  }
+ launch(input)
  function fallback({x,rate}){
   if(id!==jobId)return
   if(job)job.terminate()
@@ -199,7 +248,7 @@ function perceptionUI(){
   sel.onchange=()=>{advance();manual[j]=+sel.value;locks[j]=0;statusUI();redraw()}
  }
  $('tree').replaceChildren();$('pads').replaceChildren();branchRows=[]
- if(partsPCM)$('progress').textContent=tr('6 uppskattade spår · mono|6 estimated stems · mono')
+ if(partsPCM&&!separating)$('progress').textContent=partLabel()+tr(' · 6 spår · mono| · 6 stems · mono')
  for(const k of [11,12,13,14,15,16,17,6,7]){
   if(k>=11?!partsPCM:!userTracks[k-6])continue
   const row=document.createElement('div'),leaf=document.createElement('button'),solo=document.createElement('button')
@@ -221,6 +270,7 @@ function perceptionUI(){
  treeState()
 }
 function wireTree(){
+ $('method').onchange=separateAgain
  $('mix').onclick=()=>{selectPart(0);monitorTrack(0)}
  $('region').onclick=()=>applyCut(!region)
  $('whole').onclick=()=>{from=0;to=duration;applyCut(false)}

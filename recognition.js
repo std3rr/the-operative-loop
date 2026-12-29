@@ -79,7 +79,7 @@ function extract(x,rate,start,end,low,high){
  for(let i=0;i<out.length;i++)out[i]*=Math.min(1,i/(.005*rate),(out.length-1-i)/(.005*rate))
  return out
 }
-if(typeof module!=='undefined')module.exports={analyze,match,extract}
+if(typeof module!=='undefined')module.exports={analyze,match,extract,spectrumEngine}
 if(typeof self!=='undefined'&&typeof document==='undefined'){
  self.onmessage=({data:{x,rate}})=>{
   const result=analyze(x,rate)

@@ -151,3 +151,7 @@ Offer an opt-in HTDemucs download alongside the fast signal estimator. Leave qui
 ## 0.5.1 · Black screen on model start
 
 The entire page went black after the download reached 100 percent. The transition from download to model initialization is the leading suspect. No device log established whether WebGL loss or page termination occurred. Pause HTDemucs on iPhone and iPad while retaining quick estimates and imported stems. Switch a lost WebGL canvas to 2D and request a new frame. Desktop model loading now reads a known-size download into one buffer and requests bounded audio slices only after initialization. The decoded track, output stems and model still require memory. A three-minute inactivity timeout terminates stalled workers. Simulated tests cover these device and rendering paths without the real model.
+
+## 0.5.2 · Small local model for mobile
+
+Train a compact six-mask network on generated signals. Bundle signed 8-bit parameters with the app and use standard JavaScript arithmetic. Lite avoids initializing the large ONNX runtime and model on iOS. The desktop option remains available. Keep Quick for comparison and worker failure recovery. The [evaluation](LITE.md) compares both actual JavaScript paths and states why real multitrack validation is still required.

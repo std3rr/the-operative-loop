@@ -250,3 +250,7 @@ Each assignment snapshots a 100 Hz control signal. Each hit starts a pulse at it
 ### Neural separation
 
 The optional module worker resamples the two input channels to 44.1 kHz. As of 0.5.1 each six-second block has 0.9 seconds of context at each side and a minimum padded length of 343,980 samples. HTDemucs supplies drums, bass, other and vocals. Downmix the estimates to 22.05 kHz mono for the tree. Divide only the drum estimate with complementary filters at 155 Hz and 3450 Hz. The drum children are approximations, not independent neural outputs. Switching to neural results recomputes the tree envelopes. Prior gesture snapshots still refer to the search that created them.
+
+## Studio 0.5.2 · Lite
+
+[Lite](LITE.md) supplies six estimates to the same drum parent, solo controls, normalized envelopes and gesture routes as Quick. Switching estimators leaves listener memory and existing recognition snapshots intact. Reanalyze a stem before assigning a new match. The worker result is accepted only for the current job.

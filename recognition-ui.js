@@ -206,19 +206,20 @@ let modelTimer
 function watchModel(w){
  clearTimeout(modelTimer)
  modelTimer=setTimeout(()=>{
-  if(modelJob===w)endModel('AI svarade inte. Snabbsepareringen är kvar.|AI timed out. Quick separation is still available.')
+  if(modelJob===w)endModel('AI svarade inte. Befintliga spår är kvar.|AI timed out. Existing stems are still available.')
  },180000)
 }
 function modelUI(){
+ $('desktopModel').hidden=appleTouch()
+ $('method').disabled=!!modelJob
+ $('method').value=neuralReady?'':method
  if(appleTouch()){
-  $('neural').textContent=tr('Egna spår|Import stems')
-  $('neural').disabled=false
-  $('modelNote').hidden=true;$('modelOptions').hidden=true
-  $('aiState').textContent=tr('Snabbseparering är aktiv. HTDemucs är pausad på iPhone och iPad efter problem med svart skärm. Du kan också använda separata ljudspår.|Quick separation is active. HTDemucs is paused on iPhone and iPad following a black screen issue. You can also import isolated tracks.')
+  $('neural').disabled=true
+  $('aiState').textContent=''
   return
  }
  $('neural').textContent=tr(modelJob?'Avbryt|Cancel':neuralReady?'Aktiv|Active':'Ladda AI|Load AI')
- $('neural').disabled=neuralReady||(!partsPCM&&!modelJob)
+ $('neural').disabled=neuralReady||separating||(!partsPCM&&!modelJob)
  $('aiState').textContent=tr(modelStatus)
  if(neuralReady)$('progress').textContent=tr('HTDemucs · 4 spår + uppskattade trumdelar|HTDemucs · 4 stems + estimated drum parts')
 }
@@ -227,14 +228,14 @@ function endModel(status){
  modelJob?.terminate();modelJob=null;modelStatus=status;modelUI()
 }
 function runNeural(){
- if(appleTouch()||!partsPCM||busy||neuralReady||modelJob)return
+ if(appleTouch()||separating||!partsPCM||busy||neuralReady||modelJob)return
  try{
   const w=new Worker('neural.js?v=051',{type:'module'})
   modelJob=w;watchModel(w)
   modelStatus='Startar ONNX Runtime …|Starting ONNX Runtime …';modelUI()
   const track=buffer
   let calibration
-  w.onerror=()=>{if(modelJob===w)endModel('ONNX kunde inte starta. Snabbsepareringen är kvar.|ONNX could not start. Quick separation is still available.')}
+  w.onerror=()=>{if(modelJob===w)endModel('ONNX kunde inte starta. Befintliga spår är kvar.|ONNX could not start. Existing stems are still available.')}
   w.onmessage=({data})=>{
    if(modelJob!==w)return
    watchModel(w)

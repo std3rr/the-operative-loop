@@ -34,7 +34,7 @@ test('transport stays live across attention, routing, language, easing and prefe
  }
  let worker,scan
  class Worker{
-  constructor(path){worker=this;if(path==='recognition.js')scan=this}
+  constructor(path){this.path=path;worker=this;if(path==='recognition.js')scan=this}
   postMessage(data){this.last=data;this.length=data.x?.length}
   terminate(){}
  }
@@ -107,9 +107,23 @@ test('transport stays live across attention, routing, language, easing and prefe
  const previous=worker
  sandbox.navigator={userAgent:'Mozilla/5.0 (iPhone)',platform:'iPhone',maxTouchPoints:5}
  run('modelUI();runNeural()')
- assert.equal(els.neural.textContent,'Import stems')
+ assert.equal(els.desktopModel.hidden,true);assert.equal(els.method.value,'lite')
  assert.equal(worker,previous)
  assert.equal(run('modelJob'),null)
+ els.method.value='fast';els.method.onchange()
+ assert.equal(worker.path,'separate.js')
+ worker.onmessage({data:{tracks:Array.from({length:6},()=>new Int16Array(288000))}})
+ assert.equal(run('activeMethod'),'fast')
+ els.method.value='lite';els.method.onchange()
+ assert.ok(worker.path.startsWith('lite.js'))
+ worker.onerror()
+ assert.equal(worker.path,'separate.js')
+ worker.onmessage({data:{tracks:Array.from({length:6},()=>new Int16Array(288000))}})
+ assert.equal(els.method.value,'fast')
+ els.method.value='lite';els.method.onchange()
+ worker.onmessage({data:{tracks:Array.from({length:6},()=>new Int16Array(288000))}})
+ assert.equal(run('activeMethod'),'lite')
+ assert.equal(run('routes[0]'),12)
  sandbox.navigator={userAgent:'Safari',platform:'MacIntel',maxTouchPoints:5}
  assert.equal(run('appleTouch()'),true)
  sandbox.navigator={userAgent:'Safari',platform:'MacIntel',maxTouchPoints:0}
@@ -119,7 +133,7 @@ test('transport stays live across attention, routing, language, easing and prefe
  assert.equal(worker.last.left.length,1200)
  worker.onmessage({data:{error:'download'}})
  assert.equal(run('neuralReady'),false)
- assert.equal(run('signals[16]'),'Melodi|Melody')
+ assert.equal(run('signals[16]'),'Sång / melodi|Voice / lead')
  els.neural.onclick()
  worker.onmessage({data:{tracks:Array.from({length:6},()=>new Int16Array(22050*12))}})
  assert.equal(run('neuralReady'),true)

@@ -83,3 +83,7 @@ The calibration demo adds gated 94 Hz and 470 Hz test tones with a partial to th
 ## Studio 0.5 · Recognition
 
 The default path requires no model download. Load AI requests [ONNX Runtime Web 1.22.0](https://github.com/microsoft/onnxruntime) and [demucs-web 1.0.2](https://github.com/timcsy/demucs-web) from jsDelivr. The default [HTDemucs ONNX export](https://huggingface.co/timcsy/demucs-web-onnx/tree/main) is hosted by timcsy on Hugging Face. A compatible local htdemucs_embedded.onnx file replaces the weight download, while the JavaScript and WASM runtime still require network access. No model or third-party code is vendored. The worker passes audio to the local inference session without uploading the track.
+
+## Studio 0.5.2 · Lite
+
+lite-weights.js contains locally trained INT8 parameters. training/train.py generates original synthetic calibration signals and weights. training/compare.py uses a separate seed. No external model weights, training recordings or user uploads were included. See docs/LITE.md.

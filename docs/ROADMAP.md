@@ -1,5 +1,9 @@
 # From a distinction to a learning agent
 
+## Studio 0.5.2 · Lite
+
+Local INT8 mask estimation is the default. Keep the desktop HTDemucs experiment separate. Compare the same A–B selection using Lite and Quick. Check that the selected stems, listeners and gesture routing survive a switch. Next, measure peak memory and elapsed time on a physical iPhone, then compare reference stems from real multitrack recordings. Synthetic tests alone cannot establish performance on those recordings.
+
 ## Studio 0.5.1 · Model startup stability
 
 Avoid heavy model startup on iOS, stream input slices to the worker and switch to Canvas 2D on WebGL loss. Verify on a physical iPhone whether the page stays active during quick separation and playback. Measure peak usage with the real checkpoint before reconsidering iOS support.
