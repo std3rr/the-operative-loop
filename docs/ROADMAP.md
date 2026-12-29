@@ -1,5 +1,9 @@
 # From a distinction to a learning agent
 
+## Implemented · 0.9.2 · Pattern sound
+
+Slow playback, resumable stepping and a loop of the first detected period support close listening. The tone editor remembers separate mappings per detected class and can freeze the current timbre into the 03 bank. [Signal tests](../tests/pattern-sound.test.cjs) and [control tests](../tests/controls.test.cjs) cover repeat detection, rendered samples, playback controls and storage. Check on a phone whether the difference between Compare tones and Compare sounds is clear, and listen for transitions at all five speeds.
+
 ## Timbre editor · 02 to 03
 
 The three routes from 02 preserve the selected frequency and open B as a variable-width pulse. All fifteen upper partials in the spectrum have controls. The [shape tests](../tests/shape.test.cjs) verify older mixes and the [control tests](../tests/controls.test.cjs) exercise live waveform updates, saving and reuse in 07. Check the two expanded slider groups on a phone.

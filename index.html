@@ -492,6 +492,29 @@ nav{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:7px}
 #phaseSwitchJ{margin-top:10px}
 #emerge09 .earJ small,#space08 .earJ small{font-size:.84rem}
 .earJ button[aria-pressed=true]{border-color:var(--mint)}
+#emerge09 .timeOptions,#emerge09 .ptHead{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+#emerge09 .timeOptions label{display:flex;align-items:center;gap:6px;color:#c3d6e5;font-size:.88rem}
+#emerge09 .timeOptions{margin-top:10px;justify-content:flex-start}
+#emerge09 #patternPanel{padding:18px;border:1px solid #31515a;border-radius:16px;background:linear-gradient(130deg,#102b34,#101a2b 82%);margin-top:14px}
+#emerge09 #returnTone{color:var(--orange);font:500 .92rem var(--mono)}
+#patternKind,#rootRead,#toneHz,#toneFeedback{color:var(--mint)}
+#emerge09 .ptNote,#emerge09 #toneTime{font-size:.9rem;color:#c0d0e2}
+.ptKnobs,.ptGains{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.ptKnobs label,.ptGains label{font-size:.9rem;display:block;min-width:0}
+.ptKnobs select,.ptKnobs input,.ptGains input{display:block;width:100%;margin:5px 0 0;min-width:0;accent-color:var(--mint);height:44px}
+.ptGains{grid-template-columns:1fr 1fr;gap:4px 22px;margin-top:8px}
+.ptGains output,#rootRead{float:right;color:var(--mint);font-family:var(--mono)}
+.ptSpectrum{padding:12px;border-radius:12px;background:#071420;margin:10px 0}
+#toneBars{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:6px;margin-top:10px}
+#toneBars span{text-align:center;color:#abc0d2;font:.83rem var(--mono);display:grid;gap:6px}
+#toneBars i{height:78px;background:#172b3c;border-radius:5px;display:flex;align-items:end;overflow:hidden}
+#toneBars b{background:linear-gradient(#88f8d3,#288a82);width:100%;transition:height .09s}
+#toneBars span:first-child b{background:var(--orange)}
+#toneBars em{font-style:normal;color:#e4f6fd}
+#mixPattern{margin:8px 0 0;padding-top:6px}
+#mixPattern summary{min-height:42px}
+#emerge09 #loopTone[aria-pressed=true]{color:var(--mint);border-color:var(--mint)}
+@media(max-width:670px){.ptKnobs{grid-template-columns:1fr;gap:5px}#emerge09 #patternPanel{padding:12px}#toneBars span{font-size:.68rem}#toneBars{gap:3px}.ptSpectrum{padding:8px}.ptGains{gap:6px 12px}}
 </style>
 <main>
 <header>
@@ -524,8 +547,9 @@ nav{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:7px}
 <div><div class="cap09"><strong id="now09"></strong><span id="nNow09"></span></div><div class="tiles09" id="b09" role="img"></div></div>
 </div>
 <div class="legend09"><span>● Tidigare</span><span>● Senare</span><span>◎ Båda</span></div>
-<div class="earJ"><div><button id="ear09" aria-pressed="false">Hör varje steg</button><button id="scan09" aria-pressed="false">Jämför ljuden</button><label>Volym<input type="range" min="0" max="100" value="52" id="earVol09"></label></div><small>Lyssna först på den orange konturen, sedan på de gröna rutorna. Flytta konturen tills tonerna stämmer.</small><output id="earStatus09" aria-live="off"></output></div>
-<div class="controls09"><button class="action" id="run09">Spela förloppet</button><button id="prev09" aria-label="Ett steg bakåt">←</button><button id="step09">Stega</button><button id="match09">Visa fynd</button></div>
+<div class="earJ"><div><select aria-label="Ljud för varje steg" id="toneMode"><option value="tone">Mönsterklang</option><option value="grid">Rutnät</option></select><button id="ear09" aria-pressed="false">Hör varje steg</button><button id="scan09" aria-pressed="false">Jämför ljuden</button><label>Volym<input type="range" min="0" max="100" value="52" id="earVol09"></label></div><small>Lyssna först på den orange konturen, sedan på de gröna rutorna. Flytta konturen tills tonerna stämmer.</small><output id="earStatus09" aria-live="off"></output></div>
+<div class="timeOptions"><label>Hastighet<select id="speedTone"><option value="4000">¼×</option><option value="2000">½×</option><option selected value="1000">1×</option><option value="500">2×</option><option value="250">4×</option></select></label><span id="timeRead">1 steg/s</span><button id="toTone">Forma ljud ↓</button><button id="loopTone" aria-pressed="false">Loopa perioden</button></div>
+<div class="controls09"><button class="action" id="run09">Spela förloppet</button><button id="rewindTone" aria-label="Till start">↤</button><button id="prev09" aria-label="Ett steg bakåt">←</button><button id="step09">Stega</button><button id="match09">Visa fynd</button></div>
 <div class="scrub09"><input type="range" min="0" max="32" id="seek09" aria-label="Tidpunkt"><output id="pos09"></output></div>
 </div>
 <div class="proof09">
@@ -546,11 +570,31 @@ nav{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:7px}
 </div>
 <div class="source09"><span id="info09"></span><button id="pin09">Jämför från detta steg</button></div>
 </div>
+<div id="patternPanel">
+<div class="ptHead"><h2>Från mönster till klang</h2><strong id="patternKind"></strong></div>
+<p id="returnTone"></p>
+<p class="ptNote">Varje typ av mönster har egna inställningar. Ändra dem medan du lyssnar.</p>
+<div class="controls09"><button class="action" id="playTone">Spela med klang</button><button id="pairTone">Jämför klanger</button><span id="pairFeedback" role="status"></span></div>
+<div class="ptKnobs">
+<label>Basfrekvens <output id="rootRead"></output><input id="toneRoot" type="range" min="55" max="440" step="1"></label>
+<label>Tonhöjden följer<select id="tonePitch">
+<option value="fixed">Fast frekvens</option><option value="height">Medelhöjd</option><option value="density">Antal levande rutor</option><option value="period">Periodens längd</option>
+</select></label>
+<label>Deltonerna följer<select id="toneBins"><option value="neighbors">Antal grannar</option><option value="rows">Rader</option><option value="columns">Kolumner</option></select></label>
+</div>
+<div class="ptSpectrum"><div class="ptHead"><strong id="toneHz"></strong><span id="toneTime"></span></div>
+<div id="toneBars" role="group" aria-label="Deltoner"><span id="toneCol0"><em id="tonePct0"></em><i><b id="toneBar0"></b></i>1</span><span id="toneCol1"><em id="tonePct1"></em><i><b id="toneBar1"></b></i>2</span><span id="toneCol2"><em id="tonePct2"></em><i><b id="toneBar2"></b></i>3</span><span id="toneCol3"><em id="tonePct3"></em><i><b id="toneBar3"></b></i>4</span><span id="toneCol4"><em id="tonePct4"></em><i><b id="toneBar4"></b></i>5</span><span id="toneCol5"><em id="tonePct5"></em><i><b id="toneBar5"></b></i>6</span><span id="toneCol6"><em id="tonePct6"></em><i><b id="toneBar6"></b></i>7</span><span id="toneCol7"><em id="tonePct7"></em><i><b id="toneBar7"></b></i>8</span><span id="toneCol8"><em id="tonePct8"></em><i><b id="toneBar8"></b></i>9</span></div></div>
+<p class="ptNote" id="mappingNote"></p>
+<p class="ptNote" id="pitchNote"></p>
+<details id="mixPattern"><summary>Justera delton 2–9</summary><div class="ptGains"><label>2 · <span id="freqTone0"></span><output id="scaleRead0"></output><input type="range" min="0" max="100" step="1" id="scaleTone0" aria-label="Delton 2"></label><label>3 · <span id="freqTone1"></span><output id="scaleRead1"></output><input type="range" min="0" max="100" step="1" id="scaleTone1" aria-label="Delton 3"></label><label>4 · <span id="freqTone2"></span><output id="scaleRead2"></output><input type="range" min="0" max="100" step="1" id="scaleTone2" aria-label="Delton 4"></label><label>5 · <span id="freqTone3"></span><output id="scaleRead3"></output><input type="range" min="0" max="100" step="1" id="scaleTone3" aria-label="Delton 5"></label><label>6 · <span id="freqTone4"></span><output id="scaleRead4"></output><input type="range" min="0" max="100" step="1" id="scaleTone4" aria-label="Delton 6"></label><label>7 · <span id="freqTone5"></span><output id="scaleRead5"></output><input type="range" min="0" max="100" step="1" id="scaleTone5" aria-label="Delton 7"></label><label>8 · <span id="freqTone6"></span><output id="scaleRead6"></output><input type="range" min="0" max="100" step="1" id="scaleTone6" aria-label="Delton 8"></label><label>9 · <span id="freqTone7"></span><output id="scaleRead7"></output><input type="range" min="0" max="100" step="1" id="scaleTone7" aria-label="Delton 9"></label></div></details>
+<div class="controls09"><button id="auditionTone">Provlyssna</button><button id="sendTone">Spara klangen i 03</button><button id="resetTone">Återställ klangen</button></div>
+<p id="toneFeedback" role="status"></p>
+</div>
 <div class="experiments09">
 <h2>Nytt försök</h2>
 <div class="controls09"><label for="seed09">Frö</label><input id="seed09" type="number" inputmode="numeric" min="0" max="999999" value="3210"><button id="open09">Kör frö</button><button id="random09">Slumpa</button><button id="from09">Hämta från 08</button></div>
 <p id="error09" role="status"></p>
-<div class="controls09"><span>Prova även</span><button id="case0">#5</button><button id="case1">#4</button><button id="case2">#3210</button><button id="case3">#2</button><button id="case4">#1</button></div>
+<div class="controls09"><span>Prova även</span><button id="case0">#5 · Stilla</button><button id="case1">#4 · Återkomst</button><button id="case2">#3210 · Förflyttning</button><button id="case3">#2 · Utslocknande</button><button id="case4">#1 · Ingen träff</button></div>
 <div class="controls09"><label for="log09">Tidigare försök</label><select id="log09"></select><button id="review09">Öppna</button></div>
 </div>
 <details><summary>Hur känner spelet igen ett mönster?</summary>
@@ -982,7 +1026,7 @@ nav{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:7px}
 <p>Ljudet markerar varje steg där biten går från 0 till 1. Hastigheten ändrar hur fort du ser stegen. Mönstret förblir detsamma.</p>
 <p>Tangenter · B växlar biten, K kopplar slingan, S stegar, mellanslag startar eller pausar, R börjar om. Du kan också dra från UT till BIT.</p></details>
 <button hidden id="continue">Fortsätt till frekvens</button></section>
-<footer><span>v0.9.1 · The Operative Loop</span><a href="https://github.com/std3rr/the-operative-loop">GitHub</a></footer>
+<footer><span>v0.9.2 · The Operative Loop</span><a href="https://github.com/std3rr/the-operative-loop">GitHub</a></footer>
 </main>
 <script id="engine">
 function start(q=0) {
@@ -1303,6 +1347,63 @@ function gridPCM(field,patch,rate,beat,table=gridTable(patch)){
     }
   }
   return channels;
+}
+// The detector chooses a mapping, never a stored object or a melody.
+function patternDefaults(kind){
+  const [root,pitch,bins]=({
+    fixed:[165,'fixed','rows'],cycle:[330,'fixed','columns'],
+    move:[220,'fixed','neighbors'],ambiguous:[196,'height','neighbors'],
+    empty:[147,'density','rows'],none:[220,'height','columns']
+  })[kind];
+  return {root,pitch,bins,weights:[90,82,74,66,58,50,42,34]};
+}
+function validMapping(m){
+  return m&&Number.isInteger(m.root)&&m.root>=55&&m.root<=440&&
+    ['fixed','height','density','period'].includes(m.pitch)&&
+    ['rows','columns','neighbors'].includes(m.bins)&&
+    Array.isArray(m.weights)&&m.weights.length===8&&
+    Array.from(m.weights).every(v=>Number.isInteger(v)&&v>=0&&v<=100);
+}
+function patternTone(field,cfg,period,wrap){
+  const counts=Array(8).fill(0);
+  let live=0,height=0;
+  for(let i=0;i<64;i++)if(field[i]==='1'){
+    live++;height+=7-(i>>3);
+    const bin=cfg.bins==='columns'?i%8:cfg.bins==='rows'?i>>3:Math.min(7,count08(field,i,wrap));
+    counts[bin]++;
+  }
+  const ratio=cfg.pitch==='height'?2**(height/Math.max(1,live)/7):
+    cfg.pitch==='density'?2**(live/64):cfg.pitch==='period'?1/(period||1):1;
+  const hz=Number(Math.max(55,Math.min(880,cfg.root*ratio)).toFixed(2));
+  const patch={...patchFor(recipe(hz)),form:'sine'};
+  const max=Math.max(1,...counts);
+  counts.forEach((v,i)=>patch.partials[i]=Math.round(cfg.weights[i]*v/max));
+  return {counts,live,patch};
+}
+function patternPCM(tone,rate,duration){
+  const buf=new Float32Array(Math.round(rate*duration));
+  if(tone.live){
+    const table=gridTable(tone.patch),omega=table.length*tone.patch.hz/rate;
+    for(let i=1;i<buf.length;i++){
+      const env=Math.min(1,i/(.018*rate), (buf.length-1-i)/(.065*rate));
+      const phase=i*omega,j=Math.floor(phase),u=phase-j;
+      buf[i]=.42*env*(.48+.52*Math.exp(-4*i/buf.length))*
+        ((1-u)*table[j&2047]+u*table[(j+1)&2047]);
+    }
+  }
+  return [buf,buf.slice()];
+}
+// Look for the shortest repeated sequence of rendered parameters across two recorded cycles.
+function soundReturn(frames,hit,cfg,wrap){
+  if(!hit||frames.length<hit.from+2*hit.period)return null;
+  const keys=frames.slice(hit.from,hit.from+2*hit.period).map(f=>{
+    const t=patternTone(f,cfg,hit.period,wrap);
+    return t.live?t.patch.hz+'|'+t.patch.partials.slice(0,8).join(','):'rest';
+  });
+  for(let gap=1;gap<=hit.period;gap++){
+    if(keys.every((v,i)=>i<gap||v===keys[i-gap]))return gap;
+  }
+  return 0;
 }
 </script>
 <script>
@@ -1776,11 +1877,15 @@ function task03(){
   el('hint03').textContent=['Välj Puls och ändra bredden.','Välj Sinus. Behåll grundtonen och lägg till bara delton 3.','Ditt original finns kvar.','Prova att styra klangen med en logisk grind nedan.'][step03];
   el('verify03').textContent=step03===3?'Börja om':step03===2?'Spara klang':'Kontrollera';
 }
-function save03(){
-  const p=patchFor(edit);
+function remember03(block){
+  const p=patchFor(block);
   bank03=[...bank03.filter(b=>JSON.stringify(b)!==JSON.stringify(p)),p].slice(-8);
   let ok=true;try{localStorage.setItem(shapeKey,JSON.stringify(bank03))}catch{ok=false}
   populate(base);
+  return ok;
+}
+function save03(){
+  const ok=remember03(edit);
   el('saved03').textContent=(ok?'Sparad lokalt':'Sparad i den här fliken')+' · '+bank03.length+'/8';
   if(step03===2){step03=3;task03()}
 }
@@ -2667,6 +2772,8 @@ const ears=(()=>{
   function halt(){
     token++;
     if(raf)cancelAnimationFrame(raf);raf=0;
+    el('pairTone').textContent='Jämför klanger';
+    el('pairFeedback').textContent='';
     if(playing){
       paint(null,-1);
       const {gain,ctx,voices}=playing,t=ctx.currentTime;
@@ -2685,34 +2792,54 @@ const ears=(()=>{
     for(const key of ['08','09']){
       el('ear'+key).setAttribute('aria-pressed',String(on));
       el('ear'+key).textContent=on?'Tysta stegen':'Hör varje steg';
+      if(key==='09')lab09.syncButton();
     }
   }
   function leave(){halt();set(false)}
   function level(){return .55*Math.pow(Number(el('earVol'+panel()).value)/100,1.3)}
-  async function hear(snapshot,manual=false){
+  async function hear(snapshot,manual=false,preview=false){
     halt();
     const ticket=token,where=page,key=panel();
-    if(!manual&&!armed)return;
+    if(!manual&&!armed&&!preview)return;
     
-    const {fields,patch,beat}=snapshot;
+    const {fields,patch,beat,tone,duet}=snapshot;
     if(!level()){status('Höj volymen för att lyssna.');return}
     if(!fields.some(f=>f.includes('1'))){status('Tomt fält · tystnad');return}
     try{
       const ctx=await resume06();
       if(ticket!==token||where!==page||document.hidden)return;
       const sig=JSON.stringify(patch);
-      if(cacheKey!==sig){table=gridTable(patch);cacheKey=sig}
-      const voices=fields.map(f=>{
-        const pcm=gridPCM(f,patch,ctx.sampleRate,beat,table);
+      if(!tone&&cacheKey!==sig){table=gridTable(patch);cacheKey=sig}
+      const voices=fields.map((f,i)=>{
+        const pcm=tone?patternPCM(duet?duet[i]:tone,ctx.sampleRate,beat*10):gridPCM(f,patch,ctx.sampleRate,beat,table);
         const buf=ctx.createBuffer(2,pcm[0].length,ctx.sampleRate);
         pcm.forEach((v,i)=>buf.getChannelData(i).set(v));
         const src=ctx.createBufferSource();src.buffer=buf;return src;
       });
       const gain=ctx.createGain();gain.gain.value=level();gain.connect(ctx.destination);
       const start=ctx.currentTime+.012,span=10*beat;
-      playing={ctx,gain,voices,manual,lastGrid:null};
+      playing={ctx,gain,voices,manual,duet,lastGrid:null};
       if(manual){el('scan'+key).setAttribute('aria-pressed','true');el('scan'+key).textContent='Stoppa ljud'}
-      voices.forEach((v,i)=>{v.connect(gain);v.start(start+span*i)});
+      voices.forEach((v,i)=>{v.connect(gain);v.start(start+(span+(duet ? .15 : 0))*i)});
+      if(duet){
+        const msg=el('pairFeedback');
+        const describe=(name,n)=>name+' · '+(n.live?fmt(n.patch.hz)+' Hz':'Tystnad');
+        msg.textContent=describe('Tidigare',duet[0]);
+        el('pairTone').textContent='Stoppa ljud';
+        voices[0].onended=()=>{if(token===ticket)msg.textContent=describe('Senare',duet[1])};
+        voices[1].onended=()=>{
+          if(token!==ticket)return;
+          playing=null;el('pairTone').textContent='Jämför klanger';
+          const same=duet.every(n=>n.live)&&JSON.stringify(duet[0].patch)===JSON.stringify(duet[1].patch);
+          msg.textContent=same?(fields[0]===fields[1]?'Samma form och samma klang.':'Olika bilder, samma klang.'):'Olika klanger.';
+        };
+        return;
+      }
+      if(tone){
+        status('Grundton · '+fmt(tone.patch.hz)+' Hz');
+        voices[0].onended=()=>{if(ticket===token){playing=null;status('')}};
+        return;
+      }
       let last=-1;
       function follow(){
         if(ticket!==token)return;
@@ -2751,7 +2878,7 @@ const ears=(()=>{
     el('earVol'+key).oninput=()=>{if(playing)playing.gain.gain.setTargetAtTime(level(),playing.ctx.currentTime,.01)};
   }
   document.addEventListener('visibilitychange',()=>{if(document.hidden)leave()});
-  return {leave,halt,live(get){if(armed)return hear(get());halt()}};
+  return {leave,halt,enable:()=>set(true),enabled:()=>armed,preview:s=>hear(s,false,true),pair:s=>playing?.duet?halt():hear(s,false,true),live(get){if(armed)return hear(get());halt()}};
 })();
 const lab08=(()=>{
   let timbre=patchFor(song.tracks[0].patch),tempo=song.bpm;
@@ -2856,10 +2983,106 @@ const lab08=(()=>{
 
 const lab09=(()=>{
   let frames,run,hit,at,anchor,x,y,timer=null,pinned=false,history=[];
+  let duration=1000,looping=false,resumable=false,mode='tone',kind='move',tone=null;
+  const bankKey='operative-loop.mapping.09';
+  const names={fixed:'Stilla',cycle:'Återkomst',move:'Förflyttning',ambiguous:'Flera lösningar',empty:'Utslocknande',none:'Ingen träff'};
+  const maps={};
+  let saved={};
+  try{saved=JSON.parse(localStorage.getItem(bankKey)||'{}')}catch{}
+  for(const k of Object.keys(names))maps[k]=validMapping(saved?.[k])?saved[k]:patternDefaults(k);
   function listen(manual){
+    const scan=manual||mode==='grid';
     return {fields:manual?[shift09(frames[anchor],x,y),frames[at]]:[frames[at]],
-      patch:run.timbre,beat:manual?Math.min(.24,stepTime(run.tempo)):.034,dx:x};
+      patch:run.timbre,beat:manual?Math.min(.24,stepTime(run.tempo)):duration/10000,dx:x,
+      tone:scan?null:tone};
   }
+  function comparePeriods(){
+    const gap=soundReturn(frames,hit,maps[kind],run.wrap);
+    el('returnTone').textContent=!hit?'':('Form · '+hit.period+' steg  /  '+(gap===null?'Två perioder behövs för att jämföra.':gap?'Klang · '+gap+' steg':'Klangen upprepas inte inom formens period.'));
+  }
+  function setupTone(){
+    comparePeriods();
+    const m=maps[kind];
+    el('toneRoot').value=m.root;el('tonePitch').value=m.pitch;el('toneBins').value=m.bins;
+    m.weights.forEach((v,i)=>el('scaleTone'+i).value=v);
+    el('patternKind').textContent=names[kind];
+    el('toneFeedback').textContent='';
+    el('loopTone').disabled=!hit;
+    el('toneMode').value=mode;
+    el('speedTone').value=String(duration);
+  }
+  function showTone(){
+    const m=maps[kind];
+    tone=patternTone(frames[at],m,hit?.period,run.wrap);
+    const p=tone.patch;
+    el('rootRead').textContent=m.root+' Hz';
+    el('toneTime').textContent='t = '+at+' · '+tone.live+' / 64';
+    el('toneHz').textContent=tone.live?'Grundton · '+fmt(p.hz)+' Hz':'Tomt fält · tystnad';
+    el('mappingNote').textContent={
+      rows:'Rad 1–8 styr delton 2–9, uppifrån och ned.',
+      columns:'Kolumn 1–8 styr delton 2–9, från vänster till höger.',
+      neighbors:'Levande rutor med noll grannar styr delton 2, en granne styr delton 3 och så vidare. Sju och åtta grannar delar delton 9.'
+    }[m.bins];
+    el('pitchNote').textContent={
+      fixed:'Grundtonen ligger kvar medan klangen ändras.',
+      height:'Högre medelposition ger en högre grundton, upp till en oktav.',
+      density:'Fler levande rutor höjer grundtonen, upp till en oktav.',
+      period:hit?'Basfrekvensen delas med perioden. Lägsta ton är 55 Hz.':'Ingen period hittad. Basfrekvensen används.'
+    }[m.pitch];
+    for(let i=0;i<9;i++){
+      const v=tone.live?(i===0?100:p.partials[i-1]):0;
+      el('toneBar'+i).style.height=v+'%';
+      el('tonePct'+i).textContent=v+'%';
+      el('toneCol'+i).setAttribute('title',fmt(p.hz*(i+1))+' Hz · '+v+'%');
+      if(i<8){
+        el('freqTone'+i).textContent=fmt(p.hz*(i+2))+' Hz';
+        el('scaleRead'+i).textContent=m.weights[i]+'%';
+      }
+    }
+    el('sendTone').disabled=el('auditionTone').disabled=!tone.live;
+    el('pairTone').disabled=!tone.live&&!frames[anchor].includes('1');
+  }
+  function useTone(){
+    mode='tone';el('toneMode').value=mode;syncButton();
+  }
+  function retune(){
+    useTone();showTone();comparePeriods();
+    el('toneFeedback').textContent='';
+    try{localStorage.setItem(bankKey,JSON.stringify(maps))}catch{el('toneFeedback').textContent='Sparad i den här fliken'}
+    return ears.live(()=>listen(false));
+  }
+  for(const [id,key] of [['toneRoot','root'],['tonePitch','pitch'],['toneBins','bins']]){
+    el(id)[key==='root'?'oninput':'onchange']=()=>{
+      const next={...maps[kind],[key]:key==='root'?Number(el(id).value):el(id).value};
+      if(validMapping(next)){maps[kind]=next;return retune()}
+    };
+  }
+  for(let i=0;i<8;i++)el('scaleTone'+i).oninput=()=>{
+    maps[kind].weights[i]=Number(el('scaleTone'+i).value);return retune();
+  };
+  el('resetTone').onclick=()=>{maps[kind]=patternDefaults(kind);setupTone();return retune()};
+  el('toneMode').onchange=()=>{
+    mode=el('toneMode').value;syncButton();
+    return ears.live(()=>listen(false));
+  };
+  el('toTone').onclick=()=>el('patternPanel').scrollIntoView?.({block:'start'});
+  el('pairTone').onclick=()=>{
+    if(timer)stop(true);
+    useTone();
+    const fields=[shift09(frames[anchor],x,y),frames[at]];
+    const duet=fields.map(f=>patternTone(f,maps[kind],hit?.period,run.wrap));
+    return ears.pair({fields,duet,tone:duet[0],beat:.085});
+  };
+  el('auditionTone').onclick=()=>{
+    if(timer)stop(true);
+    useTone();return ears.preview({...listen(false),beat:.12});
+  };
+  el('sendTone').onclick=()=>{
+    if(!tone.live)return;
+    if(timer)stop(true);
+    const ok=remember03(tone.patch);
+    el('toneFeedback').textContent=(ok?'Sparad lokalt':'Sparad i den här fliken')+' · 03 · '+fmt(tone.patch.hz)+' Hz · t = '+at;
+  };
   const sides=['a09','b09'].map(id=>Array.from({length:64},()=>{
     const tile=document.createElement('i');el(id).append(tile);return tile;
   }));
@@ -2868,9 +3091,11 @@ const lab09=(()=>{
   const coord=n=>((n+3)&7)-3;
   const label=r=>r.seed===undefined?'08 · t='+r.steps:'#'+r.seed;
   const source=()=>label(run)+' · B'+run.birth+'/S'+run.stay+' · '+(run.wrap?'Kanter möts':'Utanför är 0');
-  function stop(){
+  function stop(keep=false){
     ears.halt();clearInterval(timer);timer=null;
-    el('run09').textContent='Spela förloppet';
+    resumable=keep;
+    el('playTone').textContent='Spela med klang';
+    el('run09').textContent=keep?'Fortsätt':'Spela förloppet';
     el('run09').setAttribute('aria-pressed','false');
   }
   function draw(moving=false){
@@ -2919,7 +3144,8 @@ const lab09=(()=>{
     el('guide09').textContent=hint;
     el('prompt09').textContent=pair&&hit.kind==='move'&&!match?'Kan du få de två bilderna att passa ihop?':'Vänster bild är din referens. Höger bild visar vad som ändrats.';
     el('result09').textContent='';
-    if(page==='emerge')ears.live(()=>moving?{...listen(false),fields:[overlay]}:listen(false));
+    showTone();
+    if(page==='emerge')ears.live(()=>moving?{...listen(false),fields:[overlay],tone:mode==='tone'?patternTone(overlay,maps[kind],hit?.period,run.wrap):null}:listen(false));
   }
   function seek(t){
     at=t;
@@ -2928,12 +3154,15 @@ const lab09=(()=>{
     x=y=0;draw();
   }
   function focusMatch(){
-    stop();pinned=false;seek(hit?hit.to:run.steps);
+    stop();looping=false;loopUI();pinned=false;seek(hit?hit.to:run.steps);
   }
   function load(r,remember=true){
     stop();run=r;
     frames=r.recording?r.recording.slice():record09(r.initial,r.birth,r.stay,r.wrap,r.steps);
     hit=detect09(frames,r.wrap);
+    looping=false;loopUI();
+    kind=hit?.kind||(frames[frames.length-1].includes('1')?'none':'empty');
+    setupTone();
     el('error09').textContent='';
     if(history.length)el('story07').scrollIntoView?.({block:'start'});
     el('info09').textContent=source();
@@ -2974,16 +3203,56 @@ const lab09=(()=>{
   el('pin09').onclick=()=>{
     stop();pinned=true;anchor=at;seek(at+1);
   };
-  el('seek09').oninput=()=>{stop();seek(Number(el('seek09').value))};
-  el('step09').onclick=()=>{stop();seek(Math.min(at+1,frames.length-1))};
-  el('prev09').onclick=()=>{stop();seek(Math.max(0,at-1))};
-  el('run09').onclick=()=>{
-    if(timer){stop();return}
-    pinned=true;anchor=0;seek(0);
-    el('run09').textContent='Pausa';el('run09').setAttribute('aria-pressed','true');
+  el('seek09').oninput=()=>{stop(true);seek(Number(el('seek09').value))};
+  el('step09').onclick=()=>{stop(true);seek(Math.min(at+1,frames.length-1))};
+  el('prev09').onclick=()=>{stop(true);seek(Math.max(0,at-1))};
+  function loopUI(){
+    el('loopTone').setAttribute('aria-pressed',String(looping));
+    el('loopTone').textContent=looping?'Stäng av loop · t '+hit.from+'–'+(hit.to-1):'Loopa perioden';
+  }
+  function syncButton(){
+    el('playTone').textContent=timer&&mode==='tone'&&ears.enabled()?'Pausa':'Spela med klang';
+  }
+  function schedule(){
+    clearInterval(timer);
     timer=setInterval(()=>{
-      if(at===frames.length-1){stop();return}seek(at+1);
-    },350);
+      if(looping&&hit&&at>=hit.to-1){seek(hit.from);return}
+      if(at>=frames.length-1){stop();return}
+      seek(at+1);
+    },duration);
+  }
+  function startPlayback(){
+    const first=looping&&hit?hit.from:0;
+    pinned=true;anchor=first;
+    const pos=resumable&&(!looping||(at>=first&&at<hit.to))?at:first;
+    resumable=false;
+    seek(pos);
+    el('run09').textContent='Pausa';el('run09').setAttribute('aria-pressed','true');
+    schedule();syncButton();
+  }
+  el('run09').onclick=()=>timer?stop(true):startPlayback();
+  el('playTone').onclick=()=>{
+    if(timer&&ears.enabled()&&mode==='tone'){stop(true);return}
+    useTone();ears.enable();
+    if(timer)return ears.live(()=>listen(false));
+    startPlayback();
+  };
+  el('rewindTone').onclick=()=>{
+    stop(true);pinned=true;anchor=looping&&hit?hit.from:0;seek(anchor);
+  };
+  el('speedTone').onchange=()=>{
+    const ms=Number(el('speedTone').value);
+    if(![4000,2000,1000,500,250].includes(ms))return;
+    duration=ms;el('timeRead').textContent=fmt(1000/ms)+' steg/s';
+    if(timer){schedule();ears.live(()=>listen(false))}
+  };
+  el('loopTone').onclick=()=>{
+    if(!hit)return;
+    looping=!looping;loopUI();
+    if(looping){
+      pinned=true;anchor=hit.from;resumable=false;
+      if(timer){seek(hit.from);schedule()}else startPlayback();
+    }
   };
   for(const [id,dx,dy] of [['left',-1,0],['right',1,0],['up',0,-1],['down',0,1]]){
     el(id+'09').onclick=()=>{stop();x=coord(x+dx);y=coord(y+dy);draw(true)};
@@ -2995,13 +3264,13 @@ const lab09=(()=>{
     const target=at+hit.period;
     while(frames.length<=target)frames.push(next08(frames[frames.length-1],run.birth,run.stay,run.wrap));
     el('seek09').max=frames.length-1;
-    anchor=at;at=target;pinned=true;draw();
+    anchor=at;at=target;pinned=true;draw();comparePeriods();
     const ok=shift09(frames[anchor],x,y)===frames[at];
     el('result09').textContent=ok?'Förutsägelsen stämde även en period senare.':'Förutsägelsen stämde inte.';
   };
   document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
   seeded(3210);
-  return {stop,pause:stop,listen};
+  return {stop,pause:()=>stop(!!timer||resumable),listen,syncButton};
 })();
 
 const journeys=[
@@ -3101,6 +3370,53 @@ carry('toSpace08',()=>receipt('07 · '+names07[lane]+' → Rad 4',mask07(song,so
 carry('to09',()=>receipt('08 → 09 · '+el('info09').textContent));
 // Canonical Swedish text is kept per node. Translating a label never changes a recipe or a control value.
 const EN07={
+  "Jämför klanger": "Compare tones",
+  "Forma ljud": "Shape sound",
+  "Tystnad": "Silence",
+  "Olika bilder, samma klang.": "Different images, same tone.",
+  "Samma form och samma klang.": "Same shape and same tone.",
+  "Olika klanger.": "Different tones.",
+  "Från mönster till klang": "From pattern to timbre",
+  "Hastighet": "Speed",
+  "Loopa perioden": "Loop period",
+  "Stäng av loop": "Stop looping",
+  "Ljud för varje steg": "Sound for each step",
+  "Mönsterklang": "Pattern tone",
+  "Rutnät": "Grid",
+  "Stilla": "Stationary",
+  "Återkomst": "Return",
+  "Förflyttning": "Translation",
+  "Utslocknande": "Extinction",
+  "Ingen träff": "No match",
+  "Grundton": "Fundamental",
+  "Basfrekvens": "Base frequency",
+  "Tonhöjden följer": "Pitch follows",
+  "Fast frekvens": "Fixed frequency",
+  "Medelhöjd": "Average height",
+  "Antal levande rutor": "Live cell count",
+  "Periodens längd": "Period length",
+  "Deltonerna följer": "Harmonics follow",
+  "Antal grannar": "Neighbor count",
+  "Rader": "Rows",
+  "Kolumner": "Columns",
+  "Justera delton 2–9": "Adjust harmonics 2–9",
+  "Provlyssna": "Preview",
+  "Spara klangen i 03": "Save sound in 03",
+  "Återställ klangen": "Reset sound",
+  "Spela med klang": "Play with sound",
+  "Fortsätt": "Resume",
+  "Varje typ av mönster har egna inställningar. Ändra dem medan du lyssnar.": "Each pattern type has its own settings. Adjust them while listening.",
+  "Rad 1–8 styr delton 2–9, uppifrån och ned.": "Rows 1–8 control harmonics 2–9 from top to bottom.",
+  "Kolumn 1–8 styr delton 2–9, från vänster till höger.": "Columns 1–8 control harmonics 2–9 from left to right.",
+  "Levande rutor med noll grannar styr delton 2, en granne styr delton 3 och så vidare. Sju och åtta grannar delar delton 9.": "Live cells with no neighbors control harmonic 2, one neighbor controls harmonic 3 and so on. Seven and eight neighbors share harmonic 9.",
+  "Grundtonen ligger kvar medan klangen ändras.": "The fundamental stays fixed as the timbre changes.",
+  "Högre medelposition ger en högre grundton, upp till en oktav.": "Higher average position raises the pitch by up to one octave.",
+  "Fler levande rutor höjer grundtonen, upp till en oktav.": "More live cells raise the pitch by up to one octave.",
+  "Basfrekvensen delas med perioden. Lägsta ton är 55 Hz.": "The period divides the base frequency. The minimum pitch is 55 Hz.",
+  "Ingen period hittad. Basfrekvensen används.": "No period found. Using the base frequency.",
+  "Form": "Shape",
+  "Två perioder behövs för att jämföra.": "Two periods are needed to compare.",
+  "Klangen upprepas inte inom formens period.": "The timbre does not repeat within the shape’s period.",
   "Hör varje steg": "Hear each step",
   "Tysta stegen": "Mute steps",
   "Följ pilen för att ta med det du bygger. Flikarna ovan är genvägar till alla experiment.": "Follow the arrow to carry your work forward. The tabs above take you straight to any experiment.",
@@ -3737,7 +4053,7 @@ const enPattern=new RegExp('(?<![A-Za-zÅÄÖåäö])(?:'+englishKeys.map(k=>k.r
 function translated07(s){
   const key=s.trim();
   if(Object.hasOwn(EN07,key))return s.replace(key,()=>EN07[key]);
-  return s.replace(enPattern,m=>EN07[m]).replace(/(\d),(\d)/g,'$1.$2');
+  return s.replace(enPattern,m=>EN07[m]).replace(/\b([2-9]|[1-9]\d+) step\b/g,'$1 steps').replace(/(\d),(\d)/g,'$1.$2');
 }
 let english=false;
 try{english=localStorage.getItem('operative-loop.language')==='en'}catch{}

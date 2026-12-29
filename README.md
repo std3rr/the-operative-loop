@@ -3,7 +3,7 @@
 
 A browser puzzle game about building a clock, memory and eventually a learning agent from small local operations. The central question is what a player can construct from rules they can inspect.
 
-**v0.9.1 · The guided journey** is playable in Swedish and English. Choose SV or EN in the header. The browser remembers the choice when storage is available. Download [index.html](index.html) and open it directly in a modern browser. It works offline and requires no installation. For a local web server run `python3 -m http.server 8000` in the repository root and visit http://localhost:8000.
+**v0.9.2 · Pattern sound** is playable in Swedish and English. Choose SV or EN in the header. The browser remembers the choice when storage is available. Download [index.html](index.html) and open it directly in a modern browser. It works offline and requires no installation. For a local web server run `python3 -m http.server 8000` in the repository root and visit http://localhost:8000.
 
 ## Play
 
@@ -73,6 +73,15 @@ In **08 · Space**, try three cells in a row. Predict the next orange row by mar
 - Tap any cell to start a new experiment from the edited field. Compare empty surroundings with wraparound edges. Rewind or scrub through recorded generations. Zoom, history window and playback speed change only the view. A run pauses at 2,048 updates. The field lasts for this session.
 
 ### 09 · Hear a return
+
+Playback starts at one generation per second. Change speed from ¼× to 4× while playing. Pause and resume from the current frame. The rewind button returns to the start. Loop period repeats the detected interval, excluding the duplicate endpoint. Use Play with sound for the tone synthesizer. Playback stays silent until you opt in.
+
+Try seed 3210 and choose **Compare tones** under **From pattern to timbre** before aligning the fields. With fixed pitch and neighbor counts, frames 2 and 6 sound alike. Switch to columns and compare again. The same translation now changes the spectrum. Reset sound restores the selected pattern type’s defaults.
+
+- Choose a base frequency from 55 to 440 Hz. Link pitch to height, population or period. Adjust the weighting of harmonics 2–9.
+- Live settings follow the detected pattern type and are kept in this browser when storage is available. The orange period readout compares the first two recorded shape cycles.
+- **Save sound in 03** copies the current frame’s pitch and partials into the local sound bank. The saved timbre is a snapshot. The moving pattern remains in 09.
+- Select **Grid** to bring back the spatial step sound. **Compare sounds** always compares spatial scans, even when the tone synth is active.
 
 Choose **Compare sounds** on seed 3210. First you hear the orange outline, then the later field. Move the outline right one step and down one step and compare again. The same alignment gives the same stereo samples. The exact test still compares the cells. Live sound is optional and turns off on chapter change or when the page is hidden.
 

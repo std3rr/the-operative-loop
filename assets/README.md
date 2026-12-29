@@ -59,3 +59,7 @@ Both views use the same binary field data. Orange outlines, mint cells and overl
 ## 08–09 · Field sounds
 
 The browser builds transient stereo buffers from a 2,048-sample table derived from the chosen drum waveform. The grid supplies all note positions. No imported recording or external music file is used. Experiment history keeps copies of the sound recipe and tempo in page memory.
+
+## 09 · Pattern mappings
+
+The local key `operative-loop.mapping.09` stores a base frequency, pitch rule, bin rule and eight weights for each recording class. Opening the editor validates stored values and falls back to defaults for invalid entries. A saved frame uses the existing 03 bank and its eight-slot retention policy. The game synthesizes the sound locally.

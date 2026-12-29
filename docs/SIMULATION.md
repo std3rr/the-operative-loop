@@ -154,3 +154,13 @@ The header carries values at the time of the transfer. The 01 simulator rate div
 A manual scan reads columns 0–7 in order, at one eighth note per column capped at 300 ms in 08 and 240 ms in 09. A live scan fits the step duration. The field snapshot includes the 07 timbre and BPM. Each active cell excites the first 16 terms of that timbre at the row pitch. Row 0 is highest. Row frequencies in Hz are 659.255, 554.365, 440, 369.994, 329.628, 277.183, 220 and 184.997. The row sets pitch independently of the original drum tuning. The column sets stereo position from −0.7 to +0.7 with equal-power panning. A short attack and cubic decay let adjacent notes overlap. Empty fields generate silence.
 
 In 09 the manual comparison plays the translated earlier field followed by the later one. Both use the same waveform, timing and phase reset. Matching fields produce identical PCM. The detector never uses the audio as evidence. The visual cursor follows the audio clock. Audio is opt-in and cancelled when leaving the chapter or hiding the page.
+
+## 0.9.2 · Pattern tone
+
+Step duration ranges from 4 seconds to 250 ms. A loop visits the half-open interval [from, to) of the first match. For translating shapes this replays the observed positions. It does not extrapolate motion. Changing speed never changes the rule or the recorded frames.
+
+Choose a mapping from the classification of the recording. Each live cell contributes to one bin by row, column or count of live neighbors using the selected edge policy. Counts of seven and eight share the last bin. Normalize by the largest bin, multiply by each player weight and round to whole percentages. Bins control partials 2–9 of a sine patch. A nonempty frame always has a fundamental. Empty frames are silent.
+
+Base frequency is 55–440 Hz. Fixed pitch uses that value unchanged. Height uses a factor of 2 raised to mean row height divided by 7, with the bottom at zero. Population uses 2 raised to the fraction of occupied cells. Period divides the base by the detected period or by one for an unmatched run. Clamp to 55–880 Hz. Rendering uses the 03 coefficients with a short attack and release. A saved block keeps the pitch and spectrum.
+
+The tone period display examines two consecutive recorded shape periods starting at the first match origin. It reports the smallest positive gap up to the shape period with equal pitch and overtone parameters throughout that window. No match or insufficient history is reported separately. For seed 3210, the first two shape cycles have a four-step translation and a two-step neighbor-based tone pattern. A different mapping may distinguish the same frames. Audio settings never affect detection.

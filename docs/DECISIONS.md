@@ -87,3 +87,7 @@ Keep a guided path and direct tabs. Show concrete values as they cross a boundar
 ## 019 · Listen to the geometry
 
 Map position to onset, pitch and stereo placement. A horizontal triple becomes a sequence and its vertical successor becomes a chord. Reuse the same mapping for both sides of an alignment. Listening offers a hypothesis that can be checked against the exact 64-bit comparison.
+
+## 020 · Separate shape recurrence from audible recurrence
+
+Keep spatial scans available for exact alignment. The second comparison uses the chosen sound mapping, which can discard position. Use two recorded cycles for the audible return measurement and avoid claiming that a short observation proves indefinite recurrence. Save one frame as a conventional 03 sound block so the player can reuse it in 07.

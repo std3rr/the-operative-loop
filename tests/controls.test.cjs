@@ -5,7 +5,7 @@ const html = require('node:fs').readFileSync(__dirname+'/../index.html','utf8');
 // Exercise handlers without a browser. Layout and native event delivery require manual QA.
 function harness(lab=false, storage={}, AudioContext){
   const nodes={}, handlers={};
-  let timer;
+  let timer,delay; 
   for(const [,id] of html.matchAll(/ id="([^"]+)"/g)) nodes[id]={
     style:{},children:[],replaceChildren(){this.children=[]},append(b){this.children.push(b)},classList:{toggle(){}},setAttribute(k,v){this[k]=v},removeAttribute(k){delete this[k]},
     click(){this.onclick({detail:0})},focus(){},value:'2'
@@ -13,11 +13,11 @@ function harness(lab=false, storage={}, AudioContext){
   const doc={createElement:()=>({style:{},classList:{toggle(){}},setAttribute(k,v){this[k]=v},click(){this.onclick()}}),getElementById:id=>nodes[id],addEventListener:(k,fn)=>handlers[k]=[...(handlers[k]||[]),fn]};
   const source=[...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)].map(m=>m[1]).join('\n');
   const store={getItem:k=>storage[k],setItem:(k,v)=>storage[k]=v};
-  Function('document','setInterval','clearInterval','localStorage','AudioContext','requestAnimationFrame','cancelAnimationFrame',source)(doc,fn=>timer=fn,()=>timer=null,store,AudioContext,()=>1,()=>{});
+  Function('document','setInterval','clearInterval','localStorage','AudioContext','requestAnimationFrame','cancelAnimationFrame',source)(doc,(fn,ms)=>{delay=ms;return timer=fn},()=>timer=null,store,AudioContext,()=>1,()=>{});
   if(lab==='studio')nodes.studioTab.click();
   if(lab==='studio')return {nodes,hide:()=>{doc.hidden=true;handlers.visibilitychange.forEach(fn=>fn())}};
   if(lab)nodes.labTab.click();else nodes.clockTab.click();
-  return {nodes,press:key=>handlers.keydown[0]({key,target:{tagName:'BODY'},preventDefault(){}}),
+  return {nodes,delay:()=>delay,press:key=>handlers.keydown[0]({key,target:{tagName:'BODY'},preventDefault(){}}),
     advance:n=>{while(n-->0)timer?.()},hide:()=>{doc.hidden=true;handlers.visibilitychange.forEach(fn=>fn())}};
 }
 test('keyboard, pause, automatic stop, reset and phase challenge',()=>{
@@ -510,4 +510,56 @@ test('constant gate rows stay visible, memory can start at 1 and the drum import
  n.seed06.click();n.pastGrid.children[19].click();n.pastCheck.click();assert.match(n.pastRound.textContent,/klara/);
  n.pastCheck.click();n.next07.click();assert.equal(n.op07.value,'XOR');
  assert.equal(n.undoJ.hidden,false);n.undoJ.click();assert.equal(n.op07.value,'A');
+});
+test('09 plays at 1 Hz, changes speed in place, resumes and loops the exact detected interval',()=>{
+ const {nodes:n,advance,delay}=harness();
+ n.emergeTab.click();n.run09.click();assert.equal(delay(),1000);
+ advance(3);n.speedTone.value='2000';n.speedTone.onchange();assert.equal(delay(),2000);
+ assert.equal(n.now09.textContent,'t = 3');advance(1);n.run09.click();advance(3);
+ assert.equal(n.now09.textContent,'t = 4');n.run09.click();advance(1);
+ assert.equal(n.now09.textContent,'t = 5');
+ n.loopTone.click();assert.equal(n.now09.textContent,'t = 2');advance(3);
+ assert.equal(n.now09.textContent,'t = 5');advance(1);assert.equal(n.now09.textContent,'t = 2');
+ n.run09.click();n.case4.click();assert.equal(n.loopTone.disabled,true);
+});
+test('09 mapping belongs to the detected class, survives reload and saves the measured frame into 03',()=>{
+ const storage={},n=harness(false,storage).nodes;
+ n.emergeTab.click();assert.match(n.returnTone.textContent,/Klang · 2/);
+ n.toneBins.value='columns';n.toneBins.onchange();assert.match(n.returnTone.textContent,/inte/);
+ n.toneRoot.value='308';n.toneRoot.oninput();n.scaleTone2.value='80';n.scaleTone2.oninput();
+ n.case0.click();assert.equal(n.toneRoot.value,165);
+ const m=harness(false,storage).nodes;m.emergeTab.click();
+ assert.equal(m.toneRoot.value,308);assert.equal(m.toneBins.value,'columns');assert.equal(m.scaleTone2.value,80);
+ m.sendTone.click();m.studioTab.click();m.library03.children[0].click();assert.equal(m.hz03.textContent,'308 Hz');
+ assert.equal(m.v4.textContent.replace(' ',''),m.tonePct3.textContent);
+ m.emergeTab.click();m.case3.click();assert.equal(m.sendTone.disabled,true);
+});
+test('09 plays a sustained tone at the selected step duration and cancels it when paused',async()=>{
+ const starts=[];let stops=0;
+ class Context{
+   state='running';currentTime=1;sampleRate=24000;
+   createBuffer(n,len){const ch=Array.from({length:n},()=>new Float32Array(len));return {ch,getChannelData:i=>ch[i]}}
+   createGain(){return {gain:{setTargetAtTime(){}},connect(){}}}
+   createBufferSource(){return {connect(){},start(){starts.push(this.buffer.ch[0])},stop(){stops++}}}
+ }
+ const {nodes:n}=harness(false,{},Context);n.emergeTab.click();n.playTone.click();
+ await new Promise(r=>setImmediate(r));assert.equal(starts[0].length,24000);
+ assert.ok(starts[0].some(v=>v!==0));n.speedTone.value='500';n.speedTone.onchange();
+ await new Promise(r=>setImmediate(r));assert.equal(starts[1].length,12000);
+ n.playTone.click();assert.equal(stops,2);assert.equal(n.run09.textContent,'Fortsätt');
+});
+test('09 compares two rendered timbres, changes mapping and stops a pending comparison',async()=>{
+ const notes=[];
+ class Context{
+   state='running';currentTime=1;sampleRate=24000;
+   createBuffer(n,len){const ch=Array.from({length:n},()=>new Float32Array(len));return {ch,getChannelData:i=>ch[i]}}
+   createGain(){return {gain:{setTargetAtTime(){}},connect(){}}}
+   createBufferSource(){return {connect(){},start(){notes.push(this)},stop(){}}}
+ }
+ const n=harness(false,{},Context).nodes;n.emergeTab.click();
+ await n.pairTone.onclick();assert.deepEqual(notes[0].buffer.ch,notes[1].buffer.ch);
+ notes[0].onended();notes[1].onended();assert.match(n.pairFeedback.textContent,/Olika bilder, samma klang/);
+ n.toneBins.value='columns';n.toneBins.onchange();await n.pairTone.onclick();
+ assert.notDeepEqual(notes[2].buffer.ch,notes[3].buffer.ch);
+ n.pairTone.click();notes[3].onended();assert.equal(n.pairFeedback.textContent,'');
 });
