@@ -13,6 +13,7 @@ Use `audio/` for short MP3 or Ogg playback files, `images/` for optimized WebP o
 
 | File | Creator and source | Date and plan if applicable | Terms and evidence | Required credit | Use in game |
 | --- | --- | --- | --- | --- | --- |
+| [smile.webp](images/smile.webp) | OpenAI image generation, edit of the bundled fictional Iris portrait | 2026-12-29 | Broad natural smile with teeth and lifted cheeks, matching original framing. No user photographs | No external credits supplied | Visual Instruments smile endpoint |
 | [iris-wave.webp](images/iris-wave.webp) | OpenAI image generation, edit of the bundled fictional Iris portrait | 2026-12-29 | Same framing and expression, fuller copper-lit waves on both sides. No user photos. MediaPipe eye centres and mask runs for both stills in morph-demo.js | No external credits supplied | Metamorphosis B |
 | [dancer.webp](images/dancer.webp) | OpenAI image generation, original fictional adult dancer | 2026-12-29 | Text prompt for this project, no user media. Derived landmarks and mask runs in dancer.js | No external credits supplied | Full body demo |
 | [iris.webp](images/iris.webp) | OpenAI image generation, original fictional adult portrait | 2026-12-29 | Generated for this project from text, no reference photographs or user media | No external credits supplied | WebGL facial mesh texture and still fallback |

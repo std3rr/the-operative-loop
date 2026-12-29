@@ -1,5 +1,5 @@
 <!doctype html><html lang="sv"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>The Operative Studio · 1.1</title>
+<title>The Operative Studio · 1.2</title>
 <style>
 *{box-sizing:border-box}body{margin:auto;background:#0a0e12;color:#f2f6f7;font:16px/1.45 system-ui,sans-serif;max-width:1390px;padding:0 3vw 50px;color-scheme:dark}header,.row,.spread,footer{display:flex;align-items:center;gap:10px}header,.spread{justify-content:space-between}header{height:80px}h1{font-size:clamp(17px,2vw,24px);letter-spacing:-.8px;font-weight:580;margin:0}strong,a{color:#7df3ce}a{text-decoration:none}button,select,.file{background:#1b222a;color:inherit;border:1px solid #303a45;border-radius:10px;padding:10px 12px;font:550 14px system-ui;cursor:pointer;min-height:42px;max-width:100%}button:hover,select:hover,.file:hover{border-color:#72e6c6}.file{position:relative;display:inline-flex;align-items:center;justify-content:center;overflow:hidden}.file input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}.file:focus-within{outline:2px solid white}.file.primary,#play{background:#84f4cf;color:#06251f;border:0}main{display:grid;grid-template-columns:1.75fr minmax(365px,1fr);gap:20px;align-items:start}article,aside{min-width:0}section,aside{border-radius:20px;background:#11171e;border:1px solid #28323c;overflow:hidden}.stage{position:relative;background:#06151a}#view{display:block;width:100%;height:clamp(390px,52vh,650px)}.tools,.tag{position:absolute;top:15px;left:15px;right:15px}.tag{top:auto;bottom:15px;pointer-events:none;color:#b1d6d3;font:12px monospace;letter-spacing:1.4px}.tools>*{background:#0b141ad9;border-color:#41606180}.deck,aside{padding:20px}.deck{border-top:1px solid #253642}.track{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;font-size:15px}.primary{flex:none}small,.hint,footer,summary{font-size:14px;color:#a6b5c3}.timeline{position:relative;margin:14px 0;height:58px}.timeline>*{position:absolute;width:100%;height:100%;margin:0}.timeline input{opacity:0;cursor:pointer}.timeline:focus-within{outline:1px solid #fff}#play{min-width:97px}input{accent-color:#83efcb;min-width:0;cursor:pointer}#volume{width:76px}time,output{font:14px monospace;color:#85e6c9}h2{font-size:20px;letter-spacing:-.6px;margin:0}h3{font-size:15px;margin:0}#routes{margin:12px 0}.route{display:grid;grid-template-columns:1fr minmax(118px,42%) 49px;align-items:center;gap:9px;padding:9px 0;border-bottom:1px solid #25303b;font-size:14px}.route select{width:100%;padding:6px;min-height:38px}.meter{height:4px;background:#25343b;border-radius:4px;display:block;margin-top:8px;overflow:hidden}.meter b{display:block;height:100%;background:#79edcc;transform-origin:left}.route:nth-child(2n) b{background:#d2acff}.route input{width:100%;margin:0}.control{display:grid;grid-template-columns:108px 1fr 64px;gap:5px;font-size:14px;align-items:center;margin-top:13px}.control output{text-align:right}.hint{margin:12px 0 0}.muted{color:#8999a8}details{margin-top:16px}summary{cursor:pointer;color:#abdad2}.stems{display:flex;gap:10px;margin-top:10px}.stems label{min-width:0;flex:1}.stems span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}footer{margin-top:18px;justify-content:space-between}#status{color:#fed197}#status:empty{display:none}#mode{max-width:55%}.stage.big{position:fixed;inset:0;z-index:5}.big #view{height:100dvh}.big .tools{top:max(18px,env(safe-area-inset-top))}#bigPlay{display:none}.big #bigPlay{display:block}button:disabled{opacity:.5}
 @media(max-width:900px){main{grid-template-columns:1fr}#view{height:50vh;min-height:320px;max-height:520px}header{height:66px}.deck,aside{padding:14px}.row{gap:6px}#volume{width:52px}button,select,.file{padding:9px}.tools,.tag{left:10px;right:10px}.stage:not(.big){position:sticky;top:0}time{font-size:12px}#play{min-width:76px}.control{grid-template-columns:100px 1fr 58px}.route{gap:5px}.big #view{max-height:none}#home{font-size:14px}}@media(max-width:410px){#volume{display:none}#home span{display:none}.route{grid-template-columns:1fr 110px 40px}header{gap:4px}}
@@ -224,14 +224,69 @@ body.pinned .bones,.stage[data-pose=false] .bones{display:none}
 .stage[data-morph=true] .tools select{min-width:0;max-width:40%}
 .stage[data-morph=true] #bigPlay{display:block;color:#86ffdb}
 body.pinned .stage[data-morph=true]:not(.big){padding:0}
+#visual{margin:0 12px 12px;padding:12px;border:1px solid #335361;border-radius:16px;background:linear-gradient(145deg,#172e35,#121927)}
+#visual [hidden],#visual[hidden]{display:none}
+#visual .row{flex-wrap:wrap;margin:8px 0}
+#visual .spread{gap:7px;flex-wrap:wrap}
+#visual .note{font-size:13px;margin:6px 0;color:#b8cbd0}
+#visual button,#visual .file{padding:7px 10px;min-height:38px}
+#visual button[aria-pressed=true]{background:#86ffdb;color:#06251f}
+#visual label{font-size:13px;color:#c2d5da;min-width:0}
+.viGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}
+#visual select,#visual textarea,#viName{display:block;width:100%;margin-top:4px;padding:8px;color:#fff;background:#0b141a;border:1px solid #39515c;border-radius:9px;font:16px system-ui}
+#visual textarea{font-size:14px;resize:vertical}
+.viGrid input[type=range]{width:100%;margin:0}
+#viMix{min-width:52px;flex:1}
+#viNote{display:block;color:#ffcb98;overflow-wrap:anywhere}
+.viCard{border-radius:11px;padding:9px;background:#ffffff08}
+.viCard button,.viCard .file{margin-top:6px;width:100%}
+#viMark{position:absolute;pointer-events:none;transform:translate(-50%,-50%);border:1.5px dashed #7df3ce;border-radius:50%;box-shadow:0 0 0 1px #02181d88}
+.stage[data-visual=true]{padding-top:56px;overflow:hidden}
+.stage[data-visual=true] .tools{top:7px}
+.stage[data-visual=true] .tools select{min-width:0;max-width:40%}
+.stage[data-visual=true] #bigPlay{display:block;color:#86ffdb}
+.stage[data-visual=true] canvas{touch-action:none;cursor:crosshair}
+body.pinned .stage[data-visual=true]:not(.big){padding:0}
+body.pinned #viMark{display:none}
 </style>
 <div id="ghost"></div><header><h1><strong>∿</strong> The Operative Studio</h1><div class="row"><a href="./index.html" id="home" aria-label="The Operative Loop">← <span>Loop</span></a><button id="lang">EN</button></div></header>
 <main><article><section>
 <div class="stage" id="stage" data-cast="0"><div class="duet"><canvas id="view"></canvas><canvas id="twin"></canvas><div class="bones" id="bones0" hidden></div><div class="bones" id="bones1" hidden></div></div>
-<div class="tools spread"><select id="styleSel"></select><select id="sceneCast" aria-label="Visa / View"><option value="0">01</option><option value="1">02</option><option value="both" data-t="Duett|Duet"></option></select><button id="bigPlay">▶</button><button id="expand">⛶</button></div>
+<div id="viMark" hidden></div><div class="tools spread"><select id="styleSel"></select><select id="sceneCast" aria-label="Visa / View"><option value="0">01</option><option value="1">02</option><option value="both" data-t="Duett|Duet"></option></select><button id="bigPlay">▶</button><button id="expand">⛶</button></div>
 <div class="tag pair"><span>01 · <b id="now0"></b></span><span>02 · <b id="now1"></b></span></div><span id="renderer"></span></div>
 <div class="selectors">
 <label>01 <select id="focus0"></select></label><label>02 <select id="focus1"></select></label></div>
+<div id="visual" hidden>
+<div class="spread"><h3>Visual Instruments</h3><button id="viDemo" data-t="Återställ demo|Reset demo"></button></div>
+<div class="row"><label class="file"><b data-t="＋ Nytt motiv|＋ New subject"></b><input type="file" id="viFilebase" accept="image/*"></label><label><input id="viGuide" type="checkbox" checked> <span data-t="Markering|Outline"></span></label></div>
+<p class="note" data-t="Nytt motiv ersätter alla områden. Välj en plats 1–8 och dra runt det du vill förändra. Ett tryck flyttar mitten.|A new subject replaces all regions. Pick a slot from 1–8 and drag around a feature. Tap to move its centre."></p>
+<div class="viGrid">
+<label><span data-t="Egenskap|Feature"></span><select id="viSlot"></select></label>
+<label><span data-t="Ljudkälla|Sound source"></span><select id="viSound"></select></label>
+<label><span data-t="Eget namn|Name"></span><input id="viName" maxlength="32"></label>
+<label><span data-t="Förändring|Effect"></span><select id="viEffect"></select></label>
+</div>
+<div class="spread"><button id="viAuto" data-t="♫ Följ ljud|♫ Follow audio"></button><input id="viMix" type="range" min="0" max="100" value="0" aria-label="A → B"><output id="viLevel">0%</output></div>
+<div class="spread"><small id="viFollow"></small><label><input id="viEnable" type="checkbox" checked> <span data-t="Aktiv|Enabled"></span></label><button id="viFlip" data-t="Invertera|Invert"></button></div>
+<details><summary data-t="Form och ytterlägen|Shape and extremes"></summary>
+<div class="viGrid"><label><span data-t="Bredd|Width"></span><input id="virx" type="range" min="10" max="750"></label><label><span data-t="Höjd|Height"></span><input id="viry" type="range" min="10" max="750"></label></div>
+<div class="viGrid" id="viLocal"><label>A<input id="vilow" type="range" min="-100" max="100"></label><label>B<input id="vihigh" type="range" min="-100" max="100"></label></div></details>
+<details open><summary data-t="Egna extrembilder eller klipp|Custom endpoints or clip"></summary>
+<p class="note" data-t="Välj samma utsnitt som originalet. Bara området du ritat används. Ett klipp ersätter A och B tills du byter effekt.|Match the original framing. Only the marked region is used. A clip replaces A and B until you switch effects."></p>
+<div class="viGrid">
+<div class="viCard"><strong>A</strong> <small id="viStatus0"></small><textarea rows="2" maxlength="400" aria-label="A" placeholder="Beskriv / Describe" id="viText0"></textarea>
+<label class="file"><span data-t="＋ Bild A|＋ Image A"></span><input id="viFile0" type="file" accept="image/*"></label>
+<button id="viPrompt0" data-t="Prompt A|Prompt A"></button><button id="viReset0" data-t="Rensa|Clear"></button></div>
+<div class="viCard"><strong>B</strong> <small id="viStatus1"></small><textarea rows="2" maxlength="400" aria-label="B" placeholder="Beskriv / Describe" id="viText1"></textarea>
+<label class="file"><span data-t="＋ Bild B|＋ Image B"></span><input id="viFile1" type="file" accept="image/*"></label>
+<button id="viPrompt1" data-t="Prompt B|Prompt B"></button><button id="viReset1" data-t="Rensa|Clear"></button></div>
+</div>
+<div class="row"><button id="viOriginal" data-t="Spara original|Save original"></button><button id="viSave0" data-t="Spara A|Save A"></button><button id="viSave1" data-t="Spara B|Save B"></button></div>
+<small id="viOffline"  data-t="Direktgenerering är inte ansluten. Du kan använda Prompt och importera bilder.|Direct generation is offline. Use Prompt and import images."></small><div hidden id="viCloud"><p class="note" data-t="OpenAI · En bild per anrop. API-kostnad tillkommer.|OpenAI · One image per request. API charges apply."></p><div class="viGrid"><button id="viGen0" data-t="Generera A|Generate A"></button><button id="viGen1" data-t="Generera B|Generate B"></button></div></div>
+<textarea hidden id="viPrompt" aria-label="Prompt" rows="4" readonly></textarea>
+<div class="row"><label class="file"><span data-t="＋ Klipp A → B|＋ Clip A → B"></span><input type="file" id="viFileclip" accept="video/*,.mov,.mp4"></label><a href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">ChatGPT ↗</a></div>
+<p class="note" data-t="Prompt kopierar en instruktion. Bifoga originalet i ChatGPT och välj sedan resultatet som A eller B.|Prompt copies an instruction. Attach the original in ChatGPT, then import the result as A or B."></p>
+</details><small role="status" id="viNote"></small></div>
 <div id="metamorph" hidden>
 <div class="spread"><h3>Metamorphosis</h3><button id="resetPair" data-t="Demopar|Demo pair"></button></div>
 <div class="duo">
@@ -347,7 +402,7 @@ body.pinned .stage[data-morph=true]:not(.big){padding:0}
 <div class="spread"><h2 data-t="Beteende|Behaviour"></h2><select id="mode"></select></div>
 <div id="controls"></div><p class="hint" id="explain"></p>
 <details><summary data-t="Vad hör amöban?|What does it hear?"></summary><p class="hint" data-t="Bas, lågt mellanregister, övre mellanregister och diskant är överlappande frekvensband. Anslag mäter snabba ökningar. Överraskning mäter skillnaden mellan väntad och faktisk puls i basen. Testa att koppla den till ena brynet.|Bass, low mids, high mids and treble are overlapping bands. Attack measures rapid increases. Surprise measures the gap between expected and actual bass pulse. Try routing it to one eyebrow."></p></details>
-</aside></main><footer><span>The Operative Loop　/　Studio 1.1.0 · Metamorphosis</span><span data-t="Lokalt ljud|Local audio"></span></footer>
+</aside></main><footer><span>The Operative Loop　/　Studio 1.2.0 · Visual Instruments</span><span data-t="Lokalt ljud|Local audio"></span></footer>
 <div class="transport"><div id="transportHint" role="status" style="text-align:center;color:#ffcf80;font-size:14px"></div><div class="bar"><div class="timeline"><canvas id="wave"></canvas><input id="seek" type="range" min="0" max="12" value="0" step=".01"></div>
 <div class="spread"><div class="row"><button id="play"></button><button id="reset">|◀</button><time id="clock"></time></div><div class="row"><button id="repeat">⟳</button><button id="mute">♪</button><input id="volume" type="range" min="0" max="100" value="45"></div></div>
-</div></div><script src="motion.js?v=110"></script><script src="rigs.js?v=110"></script><script src="render.js?v=110"></script><script src="separate.js"></script><script src="perception.js?v=110"></script><script src="recognition.js?v=110"></script><script src="modulation.js?v=110"></script><script src="recognition-ui.js?v=110"></script><script src="capture.js?v=110"></script><script src="archive.js?v=110"></script><script src="embodiment.js?v=110"></script><script src="footage.js?v=110"></script><script src="stage.js?v=110"></script><script src="vision.js?v=110"></script><script src="tracking.js?v=110"></script><script src="dancer.js?v=110"></script><script src="body.js?v=110"></script><script src="skin.js?v=110"></script><script src="morph-demo.js?v=110"></script><script src="morph.js?v=110"></script><script src="morph-gl.js?v=110"></script><script src="studio.js?v=110"></script></html>
+</div></div><script src="motion.js?v=120"></script><script src="rigs.js?v=120"></script><script src="render.js?v=120"></script><script src="separate.js"></script><script src="perception.js?v=120"></script><script src="recognition.js?v=120"></script><script src="modulation.js?v=120"></script><script src="recognition-ui.js?v=120"></script><script src="capture.js?v=120"></script><script src="archive.js?v=120"></script><script src="embodiment.js?v=120"></script><script src="footage.js?v=120"></script><script src="stage.js?v=120"></script><script src="vision.js?v=120"></script><script src="tracking.js?v=120"></script><script src="dancer.js?v=120"></script><script src="body.js?v=120"></script><script src="skin.js?v=120"></script><script src="morph-demo.js?v=120"></script><script src="morph.js?v=120"></script><script src="morph-gl.js?v=120"></script><script src="visual.js?v=120"></script><script src="visual-gl.js?v=120"></script><script src="studio.js?v=120"></script></html>

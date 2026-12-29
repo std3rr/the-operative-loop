@@ -215,3 +215,9 @@ Keep A as the reference face. Only the hair region of aligned B contributes to t
 The static client offers a prompt, manual file sharing and import. It has no generation endpoint and never requests an API key. Opening the page from ChatGPT gives the page no implicit permission to use a chat session. Keep generated images under the user's control.
 
 Verification covered eye registration, contour packing, manual override and instrument routing, native model inference on the built-in pair and offscreen GLES checks at three blend positions. Browser preview and physical iPhone sharing remain unverified.
+
+## 1.2 · Visual Instruments
+
+A slot consists of a name, a normalized ellipse, an effect or media pair and an existing audio route. The subject can be a face, an object or an abstract texture. Only the demo assumes facial coordinates. Ellipses keep placement explicit and offer a soft boundary. They do not follow a moving subject.
+
+The local editor computes endpoint images on demand. A short video supplies intermediate samples when endpoint blending produces double contours. A separate authenticated server handler can request an image edit. The paid action requires confirmation and is unavailable without a server credential. The per-isolate cooldown reduces accidental repeats and is not an account spending limit. Automated tests stub the upstream edit. No image generation key is included in source or browser storage.

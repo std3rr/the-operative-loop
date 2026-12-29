@@ -5,6 +5,20 @@ A browser puzzle game about building a clock, memory and eventually a learning a
 
 **v2.0 · Pattern lab** is playable in Swedish and English. Choose SV or EN in the header. The browser remembers the choice when storage is available. Download [index.html](index.html) and open it directly in a modern browser. It works offline and requires no installation. For a local web server run `python3 -m http.server 8000` in the repository root and visit http://localhost:8000.
 
+## [The Operative Studio 1.2 · Visual Instruments](studio.html?scene=visual)
+
+1. Press Play or drag the feature slider silently. Start with the smile. Select one eyebrow and choose a different source. **Follow audio** releases the selected control without stopping the track. Use the existing sound tree to solo a source, load music or import aligned ZIP stems.
+2. Select one of eight slots and name it. Tap the image to move its centre or drag across the desired area. Adjust the ellipse in **Shape and extremes**. The outline is a guide and stays out of exports. **New subject** replaces all eight regions and their images. Save any edits first.
+3. Choose a local effect, set A and B amounts and audition each end. Save A or B to render a still of that feature alone. For arbitrary changes, import one or two matched images with the same crop as the original. A missing endpoint uses the original. The Prompt buttons copy instructions for manual editing in ChatGPT. Use **Save original** for a clean reference.
+4. Import a short muted transformation clip such as a Kling export. The first frame corresponds to 0%, the last sampled frame to 100%. Drag backwards or invert a sound. A 16-frame sample grid keeps memory bounded. Large motions may show double edges.
+5. Recording uses the existing export controls. Session settings and media live in the tab. Local deformation and endpoint rendering require WebGL. Without it, imported images and clips use a simpler ellipse composite.
+
+### Optional image generation
+
+The static checkout works without credentials. A protected host can mount [visual-api.mjs](visual-api.mjs) at `/api/visual` with a server-only secret and a trusted, platform-supplied visitor identity. The deployed Studio uses the existing restricted Site audience. Never trust a client-supplied identity on an unprotected server. Do not expand access without reviewing authorization and spend limits.
+
+The Generate buttons appear only when the server reports availability. Each confirmed action sends a JPEG of the entire subject and the selected instruction to OpenAI for one paid edit. The response is held in the tab. The local renderer applies only the selected area. The clip, audio and other endpoints are excluded. Controls for imported files remain available without this integration.
+
 ## [The Operative Studio 1.1 · Metamorphosis](studio.html?scene=morph)
 
 1. Drag **A → B** in silence to compare the bundled portrait and its alternate hairstyle. The slider temporarily overrides all sound controls. Press **Follow audio** and Play to hear the demo. Bass changes the shape and treble moves the locks.

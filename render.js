@@ -168,7 +168,7 @@ void main(){
    gl.enableVertexAttribArray(pos);gl.vertexAttribPointer(pos,2,gl.FLOAT,false,0,0)
    const loc=name=>gl.getUniformLocation(shaderProgram,name)
    const u=['res','time','style','face','body','attentionLight','identity'].map(loc)
-   let fallback,rigRenderer,skinRenderer,morphRenderer
+   let fallback,rigRenderer,skinRenderer,morphRenderer,viRenderer
    function recover(){
     if(fallback)return
     const replacement=canvas.cloneNode()
@@ -182,6 +182,7 @@ void main(){
     if(fallback)return fallback(w,h,t,style,m,tint,identity)
     if(style>=6){
      try{
+      if(style===12){viRenderer??=makeVisual(gl,shader);return viRenderer(w,h,m)}
       if(style===11){morphRenderer??=makeMorph(gl,shader);return morphRenderer(w,h,t,m)}
       if(style===10){skinRenderer??=bodyRenderer(gl,shader);return skinRenderer(w,h,m,identity)}
       rigRenderer??=makeRig(gl,shader)
@@ -199,6 +200,28 @@ void main(){
  const c=canvas.getContext('2d')
  let puppet
  return (w,h,t,s,m,tint,identity)=>{
+  if(s===12){
+   $('renderer').textContent=tr('2D · WebGL krävs för lokala rörelser|2D · WebGL required for local motion')
+   if(!visualBase)return
+   const k=Math.min(w/visualBase.width,h/visualBase.height)
+   c.setTransform(1,0,0,1,0,0);c.fillStyle='#061116';c.fillRect(0,0,w,h)
+   c.setTransform(k,0,0,k,(w-k*visualBase.width)/2,(h-k*visualBase.height)/2)
+   c.drawImage(visualBase,0,0)
+   visuals.forEach((f,j)=>{
+    if(f.disabled||f.kind<8)return
+    const W=visualBase.width,H=visualBase.height
+    c.save();c.beginPath();c.ellipse(f.x*W,f.y*H,f.rx*W,f.ry*H,0,0,Math.PI*2);c.clip()
+    if(f.kind===8){
+     if(f.ends[0])c.drawImage(f.ends[0],0,0,W,H)
+     c.globalAlpha=m[j];c.drawImage(f.ends[1]||visualBase,0,0,W,H)
+    }else if(f.clip){
+     const n=Math.round(15*m[j]),u=f.clip.width/4,v=f.clip.height/4
+     c.drawImage(f.clip,n%4*u,Math.floor(n/4)*v,u,v,0,0,W,H)
+    }
+    c.restore()
+   })
+   c.setTransform(1,0,0,1,0,0);return
+  }
   if(s===11){
    $('renderer').textContent=tr('2D · övertoning, WebGL krävs för hår|2D · dissolve, WebGL required for hair')
    if(!morphPair)return

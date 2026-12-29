@@ -1,5 +1,11 @@
 # From a distinction to a learning agent
 
+## Studio 1.2 · Visual Instruments
+
+Test the left and right brow on separate stems while driving the smile manually. Replace the portrait with a nonhuman subject. Position two regions, invert one signal and check alignment at both vertical and horizontal export ratios. On iPhone check the file picker, downloads and a short A-to-B clip in both directions. Compare the 16 sampled frames with the source near fast cuts.
+
+Next verify an authorized live image edit after credential setup, including a failed request and a subject replacement while waiting. Review overlapping regions, saved instrument recipes and optical flow for large movements.
+
 ## Studio 1.1 · Metamorphosis
 
 Compare the demo at 0, 50 and 100 percent, then try two portraits with different crops. On iPhone check the share sheet, returning with a saved image, model downloads, backgrounding and memory when replacing a photo. Assign two ZIP stems independently, switch languages during playback, seek, restart, export and check the roots at the temples. Verify failure on a landscape without a face retains the last valid pair.

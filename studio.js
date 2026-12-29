@@ -78,13 +78,13 @@ function initDemo(){
 function ui(){
  document.documentElement.lang=en?'en':'sv';$('lang').textContent=en?'SV':'EN'
  document.querySelectorAll('[data-t]').forEach(x=>x.textContent=tr(x.dataset.t))
- opts($('styleSel'),['Bioljus|Biolight','Röntgen|X-ray','Pop','Mikroskop|Microscope','Pärlemor|Nacre','Omloppsbanor|Orbits','Porträtt|Portrait','Marionett|Ragdoll','Video · FX','Possession','Helkropp|Full body','Metamorphosis'],style)
+ opts($('styleSel'),['Bioljus|Biolight','Röntgen|X-ray','Pop','Mikroskop|Microscope','Pärlemor|Nacre','Omloppsbanor|Orbits','Porträtt|Portrait','Marionett|Ragdoll','Video · FX','Possession','Helkropp|Full body','Metamorphosis','Visual Instruments'],style)
  $('styleSel').options[8].disabled=!filmReady&&!stillImage
- labels=style===11?morphLabels:style===9?anatomyLabels:style===8?filmLabels:(style===7||style===10)?bodyLabels:style===6?portraitLabels:style===5?orbitLabels:style===3?cellLabels:faceLabels
+ labels=style===12?visuals.map(f=>f.name):style===11?morphLabels:style===9?anatomyLabels:style===8?filmLabels:(style===7||style===10)?bodyLabels:style===6?portraitLabels:style===5?orbitLabels:style===3?cellLabels:faceLabels
  gestureUI();stageControls()
  if(typeof movieUI==='function')movieUI()
  opts($('mode'),['Reflex','Förväntan|Prediction','Förhandslyssna|Look ahead'],mode)
- for(let [key,label] of Object.entries({reset:'Till början|Restart',volume:'Volym|Volume',expand:'Scenläge|Stage view',styleSel:'Stil|Style',mode:'Beteende|Behaviour',seek:'Position',view:style===11?'Hår · A → B|Hair · A → B':style===10?'Kropp · välj led|Body · select joint':'Dansande amöba|Dancing amoeba'}))$(key).setAttribute('aria-label',tr(label))
+ for(let [key,label] of Object.entries({reset:'Till början|Restart',volume:'Volym|Volume',expand:'Scenläge|Stage view',styleSel:'Stil|Style',mode:'Beteende|Behaviour',seek:'Position',view:style===12?'Markera område|Select region':style===11?'Hår · A → B|Hair · A → B':style===10?'Kropp · välj led|Body · select joint':'Dansande amöba|Dancing amoeba'}))$(key).setAttribute('aria-label',tr(label))
  $('track').textContent=title||tr('Demo · Det saknade slaget|Demo · The missing beat')
  $('experiment').textContent=tr('Välj vad 01 och 02 ska följa ovan. Manuellt fokus pausar inlärningen för den amöban. Solo ändrar bara det du hör.|Choose what 01 and 02 follow above. Manual focus pauses learning for that amoeba. Solo changes only what you hear.')
  $('seek').max=duration
@@ -114,6 +114,7 @@ function ui(){
   slider.value=strength[i];slider.setAttribute('aria-label',tr(name)+tr(' styrka| strength'))
   sel.onchange=()=>{
    if(style===11)morphOverride=null
+   if(style===12)visualManual=null
    routes[i]=+sel.value;treeState();stageControls()
    if([6,7].includes(routes[i])&&!stems[routes[i]-6]){
     $('more').open=true;$('status').textContent=tr('Lägg till spår |Load track ')+(routes[i]===6?'A':'B')
@@ -228,6 +229,7 @@ $('mode').onchange=e=>{mode=+e.target.value;showCurve();controls();redraw()}
 $('styleSel').onchange=e=>{
  endStroke(true);stopTracking();style=+e.target.value
  if(style===10)teachJoint=6
+ if(style===12){teachJoint=visualIndex;visualManual=null}
  if(style===11){teachJoint=0;morphOverride=null}
  ui()
  if((style===9||style===10)&&(filmReady||stillImage))startTracking()
@@ -305,7 +307,7 @@ function frame(schedule=true){
  for(let z=0;z<2;z++){
   if(soloView!=='both'&&+soloView!==z&&!movieSize(z))continue
   const k=focus[z],canvas=$(z?'twin':'view')
-  const m=routes.map((r,j)=>{
+  let m=routes.map((r,j)=>{
    if(stroke?.j===j)return stroke.value
    const channel=r===10?(manual[z]||k):r
    if(r===9||r===10&&!channel||!graph[channel]||!plans[channel])return 0
@@ -313,6 +315,7 @@ function frame(schedule=true){
    const value=interpolate(n=>response(graph[channel],plans[channel],Math.min(graph[channel].length-1,n),mode,lead,memory),t*100,width,custom[j]<0?curve:custom[j],mode===2)
    return motionAmount(value,j)
   })
+  if(style===12)m=visualFrame(m,z,canvas)
   if(style===11)morphFrame(m,z)
   if(who===z)document.querySelectorAll('.route .meter b').forEach((b,j)=>b.style.transform='scaleX('+m[j]+')')
   const scale=Math.min(devicePixelRatio,modelJob?1:1.6,(modelJob?560:900)/Math.max(canvas.clientWidth,canvas.clientHeight))
@@ -409,14 +412,15 @@ function dock(){
 window.addEventListener('scroll',dock,{passive:true});window.addEventListener('resize',dock)
 $('stage').querySelector('.duet').onclick=()=>{if(document.body.classList.contains('pinned'))window.scrollTo(0,0)}
 if(typeof wireArchive==="function")wireArchive()
-wireMorph();wireBody();wireStage();wireTracking();wireGesture();wireFilm();wireSweep();initRecognition();wireTree()
+wireVisual();wireMorph();wireBody();wireStage();wireTracking();wireGesture();wireFilm();wireSweep();initRecognition();wireTree()
 const sweepDemo=typeof location!=='undefined'&&new URLSearchParams(location.search).get('sweep')
 if(sweepDemo&&typeof AudioBuffer==='function')initSweepDemo(sweepDemo)
 else {
  initDemo()
  const demoMode=typeof location!=='undefined'&&new URLSearchParams(location.search).get('scene')
  style=demoMode==='face'?9:7
- if(demoMode==='morph'||demoMode===null){style=11;routes=[1,4,9,9,9,9,9,9];mode=0}
+ if(demoMode==='visual'||demoMode===null){style=12;routes=[1,4,5,9,9,9,9,9];mode=0}
+ if(demoMode==='morph'){style=11;routes=[1,4,9,9,9,9,9,9];mode=0}
  if(demoMode==='body'){
   style=10;teachJoint=6;stomp[0]=true
   routes=[9,9,9,9,9,9,kickIndex(),9];$('ahead').value=0
