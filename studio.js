@@ -57,7 +57,7 @@ function rebuild(){
  graph[8]=plans[1].error
  plans[8]=plan(graph[8],p,lead)
  listen=attention(graph.slice(0,8),p)
- for(let k=11;k<graph.length;k++)plans[k]=plan(graph[k],p,lead)
+ for(let k=11;k<graph.length;k++)if(graph[k])plans[k]=plan(graph[k],p,lead)
 
 }
 function initDemo(){
@@ -85,7 +85,7 @@ function ui(){
   row.className='route'
   row.innerHTML='<span>'+tr(name)+'<i class="meter"><b></b></i></span><select></select><input type="range" min="0" max="160">'
   const sel=row.querySelector('select'),slider=row.querySelector('input')
-  opts(sel,signals,routes[i]);sel.setAttribute('aria-label',tr(name))
+  opts(sel,signals,routes[i]);for(let k=11;k<=17;k++)sel.options[k].disabled=!partsPCM;sel.setAttribute('aria-label',tr(name))
   const how=document.createElement('select')
   opts(how,['Alla|All','╱','⌟','⌜','∿','▟'],custom[i]+1)
   how.ariaLabel=tr(name)+tr(' kurva| curve')
@@ -105,7 +105,7 @@ function ui(){
   slider.oninput=()=>{strength[i]=+slider.value;redraw()}
   $('routes').append(row)
  })
- attentionUI();controls();buttons();perceptionUI();redraw()
+ attentionUI();controls();buttons();perceptionUI();recognitionUI();redraw()
 }
 function controls(){
  $('controls').replaceChildren()
@@ -134,6 +134,7 @@ function audio(){
 }
 const pos=()=>playing?sectionPosition(offset,ctx.currentTime-started,region?from:0,region?to:duration,repeat||region):offset
 function stop(){
+ cancelPreview()
  advance();offset=pos();playing=false
  if(node){
   const old=node,out=voiceGain
@@ -145,6 +146,7 @@ function stop(){
  buttons();redraw()
 }
 function play(){
+ cancelPreview()
  if(playing)return stop()
  if(busy)return
  audio().resume().catch(()=>{stop();$('status').textContent=tr('Tryck Spela igen|Press Play again')})
@@ -223,6 +225,10 @@ function wave(t){
   let v=0;for(let i=a;i<b&&i<x.length;i++)v=Math.max(v,x[i])
   c.fillStyle=j/w<t/duration?'#81f1ce':'#526578';c.fillRect(j,57-v*50,4,2+100*v)
  }
+ if(found.length){
+  c.fillStyle='#ffcf73'
+  for(const hit of found)c.fillRect(w*hit.frame/50/duration,0,Math.max(2,w*mark.len/50/duration),7)
+ }
  if(region||from>0||to<duration){
   c.fillStyle='#061421b8';c.fillRect(0,0,w*from/duration,h);c.fillRect(w*to/duration,0,w,h)
   c.fillStyle='#c2abff';for(const mark of [from,to])c.fillRect(w*mark/duration-2,0,4,h)
@@ -237,7 +243,7 @@ function frame(){
  advance()
  const t=pos(),i=Math.min(graph[0].length-1,Math.floor(t*100))
  const focus=pair.map((state,j)=>selectFocus(state,listen.scores,i,guided(j)))
- highlight(focus)
+ soundCursor(t);highlight(focus)
  for(const row of branchRows)row.meter.style.transform='scaleX('+graph[row.k][i]+')'
  for(let z=0;z<2;z++){
   const k=focus[z],canvas=$(z?'twin':'view')
@@ -338,4 +344,4 @@ function dock(){
 }
 window.addEventListener('scroll',dock,{passive:true});window.addEventListener('resize',dock)
 $('stage').querySelector('.duet').onclick=()=>{if(document.body.classList.contains('pinned'))window.scrollTo(0,0)}
-wireTree();initDemo();ui()
+initRecognition();wireTree();initDemo();ui()

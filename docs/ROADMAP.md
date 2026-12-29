@@ -1,5 +1,9 @@
 # From a distinction to a learning agent
 
+## Studio 0.5 · Recognition
+
+Spectrogram selection, band-limited preview, full-track patch matching, sensitivity controls, timestamp audition and gesture snapshots. Optional HTDemucs worker with local inference and cancellation. The real checkpoint and iPhone playback remain unverified. Next, run the 12-second demo, confirm 22 initial hits, compare the two separation modes with isolated references, and measure device memory. Tests are in tests/recognition.test.cjs and tests/studio-controls.test.cjs.
+
 ## Implemented · Studio 0.4 · Perception
 
 Local automatic separation, a drum subtree, per-source solo, A–B repeat, independent listener overrides and drag or tap routing. See tests/perception.test.cjs and tests/studio-controls.test.cjs. Next, compare estimates with multitracks on iPhone, check pointer scrolling, loop edges and peak memory, and evaluate whether the optional neural pipeline in DECISIONS.md improves isolation.

@@ -141,3 +141,9 @@ Evaluate [HT Demucs](https://github.com/facebookresearch/demucs) on a full mix, 
 The first tree uses a local, deterministic spectral estimator so that the demo and imported music work without a model service or uploading media. No Demucs or LarsNet weights are distributed. The tree labels describe intended sources, with explicit uncertainty on the page. Audition a stem, then restore the mix while leaving its motion active. A/B boundaries are independent of instrument tracks A and B. Pointer capture supports a drag to a named gesture and the same controls accept a two-tap or keyboard alternative. The two dancers can follow different instruments while the user hears a third.
 
 A future quality comparison needs real isolated references, timing and bleed measurements, mobile memory checks and a license review before offering neural separation. The synthetic reconstruction test checks conservation, not perceptual isolation.
+
+## Studio 0.5 · Match before assigning
+
+Separate audition from assignment so the listener can check a hit before using it as a cause of movement. Keep each assigned signal in memory even when a new template is drawn. A similarity threshold and a temporal exclusion window make false positives and close repetitions inspectable. Pitch or time-warp invariant matching is deferred.
+
+Offer an opt-in HTDemucs download alongside the fast signal estimator. Leave quick estimates active until a complete inference succeeds. A separate worker allows cancellation. The bundled tests verify the adapter using synthetic stereo outputs and simulated success and failure messages. They do not execute the external checkpoint. The next verification must measure runtime, peak memory and source leakage with the real model on target browsers.

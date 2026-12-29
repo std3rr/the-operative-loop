@@ -12,7 +12,7 @@ test('transport stays live across attention, routing, language, easing and prefe
   get options(){return this.children}
   setAttribute(name,v){this[name]=v}
   querySelector(q){return this.parts[q]??=new Element()}
-  getContext(){return {clearRect(){},fillRect(){}}}
+  getContext(){return {clearRect(){},fillRect(){},createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)}),putImageData(){},fillText(){}}}
  }
  const els={}
  for(const [,id,attrs] of read('studio.html').matchAll(/id="(\w+)"([^>]*)>/g)){
@@ -32,10 +32,10 @@ test('transport stays live across attention, routing, language, easing and prefe
   createBuffer(n,length){return {copyToChannel(){},getChannelData(){return new Float32Array(length)}}}
   resume(){return Promise.resolve()}
  }
- let worker
+ let worker,scan
  class Worker{
-  constructor(){worker=this}
-  postMessage(data){this.length=data.x.length}
+  constructor(path){worker=this;if(path==='recognition.js')scan=this}
+  postMessage(data){this.length=data.x?.length}
   terminate(){}
  }
  const sandbox={Worker,document:{getElementById:id=>els[id],documentElement:{},querySelectorAll:()=>[],addEventListener(){},createElement:()=>new Element()},
@@ -44,9 +44,18 @@ test('transport stays live across attention, routing, language, easing and prefe
    draws++;assert.ok(m.every(Number.isFinite));assert.equal(tint.length,4);assert.ok([0,1].includes(identity))
   }}
  const run=s=>vm.runInNewContext(s,sandbox)
- run(read('separate.js')+'\n'+read('perception.js')+'\n'+read('motion.js')+'\n'+read('studio.js'))
+ run(read('separate.js')+'\n'+read('perception.js')+'\n'+read('recognition.js')+'\n'+read('recognition-ui.js')+'\n'+read('motion.js')+'\n'+read('studio.js'))
  worker.onmessage({data:{tracks:Array.from({length:6},(_,k)=>new Int16Array(worker.length).fill(100*k))}})
  assert.equal(els.tree.children.length,7)
+ const {analyze}=require('../recognition.js')
+ scan.onmessage({data:analyze(run('sx'),24000)})
+ assert.equal(run('found.length'),22)
+ assert.ok(run('found.every(h=>Math.abs(h.frame/50-7.5)>.15)'))
+ els.move.value='2';els.connect.onclick()
+ assert.equal(run('routes[2]'),18)
+ els.move.value='3';els.connect.onclick()
+ assert.equal(run('routes[3]'),19)
+ assert.ok(run('graph[18]!==graph[19]&&graph[18][48]===1'))
  frame();els.play.onclick();run('ctx.currentTime=4.3');frame()
  assert.equal(els.now0.textContent,'Diskant')
  els.bands.children[0].onclick();frame();assert.equal(els.now0.textContent,'Bas')
@@ -95,4 +104,13 @@ test('transport stays live across attention, routing, language, easing and prefe
  assert.equal(run('monitor'),0)
  assert.equal(run('pos()'),3.5)
  els.play.onclick();assert.equal(stops,starts);assert.equal(run('node'),null)
+ els.neural.onclick()
+ worker.onmessage({data:{error:'download'}})
+ assert.equal(run('neuralReady'),false)
+ assert.equal(run('signals[16]'),'Melodi|Melody')
+ els.neural.onclick()
+ worker.onmessage({data:{tracks:Array.from({length:6},()=>new Int16Array(22050*12))}})
+ assert.equal(run('neuralReady'),true)
+ assert.equal(run('signals[16]'),'Sång|Vocals')
+ assert.equal(run('partRate'),22050)
 })

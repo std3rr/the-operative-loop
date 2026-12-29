@@ -79,3 +79,7 @@ Reuse the Studio 0.2 calibration loop and generate both creatures and weight tra
 ## Studio 0.4 · Perception
 
 The calibration demo adds gated 94 Hz and 470 Hz test tones with a partial to the existing percussion. The same estimator runs on the demo and user files. Branch samples, imported tracks and motion envelopes stay in memory on the device. No recordings, external dependencies or model weights are bundled. The 0.3 attention regression uses the original percussion fixture.
+
+## Studio 0.5 · Recognition
+
+The default path requires no model download. Load AI requests [ONNX Runtime Web 1.22.0](https://github.com/microsoft/onnxruntime) and [demucs-web 1.0.2](https://github.com/timcsy/demucs-web) from jsDelivr. The default [HTDemucs ONNX export](https://huggingface.co/timcsy/demucs-web-onnx/tree/main) is hosted by timcsy on Hugging Face. A compatible local htdemucs_embedded.onnx file replaces the weight download, while the JavaScript and WASM runtime still require network access. No model or third-party code is vendored. The worker passes audio to the local inference session without uploading the track.

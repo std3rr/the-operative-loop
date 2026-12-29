@@ -8,6 +8,9 @@ function isolate(mono,rate){
  if(job)job.terminate()
  job=null;cached=null;partsPCM=null;manual=[0,0];monitor=picked=0;userTracks=[];from=0;to=duration;region=false
  signals.length=11
+ signals.push(...parts)
+ neuralReady=false;endModel('')
+ scanSource=0;analysisSource(mono,rate)
  routes=routes.map((r,j)=>r>=11?initial[j]:r)
  $('result').textContent=''
  $('progress').textContent=tr('Separerar lokalt …|Separating locally …')
@@ -17,7 +20,6 @@ function isolate(mono,rate){
   if(id!==jobId)return
   if(job)job.terminate()
   job=null;partsPCM=tracks
-  signals.push(...parts)
   for(let k=11;k<=17;k++){
    graph[k]=stemLevel(tracks,k,partRate,graph[0].length)
    plans[k]=plan(graph[k],Math.round(6000/bpm),lead)

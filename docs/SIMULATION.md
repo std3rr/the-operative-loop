@@ -238,3 +238,15 @@ For each Fourier bin the separator compares median persistence over nine spaced 
 This is a signal model. A sharp guitar attack can enter Snare, a long kick can enter Bass line, and Melody can follow a synthesizer or singing. There is no trained vocal separator. Center cancellation can remove out-of-phase material. External A/B tracks offer direct control and must be aligned with the mix.
 
 Each branch has its own 10 ms RMS envelope normalized to its peak with a floor. Solo changes the audio monitor and timeline. It leaves motion routes untouched. Dropping on a pad sets a direct route shared by both dancers. The selectors under 01 and 02 override only Focus gestures and gaze. Manual override suspends weight updates for that listener. Auto restores selection on the original band and external-track scores. Section playback wraps audio and experience at B and returns to A. Gesture smoothing uses the original track context around each sample.
+
+## Studio 0.5 · Recognition
+
+Choose the full mix, one of the available stem estimates or an aligned external track. The worker reduces the input to roughly 23 kHz, measures a 1024-sample sine-window FFT every 20 ms, and groups bins by power into 96 logarithmically spaced bands spanning 0–10,240 Hz. The display pools peaks when zoomed out. A selection specifies duration and physical frequency bounds. Preview uses the original reduced signal with an FFT band mask, inverse overlap-add and 5 ms fades.
+
+Search compares the selected magnitude patch at each possible start in the entire source. Long patches use a temporal stride. Cosine similarity tolerates gain changes but expects approximately the same pitch and duration. Reject silence and patches with less than 0.25% of reference energy. Keep the original patch first, then accept the strongest non-overlapping candidates and present in time order. Percentages describe similarity rather than probability. The demo's initial 30–175 Hz region at 0.48 s yields 22 matches including itself at 84%. No hit is generated for the omitted beat at 7.5 s.
+
+Each assignment snapshots a 100 Hz control signal. Each hit starts a pulse at its score, falling over the smaller of 120 ms and the template duration. Motion curves, memory and prediction still apply. New searches do not overwrite existing assignments. A new mix or page reload clears them.
+
+### Neural separation
+
+The optional module worker resamples the two input channels to 44.1 kHz. Each 18-second block has one second of context at each side and a minimum padded length of 343,980 samples. HTDemucs supplies drums, bass, other and vocals. Downmix the estimates to 22.05 kHz mono for the tree. Divide only the drum estimate with complementary filters at 155 Hz and 3450 Hz. The drum children are approximations, not independent neural outputs. Switching to neural results recomputes the tree envelopes. Prior gesture snapshots still refer to the search that created them.
