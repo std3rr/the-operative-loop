@@ -3,7 +3,7 @@ const {deflateRawSync,crc32}=require('node:zlib')
 const {zipEntries,zipBytes,zipMix}=require('../archive.js')
 const {composition}=require('../capture.js')
 
-function archive(){
+function archive(wide=false){
  const blocks=[],directory=[]
  let offset=0
  for(const [name,method] of [['set/kick.wav',0],['set/snare.mp3',8],['__MACOSX/._kick.wav',0],['notes.txt',8]]){
@@ -12,11 +12,27 @@ function archive(){
   head.writeUInt32LE(0x04034b50);head.writeUInt16LE(method,8)
   head.writeUInt32LE(crc32(raw),14);head.writeUInt32LE(body.length,18);head.writeUInt32LE(raw.length,22);head.writeUInt16LE(filename.length,26)
   record.writeUInt32LE(0x02014b50);head.copy(record,6,4);record.writeUInt32LE(offset,42)
-  blocks.push(head,filename,body);directory.push(record,filename);offset+=30+filename.length+body.length
+  const extra=Buffer.alloc(wide?28:0)
+  if(wide){
+   extra.writeUInt16LE(1);extra.writeUInt16LE(24,2)
+   extra.writeBigUInt64LE(BigInt(raw.length),4);extra.writeBigUInt64LE(BigInt(body.length),12)
+   extra.writeBigUInt64LE(BigInt(offset),20)
+   record.fill(255,20,28);record.fill(255,42);record.writeUInt16LE(extra.length,30)
+  }
+  blocks.push(head,filename,body);directory.push(record,filename,extra);offset+=30+filename.length+body.length
  }
  const tail=Buffer.alloc(22)
  tail.writeUInt32LE(0x06054b50);tail.writeUInt16LE(4,8);tail.writeUInt16LE(4,10)
  tail.writeUInt32LE(Buffer.concat(directory).length,12);tail.writeUInt32LE(offset,16)
+ if(wide){
+  const end=Buffer.alloc(56),loc=Buffer.alloc(20)
+  end.writeUInt32LE(0x06064b50);end.writeBigUInt64LE(44n,4)
+  end.writeBigUInt64LE(4n,24);end.writeBigUInt64LE(4n,32)
+  end.writeBigUInt64LE(BigInt(tail.readUInt32LE(12)),40);end.writeBigUInt64LE(BigInt(offset),48)
+  loc.writeUInt32LE(0x07064b50);loc.writeBigUInt64LE(BigInt(offset+tail.readUInt32LE(12)),8);loc.writeUInt32LE(1,16)
+  tail.fill(255,4,20)
+  return new Blob([...blocks,...directory,end,loc,tail])
+ }
  return new Blob([...blocks,...directory,tail])
 }
 test('Read stored and compressed audio only, reject corrupt and oversized entries',async()=>{
@@ -66,4 +82,13 @@ test('Capture starts at A, includes monitored audio, closes once and exposes a l
  assert.equal(closed,1);assert.equal(detached,true);assert.equal(sandbox.playing,false)
  assert.equal($('movieLink').download,'operative-720x1280.webm')
  URL.revokeObjectURL($('movieLink').href)
+})
+
+test('Small ZIP64 exports use extended directory and per-track offsets',async()=>{
+ const file=archive(true),entries=await zipEntries(file)
+ assert.equal(entries.length,2)
+ for(const e of entries)assert.equal(Buffer.from(await zipBytes(file,e)).toString(),e.name.repeat(11))
+ const broken=Buffer.from(await file.arrayBuffer())
+ broken.writeBigUInt64LE(2n**60n,broken.length-34)
+ await assert.rejects(zipEntries(new Blob([broken])),/size/)
 })

@@ -1,5 +1,9 @@
 # From a distinction to a learning agent
 
+## Studio 0.6.1 · ZIP64
+
+Check an unencrypted ZIP64 export with several MP3 stems in Safari on iPhone. Verify track selection, solo and independent motion after import. A generated regression fixture covers extended offsets and sizes without storing any recordings.
+
 ## Studio 0.6.0 · Motion
 
 Test a real stem export on iPhone. Check the original ZIP naming and decoding, listen to each solo and reverse one arc. Record a 9:16 duet from A to B, reopen it in Photos and check the first and last transient against movement. Compare with a square solo recording. Browser codec availability, device memory and sustained frame rate still need physical testing.

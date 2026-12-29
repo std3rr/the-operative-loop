@@ -1,18 +1,61 @@
 // Read only the directory and selected entries. No path is written to disk.
+function zip64Number(view,pos){
+ const n=view.getUint32(pos,true)+view.getUint32(pos+4,true)*0x100000000
+ if(!Number.isSafeInteger(n))throw Error('size')
+ return n
+}
+// Only fields with a sentinel have a corresponding value in the ZIP64 extra.
+function zipFields(dir,pos,end,size,packed,at,disk){
+ const max=0xffffffff
+ if(size!==max&&packed!==max&&at!==max&&!disk)return {size,packed,at}
+ while(pos+4<=end){
+  const tag=dir.getUint16(pos,true),len=dir.getUint16(pos+2,true)
+  pos+=4
+  if(pos+len>end)throw Error('zip')
+  if(tag===1){
+   const extra=new DataView(dir.buffer,dir.byteOffset+pos,len)
+   let cursor=0
+   function read(value){
+    if(value!==max)return value
+    const n=zip64Number(extra,cursor);cursor+=8
+    return n
+   }
+   const fields={size:read(size),packed:read(packed),at:read(at)}
+   if(disk===65535)disk=extra.getUint32(cursor,true)
+   if(disk)throw Error('zip')
+   return fields
+  }
+  pos+=len
+ }
+ throw Error('zip')
+}
 async function zipEntries(file){
- const tail=new DataView(await file.slice(-65557).arrayBuffer())
+ const tail=new DataView(await file.slice(-65577).arrayBuffer())
  let i=tail.byteLength-22
  while(i>=0&&(tail.getUint32(i,true)!==0x06054b50||i+22+tail.getUint16(i+20,true)!==tail.byteLength))i--
- if(i<0||tail.getUint32(i+4,true))throw Error('zip')
- const count=tail.getUint16(i+10,true),length=tail.getUint32(i+12,true),start=tail.getUint32(i+16,true)
- if(count>2000||length>4000000||start+length>file.size)throw Error('size')
+ if(i<0)throw Error('zip')
+ let count=tail.getUint16(i+10,true),length=tail.getUint32(i+12,true),start=tail.getUint32(i+16,true)
+ let boundary=file.size-tail.byteLength+i
+ if(i>=20&&tail.getUint32(i-20,true)===0x07064b50){
+  if(tail.getUint32(i-16,true)||tail.getUint32(i-4,true)!==1)throw Error('zip')
+  const at=zip64Number(tail,i-12)
+  if(at>boundary-76)throw Error('zip')
+  const end=new DataView(await file.slice(at,at+56).arrayBuffer())
+  if(end.getUint32(0,true)!==0x06064b50||zip64Number(end,4)<44||end.getUint32(16,true)||end.getUint32(20,true))throw Error('zip')
+  count=zip64Number(end,32);length=zip64Number(end,40);start=zip64Number(end,48)
+  if(count!==zip64Number(end,24))throw Error('zip')
+  boundary=at
+ }else if(tail.getUint32(i+4,true)||tail.getUint16(i+8,true)!==count)throw Error('zip')
+ if(count>2000||length>4000000||start>boundary-length)throw Error('size')
  const dir=new DataView(await file.slice(start,start+length).arrayBuffer()),entries=[]
  for(let j=0,p=0;j<count;j++){
   if(dir.getUint32(p,true)!==0x02014b50)throw Error('zip')
   const u=n=>dir.getUint16(p+n,true),v=n=>dir.getUint32(p+n,true)
+  const extra=p+46+u(28)
+  if(extra+u(30)+u(32)>dir.byteLength)throw Error('zip')
   const name=new TextDecoder().decode(new Uint8Array(dir.buffer,p+46,u(28)))
   if(/\.(wav|mp3|m4a|aac|ogg|flac|aiff?|opus|mp4)$/i.test(name)&&!/(^|\/)__MACOSX\/|(^|\/)\./.test(name)){
-   entries.push({name,flags:u(8),method:u(10),crc:v(16),packed:v(20),size:v(24),at:v(42)})
+   entries.push({name,flags:u(8),method:u(10),crc:v(16),...zipFields(dir,extra,extra+u(30),v(24),v(20),v(42),u(34))})
   }
   p+=46+u(28)+u(30)+u(32)
  }

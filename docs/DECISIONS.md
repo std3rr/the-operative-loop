@@ -169,3 +169,7 @@ Keep eight motion channels across styles. Invert the interpolated unit value bef
 ZIP imports use channels 11–17 as independent named stems. Decode entries sequentially and retain mono signed 16-bit samples. Skip separation and derive the listening mix and motion envelopes from the same material. Equal durations cannot establish synchronization. The user supplies aligned starts.
 
 Capture the existing canvases at panel resolution and the post-volume audio bus through MediaRecorder. The duet stacks in portrait and sits side by side otherwise. Stop at a transport change, a hidden tab or the first recording limit. The limit bounds recording length. Actual frame pacing and codec support depend on the browser. Node tests use a simulated recorder.
+
+## 0.6.1 · ZIP64 exports
+
+Some audio apps always use ZIP64, even for small archives. Resolve directory offsets through the locator and extended end record. Read per-entry extended values only for fields marked as missing in the standard header. Keep the existing size limits and reject multi-volume archives and unsafe integer offsets. The regression test constructs its own archive in memory.
