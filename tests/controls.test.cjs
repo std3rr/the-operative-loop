@@ -709,3 +709,81 @@ test('04 keeps an explicit original-pitch choice on a tab round trip',async()=>{
  await n.shapeNext.onclick();await n.monitor04.onclick();await n.phaseSound.onclick();
  n.studioTab.click();await n.phaseTab.onclick();assert.equal(notes.at(-1),2);
 });
+test('2.0 silent route compares the same grid through two projections, solves XOR and follows motion',()=>{
+ const n=harness().nodes;n.atlasTab.click();
+ assert.equal(n.atlas.hidden,false);assert.equal(n.clock.hidden,true);
+ n.try20.click();n.bins20.value='neighbors';n.bins20.onchange();n.pin20.click();n.step20.click();
+ assert.match(n.diff20.textContent,/olika fält · samma ljud/);
+ n.try20.click();n.xor20.click();n.try20.click();
+ assert.equal(n.pitch20.textContent,'Tyst');assert.equal(n.export03.disabled,true);
+ n.try20.click();assert.match(n.hit20.textContent,/Förflyttning · 4/);
+ const field=n.live20.d;
+ n.export08.click();assert.equal(n.space08.hidden,false);
+ n.atlasTab.click();n.take20.click();assert.equal(n.live20.d,field);
+ n.export09.click();assert.equal(n.emerge09.hidden,false);assert.match(n.info09.textContent,/2.0/);
+});
+test('2.0 restores a real recipe, samples all chapter sources and transfers a tone',()=>{
+ const store={},n=harness(false,store).nodes;n.atlasTab.click();
+ n.or20.click();n.root20.value='333';n.root20.oninput();n.save20.click();
+ const copy=harness(false,store).nodes;copy.atlasTab.click();copy.restore20.click();
+ assert.equal(copy.hz20.textContent,'333 Hz');assert.equal(copy.or20['aria-pressed'],'true');
+ copy.export03.click();assert.equal(copy.hz03.textContent,'333 Hz');
+ copy.atlasTab.click();
+ for(const id of ['studio','lab','phase','clock','memory','past','bridge','compose','build','space','emerge']){
+  copy.from20.value=id;copy.take20.click();
+  assert.ok(copy.grid20['aria-label'].includes('t = 0'));
+  if(id==='build')assert.match(copy.feedback20.textContent,/06/);
+ }
+});
+test('2.0 uses one mono PCM loop, aligns the cursor and stops on hide',async()=>{
+ let ctx,tick,stop=0,samples;
+ class C{
+  state='running';currentTime=1;constructor(){ctx=this}
+  createBuffer(c,n,r){assert.deepEqual([c,n,r],[1,72000,12000]);samples=new Float32Array(n);return {getChannelData(){return samples}}}
+  createBufferSource(){return {connect(){},start(t,offset){assert.equal(offset,0)},stop(){stop++}}}
+  createGain(){return {connect(){},gain:{setTargetAtTime(){}}}}
+ }
+ const {nodes:n,hide}=harness(false,{},C,{request(fn){tick=fn;return 7},cancel(){tick=null}});
+ n.atlasTab.click();await n.play20.onclick();assert.ok(samples.some(x=>x>0));
+ ctx.currentTime=1.41;tick();assert.equal(n.seek20.value,1);
+ hide();assert.equal(stop,1);assert.equal(tick,null);
+});
+test('live spectrogram for 03 and 04 reads a parallel signal and detaches on chapter change',async()=>{
+ let pulls=0,stops=0;
+ class C{
+  state='running';currentTime=1;sampleRate=48000;
+  createAnalyser(){return {frequencyBinCount:1024,getFloatFrequencyData(b){pulls++;b.fill(-55)}}}
+  createPeriodicWave(){return {}}
+  createGain(){return {connect(){},disconnect(){stops++},gain:{setTargetAtTime(){}}}}
+  createOscillator(){return {frequency:{},connect(){},setPeriodicWave(){},start(){},stop(){}}}
+ }
+ const n=harness('studio',{},C).nodes;
+ for(const id of ['03','04']){
+  n['scope'+id].open=true;
+  n['liveMap'+id].getContext=()=>({fillRect(){},drawImage(){}});
+ }
+ await n.play03.onclick();assert.equal(pulls,1);
+ await n.shapeNext.onclick();assert.equal(stops,1);assert.equal(pulls,2);
+ n.clockTab.click();assert.equal(stops,2);
+});
+test('2.0 transfers detection frames and sound mapping to 09 without changing its saved rules',()=>{
+ const storage={},n=harness(false,storage).nodes;
+ n.atlasTab.click();n.bins20.value='neighbors';n.bins20.onchange();
+ n.root20.value='304';n.root20.oninput();n.export09.click();
+ assert.equal(n.toneBins.value,'neighbors');assert.equal(+n.toneRoot.value,304);
+ assert.match(n.returnTone.textContent,/Klang · 1/);
+ n.toneRoot.value='310';n.toneRoot.oninput();
+ assert.equal(storage['operative-loop.mapping.09'],undefined);
+});
+test('2.0 raster contains spectral bands and dark silence using the playback samples',()=>{
+ const n=harness().nodes;let rgba;
+ n.heat20.width=96;n.heat20.height=90;
+ n.heat20.getContext=()=>({createImageData(w,h){return {data:new Uint8ClampedArray(w*h*4)}},putImageData(img){rgba=img.data}});
+ n.atlasTab.click();n.or20.click();n.reset20.click();
+ const brightest=x=>Math.max(...Array.from({length:90},(_,j)=>rgba[(96*j+x)*4+1]));
+ assert.ok(brightest(1)>120&&brightest(90)>120);
+ n.raster20.getBoundingClientRect=()=>({left:0,top:0,width:96,height:90});
+ n.raster20.onclick({clientX:7,clientY:63});
+ assert.equal(n.seek20.value,1);assert.match(n.measure20.textContent,/211 Hz .* dB/);
+ n.xor20.click();assert.ok(brightest(1)>120&&brightest(90)<25);
+});

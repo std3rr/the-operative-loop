@@ -108,3 +108,10 @@ Replacing an audible periodic wave can cause a discontinuity at the current phas
 ## 0.9.5 · Remember listening across a visit to Timbre
 
 Stop the old audio graph on navigation and remember active Phase playback for a direct visit to Timbre. Rebuild the graph on the return gesture. Respect pause, mute and page hiding. An unchanged tab visit preserves the Phase source. Next explicitly transfers B. Preserve the angle and cancellation because silence at 180° can be the intended observation.
+
+
+## 2.0 · Let a change of representation become a puzzle
+
+Start with an observable two-step return. Hold the underlying field constant and change only its reading. Players can demonstrate that identical sound does not imply identical state. A waveform contour and a magnitude ring make phase and harmonic strength visible separately. Use the original chapter engines for both the guided experiment and chapter handoffs. Imports are explicit snapshots. The mapping attached to an exported 09 run belongs to that run and does not replace the player's saved class mapping.
+
+Keep the offline HTML release and its audio graph. Evaluate a possible Blood implementation against identical deterministic inputs before changing the browser runtime. See [the comparison plan](BLOOD.md).

@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#090f17">
-<title>The Operative Loop · 01–09</title>
+<title>The Operative Loop · 2.0</title>
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark;--mint:#77f6cd;--orange:#ffbd75;--dim:#a1b4c8;--edge:#2b3b4c;--mono:ui-monospace,Consolas,monospace}
@@ -519,13 +519,111 @@ nav{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:7px}
 #mixPattern summary{min-height:42px}
 #emerge09 #loopTone[aria-pressed=true]{color:var(--mint);border-color:var(--mint)}
 @media(max-width:670px){.ptKnobs{grid-template-columns:1fr;gap:5px}#emerge09 #patternPanel{padding:12px}#toneBars span{font-size:.68rem}#toneBars{gap:3px}.ptSpectrum{padding:8px}.ptGains{gap:6px 12px}}
+.nav20{display:flex;align-items:center;gap:8px;margin-top:12px}
+.nav20 nav{display:flex;flex:1;min-width:0;margin:0;gap:3px;overflow-x:auto;flex-wrap:nowrap}
+.nav20 nav button{white-space:nowrap;flex:none}
+#atlasTab{padding:7px 10px;border-radius:22px;color:var(--mint);font:600 .85rem var(--mono);white-space:nowrap}
+#atlasTab[aria-pressed=true]{background:#76f3d0;color:#09241f}
+#atlas{--vio:#c7acff;padding-bottom:24px}
+#atlas .intro20,.row20,.guide20,.extend20,.slider20,.vol20,.tools20 label{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#atlas .intro20,.guide20,.extend20{justify-content:space-between}
+#atlas .intro20{margin:24px 0 16px}
+#atlas h1{font-size:clamp(1.95rem,5vw,3.1rem);line-height:1.04;letter-spacing:-.045em;margin:7px 0 0}
+#atlas button,#atlas select{font-size:.875rem;min-height:44px;padding:.5rem .76rem;max-width:100%}
+#atlas select{background:#101f32;border:1px solid #37516a;border-radius:10px;color:white}
+#atlas button[aria-pressed=true]{background:#183c38;color:var(--mint);border-color:#5cb79d}
+#atlas button:disabled{opacity:.42;cursor:default}
+#atlas input{accent-color:var(--mint);min-width:0;margin:0;height:40px}
+#atlas .k20,.eyebrow20{font:650 .76rem var(--mono);color:var(--mint);text-transform:uppercase;letter-spacing:.07em}
+#atlas .k20{margin-bottom:10px}
+.guide20{background:linear-gradient(112deg,#183638,#122137);border:1px solid #305455;padding:12px 16px;border-radius:15px;margin-bottom:12px}
+.guide20 div{flex:1 1 270px}.guide20 p{font-size:.91rem;color:#c5d6e4;margin:3px 0}
+#try20{color:var(--mint)}
+.board20{border-radius:19px;border:1px solid #334458;background:#0d1927;overflow:hidden}
+.flow20{display:grid;grid-template-columns:1.22fr 1fr 1fr}
+.flow20>div{min-width:0;padding:16px;display:flex;flex-direction:column}
+.flow20>div+div{border-left:1px solid var(--edge);text-align:center;align-items:center}
+.flow20 svg{display:block;width:100%;fill:none;stroke-width:1.8}
+#grid20,#seal20{max-width:174px;margin:auto;height:auto}
+#atlas .glyph20{background:radial-gradient(ellipse at 50% 40%,#202441,transparent 70%)}
+#atlas .glyph20 .k20,.glyph20 strong{color:var(--vio)}
+#atlas .field20 .k20,.field20 strong{color:var(--orange)}
+.flow20 strong{margin-top:9px;font-size:.94rem}
+#rule20,#pitch20,#time20,#diff20,.scale20,#feedback20{font:.8rem/1.5 var(--mono);color:#aac0d7}
+#rule20,#pitch20{margin:3px 0 9px}
+#bits20{margin:8px 0 12px;display:grid;grid-template-columns:16px repeat(8,1fr);gap:3px;font:600 .83rem var(--mono);text-align:center}
+#bits20 span{padding:4px 0;border-radius:4px;background:#192a3c;color:#93a9bc}
+#bits20 b{align-self:center}
+#bits20 .hot20{color:#07141f;background:currentColor}
+#bits20 .a20{background:#76f3d0}#bits20 .b20{background:#ffbc83}#bits20 .y20{background:#c9aeff}
+#gates20{margin-top:auto;flex-wrap:nowrap}
+#gates20 button{flex:1}
+.slider20{font-size:.85rem;margin-top:4px}.slider20 input{flex:1;width:40px}.slider20 output{font: .85rem var(--mono);width:38px;text-align:right}
+.spectrum20{border-top:1px solid #2a4057;padding:15px 18px;background:#091320}
+.scale20{display:flex;gap:5px;align-items:center;margin-left:auto}
+.scale20 i{display:inline-block;width:69px;height:7px;border-radius:9px;background:linear-gradient(90deg,#0b1425,#38337d,#2279a2,#54eac4,#fff1ad)}
+.chart20{display:flex;margin-top:14px;align-items:stretch}
+.axis20{width:45px;display:flex;flex-direction:column;justify-content:space-between;color:#aac0d7;font:.71rem var(--mono);padding-right:7px;text-align:right;margin:-6px 0}
+#raster20{flex:1;position:relative;cursor:crosshair;height:clamp(126px,19vh,200px);overflow:hidden;touch-action:pan-y}
+#heat20,.lines20{position:absolute;width:100%;height:100%;inset:0}
+.lines20{background:linear-gradient(90deg,#b7d4ee30 1px,transparent 1px) 0 0/6.25% 100%,linear-gradient(#b7d4ee18 1px,transparent 1px) 0 0/100% 16.666%}
+#mark20,#ref20{position:absolute;width:6.25%;top:0;bottom:0;box-shadow:inset 0 0 0 1.5px #84ffdb;background:#77f6cd15}
+#ref20{box-shadow:inset 0 0 0 1.5px #ffbd75;background:transparent}
+.seek20{display:block;margin-left:45px}.seek20 input{width:100%}
+#play20{color:#071a15;background:var(--mint);border-color:transparent}
+.vol20{margin-left:auto;font-size:.85rem}.vol20 input{width:95px}
+#diff20:not(:empty),#feedback20:not(:empty){padding:10px 0 2px;color:var(--orange)}
+#error20{color:var(--orange)}
+.tools20{margin:12px 0}.tools20 label{margin-right:auto;flex:1 1 245px;font-size:.9rem}.tools20 input{flex:1;width:80px}
+.extend20{border-top:1px solid var(--edge);margin-top:18px;padding:20px 0;gap:20px}
+.extend20>div{min-width:0;max-width:100%}
+#atlas details{line-height:1.58;color:#c0d0e3}
+.sr20{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:740px){
+.flow20{grid-template-columns:repeat(2,minmax(0,1fr))}
+.flow20>div{padding:11px 8px}
+.flow20 .input20{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:5px 12px;align-items:center;border-bottom:1px solid var(--edge);padding:13px}
+.input20 .k20{grid-column:1/-1}#atlas .field20{border-left:0}
+#bits20{margin:0;font-size:.75rem}
+#atlas #gates20 button{padding:4px}
+#atlas .k20{font-size:.69rem;letter-spacing:.02em}
+#atlas .intro20{margin:16px 0 12px}
+#atlas .field20 .row20{gap:4px;justify-content:center}
+#atlas .field20 button,#atlas .glyph20 select{padding:4px 7px;font-size:.8rem}
+#atlas .flow20 strong{font-size:.8rem}
+#rule20,#pitch20{font-size:.71rem}
+.spectrum20{padding:12px 10px}.vol20{margin:0;flex:1 1 140px}.vol20 input{flex:1}
+#atlas .controls20 button{padding:6px 8px;font-size:.81rem}.controls20{gap:6px}
+}
+@media(max-width:490px){
+.flow20 .input20{grid-template-columns:minmax(0,1fr)}
+.flow20 .input20 svg{height:74px}
+#atlas .intro20 button{font-size:.8rem}
+#bits20{margin-bottom:3px}
+#bits20 span{padding:3px 0}
+#atlas select{font-size:16px}
+.guide20{padding:11px}.scale20{font-size:.68rem}.scale20 i{width:37px}
+}
+.live20{margin:8px 14px 14px;color:#c3d6e5;font-size:.86rem}
+.live20 summary{cursor:pointer;padding:7px 0;color:var(--mint)}
+.live20 canvas{display:block;min-width:0;flex:1;width:100%;height:100px;background:#091120;border-radius:8px}
+.live20 .chart20{margin-bottom:10px}
+#probe20{position:absolute;width:13px;height:13px;transform:translate(-50%,-50%);border-radius:50%;border:2px solid white;box-shadow:0 0 0 2px #091320}
+#measure20{font: .79rem var(--mono);color:#e4caff}
+#atlas .field20 svg,#atlas .glyph20 svg{aspect-ratio:1/1}
+#atlas .field20 .row20{justify-content:center}
+#atlas #bins20{min-width:0}
+.flow20 label{max-width:100%}
+#atlas .flow20 .input20 svg{aspect-ratio:256/90}
+@media(max-width:490px){#atlas .flow20 .input20 svg{height:auto;max-height:90px}}
+
 </style>
 <main>
 <header>
 <div class="brand"><svg viewBox="0 0 44 32" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M22 16C-4-17-4 49 22 16S48 49 22 16Z"/><circle cx="22" cy="16" r="3" fill="currentColor"/></svg>The Operative Loop</div>
 <div id="headRight"><select id="lang07" aria-label="Språk"><option value="sv">SV</option><option value="en">EN</option></select><button hidden id="sound" aria-pressed="false">Ljud av</button>
 </div></header>
-<nav id="chapterMapJ" aria-label="Kapitel">
+<div class="nav20"><button id="atlasTab" aria-pressed="false" aria-label="Mönsterlabbet">◎ 2.0</button><nav id="chapterMapJ" aria-label="Kapitel">
 <button id="clockTab" aria-pressed="false">01 · Klocka</button>
 <button id="labTab" aria-pressed="false">02 · Frekvens</button>
 <button id="studioTab" aria-pressed="false">03 · Klang</button>
@@ -537,7 +635,77 @@ nav{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:7px}
 <button id="composeTab" aria-pressed="false">07 · Spela</button>
 <button id="spaceTab">08 · Rum</button>
 <button id="emergeTab">09 · Emergens</button>
-</nav>
+</nav></div><section id="atlas" hidden>
+<div class="intro20"><div><div class="eyebrow20">Mönsterlabbet · 2.0</div>
+<h1>Kan du höra formen?</h1></div>
+<button id="tour20">Börja med klockan ↗</button></div>
+<div class="guide20">
+<div><strong id="quest20"></strong><p id="tip20"></p></div>
+<button id="try20"></button></div>
+<div class="board20">
+<div class="flow20">
+<div class="input20"><div class="k20">01 / Vågen → bitar</div>
+<svg viewBox="0 0 256 90" role="img" aria-label="Våg A och fördröjd kopia B. En punkt över mittlinjen ger ett.">
+<path stroke="#4c647c" d="M0 45H256"/><path id="guides20" stroke="#283b51"/>
+<path id="curveA20" stroke="#74f2d2"/><path id="curveB20" stroke="#ffb980" stroke-dasharray="4 3"/>
+<path id="dotsA20" stroke="#74f2d2" stroke-width="5" stroke-linecap="round"/><path id="dotsB20" stroke="#ffb980" stroke-width="5" stroke-linecap="round"/></svg>
+<div id="bits20"></div>
+<div class="row20" id="gates20"><button id="and20">AND</button><button id="or20">OR</button><button id="xor20">XOR</button></div>
+<label class="slider20">Fas<input id="phase20" type="range" min="0" max="360" step="1" value="45"><output id="deg20"></output></label>
+</div>
+<div class="field20"><div class="k20">02 / Bitar → rum</div>
+<svg viewBox="0 0 160 160" id="grid20" role="img"><path id="cells20" fill="#192d42"/><path id="old20" fill="none" stroke="#ffbe86" stroke-width="1.5"/><path id="live20" fill="#76f3d0"/></svg>
+<strong id="hit20"></strong><div id="rule20"></div>
+<div class="row20"><button id="base20">Start</button><button id="step20">Stega →</button></div>
+</div>
+<div class="glyph20"><div class="k20">03 / Rum → klang</div>
+<svg viewBox="0 0 160 160" id="seal20" role="img"><circle cx="80" cy="80" r="58" stroke="#31415d"/><circle cx="80" cy="80" r="34" stroke="#31415d" stroke-dasharray="2 4"/>
+<path id="ray20" stroke="#c3a9ff" stroke-width="4" stroke-linecap="round"/>
+<path id="pinLine20" stroke="#ffb980" stroke-dasharray="3 3"/>
+<path id="loop20" stroke="#77f6cd" fill="#77f6cd1a"/><circle cx="80" cy="2.5" r="2" fill="#ffb980"/></svg>
+<strong id="period20"></strong><div id="pitch20"></div>
+<label><span class="sr20">Styr deltoner med</span><select id="bins20"><option value="rows">Rader</option><option value="columns">Kolumner</option><option value="neighbors">Grannar</option></select></label>
+</div></div>
+<div class="spectrum20">
+<div class="row20"><b>Spektrogram</b><span id="time20"></span><output id="measure20"></output><span class="scale20">−84 <i></i> 0 dB</span></div>
+<div class="chart20"><div class="axis20"><span>4k</span><span>2k</span><span>1k</span><span>500</span><span>250</span><span>125</span><span>63 Hz</span></div>
+<div id="raster20"><canvas id="heat20" width="320" height="180" role="img" aria-label="Tid åt höger, högre frekvens uppåt. Ljusare färg betyder starkare delton."></canvas>
+<div class="lines20"></div><div id="mark20"></div><div id="ref20" hidden></div><div id="probe20" hidden></div></div></div>
+<label class="seek20"><span class="sr20">Välj steg i spektrogrammet</span><input id="seek20" type="range" min="0" max="15" value="0"></label>
+<div class="row20 controls20"><button id="play20">Spela ljud</button><button id="silent20">Visa tyst</button><button id="pin20">Fäst steg</button>
+<label class="vol20">Volym <input id="vol20" type="range" min="0" max="100" value="24"></label></div>
+<div id="diff20"></div><div id="error20" role="status"></div>
+</div></div>
+<div class="row20 tools20"><label>Grundton <input id="root20" type="range" min="55" max="440" value="220"><output id="hz20"></output></label>
+<button id="reset20">Starta om</button><button id="save20">Spara försök</button><button id="restore20">Hämta sparat</button></div>
+<div id="feedback20" role="status"></div>
+<div class="extend20">
+<div><div class="k20">Hämta från kapitlen</div>
+<div class="row20"><select id="from20" aria-label="Välj källa">
+<option value="studio">03 · Min klang B</option>
+<option value="clock">01 · Senaste bitar</option>
+<option value="lab">02 · Min puls</option>
+<option value="phase">04 · Våg och fas</option>
+<option value="bridge">04b · Grindens rad</option>
+<option value="memory">05 · Minnets bitpar</option>
+<option value="past">05b · Förändringar</option>
+<option value="build">06 · Kretsens rad</option>
+<option value="compose">07 · Vald trumrad</option>
+<option value="space">08 · Aktuellt fält</option>
+<option value="emerge">09 · Aktuell bild och ljudregel</option></select>
+<button id="take20">Hämta</button></div></div>
+<div><div class="k20">Fortsätt bygga</div>
+<div class="row20"><button id="export03">Klang → 03</button><button id="export08">Fält → 08</button><button id="export09">Förlopp → 09</button></div></div>
+</div>
+<details><summary>Hur läser jag bilderna?</summary>
+<p>Grönt är A. Orange är kopian B. Vi läser ett varv på åtta platser. Över mittlinjen ger 1. AND kräver två ettor, OR minst en och XOR exakt en. Y blir rad fyra i fältets första bild.</p>
+<p>B3/S23 betyder att en ruta tänds vid tre grannar och lever vidare vid två eller tre. Vi jämför hela fältet med tidigare steg och letar efter återkomst, även med förskjutning när kanterna möts.</p>
+<p>Rad ett styr delton två, rad två styr delton tre och så vidare. Byt till Grannar för att i stället räkna hur många levande rutor som har noll, en, två eller fler grannar. Ett tomt fält ger tystnad.</p>
+<p>Konturen är ett varv av ljudvågen lindat runt en cirkel. Läs medurs från toppen. Strålarna visar deltonerna från 1 till 16. Fäst ett steg och stega framåt. Orange visar det du lämnade kvar.</p>
+<p>Spektrogrammet mäter ljudet före volymreglaget. Varje kolumn är en kort Fouriertransform av 512 ljudprov. Tiden går åt höger. Ljusa band högre upp betyder starkare höga frekvenser. Tryck i bilden för att läsa av ett steg, en frekvens och dess nivå.</p>
+</details>
+</section>
+
 <div id="story07"><button id="backJ" aria-label="Föregående kapitel">←</button><div><strong class="small" id="stageJ"></strong><span id="thread07"></span></div><button id="next07"></button></div>
 <p id="mapHintJ" class="hint07">Följ pilen för att ta med det du bygger. Flikarna ovan är genvägar till alla experiment.</p>
 <div id="cargoJ" hidden><span id="fromJ"></span><div id="ribbonJ"></div><button hidden id="undoJ">Ångra import</button></div>
@@ -759,7 +927,11 @@ nav{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:7px}
 <div class="nrow jump"><div class="pick"><button id="hearA">Enbart A</button><button id="hearSum">A + B</button></div><button class="action" id="phaseSound">Spela ljud</button><label class="gain">Volym<input id="phaseGain" step="0.1" type="range" min="0" max="100" value="40"></label></div>
 <div class="audio06"><button id="monitor04" hidden aria-pressed="false">Förlyssna vid 220 Hz</button><button id="testPhase">Testton</button><span id="testStatus" role="status"></span></div>
 <p class="text">Tryck på Spela ljud. Vid tystnad kan du jämföra med Enbart A. Testtonen spelar ett kort pip på 440 Hz.</p>
-<p id="phaseWarning" role="status"></p></div></div>
+<p id="phaseWarning" role="status"></p><details class="live20" id="scope04" open><summary>Spektrogram · Direkt</summary>
+<div class="chart20"><div class="axis20"><span>4k</span><span>1k</span><span>250</span><span>63 Hz</span></div>
+<canvas id="liveMap04" width="360" height="100" role="img" aria-label="Spektrogram över utgående ljud"></canvas></div>
+Spela en ton och dra i reglagen. Nya ljud syns till höger. Ljusa band visar starka frekvenser.
+</details></div></div>
 <div class="lesson"><div><div class="small" id="phaseLevel"></div><h2 id="phaseTask"></h2><p id="phaseTip" class="text" role="status"></p></div><button id="phaseCheck">Kontrollera</button></div>
 <div class="pick" id="phaseSwitchJ"><button id="sineJ">Sinus för uppdraget</button><button id="mineJ">Tillbaka till min klang</button></div>
 <button id="goGate">Mellanbana · Från våg till bit</button>
@@ -859,7 +1031,11 @@ nav{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:7px}
 <button id="test03" aria-pressed="false">Testton · 440 Hz</button>
 <span id="beep03" role="status"></span>
 </div>
-<p id="warn03" role="status"></p>
+<p id="warn03" role="status"></p><details class="live20" id="scope03" open><summary>Spektrogram · Direkt</summary>
+<div class="chart20"><div class="axis20"><span>4k</span><span>1k</span><span>250</span><span>63 Hz</span></div>
+<canvas id="liveMap03" width="360" height="100" role="img" aria-label="Spektrogram över utgående ljud"></canvas></div>
+Spela en ton och dra i reglagen. Nya ljud syns till höger. Ljusa band visar starka frekvenser.
+</details>
 <div class="editor">
 <div class="edit">
 <div class="sbar" style="padding:0"><span class="small">Vågform B</span><button class="linkbtn" id="revert">Återställ B</button></div>
@@ -1048,7 +1224,7 @@ nav{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:7px}
 <p>Ljudet markerar varje steg där biten går från 0 till 1. Hastigheten ändrar hur fort du ser stegen. Mönstret förblir detsamma.</p>
 <p>Tangenter · B växlar biten, K kopplar slingan, S stegar, mellanslag startar eller pausar, R börjar om. Du kan också dra från UT till BIT.</p></details>
 <button hidden id="continue">Fortsätt till frekvens</button></section>
-<footer><span>v0.9.5 · The Operative Loop</span><a href="https://github.com/std3rr/the-operative-loop">GitHub</a></footer>
+<footer><span>v2.0 · The Operative Loop</span><a href="https://github.com/std3rr/the-operative-loop">GitHub</a></footer>
 </main>
 <script id="engine">
 function start(q=0) {
@@ -1471,6 +1647,68 @@ function soundReturn(frames,hit,cfg,wrap){
   }
   return 0;
 }
+// 2.0 · One recipe, one recording, multiple projections.
+function atlasDefaults(){
+  return {version:2,patch:{...patchFor(recipe(220)),form:'sine'},angle:45,gate:'and',
+    seed:null,birth:'3',stay:'23',wrap:true,root:220,bins:'rows',pitch:'fixed',weights:[90,82,74,66,58,50,42,34]};
+}
+function atlasValid(p){
+  return p?.version===2&&!!validPatch(p.patch)&&Number.isInteger(p.angle)&&p.angle>=0&&p.angle<=360&&
+    ['and','or','xor'].includes(p.gate)&&(p.seed===null||typeof p.seed==='string'&&/^[01]{64}$/.test(p.seed))&&
+    [p.birth,p.stay].every(x=>typeof x==='string'&&/^[0-8]{0,9}$/.test(x))&&typeof p.wrap==='boolean'&&validMapping(p);
+}
+function atlasModel(p){
+  const a=spectrum(p.patch),b=interfere(a,p.angle).b;
+  // Read a centered period, starting half a cycle before the peak.
+  const bits=probe(a,b),rows=bits.slice(4).concat(bits.slice(0,4));
+  const y=rows.map(r=>r[p.gate]).join('');
+  const frames=record09(p.seed??seed08(y),p.birth,p.stay,p.wrap,15);
+  const hit=detect09(frames,p.wrap);
+  const tones=frames.map(f=>patternTone(f,p,hit?.period,p.wrap));
+  return {a,b,rows,y,frames,hit,tones,gap:soundReturn(frames,hit,p,p.wrap)};
+}
+function atlasSound(m){
+  const pcm=new Float32Array(16*4500),cache=new Map();
+  m.tones.forEach((tone,i)=>{
+    const key=m.frames[i];
+    if(!cache.has(key))cache.set(key,patternPCM(tone,12000,.375)[0]);
+    pcm.set(cache.get(key),i*4500);
+  });
+  return pcm;
+}
+function atlasSymbol(tone){
+  if(!tone.live)return {line:'',rays:'',amps:[]};
+  const w=spectrum(tone.patch),amps=[],line=[],rays=[];
+  const point=(x,r)=>[80+r*Math.sin(2*Math.PI*x),80-r*Math.cos(2*Math.PI*x)].map(v=>v.toFixed(2)).join(' ');
+  for(let i=0;i<256;i++)line.push(point(i/256,34+22*sampleShape(w,i/256)));
+  for(let k=1;k<=16;k++){
+    const amp=Math.hypot(w.re[k],w.im[k])/Math.hypot(w.re[1],w.im[1]);
+    amps.push(Math.round(100*amp));
+    const x=(k-1)/16;
+    rays.push('M'+point(x,60)+'L'+point(x,61+15*Math.min(1,amp)));
+  }
+  return {line:'M'+line.join('L')+'Z',rays:rays.join(''),amps};
+}
+// Centered Hann window. Return dB relative to a unit-amplitude sinusoid.
+function atlasFFT(pcm,center){
+  const n=512,re=new Float64Array(n),im=new Float64Array(n);
+  for(let i=0,j=0;i<n;i++){
+    re[j]=(pcm[center+i-256]||0)*(.5-.5*Math.cos(2*Math.PI*i/n));
+    let b=n>>1;while(b&&(j&b)){j^=b;b>>=1}j^=b;
+  }
+  for(let len=2;len<=n;len*=2){
+    const c=Math.cos(2*Math.PI/len),s=-Math.sin(2*Math.PI/len);
+    for(let i=0;i<n;i+=len){
+      let u=1,v=0;
+      for(let j=i;j<i+len/2;j++){
+        const k=j+len/2,x=u*re[k]-v*im[k],y=v*re[k]+u*im[k];
+        re[k]=re[j]-x;im[k]=im[j]-y;re[j]+=x;im[j]+=y;
+        const t=u*c-v*s;v=u*s+v*c;u=t;
+      }
+    }
+  }
+  return Float32Array.from({length:256},(_,k)=>Math.max(-84,20*Math.log10(Math.hypot(re[k],im[k])/128)));
+}
 </script>
 <script>
 const el=id=>document.getElementById(id);
@@ -1795,7 +2033,7 @@ el('saveBlock').onclick=()=>{
 let resumePhase=false,studioEntry='';
 function chapter(lab){
   const returnPlaying=lab==='studio'&&page==='phase'&&!!sound04&&gain04()>0;
-  ears.leave();pause();stopVoice();stop03();stop04();pause05();end06();stop07();lab08.pause();lab09.stop();
+  atlas.stop();ears.leave();pause();stopVoice();stop03();stop04();pause05();end06();stop07();lab08.pause();lab09.stop();
   page=lab===true?'lab':lab||'clock';
   resumePhase=returnPlaying;
   if(page==='studio')studioEntry=JSON.stringify(edit);
@@ -1804,7 +2042,12 @@ function chapter(lab){
     el(panel).hidden=page!==key;
     el(tab).setAttribute('aria-pressed',String(page===key));
   }
-  journey07();
+  el('atlas').hidden=page!=='atlas';
+  el('atlasTab').setAttribute('aria-pressed',String(page==='atlas'));
+  el('story07').hidden=page==='atlas';
+  if(page==='atlas'){
+    el('cargoJ').hidden=true;el('mapHintJ').hidden=true;
+  }else journey07();
   if(page==='compose')editor07();
   if(page==='phase'){
     const previous=sources[chosen],preview=monitor04;
@@ -1814,7 +2057,7 @@ function chapter(lab){
   if(page==='bridge'){hear04(true);renderBridge();el('gateAudio').textContent=''}
   if(page==='past')past06();
   if(page==='build')build06();
-  el('story07').scrollIntoView?.({block:'nearest'});
+  if(page!=='atlas')el('story07').scrollIntoView?.({block:'nearest'});
   if(page==='memory')render05();
   studioOpen=lab==='studio';labOpen=lab===true;
   el('studio').hidden=!studioOpen;
@@ -1948,6 +2191,7 @@ function stopBeat(){
   el('hearGate').textContent='Spela 8 steg';
 }
 function stop03(){
+  if(instrument)unmapLive();
   if(instrument||document.hidden)resumePhase=false;
   token03++;stopBeat();release03(instrument);instrument=null;
   if(edit)status03();
@@ -1985,7 +2229,7 @@ async function start03(beat){
       el('hearGate').textContent='Stoppa rytm';
       endTimer=setTimeout(()=>{rhythm=null;el('hearGate').textContent='Spela 8 steg'},2050);
     }else{
-      instrument={osc,gain};gain.gain.setTargetAtTime(level03(),t,.008);osc.start(t);
+      instrument={osc,gain};gain.gain.setTargetAtTime(level03(),t,.008);osc.start(t);mapLive();
       el('play03').textContent='Pausa ljud';el('play03').setAttribute('aria-pressed','true');
     }
     status03();
@@ -2152,6 +2396,7 @@ function addSources(){
   chosen=Math.max(0,found);select.value=String(chosen);
 }
 function stop04(){
+  if(sound04)unmapLive();
   clearPush();
   if(sound04)el(page==='bridge'?'gateAudio':'phaseWarning').textContent='';
   ticket04++;
@@ -2194,7 +2439,7 @@ el('phaseSound').onclick=async()=>{
     const pulse=page==='phase'&&pushMode;
     mod.gain.value=pulse?0:1;
     osc.connect(gain);gain.connect(mod);mod.connect(audio.destination);
-    sound04={osc,gain,mod};apply04();osc.start();
+    sound04={osc,gain,mod};apply04();osc.start();mapLive();
     if(pulse)beginPush();
     el('bridgeTone').textContent='Pausa A + B';
     el('phaseSound').textContent='Pausa ljud';el('phaseSound').setAttribute('aria-pressed','true');
@@ -3199,7 +3444,11 @@ const lab08=(()=>{
   function snapshot(){
     return {timbre:patchFor(timbre),tempo,recording:frames.slice(0,at+1),steps:at,birth:rules[0],stay:rules[1],wrap:el('edge08').value==='1'};
   }
-  render();return {pause,bring,snapshot,listen};
+  function adopt(f,p,patch){
+    rules[0]=p.birth;rules[1]=p.stay;el('edge08').value=p.wrap?'1':'0';
+    timbre=patchFor(patch);tempo=80;restart(f);
+  }
+  render();return {pause,bring,snapshot,listen,adopt};
 })();
 
 const lab09=(()=>{
@@ -3217,13 +3466,15 @@ const lab09=(()=>{
       patch:run.timbre,beat:manual?Math.min(.24,stepTime(run.tempo)):duration/10000,dx:x,
       tone:scan?null:tone};
   }
+  const mapping=()=>run.atlas?run.mapping:maps[kind];
+  function setMap(v){if(run.atlas)run.mapping=v;else maps[kind]=v}
   function comparePeriods(){
-    const gap=soundReturn(frames,hit,maps[kind],run.wrap);
+    const gap=soundReturn(frames,hit,mapping(),run.wrap);
     el('returnTone').textContent=!hit?'':('Form · '+hit.period+' steg  /  '+(gap===null?'Två perioder behövs för att jämföra.':gap?'Klang · '+gap+' steg':'Klangen upprepas inte inom formens period.'));
   }
   function setupTone(){
     comparePeriods();
-    const m=maps[kind];
+    const m=mapping();
     el('toneRoot').value=m.root;el('tonePitch').value=m.pitch;el('toneBins').value=m.bins;
     m.weights.forEach((v,i)=>el('scaleTone'+i).value=v);
     el('patternKind').textContent=names[kind];
@@ -3233,7 +3484,7 @@ const lab09=(()=>{
     el('speedTone').value=String(duration);
   }
   function showTone(){
-    const m=maps[kind];
+    const m=mapping();
     tone=patternTone(frames[at],m,hit?.period,run.wrap);
     const p=tone.patch;
     el('rootRead').textContent=m.root+' Hz';
@@ -3269,19 +3520,19 @@ const lab09=(()=>{
   function retune(){
     useTone();showTone();comparePeriods();
     el('toneFeedback').textContent='';
-    try{localStorage.setItem(bankKey,JSON.stringify(maps))}catch{el('toneFeedback').textContent='Sparad i den här fliken'}
+    try{if(!run.atlas)localStorage.setItem(bankKey,JSON.stringify(maps))}catch{el('toneFeedback').textContent='Sparad i den här fliken'}
     return ears.live(()=>listen(false));
   }
   for(const [id,key] of [['toneRoot','root'],['tonePitch','pitch'],['toneBins','bins']]){
     el(id)[key==='root'?'oninput':'onchange']=()=>{
-      const next={...maps[kind],[key]:key==='root'?Number(el(id).value):el(id).value};
-      if(validMapping(next)){maps[kind]=next;return retune()}
+      const next={...mapping(),[key]:key==='root'?Number(el(id).value):el(id).value};
+      if(validMapping(next)){setMap(next);return retune()}
     };
   }
   for(let i=0;i<8;i++)el('scaleTone'+i).oninput=()=>{
-    maps[kind].weights[i]=Number(el('scaleTone'+i).value);return retune();
+    mapping().weights[i]=Number(el('scaleTone'+i).value);return retune();
   };
-  el('resetTone').onclick=()=>{maps[kind]=patternDefaults(kind);setupTone();return retune()};
+  el('resetTone').onclick=()=>{setMap(patternDefaults(kind));setupTone();return retune()};
   el('toneMode').onchange=()=>{
     mode=el('toneMode').value;syncButton();
     return ears.live(()=>listen(false));
@@ -3291,7 +3542,7 @@ const lab09=(()=>{
     if(timer)stop(true);
     useTone();
     const fields=[shift09(frames[anchor],x,y),frames[at]];
-    const duet=fields.map(f=>patternTone(f,maps[kind],hit?.period,run.wrap));
+    const duet=fields.map(f=>patternTone(f,mapping(),hit?.period,run.wrap));
     return ears.pair({fields,duet,tone:duet[0],beat:.085});
   };
   el('auditionTone').onclick=()=>{
@@ -3310,7 +3561,7 @@ const lab09=(()=>{
   const count=f=>f.split('1').length-1;
   const signed=n=>n>0?'+'+n:String(n);
   const coord=n=>((n+3)&7)-3;
-  const label=r=>r.seed===undefined?'08 · t='+r.steps:'#'+r.seed;
+  const label=r=>r.atlas?'2.0 · t0–15':r.seed===undefined?'08 · t='+r.steps:'#'+r.seed;
   const source=()=>label(run)+' · B'+run.birth+'/S'+run.stay+' · '+(run.wrap?'Kanter möts':'Utanför är 0');
   function stop(keep=false){
     ears.halt();clearInterval(timer);timer=null;
@@ -3366,7 +3617,7 @@ const lab09=(()=>{
     el('prompt09').textContent=pair&&hit.kind==='move'&&!match?'Kan du få de två bilderna att passa ihop?':'Vänster bild är din referens. Höger bild visar vad som ändrats.';
     el('result09').textContent='';
     showTone();
-    if(page==='emerge')ears.live(()=>moving?{...listen(false),fields:[overlay],tone:mode==='tone'?patternTone(overlay,maps[kind],hit?.period,run.wrap):null}:listen(false));
+    if(page==='emerge')ears.live(()=>moving?{...listen(false),fields:[overlay],tone:mode==='tone'?patternTone(overlay,mapping(),hit?.period,run.wrap):null}:listen(false));
   }
   function seek(t){
     at=t;
@@ -3378,7 +3629,7 @@ const lab09=(()=>{
     stop();looping=false;loopUI();pinned=false;seek(hit?hit.to:run.steps);
   }
   function load(r,remember=true){
-    stop();run=r;
+    stop();run=r;if(r.atlas)mode='tone';
     frames=r.recording?r.recording.slice():record09(r.initial,r.birth,r.stay,r.wrap,r.steps);
     hit=detect09(frames,r.wrap);
     looping=false;loopUI();
@@ -3491,7 +3742,8 @@ const lab09=(()=>{
   };
   document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
   seeded(3210);
-  return {stop,pause:()=>stop(!!timer||resumable),listen,syncButton};
+  return {stop,pause:()=>stop(!!timer||resumable),listen,syncButton,adopt:load,
+    project:()=>({seed:frames[at],wrap:run.wrap,birth:run.birth,stay:run.stay,...mapping(),weights:mapping().weights.slice()})};
 })();
 
 const journeys=[
@@ -3590,7 +3842,391 @@ carry('goGate',()=>receipt('04 · '+desc03(sources[chosen])+' · '+angle+'° →
 carry('toSpace08',()=>receipt('07 · '+names07[lane]+' → Rad 4',mask07(song,song.tracks[lane])));
 carry('to09',()=>receipt('08 → 09 · '+el('info09').textContent));
 // Canonical Swedish text is kept per node. Translating a label never changes a recipe or a control value.
+function atlasColor(db){
+  const z=Math.min(3.999,Math.max(0,(db+84)/21)),k=Math.floor(z);
+  return atlasPalette[k].map((c,i)=>Math.round(c+(atlasPalette[k+1][i]-c)*(z-k)));
+}
+const atlasPalette=[[9,17,32],[44,38,103],[34,121,162],[84,234,196],[255,241,173]];
+const atlasColors=Array.from({length:85},(_,i)=>atlasColor(i-84));
+// A parallel tap on the outgoing bus. It never feeds the speakers.
+let detachMap=null;
+function unmapLive(){if(detachMap){detachMap();detachMap=null}}
+function mapLive(){
+  unmapLive();
+  const id=page==='studio'?'03':page==='phase'?'04':null;
+  if(!id||!el('scope'+id).open||!audio?.createAnalyser)return;
+  const bus=id==='03'?instrument?.gain:sound04?.mod;
+  if(!bus)return;
+  const canvas=el('liveMap'+id),ctx=canvas.getContext?.('2d');
+  if(!ctx)return;
+  const analyzer=audio.createAnalyser();
+  analyzer.fftSize=2048;analyzer.smoothingTimeConstant=.24;
+  const data=new Float32Array(analyzer.frequencyBinCount);
+  let frame,last=-1,active=true;
+  const W=canvas.width,H=canvas.height;
+  bus.connect(analyzer);
+  detachMap=()=>{active=false;cancelAnimationFrame(frame);bus.disconnect(analyzer)};
+  function sample(){
+    if(!active)return;
+    const t=audio.currentTime;
+    if(t-last>=.048){
+      last=t;analyzer.getFloatFrequencyData(data);
+      ctx.drawImage(canvas,-3,0);
+      for(let y=0;y<H;y++){
+        const f=62.5*2**(6*(1-y/(H-1)));
+        const db=data[Math.round(f*2048/audio.sampleRate)];
+        const rgb=atlasColors[Math.min(84,Math.max(0,84+Math.round(db)))];
+        ctx.fillStyle='rgb('+rgb.join(',')+')';ctx.fillRect(W-3,y,3,1);
+      }
+    }
+    frame=requestAnimationFrame(sample);
+  }
+  sample();
+}
+for(const id of ['03','04'])el('scope'+id).ontoggle=mapLive;
+
+const atlas=(()=>{
+  let p=atlasDefaults(),model,pcm,symbols,at=0,pin=null,run=null,ticket=0,stage=0,saved=null;
+  const key='operative-loop.atlas.2',name=id=>el(id+'20'),put=(id,value)=>name(id).textContent=value;
+  const path=(id,d)=>name(id).setAttribute('d',d);
+  const pressed=(id,b)=>name(id).setAttribute('aria-pressed',String(b));
+  try{const x=JSON.parse(localStorage.getItem(key));if(atlasValid(x))saved=x}catch{}
+  name('restore').disabled=!saved;
+  const gates=['and','or','xor'];
+  const rect=i=>'M'+(20*(i%8)+2)+' '+(20*(i>>3)+2)+'h16v16h-16Z';
+  const cells=f=>Array.from(f,(v,i)=>v==='1'?rect(i):'').join('');
+  path('cells',cells('1'.repeat(64)));
+  path('guides',Array.from({length:8},(_,i)=>'M'+(16+32*i)+' 0v90').join(''));
+  const bits=[];
+  for(const label of ['A','B','Y']){
+    const b=document.createElement('b');b.textContent=label;name('bits').append(b);
+    bits.push(Array.from({length:8},()=>{const v=document.createElement('span');name('bits').append(v);return v}));
+  }
+  function drawInput(){
+    for(const [letter,w] of [['A',model.a],['B',model.b]]){
+      const xy=x=>x+' '+(45-39*sampleShape(w,x/256-.5)).toFixed(2);
+      path('curve'+letter,'M'+Array.from({length:257},(_,i)=>xy(i)).join('L'));
+      path('dots'+letter,Array.from({length:8},(_,i)=>'M'+xy(16+32*i)+'h.01').join(''));
+    }
+    model.rows.forEach((v,i)=>[v.a,v.b,v[p.gate]].forEach((value,j)=>{
+      const b=bits[j][i];b.textContent=String(value);b.className=value?'hot20 '+'aby'[j]+'20':'';
+    }));
+    for(const g of gates)pressed(g,g===p.gate);
+    name('phase').value=p.angle;put('deg',p.angle+'°');
+    name('bins').value=p.bins;name('root').value=p.root;put('hz',p.root+' Hz');
+    name('bits').style.opacity=p.seed===null?'1':'.42';
+    name('base').textContent=p.seed===null?'Start':'Använd Y';
+  }
+  let columns=[],marker=null;
+  function paint(){
+    columns=[];
+    const canvas=name('heat'),ctx=canvas.getContext?.('2d');
+    if(!ctx)return;
+    const W=canvas.width,H=canvas.height,img=ctx.createImageData(W,H);
+
+    const bins=Array.from({length:H},(_,i)=>Math.round(62.5*2**(6*(1-i/(H-1)))*512/12000));
+    for(let x=0;x<W;x++){
+      const spec=atlasFFT(pcm,Math.floor((x+.5)*pcm.length/W));
+      columns.push(spec);
+      for(let y=0;y<H;y++){
+        const rgb=atlasColors[Math.min(84,84+Math.round(spec[bins[y]]))],idx=(y*W+x)*4;
+        for(let c=0;c<3;c++)img.data[idx+c]=rgb[c];
+        img.data[idx+3]=255;
+      }
+    }
+    ctx.putImageData(img,0,0);
+  }
+  function cursor(){
+    const f=model.frames[at],tone=model.tones[at],g=symbols[at];
+    if(marker?.at!==at)marker=null;
+    name('probe').hidden=!marker;
+    if(marker){
+      const {x,y}=marker,bin=Math.round(62.5*2**(6*(1-y))*512/12000);
+      const db=columns[Math.floor(x*columns.length)][bin];
+      name('probe').style.left=x*100+'%';name('probe').style.top=y*100+'%';
+      put('measure',Math.round(bin*12000/512)+' Hz · '+(db<=-84?'≤ ':'')+Math.round(db)+' dB');
+    }else put('measure','');
+    path('live',cells(f));path('old',pin?cells(pin.field):'');
+    name('grid').setAttribute('aria-label','t = '+at+' · '+f.match(/.{8}/g).join(' / '));
+    path('loop',g.line);path('ray',g.rays);path('pinLine',pin?.symbol.line||'');
+    name('seal').setAttribute('aria-label',tone.live?tone.patch.hz+' Hz · '+g.amps.join('% · ')+'%':'Tyst');
+    put('pitch',tone.live?fmt(tone.patch.hz)+' Hz · '+tone.live+' ●':'Tyst');
+    put('time','t = '+at+' · '+fmt(at*.375)+' s');
+    name('mark').style.left=at*6.25+'%';name('seek').value=at;
+    name('ref').hidden=!pin;
+    if(pin)name('ref').style.left=pin.at*6.25+'%';
+    el('export03').disabled=!tone.live;
+    name('pin').textContent=pin?'Släpp steg':'Fäst steg';
+    pressed('pin',!!pin);
+    const same=pin&&pin.symbol.line===g.line&&(!tone.live||pin.hz===tone.patch.hz);
+    put('diff',pin?'t'+pin.at+' ↔ t'+at+' · '+(pin.field===f?'samma fält':'olika fält')+' · '+(same?'samma ljud':'olika ljud'):'');
+  }
+  function guide(){
+    const prompts=[
+      ['Varför växlar tre rutor riktning?','Tryck på Stega två gånger. Jämför rutorna med den gröna konturen och de ljusa banden nedanför.','Nästa försök →'],
+      ['Kan två olika former låta lika?','Byt från Rader till Grannar. Fäst steg 0 och gå fram ett steg. Vad försvinner ur ljudet?','Kontrollera'],
+      ['Kan en enda grind tysta fältet?','Behåll 45°. Välj en annan grind så att alla rutor är släckta redan vid steg 1.','Kontrollera'],
+      ['Du hittade skillnaden.','En avläsning kan dölja en förändring. Prova nu en förflyttning och jämför rader med grannar.','Prova rörelse']
+    ];
+    const [q,t,b]=prompts[stage];put('quest',q);put('tip',t);put('try',b);
+  }
+  const level=()=>Number(name('vol').value)/100;
+  function stop(){
+    ticket++;
+    if(run){
+      cancelAnimationFrame(run.frame);
+      if(run.src){
+        const now=run.ctx.currentTime;
+        run.gain.gain.setTargetAtTime(0,now,.005);run.src.stop(now+.035);
+      }
+    }
+    run=null;pressed('play',false);pressed('silent',false);
+    put('play','Spela ljud');put('silent','Visa tyst');
+  }
+  async function play(sound){
+    marker=null;cursor();
+    const same=run&&!!run.src===sound;
+    stop();if(same)return;
+    const id=ticket;put('error','');
+    try{
+      const ctx=sound?await resume06():null;
+      if(ticket!==id||page!=='atlas'||document.hidden)return;
+      const r={ctx,offset:at*.375};
+      if(ctx){
+        const buf=ctx.createBuffer(1,pcm.length,12000);buf.getChannelData(0).set(pcm);
+        r.src=ctx.createBufferSource();r.gain=ctx.createGain();r.gain.gain.value=level();
+        r.src.buffer=buf;r.src.loop=true;r.src.connect(r.gain);r.gain.connect(ctx.destination);
+        r.start=ctx.currentTime+.02;r.src.start(r.start,r.offset);
+      }else r.start=performance.now()/1000;
+      run=r;
+      pressed(sound?'play':'silent',true);put(sound?'play':'silent','Pausa');
+      function tick(){
+        if(run!==r)return;
+        const t=Math.max(0,(ctx?ctx.currentTime:performance.now()/1000)-r.start)+r.offset;
+        const i=Math.floor(t/.375)%16;
+        if(i!==at){at=i;cursor()}
+        r.frame=requestAnimationFrame(tick);
+      }
+      tick();
+    }catch{if(id===ticket){stop();put('error','Ljudet kunde inte starta. Prova igen eller välj Visa tyst.')}}
+  }
+  let pcmKey;
+  function rebuild(){
+    stop();put('error','');put('feedback','');
+    marker=null;model=atlasModel(p);
+    const signature=JSON.stringify(model.tones.map(t=>t.live?t.patch:null));
+    if(signature!==pcmKey){
+      pcmKey=signature;
+      symbols=model.tones.map(atlasSymbol);pcm=atlasSound(model);paint();
+    }
+    drawInput();cursor();
+    const h=model.hit;
+    put('hit',h?({fixed:'Stilla',cycle:'Period',move:'Förflyttning',ambiguous:'Flera lösningar'}[h.kind])+' · '+h.period+(h.kind==='move'?' ('+h.dx+','+h.dy+')':''):
+      model.frames[15].includes('1')?'Ingen träff':'Utslocknat');
+    put('rule','B'+p.birth+'/S'+p.stay+' · '+(p.wrap?'Kanter möts':'Stängt'));
+    put('period',model.gap?'Ljudperiod · '+model.gap:'Ljudperiod okänd');
+    name('heat').setAttribute('aria-label','Spektrogram · 0–6 s · '+model.tones.map(t=>t.live?t.patch.hz+' Hz':'–').join(' / '));
+  }
+  function reset(){
+    p=atlasDefaults();at=stage=0;pin=null;guide();rebuild();
+  }
+  function select(i){stop();at=i;cursor()}
+  name('step').onclick=()=>select((at+1)%16);
+  name('base').onclick=()=>{if(p.seed===null)return select(0);p.seed=null;at=0;rebuild()};
+  name('play').onclick=()=>play(true);name('silent').onclick=()=>play(false);
+  name('vol').oninput=()=>{if(run?.src)run.gain.gain.setTargetAtTime(level(),run.ctx.currentTime,.01)};
+  name('seek').oninput=()=>select(+name('seek').value);
+  name('raster').onclick=e=>{
+    const box=name('raster').getBoundingClientRect();
+    const x=Math.min(.999999,Math.max(0,(e.clientX-box.left)/box.width));
+    const y=Math.min(1,Math.max(0,(e.clientY-box.top)/box.height));
+    const idx=Math.floor(x*16);
+    if(columns.length)marker={x,y,at:idx};
+    select(idx);
+  };
+  name('pin').onclick=()=>{
+    pin=pin?null:{at,field:model.frames[at],symbol:symbols[at],hz:model.tones[at].patch.hz};
+    cursor();
+  };
+  for(const g of gates)name(g).onclick=()=>{p.gate=g;p.seed=null;rebuild()};
+  name('phase').oninput=()=>{p.angle=+name('phase').value;p.seed=null;rebuild()};
+  name('bins').onchange=()=>{p.bins=name('bins').value;rebuild()};
+  name('root').oninput=()=>{p.root=+name('root').value;rebuild()};
+  name('reset').onclick=reset;
+  name('try').onclick=()=>{
+    if(stage===0){reset();stage=1}
+    else if(stage===1){
+      if(!pin||pin.field===model.frames[at]||!model.tones[at].live||pin.symbol.line!==symbols[at].line||pin.hz!==model.tones[at].patch.hz){
+        put('tip','Välj Grannar, fäst en bild och stega en gång. Två olika bilder ska ge samma ton.');return
+      }
+      reset();stage=2;
+    }else if(stage===2){
+      if(p.angle!==45||p.seed!==null||!model.frames[0].includes('1')||model.frames[1].includes('1')){
+        put('tip','Prova XOR vid 45°. Två ensamma rutor kan inte föda en tredje.');return
+      }
+      select(1);stage=3;
+    }else{
+      reset();p.seed=shift09('010000001000000011100000'+'0'.repeat(40),2,2);
+      rebuild();name('pin').onclick();select(4);
+    }
+    guide();
+  };
+  name('save').onclick=()=>{
+    saved=JSON.parse(JSON.stringify(p));name('restore').disabled=false;
+    try{localStorage.setItem(key,JSON.stringify(saved));put('feedback','Försöket är sparat på enheten.')}
+    catch{put('feedback','Sparat i den här fliken.')}
+  };
+  name('restore').onclick=()=>{if(saved){p=JSON.parse(JSON.stringify(saved));pin=null;at=0;rebuild()}};
+  function take(){
+    const id=name('from').value;
+    const patterns={
+      clock:()=>state.history.join('').padStart(8,'0'),
+      memory:()=>mem.history.join('').slice(-8).padStart(8,'0'),
+      past:()=>transitions(series,seed06),
+      build:()=>pattern06().output,
+      bridge:()=>probe(original04,shift04.b).map(r=>r[maskGate]).join(''),
+      compose:()=>mask07(song,song.tracks[lane])
+    };
+    const next=atlasDefaults();
+    if(patterns[id]){
+      const row=patterns[id]();
+      if(!/^[01]{8}$/.test(row)){put('feedback','Bygg färdigt kretsen i 06 först.');return}
+      next.seed=seed08(row);
+    }else if(id==='space'){
+      const r=lab08.snapshot();
+      Object.assign(next,{seed:r.recording.at(-1),birth:r.birth,stay:r.stay,wrap:r.wrap});
+    }else if(id==='emerge')Object.assign(next,lab09.project());
+    else{
+      next.patch=patchFor(id==='studio'?edit:id==='phase'?sources[chosen]:recipe(hz));
+      if(id==='phase')next.angle=angle;
+      next.root=Math.max(55,Math.min(440,Math.round(next.patch.hz)));
+    }
+    p=next;at=0;pin=null;rebuild();
+    put('feedback',p.seed===null?'Vi börjar läsa ett halvt varv före toppen. Tonhöjden i fältet kan justeras separat.':'Hämtat fält. Ändra fas eller grind för att återgå till Y.');
+    el('atlas').scrollIntoView?.({block:'start'});
+  }
+  name('take').onclick=take;
+  name('tour').onclick=()=>chapter(false);
+  el('export03').onclick=()=>{
+    const tone=model.tones[at];if(!tone.live)return;
+
+    chapter('studio');populate(tone.patch);load03(el('source').value,false);
+    receipt('2.0 · t'+at+' → 03 · '+desc03(tone.patch));
+
+  };
+  el('export08').onclick=()=>{
+    chapter('space');lab08.adopt(model.frames[at],p,model.tones[at].patch);
+    receipt('2.0 · t'+at+' → 08',model.frames[at].slice(24,32));
+  };
+  el('export09').onclick=()=>{
+    chapter('emerge');
+    lab09.adopt({atlas:true,mapping:{bins:p.bins,pitch:p.pitch,root:p.root,weights:p.weights.slice()},recording:model.frames.slice(),steps:15,birth:p.birth,stay:p.stay,wrap:p.wrap,timbre:patchFor(p.patch),tempo:80});
+    receipt('2.0 · t0–15 → 09');
+  };
+  function open(){
+    if(page==='atlas')return;
+    name('from').value=model?page:'studio';
+    chapter('atlas');if(!model)reset();
+  }
+  el('atlasTab').onclick=open;
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+  return {stop,open};
+})();
+
 const EN07={
+  "Steg för steg":"Step by step",
+
+  "Mönsterlabbet": "Pattern lab",
+  "Mönsterlabbet · 2.0": "Pattern lab · 2.0",
+  "Kan du höra formen?": "Can you hear the shape?",
+  "Börja med klockan ↗": "Start with the clock ↗",
+  "01 / Vågen → bitar": "01 / Wave → bits",
+  "Våg A och fördröjd kopia B. En punkt över mittlinjen ger ett.": "Wave A and delayed copy B. A point above the center line gives one.",
+  "Fas": "Phase",
+  "02 / Bitar → rum": "02 / Bits → space",
+  "Start": "Start",
+  "Stega →": "Step →",
+  "03 / Rum → klang": "03 / Space → tone",
+  "Styr deltoner med": "Control harmonics by",
+  "Rader": "Rows",
+  "Kolumner": "Columns",
+  "Grannar": "Neighbors",
+  "Spektrogram": "Spectrogram",
+  "Tid åt höger, högre frekvens uppåt. Ljusare färg betyder starkare delton.": "Time goes right, frequency rises upward. Brighter colors mean stronger harmonics.",
+  "Välj steg i spektrogrammet": "Choose a step in the spectrogram",
+  "Spela ljud": "Play sound",
+  "Visa tyst": "Play silently",
+  "Fäst steg": "Pin step",
+  "Volym": "Volume",
+  "Grundton": "Fundamental",
+  "Starta om": "Reset",
+  "Spara försök": "Save trial",
+  "Hämta sparat": "Load trial",
+  "Hämta från kapitlen": "Import from chapters",
+  "Välj källa": "Choose source",
+  "03 · Min klang B": "03 · My timbre B",
+  "01 · Senaste bitar": "01 · Recent bits",
+  "02 · Min puls": "02 · My pulse",
+  "04 · Våg och fas": "04 · Wave and phase",
+  "04b · Grindens rad": "04b · Gate row",
+  "05 · Minnets bitpar": "05 · Memory bit pairs",
+  "05b · Förändringar": "05b · Transitions",
+  "06 · Kretsens rad": "06 · Circuit output",
+  "07 · Vald trumrad": "07 · Selected drum row",
+  "08 · Aktuellt fält": "08 · Current field",
+  "09 · Aktuell bild och ljudregel": "09 · Current frame and sound rule",
+  "Hämta": "Import",
+  "Fortsätt bygga": "Keep building",
+  "Klang → 03": "Tone → 03",
+  "Fält → 08": "Field → 08",
+  "Förlopp → 09": "Sequence → 09",
+  "Hur läser jag bilderna?": "How do I read these images?",
+  "Grönt är A. Orange är kopian B. Vi läser ett varv på åtta platser. Över mittlinjen ger 1. AND kräver två ettor, OR minst en och XOR exakt en. Y blir rad fyra i fältets första bild.": "Green is A. Orange is its copy B. We read eight points in one cycle. Above the center line gives 1. AND needs two ones, OR at least one and XOR exactly one. Y becomes row four in the initial field.",
+  "B3/S23 betyder att en ruta tänds vid tre grannar och lever vidare vid två eller tre. Vi jämför hela fältet med tidigare steg och letar efter återkomst, även med förskjutning när kanterna möts.": "B3/S23 means a cell lights up with three neighbors and survives with two or three. We compare the whole field with earlier steps, including translations when the edges wrap.",
+  "Rad ett styr delton två, rad två styr delton tre och så vidare. Byt till Grannar för att i stället räkna hur många levande rutor som har noll, en, två eller fler grannar. Ett tomt fält ger tystnad.": "Row one controls harmonic two, row two controls harmonic three and so on. Switch to Neighbors to count live cells with zero, one, two or more neighbors instead. An empty field gives silence.",
+  "Konturen är ett varv av ljudvågen lindat runt en cirkel. Läs medurs från toppen. Strålarna visar deltonerna från 1 till 16. Fäst ett steg och stega framåt. Orange visar det du lämnade kvar.": "The contour wraps one cycle of the sound wave around a circle. Read clockwise from the top. Rays show harmonics 1 to 16. Pin a step and advance. Orange shows what you left behind.",
+  "Spektrogrammet mäter ljudet före volymreglaget. Varje kolumn är en kort Fouriertransform av 512 ljudprov. Tiden går åt höger. Ljusa band högre upp betyder starkare höga frekvenser. Tryck i bilden för att läsa av ett steg, en frekvens och dess nivå.": "The spectrogram measures the audio before volume control. Each column is a short Fourier transform of 512 samples. Time runs to the right. Bright bands higher up mean stronger high frequencies. Tap the image to read a step, a frequency and its level.",
+  "Använd Y": "Use Y",
+  "Tyst": "Silent",
+  "Släpp steg": "Unpin",
+  "samma fält": "same field",
+  "olika fält": "different fields",
+  "samma ljud": "same sound",
+  "olika ljud": "different sounds",
+  "Varför växlar tre rutor riktning?": "Why do three cells change direction?",
+  "Tryck på Stega två gånger. Jämför rutorna med den gröna konturen och de ljusa banden nedanför.": "Step twice. Compare the cells with the green contour and the bright bands below.",
+  "Nästa försök →": "Next trial →",
+  "Kan två olika former låta lika?": "Can two different shapes sound alike?",
+  "Byt från Rader till Grannar. Fäst steg 0 och gå fram ett steg. Vad försvinner ur ljudet?": "Switch Rows to Neighbors. Pin step 0 and advance one step. What disappears from the sound?",
+  "Kontrollera": "Check",
+  "Kan en enda grind tysta fältet?": "Can one gate silence the field?",
+  "Behåll 45°. Välj en annan grind så att alla rutor är släckta redan vid steg 1.": "Keep 45°. Choose a different gate so every cell is off by step 1.",
+  "Du hittade skillnaden.": "You found the difference.",
+  "En avläsning kan dölja en förändring. Prova nu en förflyttning och jämför rader med grannar.": "A reading can hide a change. Now try a moving pattern and compare rows with neighbors.",
+  "Prova rörelse": "Try motion",
+  "Pausa": "Pause",
+  "Ljudet kunde inte starta. Prova igen eller välj Visa tyst.": "Audio could not start. Retry or select Play silently.",
+  "Stilla": "Fixed",
+  "Period": "Period",
+  "Förflyttning": "Motion",
+  "Flera lösningar": "Multiple matches",
+  "Ingen träff": "No match",
+  "Utslocknat": "Extinct",
+  "Kanter möts": "Wrap",
+  "Stängt": "Closed",
+  "Ljudperiod": "Sound period",
+  "Ljudperiod okänd": "Sound period unknown",
+  "Välj Grannar, fäst en bild och stega en gång. Två olika bilder ska ge samma ton.": "Select Neighbors, pin a frame and step once. Two different frames must give the same tone.",
+  "Prova XOR vid 45°. Två ensamma rutor kan inte föda en tredje.": "Try XOR at 45°. Two lone cells cannot give birth to a third.",
+  "Försöket är sparat på enheten.": "Trial saved on this device.",
+  "Sparat i den här fliken.": "Saved in this tab.",
+  "Bygg färdigt kretsen i 06 först.": "Finish the circuit in 06 first.",
+  "Vi börjar läsa ett halvt varv före toppen. Tonhöjden i fältet kan justeras separat.": "The scan starts half a turn before the peak. Field pitch can be set independently.",
+  "Hämtat fält. Ändra fas eller grind för att återgå till Y.": "Imported field. Change phase or gate to return to Y.",
+  "Spektrogram · Direkt": "Spectrogram · Live",
+  "Spektrogram över utgående ljud": "Spectrogram of output audio",
+  "Spela en ton och dra i reglagen. Nya ljud syns till höger. Ljusa band visar starka frekvenser.": "Play a tone and drag the controls. New sounds appear on the right. Bright bands show strong frequencies."
+,
   "A + B är tyst i motfas. Välj Enbart A för att lyssna.":"A + B cancels out. Choose A only to listen.",
   "Symmetri": "Symmetry",
   "Till 50 %": "Reset to 50%",
@@ -4343,6 +4979,6 @@ function initLanguage07(){
   switchTo();
 }
 
-addSources();choose04(0);hear04(true);render05();chapter(false);initLanguage07();
+addSources();choose04(0);hear04(true);render05();atlas.open();initLanguage07();
 </script>
 </html>

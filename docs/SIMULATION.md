@@ -184,3 +184,18 @@ The 02–04 monitors start two oscillators together and route them through compl
 ## 0.9.5 · Phase monitoring
 
 The phase plot, delay, gates and saved recipe always use source frequency. During 220 Hz monitoring the oscillator plays up to 68 partials. A and A+B share one scale so a near cancellation stays quiet. Moving a playing tone from 03 caps the phase gain at half the outgoing gain to allow for constructive addition. A source change while playing rebuilds the monitor. Navigation invalidates pending audio starts. After an interruption the next playback tap retries the audio context.
+
+
+## 2.0 · Pattern lab
+
+One experiment snapshots a version 3 input patch, delay, gate, optional 64-bit seed, birth/survival digits, edge policy and the same mapping parameters used in 09. The current frame, playback and comparison pin are transient. A stored recipe is validated and recalculated.
+
+1. Delay B using the full harmonic series. Sample A and B at eight bin centers, rotating the existing probe by four positions so the default positive lobe sits in the middle. Threshold above 1e-10. AND, OR or XOR produces Y. Insert Y in row 4, or use an imported field directly. Editing the gate or phase switches back to Y.
+2. Record frames 0 through 15 with simultaneous local updates. The default B3/S23 rule wraps both axes. The detector from 09 checks the entire field. A period is a detected return inside this observation window. Empty fields do not count as stable objects.
+3. For each frame, use the 09 mapping to construct the fundamental and up to eight more partials. The default is 220 Hz with rows mapped to harmonics 2 through 9. Empty frames give zero samples. The ring radius is 34 + 22 times the signed sample at 256 evenly spaced phases. Rays show relative harmonic magnitude clockwise from 1 through 16. The symbol omits absolute pitch. The label supplies it.
+4. Synthesize 4,500 mono samples at 12 kHz per step, including attack and release. One 72,000-sample buffer supplies both audio and the static spectrogram. Repeat the six-second recording for playback. The jump from 15 to 0 is a player loop, never evidence for recurrence.
+5. The 320 columns each use a 512-sample Hann window centered on the column midpoint with zero padding outside the recording. A radix-2 FFT supplies magnitudes divided by 128, reported as 20 log10 relative to a unit sine. Clamp the color scale at −84 and 0 dB. The vertical scale covers 62.5–4,000 Hz logarithmically. Frequency bins are 23.4375 Hz apart. A 220 Hz tone therefore often reads near 211 Hz. Tapping reports a bin, not a pitch estimate.
+
+A 45° delay on the default sine with AND yields 00011100. The horizontal and vertical triples have distinct row histograms and identical neighbor histograms. Their field period stays two. The rendered parameter period changes from two to one. The choice of measurement discards information.
+
+The spectrograms in 03 and 04 instead sample the outgoing monitor through a parallel Web Audio analyser with FFT size 2,048 and smoothing 0.24. They show post-gain levels on the same displayed frequency range. Columns advance with display frames at up to about 21 readings per second. They are unsuitable for precise timing. No microphone is used.

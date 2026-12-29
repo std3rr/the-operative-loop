@@ -1,5 +1,13 @@
 # From a distinction to a learning agent
 
+## Implemented · 2.0 · Pattern lab
+
+Follow one computation through a probe, gate, field, sound and short-time Fourier transform. Three guided experiments cover recurrence, loss of spatial information and extinction. Compare a pinned waveform with the current one. Import from each chapter and continue in 03, 08 or 09. Live spectral views in 03 and 04 read the main audio bus.
+
+[Engine checks](../tests/atlas.test.cjs) · [Interaction checks](../tests/controls.test.cjs) · [Blood experiment plan](BLOOD.md)
+
+Next device check on iPhone. Verify the default view and 320 px controls, rotate the screen, listen through a loop boundary and drag Symmetry with the live scope open and closed. Check for crackle, overload, lost playback and VoiceOver labels. Observe whether players can predict which projection hides a translation before reading the explanation.
+
 ## Implemented · 0.9.5 · Return to Phase
 
 Test 04 → 03 → 04 via tabs and Back/Next on iPhone. Check a steady note at 90°, true cancellation at 180°, A only, a 2 Hz source previewed at 220 Hz, and a paused return. Automated tests cover simulated interruption, hiding the page and leaving during a pending resume. Physical listening remains open.
@@ -11,10 +19,6 @@ Continuous monitors in 02, 03 and 04 crossfade live waveform edits. The simulate
 ## Implemented · 0.9.3 · Symmetry and Fourier
 
 In 03, reshape a loop and rebuild one cycle from harmonics 1–16. Compare a 25% sine with a 50% sine in 04 at 180°. Only the pure sine should cancel completely. Check touch, keyboard, 320 px layout, SV/EN switching and audio on a device.
-
-## Candidate for 2.0 · Symbols derived from patterns
-
-Can a player recognize a saved sound across 03, 07 and 09 without reading a name? Try a closed contour traced from one period and a ring of 16 radial marks whose lengths encode harmonic magnitudes. Mark phase zero and provide a text equivalent. Compare equal magnitudes with different phases, a time shift and the same recipe transposed. Ask which symbols should count as the same pattern. Keep the recipe inspectable and test recognition before replacing labels.
 
 ## Frequency monitoring · 02 → 03
 

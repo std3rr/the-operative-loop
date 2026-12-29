@@ -3,11 +3,17 @@
 
 A browser puzzle game about building a clock, memory and eventually a learning agent from small local operations. The central question is what a player can construct from rules they can inspect.
 
-**v0.9.5 · Return to Phase** is playable in Swedish and English. Choose SV or EN in the header. The browser remembers the choice when storage is available. Download [index.html](index.html) and open it directly in a modern browser. It works offline and requires no installation. For a local web server run `python3 -m http.server 8000` in the repository root and visit http://localhost:8000.
+**v2.0 · Pattern lab** is playable in Swedish and English. Choose SV or EN in the header. The browser remembers the choice when storage is available. Download [index.html](index.html) and open it directly in a modern browser. It works offline and requires no installation. For a local web server run `python3 -m http.server 8000` in the repository root and visit http://localhost:8000.
 
 ## Play
 
-Start in **01**. Follow the arrow to carry your work forward. The chapter tabs let you explore freely. The short line under the guide shows what crossed the chapter boundary. Switch between Swedish and English at any point.
+The game opens in **◎ 2.0 · Pattern lab**. Step twice. The cells turn, the green contour changes, and the spectrogram alternates between two groups of bands. Play the six-second loop or animate silently. Switch from Rows to Neighbors, pin one step and advance once. Can two different fields make the same sound? Use Next trial for a guided experiment, then find the gate that makes the field go quiet. Try motion when the last puzzle is solved.
+
+Tap the spectrogram to inspect the nearest frequency bin and level. The purple radial marks show harmonic strength. The green outline wraps one waveform around a circle. Orange shows a pinned comparison. Use the slider or Step for keyboard navigation. Changing the model pauses playback. Save trial keeps one recipe in local browser storage. Loading it recalculates the entire run.
+
+The **◎ 2.0** button returns from every chapter. Import reads the selected chapter when pressed. Earlier chapters supply waveforms or bits, 07 supplies the selected track mask, 08 supplies the current field and rules, and 09 supplies a frame, its rules and sound mapping. Send the inspected tone to 03, the inspected field to 08 or all 16 frames and the mapping to 09. The chapter speed controls remain independent. In 03 and 04 the live spectrogram scrolls while the main tone plays. Close that panel to stop its analysis.
+
+For the guided route, select **Start with the clock** to begin in **01**. Follow the arrow to carry your work forward. The chapter tabs let you explore freely. The short line under the guide shows what crossed the chapter boundary. Switch between Swedish and English at any point.
 
 ### 01–03 · Build a pulse and shape its sound
 
