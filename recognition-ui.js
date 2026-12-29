@@ -189,29 +189,67 @@ function initRecognition(){
  $('threshold').oninput=e=>$('percent').textContent=e.target.value+'%'
  $('threshold').onchange=findSounds
  $('connect').onclick=saveRoute
- $('neural').onclick=()=>modelJob?endModel('Avbruten|Cancelled'):runNeural()
+ $('neural').onclick=()=>{
+  if(appleTouch()){
+   $('more').open=true;$('more').scrollIntoView({block:'center'});return
+  }
+  if(modelJob)endModel('Avbruten|Cancelled')
+  else runNeural()
+ }
  $('modelFile').onchange=e=>{modelFile=e.target.files[0];$('localName').textContent=modelFile?.name||''}
 }
+function appleTouch(){
+ const device=globalThis.navigator
+ return !!device&&(/iPad|iPhone|iPod/.test(device.userAgent)||(/Mac/.test(device.platform)&&device.maxTouchPoints>1))
+}
+let modelTimer
+function watchModel(w){
+ clearTimeout(modelTimer)
+ modelTimer=setTimeout(()=>{
+  if(modelJob===w)endModel('AI svarade inte. Snabbsepareringen är kvar.|AI timed out. Quick separation is still available.')
+ },180000)
+}
 function modelUI(){
+ if(appleTouch()){
+  $('neural').textContent=tr('Egna spår|Import stems')
+  $('neural').disabled=false
+  $('modelNote').hidden=true;$('modelOptions').hidden=true
+  $('aiState').textContent=tr('Snabbseparering är aktiv. HTDemucs är pausad på iPhone och iPad efter problem med svart skärm. Du kan också använda separata ljudspår.|Quick separation is active. HTDemucs is paused on iPhone and iPad following a black screen issue. You can also import isolated tracks.')
+  return
+ }
  $('neural').textContent=tr(modelJob?'Avbryt|Cancel':neuralReady?'Aktiv|Active':'Ladda AI|Load AI')
  $('neural').disabled=neuralReady||(!partsPCM&&!modelJob)
  $('aiState').textContent=tr(modelStatus)
  if(neuralReady)$('progress').textContent=tr('HTDemucs · 4 spår + uppskattade trumdelar|HTDemucs · 4 stems + estimated drum parts')
 }
 function endModel(status){
+ clearTimeout(modelTimer)
  modelJob?.terminate();modelJob=null;modelStatus=status;modelUI()
 }
 function runNeural(){
- if(!partsPCM||busy||neuralReady)return
+ if(appleTouch()||!partsPCM||busy||neuralReady||modelJob)return
  try{
-  const w=new Worker('neural.js',{type:'module'})
-  modelJob=w
+  const w=new Worker('neural.js?v=051',{type:'module'})
+  modelJob=w;watchModel(w)
   modelStatus='Startar ONNX Runtime …|Starting ONNX Runtime …';modelUI()
-  const left=buffer?buffer.getChannelData(0).slice():demoMix()
-  const right=buffer?.numberOfChannels>1?buffer.getChannelData(1).slice():null
+  const track=buffer
+  let calibration
   w.onerror=()=>{if(modelJob===w)endModel('ONNX kunde inte starta. Snabbsepareringen är kvar.|ONNX could not start. Quick separation is still available.')}
   w.onmessage=({data})=>{
    if(modelJob!==w)return
+   watchModel(w)
+   if(data.stage==='read'){
+    try{
+     if(!track&&!calibration)calibration=demoMix()
+     const left=(track?track.getChannelData(0):calibration).slice(data.first,data.end)
+     const right=track?.numberOfChannels>1?track.getChannelData(1).slice(data.first,data.end):null
+     w.postMessage({left,right},right?[left.buffer,right.buffer]:[left.buffer])
+    }catch{endModel('Kunde inte läsa ljudet. Snabbsepareringen är kvar.|Could not read audio. Quick separation is still available.')}
+    return
+   }
+   if(data.stage==='initializing'){
+    modelStatus='Startar modellen …|Initializing model …';modelUI();return
+   }
    if(data.error){
     const why={runtime:'Kunde inte hämta körmiljön.|Runtime download failed.',download:'Modellen kunde inte hämtas eller öppnas. Prova modellfilen eller en dator.|Model download or initialization failed. Try the model file or a computer.',inference:'Beräkningen misslyckades. Prova en kortare fil på dator.|Inference failed. Try a shorter file on desktop.'}
     endModel(why[data.error]||why.inference);return
@@ -235,6 +273,7 @@ function runNeural(){
    modelStatus=data.stage==='segment'?'ONNX · '+data.currentSegment+'/'+Math.max(data.totalSegments,data.currentSegment):data.stage==='download'?'HTDemucs'+progress:'ONNX'+progress
    modelUI()
   }
-  w.postMessage({left,right,rate:buffer?.sampleRate||24000,file:modelFile},right?[left.buffer,right.buffer]:[left.buffer])
+  w.onmessageerror=w.onerror
+  w.postMessage({total:track?.length||288000,rate:track?.sampleRate||24000,file:modelFile})
  }catch{endModel('Kunde inte starta ONNX.|Unable to start ONNX.')}
 }

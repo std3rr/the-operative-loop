@@ -1,5 +1,5 @@
-function makeRenderer(canvas){
- const gl=canvas.getContext('webgl',{alpha:false,antialias:false,preserveDrawingBuffer:true})
+function makeRenderer(canvas,flat=false){
+ const gl=!flat&&canvas.getContext('webgl',{alpha:false,antialias:false,preserveDrawingBuffer:true})
  let shaderProgram
  if(gl){
   function shader(type,src){
@@ -116,7 +116,18 @@ void main(){
    gl.enableVertexAttribArray(pos);gl.vertexAttribPointer(pos,2,gl.FLOAT,false,0,0)
    const loc=name=>gl.getUniformLocation(shaderProgram,name)
    const u=['res','time','style','face','body','attentionLight','identity'].map(loc)
+   let fallback
+   function recover(){
+    if(fallback)return
+    const replacement=canvas.cloneNode()
+    canvas.replaceWith(replacement)
+    fallback=makeRenderer(replacement,true)
+    redraw()
+   }
+   canvas.addEventListener('webglcontextlost',recover,{once:true})
    return (w,h,t,style,m,tint,identity)=>{
+    if(!fallback&&gl.isContextLost())recover()
+    if(fallback)return fallback(w,h,t,style,m,tint,identity)
     gl.viewport(0,0,w,h);gl.uniform2f(u[0],w,h);gl.uniform1f(u[1],t);gl.uniform1f(u[2],style)
     gl.uniform4fv(u[3],m.slice(0,4));gl.uniform4fv(u[4],m.slice(4));gl.uniform4fv(u[5],tint);gl.uniform1f(u[6],identity);gl.drawArrays(gl.TRIANGLES,0,3)
    }

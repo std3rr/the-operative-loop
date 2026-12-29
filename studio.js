@@ -254,7 +254,7 @@ function frame(){
    return Math.min(1,value*strength[j]/100)
   })
   if(who===z)document.querySelectorAll('.route .meter b').forEach((b,j)=>b.style.transform='scaleX('+m[j]+')')
-  const scale=Math.min(devicePixelRatio,1.6,900/Math.max(canvas.clientWidth,canvas.clientHeight))
+  const scale=Math.min(devicePixelRatio,modelJob?1:1.6,(modelJob?560:900)/Math.max(canvas.clientWidth,canvas.clientHeight))
   const w=Math.round(scale*canvas.clientWidth),h=Math.round(scale*canvas.clientHeight)
   if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
   const tint=(inks[manual[z]-11]||hues[manual[z]||k]).slice(1).match(/../g).map(s=>parseInt(s,16)/255)

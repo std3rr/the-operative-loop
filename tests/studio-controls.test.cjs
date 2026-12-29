@@ -35,7 +35,7 @@ test('transport stays live across attention, routing, language, easing and prefe
  let worker,scan
  class Worker{
   constructor(path){worker=this;if(path==='recognition.js')scan=this}
-  postMessage(data){this.length=data.x?.length}
+  postMessage(data){this.last=data;this.length=data.x?.length}
   terminate(){}
  }
  const sandbox={Worker,document:{getElementById:id=>els[id],documentElement:{},querySelectorAll:()=>[],addEventListener(){},createElement:()=>new Element()},
@@ -104,7 +104,19 @@ test('transport stays live across attention, routing, language, easing and prefe
  assert.equal(run('monitor'),0)
  assert.equal(run('pos()'),3.5)
  els.play.onclick();assert.equal(stops,starts);assert.equal(run('node'),null)
+ const previous=worker
+ sandbox.navigator={userAgent:'Mozilla/5.0 (iPhone)',platform:'iPhone',maxTouchPoints:5}
+ run('modelUI();runNeural()')
+ assert.equal(els.neural.textContent,'Import stems')
+ assert.equal(worker,previous)
+ assert.equal(run('modelJob'),null)
+ sandbox.navigator={userAgent:'Safari',platform:'MacIntel',maxTouchPoints:5}
+ assert.equal(run('appleTouch()'),true)
+ sandbox.navigator={userAgent:'Safari',platform:'MacIntel',maxTouchPoints:0}
  els.neural.onclick()
+ assert.equal(worker.last.left,undefined)
+ worker.onmessage({data:{stage:'read',first:0,end:1200}})
+ assert.equal(worker.last.left.length,1200)
  worker.onmessage({data:{error:'download'}})
  assert.equal(run('neuralReady'),false)
  assert.equal(run('signals[16]'),'Melodi|Melody')

@@ -158,8 +158,8 @@ article{position:static!important}
 </details><p class="hint" id="experiment"></p></section></article>
 <aside><div class="spread"><h2 data-t="Ljudträd|Sound tree"></h2><button id="mix" data-t="Hela mixen|Full mix"></button></div>
 <div class="model"><div class="spread"><b>HTDemucs · ONNX</b><button id="neural"></button></div>
-<p class="note" data-t="Frivillig hämtning, cirka 181 MB plus körmiljö. Sång, bas, trummor och övrigt. Trumdelarna är uppskattningar. Kan kräva mycket minne på mobil.|Optional download, about 181 MB plus runtime. Vocals, bass, drums and other. Drum parts remain estimates. Can require substantial mobile memory."></p>
-<details><summary data-t="Egen modellfil|Local model file"></summary><label class="file">htdemucs_embedded.onnx<input id="modelFile" type="file" accept=".onnx"></label><p class="note" id="localName"></p></details>
+<p id="modelNote" class="note" data-t="Frivillig hämtning, cirka 181 MB plus körmiljö. Sång, bas, trummor och övrigt. Trumdelarna är uppskattningar. Kan kräva mycket minne på mobil.|Optional download, about 181 MB plus runtime. Vocals, bass, drums and other. Drum parts remain estimates. Can require substantial mobile memory."></p>
+<details id="modelOptions"><summary data-t="Egen modellfil|Local model file"></summary><label class="file">htdemucs_embedded.onnx<input id="modelFile" type="file" accept=".onnx"></label><p class="note" id="localName"></p></details>
 <p id="aiState" class="note" role="status"></p></div>
 <p class="hint" id="progress" role="status"></p>
 <div id="tree"></div>
@@ -179,7 +179,7 @@ article{position:static!important}
 <div class="spread"><h2 data-t="Beteende|Behaviour"></h2><select id="mode"></select></div>
 <div id="controls"></div><p class="hint" id="explain"></p>
 <details><summary data-t="Vad hör amöban?|What does it hear?"></summary><p class="hint" data-t="Bas, lågt mellanregister, övre mellanregister och diskant är överlappande frekvensband. Anslag mäter snabba ökningar. Överraskning mäter skillnaden mellan väntad och faktisk puls i basen. Testa att koppla den till ena brynet.|Bass, low mids, high mids and treble are overlapping bands. Attack measures rapid increases. Surprise measures the gap between expected and actual bass pulse. Try routing it to one eyebrow."></p></details>
-</aside></main><footer><span>The Operative Loop　/　Studio 0.5 · Recognition</span><span data-t="Lokalt ljud|Local audio"></span></footer>
+</aside></main><footer><span>The Operative Loop　/　Studio 0.5.1 · Recognition</span><span data-t="Lokalt ljud|Local audio"></span></footer>
 <div class="transport"><div class="bar"><div class="timeline"><canvas id="wave"></canvas><input id="seek" type="range" min="0" max="12" value="0" step=".01"></div>
 <div class="spread"><div class="row"><button id="play"></button><button id="reset">|◀</button><time id="clock"></time></div><div class="row"><button id="repeat">⟳</button><button id="mute">♪</button><input id="volume" type="range" min="0" max="100" value="45"></div></div>
-</div></div><script src="motion.js"></script><script src="render.js"></script><script src="separate.js"></script><script src="perception.js"></script><script src="recognition.js"></script><script src="recognition-ui.js"></script><script src="studio.js"></script></html>
+</div></div><script src="motion.js"></script><script src="render.js?v=051"></script><script src="separate.js"></script><script src="perception.js"></script><script src="recognition.js"></script><script src="recognition-ui.js?v=051"></script><script src="studio.js?v=051"></script></html>

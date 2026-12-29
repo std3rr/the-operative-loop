@@ -5,7 +5,7 @@ A browser puzzle game about building a clock, memory and eventually a learning a
 
 **v2.0 · Pattern lab** is playable in Swedish and English. Choose SV or EN in the header. The browser remembers the choice when storage is available. Download [index.html](index.html) and open it directly in a modern browser. It works offline and requires no installation. For a local web server run `python3 -m http.server 8000` in the repository root and visit http://localhost:8000.
 
-## [The Operative Studio 0.5 · Recognition](studio.html)
+## [The Operative Studio 0.5.1 · Recognition](studio.html)
 
 [Open the studio](https://operative-loop-clock-std3rr.tileddot128.chatgpt.site/studio.html) or serve the repository as described above. Keep studio.html, motion.js, render.js, separate.js, perception.js, recognition.js, recognition-ui.js, neural.js and studio.js together. Use a local HTTP server for the worker.
 
@@ -15,7 +15,7 @@ Select a source above the spectrogram. Drag horizontally for time and vertically
 
 ### Optional HTDemucs
 
-Use Load AI after quick separation. Allow approximately 181 MB for the model plus runtime downloads. Music stays on the device. A compatible local model file can replace the checkpoint download. The WebAssembly worker can be slow or exceed phone memory. Try a short clip first. Look for an active HTDemucs status and Vocals in place of Melody. Without successful inference the existing quick estimator remains active. See [recognition and model details](docs/SIMULATION.md#studio-05--recognition).
+On iPhone and iPad the full model is paused following a black screen report. Quick separation, recognition and external stems remain available. On desktop use Load AI after quick separation. Allow approximately 181 MB for the model plus runtime downloads. Music stays on the device. A compatible local model file can replace the checkpoint download. The WebAssembly worker can be slow or exceed phone memory. Try a short clip first. Look for an active HTDemucs status and Vocals in place of Melody. Without successful inference the existing quick estimator remains active. See [recognition and model details](docs/SIMULATION.md#studio-05--recognition).
 
 ### Quick estimates and listening
 

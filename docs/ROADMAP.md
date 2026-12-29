@@ -1,5 +1,9 @@
 # From a distinction to a learning agent
 
+## Studio 0.5.1 · Model startup stability
+
+Avoid heavy model startup on iOS, stream input slices to the worker and switch to Canvas 2D on WebGL loss. Verify on a physical iPhone whether the page stays active during quick separation and playback. Measure peak usage with the real checkpoint before reconsidering iOS support.
+
 ## Studio 0.5 · Recognition
 
 Spectrogram selection, band-limited preview, full-track patch matching, sensitivity controls, timestamp audition and gesture snapshots. Optional HTDemucs worker with local inference and cancellation. The real checkpoint and iPhone playback remain unverified. Next, run the 12-second demo, confirm 22 initial hits, compare the two separation modes with isolated references, and measure device memory. Tests are in tests/recognition.test.cjs and tests/studio-controls.test.cjs.
