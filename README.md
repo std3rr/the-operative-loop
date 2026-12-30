@@ -1,5 +1,9 @@
 # The Operative Loop
 
+### [Director 1.9.2 · Start with your own movement](director.html)
+
+In Studio record a video, stop recording and choose Open recording in Director. Keep the studio tab open until A is ready. For a saved recording select A in Director. Play at normal speed with the original sound and mark accents before generating. A ragdoll Score can also be opened as a silent video. Add B later for playback and comparison. See [the workflow](docs/DIRECTOR.md).
+
 ### [Director 1.9.1 · Compare two clips](director.html)
 
 Choose a reference and an output, then Measure. Arm motion works offline with a fixed camera, arms initially down and the performer centered. Wrists uses MediaPipe for anatomical estimates. Sync preview applies a median offset without changing either file or the measured timestamps.

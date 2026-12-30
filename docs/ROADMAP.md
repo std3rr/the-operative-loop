@@ -237,3 +237,7 @@ When completing a stage, link its tests and change, note remaining limitations a
 ### Director 1.9.1
 
 Check the frame reader on mobile Safari with photo-library files and low power mode. Compare timing from the fixed-camera fallback and pose mode against hand-labelled clips. Test camera motion separately.
+
+### Director 1.9.2
+
+Verify the recording handoff on iOS Safari, a saved video reopened without the original tab and a silent ragdoll JSON. Compare source control peaks, manual annotations and estimated arm lifts. Check that the selected subject and A download stay current when B is replaced.

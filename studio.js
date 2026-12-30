@@ -323,6 +323,10 @@ function frame(schedule=true){
   if(style===12)m=visualFrame(m,z,canvas)
   if(style===11)morphFrame(m,z)
   if(scoreSession)m=scoreSession.sample(t,z,m)
+  if(style===7&&movie?.guide&&movie.panels[0].z===z){
+   const rows=movie.guide.frames,at=ctx.currentTime-movie.start
+   if(!rows.length||at-rows.at(-1)[0]>=.016)rows.push([at,...m])
+  }
   if(who===z)document.querySelectorAll('.route .meter b').forEach((b,j)=>b.style.transform='scaleX('+m[j]+')')
   const scale=Math.min(devicePixelRatio,modelJob?1:1.6,(modelJob?560:900)/Math.max(canvas.clientWidth,canvas.clientHeight))
   const [w,h]=typeof movieSize==="function"&&movieSize(z)||[Math.round(scale*canvas.clientWidth),Math.round(scale*canvas.clientHeight)]

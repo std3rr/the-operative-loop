@@ -36,3 +36,7 @@ Optional transport.knots stores [absolute audio seconds, position within selecte
 ## Director · 1.9
 
 Export a studio performance to a video and choose that video as A in [The Director](../director.html). Choose the generated clip as B. The first six seconds of common time define the analysis window. The Director estimates visible wrist signals from the media. It leaves the eight saved channels intact. The calibrated controller currently drives only the bundled arm rig.
+
+### Ragdoll handoff
+
+For a style 7 recording, choose Ragdoll → Director or load the exported JSON as A. Frame times are rebased to the take start. New ragdoll files include an optional pair of stomp flags. A score stores no soundtrack. To keep the music, use the video export handoff.

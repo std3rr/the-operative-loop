@@ -1,4 +1,4 @@
-let movie=null,lastClip='',savingClip=false
+let metaURL='',movie=null,lastClip='',savingClip=false
 function composition(ratio,cast){
  const [width,height]=({'9:16':[720,1280],'16:9':[1280,720],'1:1':[900,900],'4:5':[720,900]})[ratio]||[720,1280]
  const pair=cast==='both',stack=height>width
@@ -60,7 +60,8 @@ function startMovie(){
    else if(duration-offset<.1)offset=0
   }
   const limit=Math.min(90,(region?to:duration)-(playing?pos():offset))
-  const m={...layout,c,rec,output,dest,limit,release(){
+  const m={...layout,c,rec,output,dest,limit,
+   guide:{frames:[],bpm:typeof bpm==='number'?bpm:null,pair:layout.panels.length>1},release(){
    if(closed)return
    closed=true;clearTimeout(m.timeout)
    stream.getTracks().forEach(track=>track.stop());savingClip=false;movieUI()
@@ -83,12 +84,27 @@ function startMovie(){
    if(lastClip)URL.revokeObjectURL(lastClip)
    const link=$('movieLink')
    link.href=lastClip=URL.createObjectURL(blob);link.download='operative-'+layout.width+'x'+layout.height+'.'+ext;link.hidden=false
+   const send=$('sendMovie')
+   if(send){
+    if(metaURL)URL.revokeObjectURL(metaURL)
+    m.guide.duration=Math.min(limit,ctx.currentTime-m.start)
+    metaURL=URL.createObjectURL(new Blob([JSON.stringify(m.guide)],{type:'application/json'}))
+    send.href='director.html#clip='+encodeURIComponent(lastClip)+'&meta='+encodeURIComponent(metaURL)
+    send.hidden=false
+    const direct=$('openDirector')
+    if(direct?.dataset){
+     direct.href=send.href
+     direct.dataset.t='The Director → Senaste inspelningen|The Director → Latest recording'
+     direct.textContent=tr(direct.dataset.t)
+    }
+   }
    if(typeof offerRecording==='function')offerRecording(link,blob,tr)
    note.textContent=layout.width+' × '+layout.height+' · '+ext.toUpperCase()+' · '+(blob.size/1e6).toFixed(1)+' MB'
   }
   if(!playing)play()
   if(!playing)throw Error()
   movie=m;m.start=ctx.currentTime
+  if($('sendMovie'))$('sendMovie').hidden=true
   $('movieLink').hidden=true
   movieUI()
   // Render the initial playhead immediately without adding another animation loop.

@@ -273,3 +273,7 @@ Keep the score as the reference clock. Use independent bounded time corrections 
 ## Director 1.9.1 · Separate timing from pose
 
 Use a lightweight frame comparison by default for fixed frontal takes. Keep anatomical tracking opt-in. Show the failing phase and clip instead of attributing every failure to occlusion. Preserve the observed timing when previewing offset compensation. No user media or measurements belong in fixtures.
+
+## Director 1.9.2 · Reference before comparison
+
+Separate the reference transport from A/B analysis. Keep playback independent of pose model availability. Use transient browser blob links for Studio recordings. A saved file remains the portable route. Rebuild the Kling instruction from cue data and the active reference. Preserve hand edits during analysis and subject changes. The fixed calibration controller stays limited to its own rig.

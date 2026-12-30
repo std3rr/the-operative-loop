@@ -87,6 +87,11 @@ function wireScore(){
  function exportFile(){
   if(url)URL.revokeObjectURL(url)
   const blob=new Blob([JSON.stringify(saved)],{type:'application/json'})
+  const send=$('scoreDirector')
+  if(send){
+   send.hidden=saved.style!==7
+   send.href='director.html#score='+encodeURIComponent(url)
+  }
   const link=$('psSave')
   link.href=url=URL.createObjectURL(blob)
   link.download='operative-score.json'
@@ -156,7 +161,7 @@ function wireScore(){
   if(!take)return
   const s=take;take=null
   if(s.frames.length>1){
-   saved=s;saved.transport={...filmTiming,bpm};notice='Sparat här. Välj målfilm eller testa på porträttet.|Saved here. Choose a clip or try the portrait.'
+   saved=s;if(s.style===7)s.stomp=stomp.slice();saved.transport={...filmTiming,bpm};notice='Sparat här. Välj målfilm eller testa på porträttet.|Saved here. Choose a clip or try the portrait.'
    persist();exportFile()
   }else notice='För kort. Spela några slag till.|Too short. Record a few beats.'
   uiScore()
