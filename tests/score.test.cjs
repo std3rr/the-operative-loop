@@ -33,3 +33,10 @@ test('invalid take, time reversal, foreign schema and non-numeric signals fail b
  }
  const s=take();s.frames.reverse();assert.throws(()=>S.parse(JSON.stringify(s)))
 })
+test('round trip the target clock and reject a malformed range',()=>{
+ const s=take()
+ s.transport={beats:4,bpm:120,bounce:true,ease:true,lo:.2,hi:.85}
+ assert.deepEqual(S.parse(JSON.stringify(s)).transport,s.transport)
+ s.transport.hi=.1
+ assert.throws(()=>S.parse(JSON.stringify(s)))
+})

@@ -29,6 +29,12 @@ const PerformanceScore=(()=>{
    !list(s.names,8,n=>typeof n==='string'&&n.length<=120)||
    !list(s.map,13,i=>Number.isInteger(i)&&i>=-1&&i<8)||
    !Array.isArray(s.frames)||s.frames.length<2||s.frames.length>limit)throw Error('score')
+  if(s.transport){
+   const {bpm,beats,bounce,ease,lo,hi}=s.transport
+   if(!Number.isFinite(bpm)||bpm<45||bpm>200||![0,1,2,4,8,16,32].includes(beats)||
+    typeof bounce!=='boolean'||typeof ease!=='boolean'||!Number.isFinite(lo)||!Number.isFinite(hi)||
+    lo<0||hi>1||hi-lo<.009)throw Error('timing')
+  }
   let last=-1
   for(const row of s.frames){
    if(!Array.isArray(row)||row.length!==9||!Number.isFinite(row[0])||row[0]<s.start||
@@ -61,6 +67,17 @@ function wireScore(){
  const current=()=>soloView==='both'?who:+soloView
  const end=s=>s.frames.at(-1)[0]
  const controls=[...anatomyLabels,'Vänster blink|Left blink','Höger blink|Right blink','Leende|Smile','Större öga V|Enlarge left eye','Större öga H|Enlarge right eye']
+ function timing(){
+  if(!saved)return
+  saved.transport={...filmTiming,bpm}
+  persist();exportFile()
+ }
+ function restore(){
+  if(saved.transport){
+   Object.assign(filmTiming,saved.transport)
+   bpm=filmTiming.bpm;queuePlan();controls();filmUI()
+  }
+ }
  function persist(){
   try{localStorage.setItem(key,JSON.stringify(saved))}
   catch{notice='Minnet är fullt eller blockerat. Hämta JSON före omladdning.|Storage full or blocked. Download JSON before reloading.'}
@@ -137,7 +154,7 @@ function wireScore(){
   if(!take)return
   const s=take;take=null
   if(s.frames.length>1){
-   saved=s;notice='Sparat här. Välj målfilm eller testa på porträttet.|Saved here. Choose a clip or try the portrait.'
+   saved=s;saved.transport={...filmTiming,bpm};notice='Sparat här. Välj målfilm eller testa på porträttet.|Saved here. Choose a clip or try the portrait.'
    persist();exportFile()
   }else notice='För kort. Spela några slag till.|Too short. Record a few beats.'
   uiScore()
@@ -201,11 +218,11 @@ function wireScore(){
    if(file.size>4000000)throw Error()
    const s=S.parse(await file.text())
    if(take)return
-   saved=s;active=false;notice='';persist();exportFile()
+   saved=s;active=false;notice='';restore();persist();exportFile()
   }catch{notice='Ogiltig scorefil. Välj en Studio JSON.|Invalid score. Choose a Studio JSON.'}
   uiScore();redraw()
  }
- try{const json=localStorage.getItem(key);if(json){saved=S.parse(json);exportFile()}}catch{}
+ try{const json=localStorage.getItem(key);if(json){saved=S.parse(json);restore();exportFile()}}catch{}
  function sample(t,z,m){
   if(take&&take.actor===z&&playing){
    const values=style===12?m.map((v,j)=>{
@@ -237,5 +254,5 @@ function wireScore(){
   }
   return m
  }
- return {sample,finish,ui:uiScore,check(){if(take&&(take.style!==style||take.actor!==current()))finish()}}
+ return {sample,finish,timing,ui:uiScore,check(){if(take&&(take.style!==style||take.actor!==current()))finish()}}
 }

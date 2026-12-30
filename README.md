@@ -1,4 +1,10 @@
 # The Operative Loop
+### [Studio 1.7 · Neural Renderer](studio.html?scene=neural)
+
+Record or load a score, then select Target video. In Move to the beat select the number of beats per direction, set the shared tempo, choose the clip boundaries and enable Bounce to reverse every second pass. Ease at turns slows the image at both ends. The audio and score always advance. The web preview uses WebGL. Use the [offline LivePortrait renderer](renderer/README.md) with the exported JSON and original media for neural output.
+
+Full body offers MediaPipe Lite, Full or Heavy. Play a visible arm movement, choose the hand and select Find extremes. Studio takes the sampled wrist height relative to the shoulder and sets a bouncing interval. Edit the interval to correct missed poses. The hand selector follows the screen side at initial detection.
+
 ### [Studio 1.6 · Performance Score](studio.html?scene=score)
 
 Record eight timed controls and apply them to another face. Choose Record motion, Finish and save, then Target video. Press Play after tracking starts. Try Loop take or remap a single pulse from a pupil to a whole eye. The latest take stays locally where available. Export JSON to keep additional takes. [Format and replay guide](docs/PERFORMANCE_SCORE.md).

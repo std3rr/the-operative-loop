@@ -16,6 +16,10 @@ function readFace(points,aspect=1){
 }
 let trackEngine=null,faceCoords=null,hairMask=null,trackSerial=0,trackBusy=false,trackReady=false,trackHair=false
 let lastScan=-1,lastDetect=-1,maskTime=-1,scanSurface,trackTimer,trackingFallback=false
+function trackingUI(){
+ const active=!!trackEngine||trackReady||$('trackStart').disabled
+ $('trackStart').textContent=tr(active?'Starta om spårning|Restart tracking':'Starta spårning|Start tracking')
+}
 function trackMessage(s){$('trackingNote').textContent=tr(s)}
 function stopTracking(){
  if(typeof resetBody==='function')resetBody()
@@ -24,7 +28,7 @@ function stopTracking(){
  trackEngine?.terminate?.();trackEngine?.close?.();trackEngine=null
  faceCoords=hairMask=null;trackReady=trackBusy=trackHair=false
  lastScan=lastDetect=maskTime=-1
- $('trackStart').disabled=false;$('trackStop').hidden=true
+ $('trackStart').disabled=false;$('trackStop').hidden=true;trackingUI()
  $('hairAI').disabled=false
  trackMessage('Av · bara bild på enheten|Off · frames stay on device')
  redraw()
@@ -33,7 +37,8 @@ async function startTracking(fallback=false){
  stopTracking()
  const id=trackSerial,body=style===10,want=!body&&$('hairAI').checked
  trackingFallback=fallback
- $('trackStart').disabled=true;$('trackStop').hidden=false;$('hairAI').disabled=true
+ $('trackStart').disabled=false;$('trackStop').hidden=false;$('hairAI').disabled=true
+ $('trackStart').textContent=tr('Försök igen|Retry')
  trackMessage('Hämtar modeller …|Loading models …')
  function failure(){
   if(id!==trackSerial)return
@@ -42,17 +47,17 @@ async function startTracking(fallback=false){
  }
  function ready(hair){
   if(id!==trackSerial)return
-  clearTimeout(trackTimer);trackReady=true;trackHair=hair
+  clearTimeout(trackTimer);trackReady=true;trackHair=hair;trackingUI()
   trackMessage(body?'Söker kropp …|Looking for body …':'Söker ansikte …|Looking for a face …');redraw()
  }
  trackTimer=setTimeout(failure,45000)
  try{
   if(fallback){
-   const engine=await openVision(want,body)
+   const engine=await openVision(want,body,$('poseModel').value)
    if(id!==trackSerial){engine.close();return}
    trackEngine=engine;ready(engine.hair)
   }else{
-   const w=trackEngine=new Worker('vision.js?v=100')
+   const w=trackEngine=new Worker('vision.js?v=170')
    w.onerror=failure
    w.onmessage=({data})=>{
     if(id!==trackSerial)return
@@ -60,7 +65,7 @@ async function startTracking(fallback=false){
     if(data.ready)return ready(data.hair)
     applyDetection(data)
    }
-   w.postMessage({init:true,body,hair:want})
+   w.postMessage({init:true,body,hair:want,quality:$('poseModel').value})
   }
  }catch{failure()}
 }
@@ -86,6 +91,7 @@ function applyDetection({points,mask,hasHair}){
   const pose=readBody(points,poseSide)
   if(pose&&mask){
    if(filmReady)[poseFrame,pendingFrame]=[pendingFrame,poseFrame]
+   if(typeof observeHands==='function')observeHands(pose,scanAt)
    observedPose=pose;poseSide=pose.left;personMask=mask
    const legs=[6,7,8,9,10,11].every(i=>pose.coords[i][3]>=.5&&pose.coords[i].slice(0,2).every(v=>v>=0&&v<=1))
    trackMessage(legs?'Kropp hittad · välj en led|Body found · select a joint':'Visa höfter, knän och fötter för stamp|Keep hips, knees and feet in frame to stomp')
@@ -131,6 +137,7 @@ function scanVideo(){
  }catch{stopTracking();trackMessage('Kan inte analysera bilden.|Unable to analyse frame.')}
 }
 function wireTracking(){
+ $('poseModel').onchange=()=>{if(style===10)startTracking()}
  $('trackStart').onclick=()=>startTracking()
  $('trackStop').onclick=stopTracking
  $('possess').onclick=()=>{if(style!==9)stopTracking();style=9;ui();if(!trackEngine)startTracking()}

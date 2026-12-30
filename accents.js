@@ -172,7 +172,7 @@ function accentControls(f){
 function wireAccents(){
  const current=()=>visuals[visualIndex]
  $('viBpm').oninput=e=>{
-  bpm=+e.target.value;$('viRateValue').textContent=bpm+' bpm';controls();queuePlan();redraw()
+  bpm=+e.target.value;$('viRateValue').textContent=bpm+' bpm';controls();queuePlan();updateTiming()
  }
  for(const [id,key] of [['viEvery','every'],['viCount','countBy'],['viPhase','phase']]){
   $(id).onchange=e=>{

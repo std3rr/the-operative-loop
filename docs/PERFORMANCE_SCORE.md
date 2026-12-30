@@ -22,3 +22,9 @@ The target video follows Studio time modulo its duration and is muted. The music
 Run node --test tests/*.cjs. The simulated Studio test exercises saved manual and negative values, reload, target video selection, seeking, looping and return to live. For a device check use an asymmetric pulse, assign only the left eye, then repeat on the right. Verify in portrait orientation with a moving head and an exported movie. Try changing language, hiding the page and cancelling the share sheet. Face effects require WebGL and the existing tracker download for custom media.
 
 The score controls geometry. It does not contain face pixels, a tracking mesh, audio or newly generated teeth. Different target anatomy, rendering frame rates and tracking latency can change perceived motion. A custom visual region may need manual routing.
+
+## 1.7 · Optional transport
+
+The optional transport object stores bpm (45–200), beats (0, 1, 2, 4, 8, 16 or 32 per direction), lo and hi as normalized video bounds, and the bounce and ease flags. Zero beats uses the duration of the selected clip. Beat zero is Studio time zero. Use a known BPM. This is a grid and does not infer a song's first downbeat. Save JSON after changing timing.
+
+For a span of N beats, phase equals t × BPM / (60 × N). Fold the fractional phase on odd passes for bounce. Optional smoothstep gives zero slope at each end. Map the result into the source range. A two-second selection over four beats at 120 BPM takes two seconds out and two seconds back. Browser reverse uses seeking, so a difficult codec may skip frames. The offline renderer samples the same curve using the output frame clock. See [renderer setup](../renderer/README.md).

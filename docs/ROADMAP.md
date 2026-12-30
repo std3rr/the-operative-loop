@@ -1,5 +1,9 @@
 # From a distinction to a learning agent
 
+## Studio 1.7 · Neural Renderer and motion timing
+
+Compare a score peak, the target video turn and the generated expression frame. Check delayed decoding on iPhone, a long GOP clip, loss of a visible wrist and partially occluded faces. Test model memory on the device before enabling a heavier tier by default. Next compare the timing of wrist stops and direction changes across multiple joints. A change of direction can mark a beat even if the performer never stops moving.
+
 ## Studio 1.6 · Performance Score
 
 Record a manual gesture, recall it, map it to one eye and test replay on a moving face. Measure the first source peak against the exported frame, including low frame rate and background interruptions on iPhone. Compare two mappings of the same take before exploring a neural renderer. Keep [score timing](PERFORMANCE_SCORE.md) independent of detector confidence.

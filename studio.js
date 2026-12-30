@@ -83,12 +83,12 @@ function ui(){
  opts($('styleSel'),['Bioljus|Biolight','Röntgen|X-ray','Pop','Mikroskop|Microscope','Pärlemor|Nacre','Omloppsbanor|Orbits','Porträtt|Portrait','Marionett|Ragdoll','Video · FX','Possession','Helkropp|Full body','Metamorphosis','Visual Instruments'],style)
  $('styleSel').options[8].disabled=!filmReady&&!stillImage
  labels=style===12?visuals.map(f=>f.name):style===11?morphLabels:style===9?anatomyLabels:style===8?filmLabels:(style===7||style===10)?bodyLabels:style===6?portraitLabels:style===5?orbitLabels:style===3?cellLabels:faceLabels
- gestureUI();stageControls();scoreSession?.ui()
+ gestureUI();stageControls();filmUI();trackingUI();scoreSession?.ui()
  if(typeof movieUI==='function')movieUI()
  opts($('mode'),['Reflex','Förväntan|Prediction','Förhandslyssna|Look ahead'],mode)
- for(let [key,label] of Object.entries({reset:'Till början|Restart',volume:'Volym|Volume',expand:'Scenläge|Stage view',styleSel:'Stil|Style',mode:'Beteende|Behaviour',seek:'Position',view:style===12?'Markera område|Select region':style===11?'Hår · A → B|Hair · A → B':style===10?'Kropp · välj led|Body · select joint':'Dansande amöba|Dancing amoeba'}))$(key).setAttribute('aria-label',tr(label))
- $('track').textContent=title||tr('Demo · Det saknade slaget|Demo · The missing beat')
- $('experiment').textContent=tr('Välj vad 01 och 02 ska följa ovan. Manuellt fokus pausar inlärningen för den amöban. Solo ändrar bara det du hör.|Choose what 01 and 02 follow above. Manual focus pauses learning for that amoeba. Solo changes only what you hear.')
+ for(let [key,label] of Object.entries({reset:'Till början|Restart',volume:'Volym|Volume',expand:'Scenläge|Stage view',styleSel:'Stil|Style',mode:'Beteende|Behaviour',seek:'Position',view:style===12?'Markera område|Select region':style===11?'Hår · A → B|Hair · A → B':style===10?'Kropp · välj led|Body · select joint':'Scen|Stage'}))$(key).setAttribute('aria-label',tr(label))
+ $('track').textContent=title||tr('Studions rytm|Studio rhythm')
+ $('experiment').textContent=tr('Välj vad 01 och 02 ska följa ovan. Manuellt fokus pausar inlärningen för den figuren. Solo ändrar bara det du hör.|Choose what 01 and 02 follow above. Manual focus pauses learning for that amoeba. Solo changes only what you hear.')
  $('seek').max=duration
  $('aName').textContent=stems[0]?'A · '+stems[0]:'＋ A'
  $('bName').textContent=stems[1]?'B · '+stems[1]:'＋ B'
@@ -139,10 +139,10 @@ function controls(){
   slider.oninput=()=>{update(+slider.value);out.value=fmt(slider.value);redraw()}
   $('controls').append(el)
  }
- range('Tempo',45,200,bpm,' bpm',v=>{bpm=v;if(style===12){$('viBpm').value=v;$('viRateValue').textContent=v+' bpm'}queuePlan()})
+ range('Tempo',45,200,bpm,' bpm',v=>{bpm=v;updateTiming();if(style===12){$('viBpm').value=v;$('viRateValue').textContent=v+' bpm'}queuePlan()})
  if(mode)range('Försprång|Lead',0,28,lead,' ms',v=>{lead=v;queuePlan()})
  range('Minne|Memory',0,120,memory,' ms',v=>memory=v)
- $('explain').textContent=tr(['Amöban reagerar på det den hör. Minne låter rörelser klinga av. Överraskning använder alltid pulsmodellen.|The amoeba follows the sound. Memory lets gestures decay. Surprise always uses the pulse model.','Amöban jämför de tre senaste pulserna i ditt tempo. Ett återkommande ljud kan nu ge en rörelse innan det hörs.|The amoeba compares the last three pulses at your tempo. A recurring sound can move it before you hear it.','Amöban får läsa framåt i ljudfilen. Prova vad som händer vid ett oväntat avbrott.|The amoeba reads ahead in the file. Try an unexpected break.'][mode])
+ $('explain').textContent=tr(['Rörelsen följer ljudet. Minne låter rörelser klinga av. Överraskning använder alltid pulsmodellen.|Studio follows the sound. Memory lets gestures decay. Surprise always uses the pulse model.','Studion jämför de tre senaste pulserna i ditt tempo. Ett återkommande ljud kan nu ge en rörelse innan det hörs.|Studio compares the last three pulses at your tempo. A recurring sound can move it before you hear it.','Studion får läsa framåt i ljudfilen. Prova vad som händer vid ett oväntat avbrott.|Studio reads ahead in the file. Try an unexpected break.'][mode])
 }
 function buttons(){
  $('play').textContent=tr(playing?'Ⅱ Paus|Ⅱ Pause':'▶ Spela|▶ Play')
@@ -351,8 +351,8 @@ function attentionUI(){
  $('curve').ariaLabel=tr('Rörelsekurva|Motion curve')
  opts($('start'),['Olika start|Split start','Samma start|Same start'],split?0:1)
  $('start').ariaLabel=tr('Startvillkor|Initial conditions')
- opts($('who'),['01','02'],who);$('who').ariaLabel=tr('Välj amöba|Choose amoeba')
- $('twin').ariaLabel=tr('Amöba 02|Amoeba 02')
+ opts($('who'),['01','02'],who);$('who').ariaLabel=tr('Välj figur|Select performer')
+ $('twin').ariaLabel=tr('Figur 02|Performer 02')
  $('bands').replaceChildren()
  for(const k of channels){
   if(k>=6&&!stems[k-6])continue
@@ -424,8 +424,8 @@ else {
  initDemo()
  const demoMode=typeof location!=='undefined'&&new URLSearchParams(location.search).get('scene')
  style=demoMode==='face'?9:7
- if(demoMode==='visual'||demoMode==='score'||demoMode===null){style=12;routes=[1,4,5,9,9,9,9,9];mode=0}
- if(demoMode==='score')routes=[8,1,4,1,4,9,9,9]
+ if(demoMode==='visual'||demoMode==='score'||demoMode==='neural'||demoMode===null){style=12;routes=[1,4,5,9,9,9,9,9];mode=0}
+ if(demoMode==='score'||demoMode==='neural')routes=[8,1,4,1,4,9,9,9]
  if(demoMode==='morph'){style=11;routes=[1,4,9,9,9,9,9,9];mode=0}
  if(demoMode==='body'){
   style=10;teachJoint=6;stomp[0]=true
@@ -435,6 +435,6 @@ else {
 }
 if(typeof wireScore==='function'){
  scoreSession=wireScore()
- $('scorePanel').open=typeof location!=='undefined'&&new URLSearchParams(location.search).get('scene')==='score'
+ $('scorePanel').open=typeof location!=='undefined'&&['score','neural'].includes(new URLSearchParams(location.search).get('scene'))
 }
 ui()

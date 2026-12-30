@@ -1,12 +1,13 @@
 // Loaded only on request, in a classic worker or a throttled main-thread fallback.
-async function openVision(withHair,body=false){
+async function openVision(withHair,body=false,quality="lite"){
  const base='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14'
  const models='https://storage.googleapis.com/mediapipe-models/'
  const {FilesetResolver,PoseLandmarker,FaceLandmarker,ImageSegmenter}=await import(base+'/vision_bundle.mjs')
  const files=await FilesetResolver.forVisionTasks(base+'/wasm')
  if(body){
+  const tier=['lite','full','heavy'].includes(quality)?quality:'lite'
   const pose=await PoseLandmarker.createFromOptions(files,{
-   baseOptions:{modelAssetPath:models+'pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task',delegate:'CPU'},
+   baseOptions:{modelAssetPath:models+'pose_landmarker/pose_landmarker_'+tier+'/float16/1/pose_landmarker_'+tier+'.task',delegate:'CPU'},
    runningMode:'VIDEO',numPoses:1,outputSegmentationMasks:true,minPoseDetectionConfidence:.45,minPosePresenceConfidence:.45,minTrackingConfidence:.45
   })
   let last=0
@@ -70,7 +71,7 @@ if(typeof self!=='undefined'&&typeof document==='undefined'){
   try{
    if(data.stills){self.postMessage({pair:await stillLandmarks(data.stills)});return}
    if(data.init){
-    engine=await openVision(data.hair,data.body)
+    engine=await openVision(data.hair,data.body,data.quality)
     self.postMessage({ready:true,hair:engine.hair});return
    }
    const result=engine.detect(data.frame,data.hair)

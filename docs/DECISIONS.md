@@ -253,3 +253,11 @@ Fit a deterministic 2–6–3 tanh network in memory per active frame, predictin
 Store the selected actor's eight evaluated values on the audio timeline. A rendered video can discard the distinction between an iris change and an eyelid change. A score preserves the original control amplitudes for manual remapping. Reuse Studio audio, target-only tracking, the Possession shader and the movie recorder. The original two-video transfer path stays separate. JSON does not contain media. Keep one local snapshot with explicit file import and export.
 
 Use absolute timestamps and binary search so seeking does not accumulate drift. Linear interpolation fills display frames between captured samples. The geometry is a model of the input, so test numeric equality separately from the rendered image. On a 320 px portrait shader fixture the centers of changed pixels for separate eye expansion were near x=123 and x=198. Physical device timing and share-sheet handling remain to be tested.
+
+## 1.7 · Separate the score clock from source video time
+
+A reversal changes only the frame being observed. Voice, music and movement controls continue forward. Reuse the Studio tempo and store the crop and direction in score JSON. A three-sample median rejects isolated wrist spikes. The extrema cover observed frames of the current film and require visible shoulder and wrist. Multiple gestures, camera cuts and missed detections can select the wrong interval. Reset and crop manually when needed.
+
+Offer genuine LivePortrait inference as a separate desktop pass. The site does not send files to an inference service. The browser remains an interactive geometry preview. A two-clip test used a score estimated from eye brightness in fixed portrait regions and face landmark mouth aperture. This is a fixture-specific approximation and does not recover the original control channels. Keep all personal media and estimates out of the repository.
+
+Browser QA used 375 px Chromium and local copies of the MediaPipe runtime and model files. Checked animation, restart, language switching and body detection with all three tiers. Check iPhone Safari and network access to the model hosts separately.
