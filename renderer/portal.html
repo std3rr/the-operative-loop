@@ -1,0 +1,34 @@
+<!doctype html><html lang="sv"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Studio · LivePortrait</title>
+<style>body{color-scheme:dark;background:#10141d;color:white;font:17px/1.5 system-ui;max-width:440px;margin:6vh auto;padding:20px}label,input,output{display:block;margin:12px 0;max-width:100%}input[type=checkbox]{display:inline}button,a{background:#67eed1;color:#10141d;padding:12px;border:0;border-radius:12px;font:inherit}small{color:#c3baff}</style>
+<small>OPERATIVE STUDIO　/　1.8</small><h1>LivePortrait</h1>
+<p>Filerna skickas till den här servern. Använd bara din egen privata instans.</p>
+<form><input type="hidden" name="key" value="FORM_TOKEN">
+<label>01　Performance Score<input required type="file" name="score" accept=".json"></label>
+<label>02　Målfilm<input required type="file" name="target" accept="video/*"></label>
+<label>03　Musik (valfri)<input type="file" name="sound" accept="audio/*,video/*"></label>
+<label><input name="short" type="checkbox" checked> Testa första sekunden</label>
+<button>Rendera film</button></form>
+<output></output><a hidden>Hämta MP4</a>
+<script>
+const form=document.querySelector('form'),out=document.querySelector('output'),link=document.querySelector('a')
+form.onsubmit=async e=>{
+ e.preventDefault();link.hidden=true;form.querySelector('button').disabled=true
+ try{
+  out.textContent='Laddar upp …'
+  const body=new FormData(form)
+  if(!body.get('sound').size)body.delete('sound')
+  const r=await fetch('render',{method:'POST',body})
+  if(!r.ok)throw Error(r.status===409?'En rendering pågår.':'Kontrollera filstorlek och försök igen.')
+  const {id}=await r.json()
+  out.textContent='Renderar … håll sidan öppen.'
+  while(true){
+   await new Promise(resolve=>setTimeout(resolve,3000))
+   const {state}=await (await fetch('job/'+id,{cache:'no-store'})).json()
+   if(state==='working')continue
+   if(state!=='ready')throw Error('Kunde inte rendera. Kontrollera filerna och serverloggen.')
+   link.href='job/'+id+'?download=true';link.hidden=false;out.textContent='Klar · hämta inom 30 minuter.';break
+  }
+ }catch(err){out.textContent=err.message}finally{form.querySelector('button').disabled=false}
+}
+</script></html>

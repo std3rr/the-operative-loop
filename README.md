@@ -1,4 +1,9 @@
 # The Operative Loop
+
+### [Studio 1.8 · Choreography](studio.html?scene=choreography)
+
+Press Play to see an example arm trajectory. Choose an instrument or alternating beats for each event. The upper trace shows joint height and the lower strip marks musical matches. Load a short video under Full body, let tracking see a complete movement, choose a wrist, knee or ankle and press Analyse. Screen sides follow initial detection. Adjust tempo and bounds in Move to the beat. Unlink returns to normal timing. Use the [score guide](docs/PERFORMANCE_SCORE.md) and [private render form](renderer/README.md) for offline playback.
+
 ### [Studio 1.7 · Neural Renderer](studio.html?scene=neural)
 
 Record or load a score, then select Target video. In Move to the beat select the number of beats per direction, set the shared tempo, choose the clip boundaries and enable Bounce to reverse every second pass. Ease at turns slows the image at both ends. The audio and score always advance. The web preview uses WebGL. Use the [offline LivePortrait renderer](renderer/README.md) with the exported JSON and original media for neural output.

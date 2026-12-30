@@ -1,5 +1,6 @@
 const filmTiming={beats:0,bpm:120,bounce:false,ease:false,lo:0,hi:1}
 function danceTime(t,len,o){
+ if(o.knots?.length&&t<=o.knots.at(-1)[0])return len*(o.lo+Choreo.warp(o.knots,t)*(o.hi-o.lo))
  const span=o.beats?60*o.beats/o.bpm:len*(o.hi-o.lo)
  const phase=t/span
  let f=phase%1
@@ -21,6 +22,7 @@ function handSpan(samples){
 const handData=[new Map(),new Map()]
 function observeHands(pose,time){
  if(!filmReady)return
+ if(typeof choreography!=='undefined')choreography?.observe(pose,time,$('footage').videoWidth/$('footage').videoHeight)
  const p=pose.coords,h=Math.abs(p[14][1]-p[13][1])
  if(h<.05)return
  for(let i=0;i<2;i++){
@@ -44,6 +46,8 @@ function filmUI(){
 }
 function updateTiming(){
  filmTiming.bpm=bpm
+ filmTiming.knots=null
+ if(typeof choreography!=='undefined')choreography?.timing()
  filmUI()
  if(typeof scoreSession!=='undefined')scoreSession?.timing()
  redraw()
@@ -91,7 +95,7 @@ function syncFilm(t){
  const video=$('footage')
  if(style!==8&&style!==9&&style!==10){pauseFilm();return}
  if(!Number.isFinite(video.duration)||!video.duration)return
- const custom=filmTiming.bounce||filmTiming.beats||filmTiming.ease||filmTiming.lo||filmTiming.hi!==1
+ const custom=filmTiming.knots?.length||filmTiming.bounce||filmTiming.beats||filmTiming.ease||filmTiming.lo||filmTiming.hi!==1
  if(custom){
   pauseFilm()
   const at=danceTime(t,video.duration,{...filmTiming,bpm})
@@ -115,6 +119,8 @@ function wireFilm(){
  const video=$('footage')
  let revision=0
  function clear(keepStyle=false){
+  if(typeof choreography!=='undefined')choreography?.reset()
+  if(!keepStyle)filmTiming.knots=null
   handData.forEach(m=>m.clear());$('handNote').textContent=''
   revision++;stillImage=null;video.onloadeddata=video.onerror=null
   pauseFilm();filmReady=false

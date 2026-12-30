@@ -1,5 +1,10 @@
 # From a distinction to a learning agent
 
+## Studio 1.8 · Choreography
+
+Compare a visible wrist lift and an ankle stamp against kick and snare onsets. Check the original and retimed clips on iPhone, with a missed detection and an off-grid hit. Next measure alignment residuals and compare multi-joint priorities. Verify private Space memory and timeout behaviour before considering remote integration.
+
+
 ## Studio 1.7 · Neural Renderer and motion timing
 
 Compare a score peak, the target video turn and the generated expression frame. Check delayed decoding on iPhone, a long GOP clip, loss of a visible wrist and partially occluded faces. Test model memory on the device before enabling a heavier tier by default. Next compare the timing of wrist stops and direction changes across multiple joints. A change of direction can mark a beat even if the performer never stops moving.

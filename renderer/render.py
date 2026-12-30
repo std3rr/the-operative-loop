@@ -105,6 +105,11 @@ def run(a):
     if not 0<=lo<hi<=1:raise ValueError('Bad range')
     span=length if a.fit else (60*clock['beats']/clock['bpm'] if clock.get('beats') else duration*(hi-lo))
     if not np.isfinite(span) or span<=0:raise ValueError('Bad timing')
+    knots = [] if a.fit else (clock.get('knots') or [])
+    times = [r[0] for r in knots]
+    positions = [r[1] for r in knots]
+    if len(times)>4000 or any(not 0<=v<=1 for v in positions) or times!=sorted(times):
+        raise ValueError('Bad choreography')
     with subprocess.Popen(cmd,stdin=subprocess.PIPE) as proc:
         for i in range(n):
             t=start+i/a.fps
@@ -112,6 +117,8 @@ def run(a):
             f=phase%1
             if clock.get('ease'):f=f*f*(3-2*f)
             if clock.get('bounce') and int(phase)%2:f=1-f
+            if times and t<=times[-1]:
+                f=float(np.interp(t,times,positions))
             j=min(len(coords)-1,int((lo+f*(hi-lo))*len(coords)))
             if int(cap.get(1))!=j:cap.set(1,j)
             ok,frame=cap.read()

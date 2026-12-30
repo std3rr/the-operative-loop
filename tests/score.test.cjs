@@ -40,3 +40,10 @@ test('round trip the target clock and reject a malformed range',()=>{
  s.transport.hi=.1
  assert.throws(()=>S.parse(JSON.stringify(s)))
 })
+test('choreography keeps reverse anchors and rejects decreasing times',()=>{
+ const s=take()
+ s.transport={beats:4,bpm:120,bounce:true,ease:false,lo:0,hi:1,knots:[[0,0],[2,1],[3,.35,2],[4,0]]}
+ assert.deepEqual(S.parse(JSON.stringify(s)).transport,s.transport)
+ s.transport.knots[2][0]=1
+ assert.throws(()=>S.parse(JSON.stringify(s)))
+})

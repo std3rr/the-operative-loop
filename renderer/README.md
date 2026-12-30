@@ -28,3 +28,16 @@ The output starts at the score offset and ends at the last sample, rounded to vi
 ## Scope
 
 Target pose, canonical points, scale and expression come from the motion extractor. The adapter applies bounded Studio signals to the 21-point expression basis, then calls the appearance extractor, warping network and SPADE decoder. The generated crop is feathered back onto the moving target. Score indices follow [the score guide](../docs/PERFORMANCE_SCORE.md). Eye size and pupil cues affect eye opening, not optical pupil radius. Brows, blinks, mouth and smile are approximations. Skin, hair and body channels are ignored. Head rotation stays with the target. No model is trained on user media. Face tracking, aperture, crop alignment and rapid transitions can cause jitters or visible seams. Check outputs at normal speed and paused on accents.
+
+## 1.8 · Private render form
+
+After local setup above, run these commands from renderer. Keep a single worker.
+
+```sh
+python -m pip install -r portal-requirements.txt
+python -m uvicorn portal:app --host 127.0.0.1 --port 7860 --no-access-log
+```
+
+Open http://127.0.0.1:7860 on the same computer. Choose the Studio JSON (up to 4 MiB), a short MP4 with a visible face (250 MiB) and optional soundtrack (100 MiB). Try the one-second test, then uncheck it for a full take. Leave the page open. The service runs one job at a time with a one-hour timeout. It analyses the entire target even for a short test. Download within 30 minutes. The process removes its input copies after rendering and schedules output cleanup. Temporary files can survive interruptions. The form token protects against cross-site form posts. The service has no user login. Never expose it publicly.
+
+For mobile use an optional private Docker Space. Select Private, Docker, blank template and CPU Basic. Confirm account eligibility and pricing first. Keep the Space README with sdk set to docker and app_port set to 7860. Copy only Dockerfile, .dockerignore and the files listed with ! in .dockerignore to the Space root. No keys or personal files belong in Git. Once built, open the private Space in the phone browser and manually select the three inputs. Media is then processed on that host. Anyone with Space access can run jobs. The Space template is experimental and has not been deployed. The web Studio never uploads media to it automatically.

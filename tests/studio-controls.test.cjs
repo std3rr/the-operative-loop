@@ -12,7 +12,7 @@ test('transport stays live across attention, routing, language, easing and prefe
   get options(){return this.children}
   setAttribute(name,v){this[name]=v}
   querySelector(q){return this.parts[q]??=new Element()}
-  getContext(){return {clearRect(){},fillRect(){},createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)}),putImageData(){},fillText(){}}}
+  getContext(){return {beginPath(){},arc(){},fill(){},lineTo(){},moveTo(){},stroke(){},clearRect(){},fillRect(){},createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)}),putImageData(){},fillText(){}}}
  }
  const els={}
  for(const [,id,attrs] of read('studio.html').matchAll(/id="(\w+)"([^>]*)>/g)){
@@ -38,13 +38,17 @@ test('transport stays live across attention, routing, language, easing and prefe
   postMessage(data){this.last=data;this.length=data.x?.length}
   terminate(){}
  }
- const sandbox={Worker,URL,Blob,localStorage:{getItem:k=>sandbox[k],setItem:(k,v)=>sandbox[k]=v},document:{getElementById:id=>els[id],documentElement:{},querySelectorAll:()=>[],addEventListener(){},createElement:()=>new Element()},
+ const sandbox={location:{search:"?scene=choreography"},URLSearchParams,Worker,URL,Blob,localStorage:{getItem:k=>sandbox[k],setItem:(k,v)=>sandbox[k]=v},document:{getElementById:id=>els[id],documentElement:{},querySelectorAll:()=>[],addEventListener(){},createElement:()=>new Element()},
   window:{AudioContext:Context,addEventListener(){}},devicePixelRatio:1,Option:Element,clearTimeout,setTimeout,
   requestAnimationFrame:cb=>frame=cb,makeRenderer:()=> (w,h,t,s,m,tint,identity)=>{
    sandbox.pose=m;draws++;assert.ok(m.every(Number.isFinite));assert.equal(tint.length,4);assert.ok([0,1].includes(identity))
   }}
  const run=s=>vm.runInNewContext(s,sandbox)
- run(read('separate.js')+'\n'+read('perception.js')+'\n'+read('recognition.js')+'\n'+read('modulation.js')+'\n'+read('recognition-ui.js')+'\n'+read('motion.js')+'\n'+read('capture.js')+'\n'+read('archive.js')+'\n'+read('embodiment.js')+'\n'+read('footage.js')+'\n'+read('accents.js')+'\n'+read('visual.js')+'\n'+read('morph.js')+'\n'+read('body.js')+'\n'+read('stage.js')+'\n'+read('tracking.js')+'\n'+read('score.js')+'\n'+read('studio.js'))
+ run(read('choreography.js')+'\n'+read('separate.js')+'\n'+read('perception.js')+'\n'+read('recognition.js')+'\n'+read('modulation.js')+'\n'+read('recognition-ui.js')+'\n'+read('motion.js')+'\n'+read('capture.js')+'\n'+read('archive.js')+'\n'+read('embodiment.js')+'\n'+read('footage.js')+'\n'+read('accents.js')+'\n'+read('visual.js')+'\n'+read('morph.js')+'\n'+read('body.js')+'\n'+read('stage.js')+'\n'+read('tracking.js')+'\n'+read('score.js')+'\n'+read('studio.js'))
+ assert.ok(els.choreo.open)
+ assert.match(els.chCount.textContent,/^[1-9]/)
+ els.routeC0.value='even';els.routeC0.onchange()
+ assert.match(els.chCount.textContent,/· [1-9]/)
  els.styleSel.onchange({target:{value:'5'}})
  assert.equal(run('labels[2]'),'Kärna|Core')
  els.routes.children[0].children.at(-1).onclick()

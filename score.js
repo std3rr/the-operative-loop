@@ -30,6 +30,8 @@ const PerformanceScore=(()=>{
    !list(s.map,13,i=>Number.isInteger(i)&&i>=-1&&i<8)||
    !Array.isArray(s.frames)||s.frames.length<2||s.frames.length>limit)throw Error('score')
   if(s.transport){
+   const m=s.transport.knots
+   if(m!=null&&(!Array.isArray(m)||m.length<2||m.length>4000||m.some((r,i)=>!Array.isArray(r)||![2,3].includes(r.length)||!r.every(Number.isFinite)||r[0]<0||r[1]<0||r[1]>1||i&&r[0]<m[i-1][0])))throw Error('anchors')
    const {bpm,beats,bounce,ease,lo,hi}=s.transport
    if(!Number.isFinite(bpm)||bpm<45||bpm>200||![0,1,2,4,8,16,32].includes(beats)||
     typeof bounce!=='boolean'||typeof ease!=='boolean'||!Number.isFinite(lo)||!Number.isFinite(hi)||
@@ -74,7 +76,7 @@ function wireScore(){
  }
  function restore(){
   if(saved.transport){
-   Object.assign(filmTiming,saved.transport)
+   Object.assign(filmTiming,{knots:null},saved.transport)
    bpm=filmTiming.bpm;queuePlan();controls();filmUI()
   }
  }

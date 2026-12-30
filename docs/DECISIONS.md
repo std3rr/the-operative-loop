@@ -261,3 +261,7 @@ A reversal changes only the frame being observed. Voice, music and movement cont
 Offer genuine LivePortrait inference as a separate desktop pass. The site does not send files to an inference service. The browser remains an interactive geometry preview. A two-clip test used a score estimated from eye brightness in fixed portrait regions and face landmark mouth aperture. This is a fixture-specific approximation and does not recover the original control channels. Keep all personal media and estimates out of the repository.
 
 Browser QA used 375 px Chromium and local copies of the MediaPipe runtime and model files. Checked animation, restart, language switching and body detection with all three tiers. Check iPhone Safari and network access to the model hosts separately.
+
+## Studio 1.8 · One clock for the film
+
+One joint drives the whole clip. Keep playback ordered within each pass. Match events greedily to nearby audio onsets or grid beats, skipping conflicts. Preserve the endpoints. This permits anticipation without moving body pixels independently. Sample joint offsets in torso lengths relative to shoulder or hip, smooth with a three-sample kernel, skip visibility below 0.65 and break traces at gaps over 320 ms. Acceleration uses finite differences in image space. A turn requires a change above about 102 degrees. Camera motion, cropping and undersampling can create false peaks. The four-second example is an analytic arm trajectory. LivePortrait takes a portable time map, keeping user media out of shared hosting.

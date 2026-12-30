@@ -1,0 +1,9 @@
+*
+!requirements.txt
+!portal-requirements.txt
+!prepare.py
+!checksums.txt
+!portal.py
+!portal.html
+!render.py
+!landmarks.py
