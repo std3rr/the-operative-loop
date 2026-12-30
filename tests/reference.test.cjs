@@ -118,3 +118,16 @@ test('batch skips an invalid source and packages the other MP4 without transmiss
  a.equal(n.batchSave.download,'director-batch.zip')
  URL.revokeObjectURL(n.batchSave.href)
 })
+test('Performer recalls a marked accent and keeps source time separate',()=>{
+ const {nodes:n,sandbox:s}=boot()
+ let memory
+ s.localStorage.setItem=(_,x)=>memory=x
+ s.localStorage.getItem=()=>memory
+ Object.assign(n.pbpm,{value:'120'})
+ n.pgrid.value='1';n.psync.value='0';n.pclear.onclick()
+ n.pscrub.value='.39';n.pscrub.oninput();n.pmark.onclick()
+ n.psync.value='100';n.pstore.onclick();n.pclear.onclick()
+ n.precall.onclick();n.pscrub.value='.5';n.pscrub.oninput()
+ a.match(n.pclock.value,/0.50.*0.39/)
+ n.pzero.onclick();a.match(n.pclock.value,/0.00/)
+})

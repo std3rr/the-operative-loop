@@ -1,5 +1,9 @@
 # From a distinction to a learning agent
 
+## Director 2.1 · The Performer
+
+Shipped local voice envelopes, face preview, WAV batches, beat anchors, a repeat window and one local preset. The owner-only Kling adapter needs deployment secrets and a live acceptance test. Next compare a single tracked wrist against the current whole-frame map. Measure beat error, background drift and loss of sharpness independently. Explore hand and finger landmarks, automatic accent candidates and a bank of repeatable gestures.
+
 ## Studio 1.9 · The Director
 
 Local timing calibration is reproducible with the bundled traces. The stylized guide failed character detection in Motion Control. Next evaluate the textured dancer on the same eleven lifts. Retain the output, including failed matches. Verify MP4 export in Safari and compare estimated offsets to a hand-labelled timeline. For a future open renderer, test pose conditioning per latent window with a short overlap and a bounded correction before decoding.

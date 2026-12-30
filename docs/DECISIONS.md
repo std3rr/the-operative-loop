@@ -1,5 +1,9 @@
 # Decision log
 
+## Director 2.1 · Keep vocal time independent
+
+Voice runs on the audio clock. Quantization changes the mapping from output time to source frame. A repeated motion can therefore occur under a different syllable. Manual anchors make timing inspectable before testing per-joint synthesis. Keep private recordings out of presets. Batch locally and require separate confirmation for each external face analysis and generation.
+
 ## 001 · A clock built from delay
 
 **Initial design.** Use explicit one-step delays for the first puzzles. Players can count events and compare traces by hand. A hidden periodic animation would obscure the source of the pulse. This model assumes an ordering of updates. It demonstrates how to construct a time reference within that order.

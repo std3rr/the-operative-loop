@@ -1,5 +1,9 @@
 # The Operative Loop
 
+### [Director 2.1 · The Performer](director.html#perform)
+
+Try the silent expression demo, load a voice or ZIP, and choose Use A for a local video. Mark accents at zero sync, turn up Sync and repeat a gesture under a continuing vocal. [Voice Batch, presets, recording and optional Kling setup](docs/DIRECTOR.md#21--the-performer).
+
 ### [Director 2.0 · The Impossible Dance](dance.html)
 
 Play a synthetic timing exercise or open a local eight-second comparison. Switch between original and aligned timing, step through reversals and loop a single accent. [Director Batch](director.html#batch) prepares the same motion for three generation methods. See [measurements and limitations](docs/DIRECTOR.md).

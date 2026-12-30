@@ -1,5 +1,19 @@
 # Counterpulse
 
+## 2.1 · The Performer
+
+Open [The Performer](../director.html#perform). The silent demo supplies synthetic controls. Load one isolated vocal or select an entry in a ZIP. Keep silence and set an audio offset if needed. Analyse decodes locally to 32 kHz mono. Voice Batch writes PCM16 WAV files and a manifest for one source timeline, using Director jobs or segments of 2 to 8 seconds. Use a short excerpt on memory-constrained phones. The preview plays the continuous vocal from the offset. The batch manifest cuts WAV exports only.
+
+Every 20 ms, RMS drives the jaw, a rough periodicity estimate drives brow height and positive level changes drive twitches with 80 ms of anticipation. This is expressive animation. It does not infer phonemes. Under Your clips choose A, then Use A. Tap the face centre and adjust size for local displacements. Follow face optionally downloads the existing MediaPipe model and runs on device. Keep a frontal face visible. The preview uses approximate regions and can drift or blur. Record captures the canvas and optional voice in real time. Seeking can drop frames. The original film audio is muted.
+
+Clear the demo anchors and mark an accent at 0.39 seconds at 120 BPM with quarter notes. Move Sync from zero to full and scrub to 0.50 seconds. Source time should read 0.39. The closest marker wins a beat collision. Ends stay fixed. Only interior beats are eligible. Timing is linear between anchors. The entire frame is retimed. Mark a repeat window on the output timeline and enable repeat to keep singing past the loop. The film wraps if shorter than the vocal. Save stores one local preset with duration, mode, marks, repeat bounds and controls. Reopen the same source before recall.
+
+### Optional Kling connection
+
+Serve lips-api.mjs as /api/lips via lipsAPI(request, env) behind trusted authentication which replaces the oai-authenticated-user-id header. Configure KLING_ACCESS_KEY, KLING_SECRET_KEY and KLING_USER_ID as private server secrets. Never expose them in static files. Static hosts retain all local features. The authenticated worker checks the owner, origin and explicit action header. GET reports readiness only. A successful configuration check does not verify provider credentials or balance.
+
+Use a Kling API video_id for a matching clip. Confirm face detection, select a face ID and the corresponding WAV, then approve one paid submission. Keep the task ID for status checks. Audio starts at zero in each clip. Check at least two seconds of overlap. No automatic retries or multi-job spending. This path does not upload a local video. The adapter has mock coverage only. Verify provider access, region, detected face and result on one short clip before scaling up. Run node --test tests/perform.test.cjs tests/reference.test.cjs locally.
+
 Two hands follow independent clocks. The screen-left hand rises twice at 2.50 and 2.83 seconds. Both arms hold from 4.0 to 4.6 seconds. A simultaneous rise at 5.25 tests coordination. Feet are fixed and the camera never moves. MediaPipe Pose Full saw a body on all 180 frames of the stylized rig, yet Kling Motion Control 3.0 rejected that input during character detection. This is a local calibration experiment. It provides no evidence of transfer accuracy through Kling.
 
 ## Measuring
