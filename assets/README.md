@@ -102,3 +102,13 @@ The app loads these resources on demand. No model binaries or private videos are
 - [Hair Segmenter float32](https://storage.googleapis.com/mediapipe-models/image_segmenter/hair_segmenter/float32/latest/hair_segmenter.tflite) for the optional hair mask. Category 1 represents hair.
 
 The bundled portrait remains the local visual reference. The shader uses the detected hair pixels as source material.
+
+## Director · 1.9
+
+All three silent six-second clips were made for this project at 30 fps. No personal media or generated Kling output is bundled.
+
+- images/counterpulse.jpg is a JPEG conversion of dancer.webp for motion transfer.
+- video/counterpulse.mp4 is the analytic rig in director.js.
+- video/counterpulse-human.mp4 uses performer.js with the dancer texture and the same clock.
+- video/counterpulse-next.mp4 uses the measured two-channel timing correction. See [calibration](../docs/DIRECTOR.md).
+- New local measurements load Pose Landmarker Full float16 v1 through vision.js.

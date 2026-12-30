@@ -1,5 +1,9 @@
 # From a distinction to a learning agent
 
+## Studio 1.9 · The Director
+
+Local timing calibration is reproducible with the bundled traces. The stylized guide failed character detection in Motion Control. Next evaluate the textured dancer on the same eleven lifts. Retain the output, including failed matches. Verify MP4 export in Safari and compare estimated offsets to a hand-labelled timeline. For a future open renderer, test pose conditioning per latent window with a short overlap and a bounded correction before decoding.
+
 ## Studio 1.8 · Choreography
 
 Compare a visible wrist lift and an ankle stamp against kick and snare onsets. Check the original and retimed clips on iPhone, with a missed detection and an off-grid hit. Next measure alignment residuals and compare multi-joint priorities. Verify private Space memory and timeout behaviour before considering remote integration.

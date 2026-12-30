@@ -32,3 +32,7 @@ For a span of N beats, phase equals t × BPM / (60 × N). Fold the fractional ph
 ## 1.8 · Choreography
 
 Optional transport.knots stores [absolute audio seconds, position within selected film interval, optional event type]. Position ranges from zero to one. Event codes 0–3 correspond to high point, low point, acceleration peak and sharp turn. Consecutive passes may share a boundary timestamp. Take the last value there. Interpolate linearly between anchors instead of applying global easing. A normal loop may jump to zero. A bounce preserves the boundary. Audio always advances. Save JSON after analysis. Select the same target clip for replay. Old files still use the previous transport. The renderer follows these anchors unless --fit overrides them. The file stores the resolved timing, not the pose history or an editable routing preset.
+
+## Director · 1.9
+
+Export a studio performance to a video and choose that video as A in [The Director](../director.html). Choose the generated clip as B. The first six seconds of common time define the analysis window. The Director estimates visible wrist signals from the media. It leaves the eight saved channels intact. The calibrated controller currently drives only the bundled arm rig.

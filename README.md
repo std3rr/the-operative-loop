@@ -1,5 +1,9 @@
 # The Operative Loop
 
+### [Studio 1.9 · The Director](director.html)
+
+Play Counterpulse at half speed. Jump to the screen-left double pop and step through the 600 ms hold. Select the remeasured take to compare the local feedback pass with the original. Use the export panel to save a new silent guide. For a transfer, download Dancer and Subject and choose video orientation in Motion Control. The prompt is editable. Upload the two clips to Measure your clips for a local wrist comparison. The website has no Kling credential and cannot spend credits. See [the experiment](docs/DIRECTOR.md).
+
 ### [Studio 1.8 · Choreography](studio.html?scene=choreography)
 
 Press Play to see an example arm trajectory. Choose an instrument or alternating beats for each event. The upper trace shows joint height and the lower strip marks musical matches. Load a short video under Full body, let tracking see a complete movement, choose a wrist, knee or ankle and press Analyse. Screen sides follow initial detection. Adjust tempo and bounds in Move to the beat. Unlink returns to normal timing. Use the [score guide](docs/PERFORMANCE_SCORE.md) and [private render form](renderer/README.md) for offline playback.

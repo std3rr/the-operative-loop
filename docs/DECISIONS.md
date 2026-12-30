@@ -265,3 +265,7 @@ Browser QA used 375 px Chromium and local copies of the MediaPipe runtime and mo
 ## Studio 1.8 · One clock for the film
 
 One joint drives the whole clip. Keep playback ordered within each pass. Match events greedily to nearby audio onsets or grid beats, skipping conflicts. Preserve the endpoints. This permits anticipation without moving body pixels independently. Sample joint offsets in torso lengths relative to shoulder or hip, smooth with a three-sample kernel, skip visibility below 0.65 and break traces at gaps over 320 ms. Acceleration uses finite differences in image space. A turn requires a change above about 102 degrees. Camera motion, cropping and undersampling can create false peaks. The four-second example is an analytic arm trajectory. LivePortrait takes a portable time map, keeping user media out of shared hosting.
+
+## Studio 1.9 · Closed loop between takes
+
+Keep the score as the reference clock. Use independent bounded time corrections per arm. Correct only measured drift, preserve ordering and report missing events separately. The controller runs on a previous take and never spends render credits. A 30 Hz motion sample, a video frame and a neural denoising step are different units. An internal intervention would require a model exposing its inference loop. The hosted renderer exposes submission and completed clips.
