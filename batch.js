@@ -1,6 +1,6 @@
 // Plan in source seconds. Short tails borrow time from the previous segment.
 const Batch=(()=>{
- const prompt='Use the image for identity, clothing and setting. Copy the full-body movement and timing from this clip. Preserve abrupt stops, asymmetric accents and mechanical reversals. Fixed camera, one continuous shot. No added gestures.'
+ const prompt='Keep the identity and clothing from the image. Copy the full-body movement and timing from this clip. Preserve abrupt stops, asymmetric accents and mechanical reversals. Fixed camera, one continuous shot. No added gestures.'
  function split(duration,limit=8){
   if(!Number.isFinite(duration)||duration<3||![6,8].includes(limit))throw Error('duration')
   const rows=[]
@@ -12,11 +12,22 @@ const Batch=(()=>{
   rows.push({start,end:duration})
   return rows
  }
- function check({duration,width,height},direction){
+ function check({duration,width,height},direction,omni=false){
   if(!Number.isFinite(duration)||duration<3)return 'duration'
   if(duration>(direction==='image_direction'?10:30))return 'long'
-  if(!(Math.min(width,height)>=340&&Math.max(width,height)<=3850))return 'size'
+  if(!(Math.min(width,height)>=(omni?700:340)&&Math.max(width,height)<=3850))return 'size'
   return ''
+ }
+ function dimensions(w,h,omni){
+  const scale=Math.max(omni?720/Math.min(w,h):0,Math.min(1,1280/Math.max(w,h)))
+  return [w,h].map(x=>2*Math.round(x*scale/2))
+ }
+ function plan(mode,instruction){
+  return (mode==='abc'?['A','B','C']:[mode||'A']).map(method=>{
+   if(method==='A')return {method,model:'kling-video-v3_0',tool:'motion_control',prompt:instruction}
+   const role=method==='C'?'Edit 视频1. Replace the performer with the subject in 图片1. Keep the camera and background of 视频1.':'Follow 视频1 for movement only. Preserve the subject and setting of 图片1.'
+   return {method,model:method==='F'?'kling-video-v4_0_flash':'kling-video-v4_0',tool:'omni_ref_video',prompt:role+' '+instruction}
+  })
  }
  function job(index,source,span,movie,direction){
   return {file:'motion-'+String(index).padStart(3,'0')+'.mp4',source,start:span.start,end:span.end,
@@ -48,6 +59,6 @@ const Batch=(()=>{
   v.setUint32(12,directory.reduce((s,x)=>s+x.length,0),true);v.setUint32(16,offset,true)
   return new Blob([...files,...directory,end],{type:'application/zip'})
  }
- return {split,check,job,zip,prompt}
+ return {split,check,job,zip,prompt,dimensions,plan}
 })()
 if(typeof module!=='undefined')module.exports=Batch

@@ -2,7 +2,7 @@
 // Only user-selected local files are read. Nothing here submits a generation.
 function wireBatch(){
  const input=$('batchInput'),out=$('batchStatus'),list=$('batchList'),save=$('batchSave'),stop=$('batchStop'),start=$('batchStart')
- const controls=[input,start,$('batchA'),$('batchSize'),$('batchDirection'),$('batchPrompt')]
+ const controls=[$('batchMethod'),input,start,$('batchA'),$('batchSize'),$('batchDirection'),$('batchPrompt')]
  if(location.hash==='#batch')$('batch').open=true
  const selected=()=>Array.from(input.files)
  let cancel=false,archiveURL='',links=[]
@@ -85,6 +85,8 @@ function wireBatch(){
   if(busy||!files.length){if(!busy)out.textContent=tr('Välj filer eller öppna A först.|Choose files or open A first.');return}
   reset();pause();disable(true);controls.forEach(e=>e.disabled=true);stop.hidden=false;cancel=false
   const entries=[],jobs=[],limit=+$('batchSize').value,direction=$('batchDirection').value
+  const mode=$('batchMethod').value||'A',omni=mode!=='A'
+  const methods=Batch.plan(mode,$('batchPrompt').value.trim()||Batch.prompt)
   let errors=0
   async function process(file,index){
    const source=index+1
@@ -96,12 +98,16 @@ function wireBatch(){
      out.textContent=tr('Skapar |Preparing ')+label
      const clip=await make(span)
      guard()
-     const movie=await withMovie(clip,info),problem=Batch.check(movie,direction)
+     const movie=await withMovie(clip,info),problem=Batch.check(movie,direction,omni)
      if(problem)throw Error(problem)
      if(Math.abs(movie.duration-(span.end-span.start))>.12)throw Error('drift')
-     const job=Batch.job(jobs.length+1,source,span,movie,direction)
-     job.prompt=$('batchPrompt').value.trim()||Batch.prompt
-     jobs.push(job);entries.push([job.file,clip])
+     const job=Batch.job(entries.length+1,source,span,movie,direction)
+     for(const method of methods){
+      const task={...job,...method}
+      if(method.method!=='A'){delete task.motionDirection;task.enable_audio=false;task.outputSeconds=Math.round(movie.duration)}
+      jobs.push(task)
+     }
+     entries.push([job.file,clip])
      const item=row(label+' · '+movie.width+'×'+movie.height+' · '),link=document.createElement('a')
      link.href=URL.createObjectURL(clip);links.push(link.href);link.download=job.file;link.textContent=job.file
      item.append(link)
@@ -119,11 +125,10 @@ function wireBatch(){
    }
    return withMovie(file,async v=>{
     if(Batch.check(info(v),direction)==='size')throw Error('size')
-    const scale=Math.min(1,1280/Math.max(v.videoWidth,v.videoHeight))
-    const [w,h]=[v.videoWidth,v.videoHeight].map(x=>2*Math.round(x*scale/2))
+    const [w,h]=Batch.dimensions(v.videoWidth,v.videoHeight,omni)
     const bytes=new Uint8Array(await file.slice(4,8).arrayBuffer())
     const mp4=String.fromCharCode(...bytes)==='ftyp'&&file.type==='video/mp4'
-    return parts(v.duration,span=>mp4&&v.duration<=limit?file:render(null,w,h,span,v))
+    return parts(v.duration,span=>mp4&&v.duration<=limit&&(!omni||Math.min(v.videoWidth,v.videoHeight)>=700)?file:render(null,w,h,span,v))
    })
   }
   try{
@@ -132,7 +137,7 @@ function wireBatch(){
     catch(e){errors++;row(file.name+' · '+tr(messages[e.message]||messages.file));if(cancel||document.hidden)break}
    }
    if(jobs.length){
-    entries.push(['manifest.json',new Blob([JSON.stringify({version:1,jobs},null,2)])],['prompt.txt',new Blob([jobs[0].prompt])])
+    entries.push(['manifest.json',new Blob([JSON.stringify({version:1,jobs},null,2)])],['prompt.txt',new Blob([methods.map(m=>m.method+' · '+m.prompt).join('\n\n')])])
     const zip=await Batch.zip(entries)
     save.href=archiveURL=URL.createObjectURL(zip);save.download='director-batch.zip';save.hidden=false
     save.onclick=async e=>{
@@ -141,7 +146,7 @@ function wireBatch(){
      if(await shareRecording(navigator,new File([zip],save.download,{type:zip.type}))==='fallback'){save.onclick=null;save.click()}
     }
    }
-   out.textContent=jobs.length+tr(' klipp · | clips · ')+errors+tr(' avbrutna eller felaktiga källor| interrupted or failed sources')
+   out.textContent=(jobs.length/methods.length)+tr(' klipp · | clips · ')+errors+tr(' avbrutna eller felaktiga källor| interrupted or failed sources')
   }catch{out.textContent=tr('ZIP misslyckades. Hämta klippen separat.|ZIP failed. Save clips separately.')}
   finally{stop.hidden=true;disable(false);controls.forEach(e=>e.disabled=false)}
  }

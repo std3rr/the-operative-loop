@@ -27,3 +27,13 @@ test('batch zip round trips a motion clip with its CRC intact',async()=>{
  a.equal(item.name,'motion-001.mp4')
  a.equal(new TextDecoder().decode(await zipBytes(zip,item)),'test motion')
 })
+test('four methods, one common video and distinct MCP input roles',()=>{
+ const jobs=B.plan('abc',B.prompt)
+ a.deepEqual(jobs.map(x=>x.method),['A','B','C'])
+ a.equal(jobs[0].tool,'motion_control')
+ a.equal(jobs[1].tool,'omni_ref_video')
+ a.notEqual(jobs[1].prompt,jobs[2].prompt)
+ a.equal(B.plan('F','test')[0].model,'kling-video-v4_0_flash')
+ a.equal(B.check({width:512,height:682,duration:8},'motion_direction',true),'size')
+ a.deepEqual(B.dimensions(512,682,true),[720,960])
+})

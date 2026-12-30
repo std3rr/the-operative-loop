@@ -285,3 +285,7 @@ Eight motor channels omit touch constraints, gravity history and settling. Recor
 ## 1.9.4 · Separate local preparation and paid rendering
 
 Use eight seconds as a convenient preset within both Motion Control 3.0 orientation limits. A successful short take does not identify which change resolved earlier failures. Keep subject files outside the archive. Include one explicit job per clip and make no remote calls from the batch interface. Retain the source timeline and leave any timing correction to review.
+
+## 2.0 · Keep measurement and presentation separate
+
+Use the same reference for all three jobs. Distinguish the motion-reference prompt from subject replacement. Report raw and aligned correlation, velocity, matched turns and local changes in velocity separately. A high correlation can coexist with softened stops. Keep private recordings and measurements outside the published project. Ship deterministic practice signals for reproducible checks. Expose Flash as an optional fourth preparation preset without automatically spending credits.

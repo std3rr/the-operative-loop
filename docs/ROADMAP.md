@@ -249,3 +249,7 @@ Implemented shared pose replay, photo guide export, joint dragging and adjustabl
 ### Director 1.9.4 · Batch
 
 Shipped local multi-source preparation, clip previews, per-file checks and ZIP export. Next verify recording and Files sharing on iPhone, compare fixed time cuts with low-velocity cuts, and evaluate separate timing offsets for feet and hands across repeated renders.
+
+### Director 2.0 · The Impossible Dance
+
+Released three-way batch plans and a local comparison player with measured and synthetic modes. Next replicate each method across seeds, test Flash separately, and include smaller controlled head and foot impulses at multiple frame rates. Validate iPhone playback and ZIP exports before assuming frame accuracy.

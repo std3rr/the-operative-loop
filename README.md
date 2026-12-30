@@ -1,5 +1,9 @@
 # The Operative Loop
 
+### [Director 2.0 · The Impossible Dance](dance.html)
+
+Play a synthetic timing exercise or open a local eight-second comparison. Switch between original and aligned timing, step through reversals and loop a single accent. [Director Batch](director.html#batch) prepares the same motion for three generation methods. See [measurements and limitations](docs/DIRECTOR.md).
+
 ### [Director 1.9.4 · Batch](director.html#batch)
 
 Prepare multiple puppet Scores and videos locally. Choose a six or eight second profile, check each preview and save the clips, shared prompt and job manifest together as a ZIP. Add a subject image separately for generation. See [batch limitations](docs/DIRECTOR.md).
