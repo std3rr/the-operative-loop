@@ -1,0 +1,33 @@
+<!doctype html><html lang="sv"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Performance Transfer · The Operative Studio</title>
+<style>
+*{box-sizing:border-box}body{background:#090f14;color:#f2f6f7;color-scheme:dark;font:15px/1.45 system-ui;margin:auto;padding:16px;max-width:1070px}
+header,nav,.line{display:flex;align-items:center;justify-content:space-between;gap:8px}a,output,b{color:#82efce}a{text-decoration:none}
+button,.pick,#save{position:relative;background:#1a2530;color:inherit;padding:10px 12px;border:1px solid #344452;border-radius:12px;cursor:pointer;font:600 14px system-ui;min-height:44px}
+button:disabled{opacity:.45}#play,#save{background:#82efce;color:#0b211f}h1{font-size:clamp(23px,4vw,36px);letter-spacing:-.05em;margin:12px 0}
+main{display:grid;grid-template-columns:1.55fr 1fr;gap:16px}section,aside{min-width:0;background:#111a23;border:1px solid #263541;border-radius:18px;padding:14px}
+canvas{display:block;width:100%;height:min(61vh,610px);object-fit:contain;background:#060a0e;border-radius:10px}
+.pick{display:grid;grid-template-columns:58px 1fr;align-items:center;gap:12px;margin-bottom:10px;overflow:hidden}
+video{width:58px;height:58px;background:#080e13;border-radius:8px;object-fit:cover}
+.pick input{opacity:0;position:absolute;inset:0;width:100%;cursor:pointer}.pick:focus-within{outline:2px solid white}
+small{display:block;color:#a7bac8;font-weight:400;overflow-wrap:anywhere}
+input{accent-color:#82efce}input[type=range]{width:100%;margin:7px 0;height:26px}
+p{color:#b4c6d3;font-size:14px}nav{flex-wrap:wrap}#status{color:#86e6d3;margin:10px 0 0}
+@media(max-width:740px){main{grid-template-columns:1fr;gap:9px}canvas{height:34svh}body{padding:10px}section,aside{padding:10px}.pick{grid-template-columns:40px 1fr;padding:6px}video{width:40px;height:40px}button{padding:8px}h1{margin:6px 0}}
+</style>
+<header><a href="studio.html">∿　The Operative Studio</a><button id="lang">EN</button></header>
+<h1>Performance Transfer</h1>
+<main><section>
+<canvas id="screen" width="640" height="360"></canvas>
+<input type="range" id="seek" min="0" max="1" value="0" step=".001" aria-label="Tid / Time" disabled>
+<nav><button id="play" disabled></button><button id="reset" disabled>↺</button><output id="time">0.0 s</output><button id="rec" disabled></button></nav>
+<p id="status" role="status"></p><a id="save" style="margin-top:12px" hidden></a>
+</section><aside>
+<label class="pick"><video id="a" playsinline preload="auto"></video><span><b data-t="01　Mimik + ljud|01　Expression + audio"></b><small id="an"></small></span><input id="af" type="file" accept="video/*,.mov,.mp4"></label>
+<label class="pick"><video id="b" playsinline muted preload="auto"></video><span><b data-t="02　Målfilm|02　Target clip"></b><small id="bn"></small></span><input id="bf" type="file" accept="video/*,.mov,.mp4"></label>
+<div id="controls"></div>
+<label><input id="original" type="checkbox"> <span data-t="Visa originalet|Show original"></span></label>
+<p data-t="Välj två filmer med ett tydligt ansikte i varje. Delar av ansiktet i 01 syns i resultatet. Samma person och liknande vinklar ger bäst resultat.|Choose two clips with one clear face each. Parts of face 01 appear in the result. Try the same person at similar angles."></p>
+<small data-t="Filmerna stannar här på enheten. Spårningsmodellen hämtas när du valt båda filmerna. Inspelning börjar från början.|Clips stay on this device. The tracker downloads once both clips are selected. Recording starts at the beginning."></small>
+</aside></main>
+<script src="vision.js?v=130"></script><script src="transfer.js?v=140"></script></html>

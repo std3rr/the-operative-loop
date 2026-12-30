@@ -229,3 +229,9 @@ Use track-relative counters so playback speed and animation frame drops never ch
 ## 1.3.1 · Reuse endpoints across slots
 
 Selecting Images A/B in a slot without media takes a snapshot of the last available pair, falling back to the first populated slot. An explicit selector handles multiple sources. Share read-only image buffers and copy alignment parameters so later edits are independent. If the detector is still running, request a fit for the destination using the same cached landmarks. Keep the destination region and audio mapping. No new generation request is made.
+
+## 1.4 · Transfer expressions between local clips
+
+Open a dedicated Studio view so the main scene and audio can remain loaded in their tab. Two independent MediaPipe trackers estimate eye and lip centers. Normalize patches by eye spacing and roll, match low frequency color with a six by six light map and feather the transferred details. This copies source appearance as well as motion. It works best with similar faces and viewpoints. Missing landmarks show the target frame. No neural face synthesis is bundled.
+
+Clip 01 owns time and audio. Scale 02 to fit at 0.5–2 times normal speed, otherwise loop a shorter clip or truncate a longer one. Real-time canvas recording caps the long edge at 1280 pixels. Native detector traces and a canvas fixture exercise placement separately from live inference. Test real device decoding, simultaneous playback and recorded sound before claiming Safari support.

@@ -1,5 +1,9 @@
 # From a distinction to a learning agent
 
+## Studio 1.4 · Performance Transfer
+
+Test two local clips on iPhone Safari. Compare the raw target and a single eye while paused. Seek, restart and record twice. Verify the source audio and duration in Photos, then try a turn and a temporary occlusion. Measure frame rate before evaluating neural rendering on a cropped face. Check availability and licensing of model weights before redistribution.
+
 ## Studio 1.3 · Alternating movements and registered endpoints
 
 Try different patterns on two regions with the same isolated drum stem. Seek across the missing kick, then repeat in tempo mode. Compare tapped previews with saved endpoints. On a physical phone test portrait crops, swapping A while B loads, manual alignment after a missing face, and side-by-side export. Next measure false triggers in sustained instruments and consider a sensitivity control.

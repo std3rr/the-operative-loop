@@ -5,6 +5,10 @@ A browser puzzle game about building a clock, memory and eventually a learning a
 
 **v2.0 · Pattern lab** is playable in Swedish and English. Choose SV or EN in the header. The browser remembers the choice when storage is available. Download [index.html](index.html) and open it directly in a modern browser. It works offline and requires no installation. For a local web server run `python3 -m http.server 8000` in the repository root and visit http://localhost:8000.
 
+## [Studio 1.4 · Performance Transfer](transfer.html)
+
+Choose a performance with sound in 01 and the destination video in 02. Use a single visible face in each. Wait for the tracker, then play. Compare each eye and the mouth with the original by moving its slider to zero. Record restarts from the beginning. Keep the tab visible and use Save video after stopping. Format follows the browser (MP4 or WebM). Local files stay in the tab. Tracking requires access to the existing MediaPipe runtime and model hosts.
+
 ## [The Operative Studio 1.3.1 · Visual Instruments](studio.html?scene=visual)
 
 - **Reuse a pair.** Load or generate A, B or both in slot 1. Switch to an empty slot and choose **Images A/B**. It copies the last visited pair with its alignment and follows the destination sound. Use **Copy A/B from** to pick another source explicitly. Each slot keeps its own region, sound, beat settings and prompts. Replacing, clearing or adjusting one copy leaves the others intact. Files live in the current tab until reset or reload.
