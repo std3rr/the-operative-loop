@@ -233,3 +233,7 @@ Probe a hidden gate by intervention. Train a threshold on AND and investigate wh
 ## Handoff
 
 When completing a stage, link its tests and change, note remaining limitations and move the next concrete task to Ready. Keep only one current status per milestone.
+
+### Director 1.9.1
+
+Check the frame reader on mobile Safari with photo-library files and low power mode. Compare timing from the fixed-camera fallback and pose mode against hand-labelled clips. Test camera motion separately.

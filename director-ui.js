@@ -3,6 +3,9 @@ const $=id=>document.getElementById(id),D=Director
 let en=localStorage.getItem('operative-loop.language')==='en'
 const tr=s=>s.split('|')[+en]||s.split('|')[0]
 const source=$('source'),result=$('result'),rig=$('rig'),graph=$('graph'),seek=$('seek')
+let pixels=false
+const skew=()=>$('sync').checked?ArmTrace.offset(stats.events):0
+$('sync').onchange=()=>jump(t)
 let rows=take.rows,stats,clock,custom=false,running=false,stamp=0,t=0,len=6,drawGuide,busy=false
 const guide=new Image()
 guide.onload=()=>{drawGuide=performer(guide,(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h}));paint()}
@@ -16,6 +19,10 @@ function ui(){
  $('resultLabel').textContent=custom?'02 · B':take.kling?'02 · Kling':'02 · '+tr('Lokal dansare|Local dancer')
  $('sourceLabel').textContent=!rig.hidden?'01 · '+tr('Nästa|Next'):custom?'01 · A':'01 · '+tr('Referens|Guide')
  $('status').textContent=tr(custom?'Egna klipp · uppskattad timing|Your clips · estimated timing':take.kling?'Uppmätt på Kling-resultatet · tryck på en träff|Measured on Kling output · tap a hit':'Lokal kalibrering · ingen Kling-rendering. Tryck på ett lyft.|Local calibration · no Kling render. Tap a lift.')
+ if(pixels)$('status').textContent=tr('Armrörelse · relativ höjd. Drift i procent av rörelseomfånget.|Arm motion · relative height. Drift as a percentage of motion range.')
+ const off=ArmTrace.offset(stats.events)
+ $('offset').hidden=!custom||!off
+ $('offsetText').textContent=tr('Synka visning · flytta B |Sync preview · shift B ')+(off<0?'+':'')+Math.round(-off*30)+tr(' bildrutor. Mätvärdena gäller originalet.| frames. Metrics use original timing.')
  $('marks').replaceChildren()
  for(const e of stats.events){
   const b=document.createElement('button')
@@ -44,7 +51,7 @@ function trace(){
     const v=r[k+1]
     if(v==null){gap=true;continue}
     const h=y-Math.min(.8,Math.max(-1.15,v))*52
-    if(gap)g.moveTo(r[0]/len*1400,h);else g.lineTo(r[0]/len*1400,h)
+    if(gap)g.moveTo((r[0]-(j?skew():0))/len*1400,h);else g.lineTo((r[0]-(j?skew():0))/len*1400,h)
     gap=false
    }
    g.stroke()
@@ -63,7 +70,7 @@ function paint(){
 function jump(at){
  pause()
  t=Math.max(0,Math.min(len,at))
- for(const v of [source,result])if(v.readyState)v.currentTime=Math.min(t,v.duration-.001)
+ for(const v of [source,result])if(v.readyState)v.currentTime=Math.max(0,Math.min(t+(v===result?skew():0),v.duration-.001))
  paint()
 }
 function pause(){
@@ -72,7 +79,7 @@ function pause(){
 }
 function tick(){
  if(!running)return
- t=result.currentTime
+ t=Math.max(0,result.currentTime-skew())
  if(result.ended||t>=len-.005){jump(0);return}
  if(!source.seeking&&Math.abs(source.currentTime-t)>.055)source.currentTime=t
  paint();stamp=requestAnimationFrame(tick)
@@ -81,6 +88,7 @@ $('play').onclick=()=>{
  if(busy)return
  if(running)return pause()
  if(t>=len-.03)jump(0)
+ if(skew()&&t+skew()<0)jump(-skew())
  running=true;ui()
  for(const v of [source,result]){
   v.playbackRate=+$('speed').value
@@ -139,52 +147,109 @@ $('record').onclick=()=>{
 document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();abort?.()}})
 function waitEvent(v,name){
  return new Promise((ok,no)=>{
-  const finish=e=>{clearTimeout(timer);v.removeEventListener(name,finish);v.removeEventListener('error',finish);e?.type===name?ok():no(Error('video'))}
-  const timer=setTimeout(finish,10000);v.addEventListener(name,finish);v.addEventListener('error',finish)
+  const finish=e=>{clearTimeout(timer);v.removeEventListener(name,finish);v.removeEventListener('error',finish);e?.type===name?ok():no(Error(name))}
+  const timer=setTimeout(finish,18000);v.addEventListener(name,finish);v.addEventListener('error',finish)
  })
 }
-async function scan(v,index){
- const worker=new Worker('vision.js?v=190'),data=[]
- const ask=message=>new Promise((resolve,reject)=>{
-  const timer=setTimeout(reject,35000)
-  worker.onerror=reject;worker.onmessage=e=>{clearTimeout(timer);e.data.failed?reject():resolve(e.data)}
-  worker.postMessage(message,message.frame?[message.frame.data.buffer]:[])
- })
+function readyVideo(){
+ // Start both decoders in the user gesture. Some mobile browsers defer loadeddata
+ // for detached, paused videos with the default preload policy.
+ const v=document.createElement('video')
+ v.playsInline=true;v.muted=true;v.preload='auto'
+ v.style.cssText='position:fixed;top:0;left:0;width:2px;height:2px;opacity:.01;pointer-events:none'
+ v.setAttribute('aria-hidden','true')
+ document.body.append(v)
+ return v
+}
+async function loadClip(v,url){
+ const loaded=waitEvent(v,'loadeddata')
+ v.src=url;v.load()
+ v.play()?.then(()=>v.pause(),()=>{})
+ await loaded
+ v.pause()
+ if(!(v.videoWidth&&v.videoHeight&&v.duration>.5))throw Error('duration')
+}
+async function scan(v,index,fast){
+ const data=[],tracker=fast?ArmTrace.scanner():null
+ const canvas=document.createElement('canvas')
+ canvas.height=fast?320:480;canvas.width=fast?240:Math.max(1,Math.min(960,Math.round(v.videoWidth/v.videoHeight*480)))
+ const g=canvas.getContext('2d',{willReadFrequently:true})
+ let engine
  try{
-  await ask({init:true,body:true,quality:'full'})
-  const canvas=document.createElement('canvas')
-  canvas.height=480;canvas.width=Math.max(1,Math.min(960,Math.round(v.videoWidth/v.videoHeight*480)))
-  const g=canvas.getContext('2d',{willReadFrequently:true})
+  if(!fast){
+   progress(index,tr('Hämtar kroppsmodell|Loading pose model'))
+   try{engine=await openVision(false,true,'full',false)}catch{throw Error('model')}
+  }
   for(let i=0;i<Math.floor(len*30);i++){
    const time=i/30
-   if(Math.abs(v.currentTime-time)>.0001){const waited=waitEvent(v,'seeked');v.currentTime=time;await waited}
-   g.drawImage(v,0,0,canvas.width,480)
-   const {points}=await ask({frame:g.getImageData(0,0,canvas.width,480)})
-   data.push(D.sample(time,points?.map(p=>[p.x,p.y,p.visibility])))
-   $('note').value=index+' / 2 · '+Math.round(100*(i+1)/(len*30))+'%'
+   // Sample inside each nominal frame to avoid landing one frame early.
+   const target=time+1/60
+   if(Math.abs(v.currentTime-target)>.0001||v.seeking){
+    const waited=waitEvent(v,'seeked');v.currentTime=target;await waited
+   }
+   g.drawImage(v,0,0,canvas.width,canvas.height)
+   if(fast)tracker.push(time,g.getImageData(0,0,240,320).data)
+   else{
+    let points
+    try{points=engine.detect(canvas,false,Math.round(time*1000)).points}catch{throw Error('model')}
+    data.push(D.sample(time,points?.map(p=>[p.x,p.y,p.visibility])))
+   }
+   progress(index,Math.round(100*(i+1)/Math.floor(len*30))+'%')
+   if(i%8===0)await new Promise(r=>setTimeout(r,0))
   }
-  return data
- }finally{worker.terminate()}
+  const out=fast?tracker.finish():data
+  if(out.filter(r=>r[1]!=null||r[2]!=null).length<8)throw Error(fast?'motion':'hands')
+  return out
+ }finally{engine?.close();canvas.width=canvas.height=1}
 }
+function progress(index,msg){
+ $('report').value=$('note').value=index+' / 2 · '+msg
+}
+let urls=[]
 $('analyse').onclick=async()=>{
+ if(busy)return
  pause()
  const files=[$('a').files[0],$('b').files[0]]
- if(!files[1]){$('note').value=tr('Välj resultatfilen.|Select an output.');return}
- const vids=[source,result].map(()=>{const v=document.createElement('video');v.muted=v.playsInline=true;return v})
- const oldLen=len
+ if(!files[1]){$('report').value=tr('Välj resultatfilen.|Select an output.');return}
+ const vids=files.map(()=>readyVideo())
+ const next=files.map(f=>f?URL.createObjectURL(f):take.source)
+ const oldLen=len,fast=$('method').value==='pixels'
+ let index=1,used=false
  try{
-  disable(true);$('note').value=tr('Laddar modell …|Loading model …')
-  await Promise.all(vids.map((v,i)=>{const wait=waitEvent(v,'loadeddata');v.src=files[i]?URL.createObjectURL(files[i]):take.source;return wait}))
-  len=Math.min(6,...vids.map(v=>v.duration));if(!(len>.5))throw Error()
-  const measured=[await scan(vids[0],1),await scan(vids[1],2)]
-  if(measured.some(m=>m.filter(r=>r[1]!=null||r[2]!=null).length<8))throw Error()
-  $('calibration').hidden=true;custom=true;rows=measured;seek.max=len
+  disable(true);progress(1,tr('Öppnar filmer …|Opening clips …'))
+  const opened=await Promise.allSettled(vids.map((v,i)=>loadClip(v,next[i])))
+  for(const [i,r] of opened.entries())if(r.status==='rejected'){index=i+1;throw r.reason}
+  len=Math.min(6,...vids.map(v=>v.duration))
+  const measured=[]
+  for(index=1;index<=2;index++){
+   progress(index,tr('Mäter …|Measuring …'))
+   measured.push(await scan(vids[index-1],index,fast))
+  }
+  $('calibration').hidden=true;custom=true;rows=measured;seek.max=len;pixels=fast
   $('loop').hidden=!!files[0];rig.hidden=true;source.hidden=false
   $('width').value=100;$('feedback').checked=false;$('amount').value='100%'
-  source.src=vids[0].src;result.src=vids[1].src
-  measures();$('note').value='';jump(0)
- }catch{len=oldLen;$('note').value=tr('Mätningen misslyckades. Kontrollera filerna, nätet och att handlederna syns.|Measurement failed. Check clips, connection and wrist visibility.')}
- finally{disable(false)}
+  source.src=next[0];result.src=next[1]
+  used=true;urls.filter(u=>u.startsWith('blob:')).forEach(u=>URL.revokeObjectURL(u));urls=next
+  $('sync').checked=false
+  measures();jump(0)
+  $('note').value=$('report').value=tr('Klart · |Done · ')+stats.hits+' / '+stats.events.length+tr(' matchade lyft| matched lifts')
+  $('graph').scrollIntoView({block:'center'})
+ }catch(e){
+  len=oldLen
+  const reason={
+   model:'Kroppsmodellen gick inte att starta. Välj Armrörelse.|Pose model unavailable. Choose Arm motion.',
+   motion:'Ingen tydlig armrörelse. Prova Handleder.|No clear arm movement. Try Wrists.',
+   hands:'För få synliga handleder. Prova Armrörelse.|Too few visible wrists. Try Arm motion.',
+   duration:'Välj en film längre än en halv sekund.|Choose a clip longer than half a second.',
+   seeked:'Bildrutan gick inte att läsa. Prova en H.264-export i Safari.|Could not seek. Try an H.264 export in Safari.',
+   loadeddata:'Filmen öppnades inte. Prova H.264 i Safari.|Video did not load. Try H.264 in Safari.'
+  }
+  progress(index,tr(reason[e.message]||'Bildanalysen avbröts. Försök i Safari.|Image analysis interrupted. Try Safari.'))
+ }finally{
+  for(const v of vids){v.pause();v.removeAttribute('src');v.load();v.remove()}
+  if(!used)next.filter(u=>u.startsWith('blob:')).forEach(u=>URL.revokeObjectURL(u))
+  disable(false)
+ }
 }
 source.src=take.source
 $('replay').onchange=()=>{

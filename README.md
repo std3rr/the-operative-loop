@@ -1,5 +1,9 @@
 # The Operative Loop
 
+### [Director 1.9.1 · Compare two clips](director.html)
+
+Choose a reference and an output, then Measure. Arm motion works offline with a fixed camera, arms initially down and the performer centered. Wrists uses MediaPipe for anatomical estimates. Sync preview applies a median offset without changing either file or the measured timestamps.
+
 ### [Studio 1.9 · The Director](director.html)
 
 Play Counterpulse at half speed. Jump to the screen-left double pop and step through the 600 ms hold. Select the remeasured take to compare the local feedback pass with the original. Use the export panel to save a new silent guide. For a transfer, download Dancer and Subject and choose video orientation in Motion Control. The prompt is editable. Upload the two clips to Measure your clips for a local wrist comparison. The website has no Kling credential and cannot spend credits. See [the experiment](docs/DIRECTOR.md).

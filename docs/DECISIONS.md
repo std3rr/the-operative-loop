@@ -269,3 +269,7 @@ One joint drives the whole clip. Keep playback ordered within each pass. Match e
 ## Studio 1.9 · Closed loop between takes
 
 Keep the score as the reference clock. Use independent bounded time corrections per arm. Correct only measured drift, preserve ordering and report missing events separately. The controller runs on a previous take and never spends render credits. A 30 Hz motion sample, a video frame and a neural denoising step are different units. An internal intervention would require a model exposing its inference loop. The hosted renderer exposes submission and completed clips.
+
+## Director 1.9.1 · Separate timing from pose
+
+Use a lightweight frame comparison by default for fixed frontal takes. Keep anatomical tracking opt-in. Show the failing phase and clip instead of attributing every failure to occlusion. Preserve the observed timing when previewing offset compensation. No user media or measurements belong in fixtures.
