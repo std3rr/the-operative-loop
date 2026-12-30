@@ -124,7 +124,7 @@ article{position:static!important}
 .production summary{cursor:pointer;color:#abf4dc;font-weight:600}
 .production .row{flex-wrap:wrap;margin-top:12px}
 .production select{min-width:76px;flex:1}
-#movieLink{color:#8cf5d4;text-decoration:underline}
+#movieLink{color:#8cf5d4;text-decoration:underline;padding:12px 4px}
 #movie[aria-pressed=true]{color:white;background:#9c344a}
 #zipList{max-height:210px;overflow:auto}
 #zipList label{display:flex;align-items:center;gap:8px;overflow-wrap:anywhere;min-height:40px}
@@ -361,7 +361,7 @@ body.pinned #viMark{display:none}
 <div class="row"><select id="ratio" aria-label="Format"><option>9:16</option><option>1:1</option><option>16:9</option><option>4:5</option></select>
 <select id="cast" aria-label="Motiv"><option value="both" data-t="Båda|Both"></option><option value="0">01</option><option value="1">02</option></select></div>
 <p class="note" data-t="Spelar in från aktuell position med det ljud du hör. Pausa först för hela A–B. Håll sidan öppen, max 90 s.|Records from the playhead with monitored audio. Pause first for the full A–B range. Keep this tab open, up to 90 s."></p>
-<div class="row"><button id="movie" aria-pressed="false"></button><a id="movieLink" hidden data-t="Spara video|Save video"></a></div><output id="movieNote" role="status"></output></details>
+<div class="row"><button id="movie" aria-pressed="false"></button><a id="movieLink" hidden data-t="Dela / spara|Share / save"></a></div><output id="movieNote" role="status"></output></details>
 <div class="recognize">
 <div class="spread"><h2 data-t="Igenkänning|Recognition"></h2><select id="specSource" aria-label="Signal"></select></div>
 <p class="hint" data-t="Dra en ruta runt ljudet. Höjd väljer frekvens, bredd väljer tid.|Draw a box around a sound. Height selects frequencies and width selects time."></p>
@@ -428,7 +428,7 @@ body.pinned #viMark{display:none}
 <div class="spread"><h2 data-t="Beteende|Behaviour"></h2><select id="mode"></select></div>
 <div id="controls"></div><p class="hint" id="explain"></p>
 <details><summary data-t="Vad hör amöban?|What does it hear?"></summary><p class="hint" data-t="Bas, lågt mellanregister, övre mellanregister och diskant är överlappande frekvensband. Anslag mäter snabba ökningar. Överraskning mäter skillnaden mellan väntad och faktisk puls i basen. Testa att koppla den till ena brynet.|Bass, low mids, high mids and treble are overlapping bands. Attack measures rapid increases. Surprise measures the gap between expected and actual bass pulse. Try routing it to one eyebrow."></p></details>
-</aside></main><footer><span>The Operative Loop　/　Studio 1.4 · Performance Transfer</span><span data-t="Lokalt ljud|Local audio"></span></footer>
+</aside></main><footer><span>The Operative Loop　/　Studio 1.4.1 · Performance Transfer</span><span data-t="Lokalt ljud|Local audio"></span></footer>
 <div class="transport"><div id="transportHint" role="status" style="text-align:center;color:#ffcf80;font-size:14px"></div><div class="bar"><div class="timeline"><canvas id="wave"></canvas><input id="seek" type="range" min="0" max="12" value="0" step=".01"></div>
 <div class="spread"><div class="row"><button id="play"></button><button id="reset">|◀</button><time id="clock"></time></div><div class="row"><button id="repeat">⟳</button><button id="mute">♪</button><input id="volume" type="range" min="0" max="100" value="45"></div></div>
-</div></div><script src="motion.js?v=130"></script><script src="rigs.js?v=130"></script><script src="render.js?v=130"></script><script src="separate.js"></script><script src="perception.js?v=130"></script><script src="recognition.js?v=130"></script><script src="modulation.js?v=130"></script><script src="recognition-ui.js?v=130"></script><script src="capture.js?v=130"></script><script src="archive.js?v=130"></script><script src="embodiment.js?v=130"></script><script src="footage.js?v=130"></script><script src="stage.js?v=130"></script><script src="vision.js?v=130"></script><script src="tracking.js?v=130"></script><script src="dancer.js?v=130"></script><script src="body.js?v=130"></script><script src="skin.js?v=130"></script><script src="morph-demo.js?v=130"></script><script src="morph.js?v=130"></script><script src="morph-gl.js?v=130"></script><script src="accents.js?v=131"></script><script src="visual.js?v=131"></script><script src="visual-gl.js?v=130"></script><script src="studio.js?v=130"></script></html>
+</div></div><script src="motion.js?v=130"></script><script src="rigs.js?v=130"></script><script src="render.js?v=130"></script><script src="separate.js"></script><script src="perception.js?v=130"></script><script src="recognition.js?v=130"></script><script src="modulation.js?v=130"></script><script src="recognition-ui.js?v=130"></script><script src="video-save.js?v=141"></script><script src="capture.js?v=141"></script><script src="archive.js?v=130"></script><script src="embodiment.js?v=130"></script><script src="footage.js?v=130"></script><script src="stage.js?v=130"></script><script src="vision.js?v=130"></script><script src="tracking.js?v=130"></script><script src="dancer.js?v=130"></script><script src="body.js?v=130"></script><script src="skin.js?v=130"></script><script src="morph-demo.js?v=130"></script><script src="morph.js?v=130"></script><script src="morph-gl.js?v=130"></script><script src="accents.js?v=131"></script><script src="visual.js?v=131"></script><script src="visual-gl.js?v=130"></script><script src="studio.js?v=130"></script></html>

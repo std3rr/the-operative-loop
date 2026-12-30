@@ -83,6 +83,7 @@ function startMovie(){
    if(lastClip)URL.revokeObjectURL(lastClip)
    const link=$('movieLink')
    link.href=lastClip=URL.createObjectURL(blob);link.download='operative-'+layout.width+'x'+layout.height+'.'+ext;link.hidden=false
+   if(typeof offerRecording==='function')offerRecording(link,blob,tr)
    note.textContent=layout.width+' × '+layout.height+' · '+ext.toUpperCase()+' · '+(blob.size/1e6).toFixed(1)+' MB'
   }
   if(!playing)play()

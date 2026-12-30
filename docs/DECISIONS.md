@@ -235,3 +235,9 @@ Selecting Images A/B in a slot without media takes a snapshot of the last availa
 Open a dedicated Studio view so the main scene and audio can remain loaded in their tab. Two independent MediaPipe trackers estimate eye and lip centers. Normalize patches by eye spacing and roll, match low frequency color with a six by six light map and feather the transferred details. This copies source appearance as well as motion. It works best with similar faces and viewpoints. Missing landmarks show the target frame. No neural face synthesis is bundled.
 
 Clip 01 owns time and audio. Scale 02 to fit at 0.5–2 times normal speed, otherwise loop a shorter clip or truncate a longer one. Real-time canvas recording caps the long edge at 1280 pixels. Native detector traces and a canvas fixture exercise placement separately from live inference. Test real device decoding, simultaneous playback and recorded sound before claiming Safari support.
+
+## 1.4.1 · Save a local file and transfer motion by default
+
+Both recorders prepare a File before the save tap and share it during user activation. Keep an inline player and separate open and download links even when sharing fails or is cancelled. Never interpret share completion as proof of saving to Photos. Browser support and embedding permissions vary.
+
+Eye aperture, brow height, lip separation and corner elevation are measured in units of eye spacing after roll compensation. Apply bounded differences as smooth displacements of the destination only. This preserves local illumination and texture at the cost of missing detail when the target mouth is closed. Source patch compositing remains optional. Test the motion renderer with fixed landmarks separately from live tracking and file export.

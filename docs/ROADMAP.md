@@ -1,8 +1,8 @@
 # From a distinction to a learning agent
 
-## Studio 1.4 · Performance Transfer
+## Studio 1.4.1 · Performance Transfer
 
-Test two local clips on iPhone Safari. Compare the raw target and a single eye while paused. Seek, restart and record twice. Verify the source audio and duration in Photos, then try a turn and a temporary occlusion. Measure frame rate before evaluating neural rendering on a cropped face. Check availability and licensing of model weights before redistribution.
+Test both recorders on iPhone Safari and inside the app. Cancel sharing, retry, open the player, save to Files and inspect audio. Compare motion-only with copied texture on two local clips. Compare the raw target and a single eye while paused. Seek, restart and record twice. Verify the source audio and duration in Photos, then try a turn and a temporary occlusion. Measure frame rate before evaluating neural rendering on a cropped face. Check availability and licensing of model weights before redistribution.
 
 ## Studio 1.3 · Alternating movements and registered endpoints
 

@@ -10,7 +10,73 @@ function pose(points,w,h){
  const [[x,y],[u,v]]=centers,unit=Math.hypot(u-x,v-y)
  return unit>8?{centers,unit,angle:Math.atan2(v-y,u-x)}:null
 }
-if(typeof module!=='undefined')module.exports={clock,pose}
+// Measure expression relative to eye spacing and remove head roll.
+function expression(points,w,h,p){
+ const c=Math.cos(p.angle),s=Math.sin(p.angle)
+ const xy=i=>[points[i].x*w,points[i].y*h]
+ const delta=(a,b)=>{
+  const [x,y]=xy(a),[u,v]=xy(b)
+  return [((x-u)*c+(y-v)*s)/p.unit,((y-v)*c-(x-u)*s)/p.unit]
+ }
+ const eyes=[[159,145,105,33,133],[386,374,334,263,362]].map(([up,down,brow,out,inside])=>({
+  up:xy(up),down:xy(down),brow:xy(brow),
+  open:delta(down,up)[1],
+  lift:(delta(out,brow)[1]+delta(inside,brow)[1])/2
+ }))
+ const corners=[61,291].map(i=>({at:xy(i),smile:(delta(13,i)[1]+delta(14,i)[1])/2}))
+ return {eyes,corners,gap:delta(14,13)[1],upper:xy(0),lower:xy(17)}
+}
+function muscles(src,dst,pose,strength){
+ const pins=[],c=Math.cos(pose.angle),s=Math.sin(pose.angle),u=pose.unit
+ const clamp=(n,m)=>Math.max(-m,Math.min(m,n))
+ function pin([x,y],rx,ry,dx,dy,k){
+  if(!k)return
+  const a=(dx*c-dy*s)*k*u,b=(dy*c+dx*s)*k*u
+  pins.push([x+a,y+b,rx*u,ry*u,a,b,c,s])
+ }
+ dst.eyes.forEach((eye,i)=>{
+  const lift=clamp(src.eyes[i].lift-eye.lift,.105)
+  const open=clamp(src.eyes[i].open-eye.open,Math.min(.10,eye.open*.65+.005))
+  pin(eye.brow,.52,.33,0,-lift,strength[i])
+  pin(eye.up,.38,.16,0,-open*.66,strength[i])
+  pin(eye.down,.36,.15,0,open*.34,strength[i])
+ })
+ dst.corners.forEach(({at,smile},i)=>{
+  const rise=clamp(src.corners[i].smile-smile,.15)
+  pin(at,.48,.46,(i?1:-1)*rise*.62,-rise*.9,strength[2])
+ })
+ const gap=clamp(src.gap-dst.gap,.13)
+ pin(dst.upper,.39,.2,0,-gap*.24,strength[2])
+ pin(dst.lower,.48,.44,0,gap*.6,strength[2])
+ return pins
+}
+// Inverse displacement in target coordinates. No source colour enters this pass.
+function warp(input,w,h,pins){
+ const out=input.slice(),dx=new Float32Array(w*h),dy=new Float32Array(w*h)
+ for(const [x,y,rx,ry,a,b,c=1,s=0] of pins){
+  if(!a&&!b)continue
+  const r=Math.max(rx,ry),right=Math.min(w,x+r),bottom=Math.min(h,y+r)
+  for(let j=Math.max(0,Math.floor(y-r));j<bottom;j++){
+   for(let i=Math.max(0,Math.floor(x-r));i<right;i++){
+    const u=((i-x)*c+(j-y)*s)/rx,v=((j-y)*c-(i-x)*s)/ry
+    const weight=1-u*u-v*v
+    if(weight<=0)continue
+    dx[j*w+i]+=weight*weight*a;dy[j*w+i]+=weight*weight*b
+   }
+  }
+ }
+ for(let k=0;k<w*h;k++){
+  if(!dx[k]&&!dy[k])continue
+  const x=Math.max(0,Math.min(w-1.001,k%w-dx[k])),y=Math.max(0,Math.min(h-1.001,Math.floor(k/w)-dy[k]))
+  const fx=x%1,fy=y%1,base=4*(Math.floor(y)*w+Math.floor(x))
+  for(let i=base;i<base+3;i++){
+   const j=i+w*4
+   out[k*4+i-base]=(1-fy)*((1-fx)*input[i]+fx*input[i+4])+fy*((1-fx)*input[j]+fx*input[j+4])
+  }
+ }
+ return out
+}
+if(typeof module!=='undefined')module.exports={clock,pose,warp,muscles,expression}
 else transferStudio()
 
 function transferStudio(){
@@ -38,7 +104,7 @@ function transferStudio(){
   $('reset').ariaLabel=tr('Börja om|Restart')
   $('play').textContent=tr(running?'Ⅱ Paus|Ⅱ Pause':'▶ Spela|▶ Play')
   $('rec').textContent=tr(recorder?'■ Stopp|■ Stop':'● Spela in|● Record')
-  $('save').textContent=tr('Spara video ↓|Save video ↓')
+  $('save').textContent=tr('Dela / spara|Share / save')
   note(message)
   const ready=models&&[a,b].every(v=>v.readyState>=1&&v.duration>0&&isFinite(v.duration))
   $('play').disabled=$('seek').disabled=$('reset').disabled=!ready||!!recorder
@@ -75,6 +141,19 @@ function transferStudio(){
   const [s,t]=poses
   if(!s||!t||$('original').checked||a.readyState<2)return
   const scale=screen.width/b.videoWidth
+  if(!$('texture').checked){
+   const pins=muscles(s.features,t.features,t,sliders.map(sl=>sl.value/100))
+   if(!pins.length)return
+   const x=Math.max(0,Math.floor(Math.min(...pins.map(p=>p[0]-Math.max(p[2],p[3])))*scale))
+   const y=Math.max(0,Math.floor(Math.min(...pins.map(p=>p[1]-Math.max(p[2],p[3])))*scale))
+   const w=Math.min(screen.width,Math.ceil(Math.max(...pins.map(p=>p[0]+Math.max(p[2],p[3])))*scale))-x
+   const h=Math.min(screen.height,Math.ceil(Math.max(...pins.map(p=>p[1]+Math.max(p[2],p[3])))*scale))-y
+   if(w<2||h<2)return
+   const image=ctx.getImageData(x,y,w,h)
+   image.data.set(warp(image.data,w,h,pins.map(([a,b,r,q,u,v,c,s])=>[a*scale-x,b*scale-y,r*scale,q*scale,u*scale,v*scale,c,s])))
+   ctx.putImageData(image,x,y)
+   return
+  }
   sliders.forEach((slider,i)=>{
    if(!+slider.value)return
    const src=sources[i]
@@ -95,7 +174,7 @@ function transferStudio(){
    ctx.drawImage(src.canvas,-t.unit,-t.unit,t.unit*2,t.unit*2);ctx.restore()
   })
  }
- $('original').onchange=draw
+ $('texture').onchange=$('original').onchange=draw
  const cameras=[surface(384),surface(384)]
  function render(){
   if(!models||[a,b].some(v=>v.readyState<2||v.seeking))return
@@ -106,7 +185,10 @@ function transferStudio(){
      g.canvas.width=Math.round(w*k);g.canvas.height=Math.round(h*k)
     }
     g.drawImage(v,0,0,g.canvas.width,g.canvas.height)
-    return pose(models[i].detect(g.canvas,false).points,w,h)
+    const points=models[i].detect(g.canvas,false).points
+    const p=pose(points,w,h)
+    if(p)p.features=expression(points,w,h,p)
+    return p
    })
    draw()
    $('seek').value=a.currentTime/a.duration
@@ -129,6 +211,7 @@ function transferStudio(){
  }
  function discard(){
   const link=$('save')
+  link.clearPreview?.()
   if(link.href)URL.revokeObjectURL(link.href)
   link.removeAttribute('href');link.hidden=true
  }
@@ -197,8 +280,9 @@ function transferStudio(){
      recorder=null;ui()
      if(!parts.length){note('Tom inspelning|Empty recording');return}
      discard()
-     const link=$('save');link.href=URL.createObjectURL(new Blob(parts,{type}))
+     const link=$('save'),blob=new Blob(parts,{type});link.href=URL.createObjectURL(blob)
      link.download='operative-transfer.'+(type.includes('mp4')?'mp4':'webm');link.hidden=false
+     offerRecording(link,blob,tr)
     }
     recorder.start();ui()
    }
