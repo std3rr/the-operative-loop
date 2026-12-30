@@ -184,6 +184,10 @@ void main(){
      try{
       if(style===12){viRenderer??=makeVisual(gl,shader);return viRenderer(w,h,m)}
       if(style===11){morphRenderer??=makeMorph(gl,shader);return morphRenderer(w,h,t,m)}
+      if(style===10&&m.skeleton&&!filmReady&&!stillImage){
+       rigRenderer??=makeRig(gl,shader);m.dancer=true
+       return rigRenderer(w,h,t,7,m,tint,identity)
+      }
       if(style===10){skinRenderer??=bodyRenderer(gl,shader);return skinRenderer(w,h,m,identity)}
       rigRenderer??=makeRig(gl,shader)
       return rigRenderer(w,h,t,style,m,tint,identity)
@@ -200,6 +204,7 @@ void main(){
  const c=canvas.getContext('2d')
  let puppet
  return (w,h,t,s,m,tint,identity)=>{
+  if(s===10&&m.skeleton&&!filmReady&&!stillImage)return drawScoreDancer(c,w,h,m.skeleton,identity)
   if(s===12){
    $('renderer').textContent=tr('2D · WebGL krävs för lokala rörelser|2D · WebGL required for local motion')
    if(!visualBase)return
@@ -251,7 +256,7 @@ void main(){
   }
   if(s===7){
    puppet??=jointRig()
-   return drawDoll(c,w,h,puppet(t,m),tint,identity)
+   return drawDoll(c,w,h,m.skeleton||puppet(t,m),tint,identity)
   }
   if(s===6){
    const image=faceAsset(),size=Math.min(w,h)

@@ -44,7 +44,7 @@ test('transport stays live across attention, routing, language, easing and prefe
    sandbox.pose=m;draws++;assert.ok(m.every(Number.isFinite));assert.equal(tint.length,4);assert.ok([0,1].includes(identity))
   }}
  const run=s=>vm.runInNewContext(s,sandbox)
- run(read('choreography.js')+'\n'+read('separate.js')+'\n'+read('perception.js')+'\n'+read('recognition.js')+'\n'+read('modulation.js')+'\n'+read('recognition-ui.js')+'\n'+read('motion.js')+'\n'+read('capture.js')+'\n'+read('archive.js')+'\n'+read('embodiment.js')+'\n'+read('footage.js')+'\n'+read('accents.js')+'\n'+read('visual.js')+'\n'+read('morph.js')+'\n'+read('body.js')+'\n'+read('stage.js')+'\n'+read('tracking.js')+'\n'+read('score.js')+'\n'+read('studio.js'))
+ run(read('rigs.js')+'\n'+read('retarget.js')+'\n'+read('choreography.js')+'\n'+read('separate.js')+'\n'+read('perception.js')+'\n'+read('recognition.js')+'\n'+read('modulation.js')+'\n'+read('recognition-ui.js')+'\n'+read('motion.js')+'\n'+read('capture.js')+'\n'+read('archive.js')+'\n'+read('embodiment.js')+'\n'+read('footage.js')+'\n'+read('accents.js')+'\n'+read('visual.js')+'\n'+read('morph.js')+'\n'+read('body.js')+'\n'+read('stage.js')+'\n'+read('tracking.js')+'\n'+read('score.js')+'\n'+read('studio.js'))
  assert.ok(els.choreo.open)
  assert.match(els.chCount.textContent,/^[1-9]/)
  els.routeC0.value='even';els.routeC0.onchange()
@@ -394,6 +394,15 @@ test('transport stays live across attention, routing, language, easing and prefe
  els.psLive.onclick()
  run('frame(false)')
  assert.equal(sandbox.pose.extra,undefined)
+ run('style=10')
+ const score=run("PerformanceScore.begin(7,0,Array(8).fill('arm'),0)")
+ score.transport={bpm:118,beats:4,lo:0,hi:1,bounce:true,ease:false}
+ score.frames=[[0,0,0,0,0,0,0,0,0],[1,1,0,0,0,0,0,0,0]]
+ await els.psRead.onchange({target:{files:[new Blob([JSON.stringify(score)])]}})
+ assert.equal(run('style'),10)
+ assert.equal(run('bpm'),118)
+ assert.ok(run('scoreSession.sample(.25,0,[]).skeleton.limbs.length===2'))
+ assert.ok(els.scoreDirector.href.includes(encodeURIComponent(els.psSave.href)))
  URL.revokeObjectURL(els.psSave.href)
  URL.revokeObjectURL(els.footage.src)
 })

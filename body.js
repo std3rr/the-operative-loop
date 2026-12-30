@@ -53,7 +53,7 @@ function articulate(pose,m,aspect,stamp){
   if(i<6||i===12||i===13)next[i]=turn(next[i],rest[14],m[5]*.09)
   next[i][0]+=size*.18*m[4];next[i][1]-=size*.14*m[3]
  }
- return {rest,next,visible,size}
+ return {rest,next:m.skeleton?Retarget.fit(rest,m.skeleton):next,visible,size}
 }
 function bodyProjection(rig,w,h,aspect){
  const scale=Math.min(w/aspect,h),targets=[]

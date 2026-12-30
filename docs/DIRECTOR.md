@@ -33,3 +33,9 @@ A plays alone at original speed. Sound is opt-in via Play. B is optional until c
 Ragdoll JSON (style 7) is rendered locally in real time using the joint simulator and canvas MediaRecorder. Keep the tab visible. The silent reconstruction uses default framing and stored stomp flags if present. Recording a video retains the actual music, camera and appearance. Verify whether the exported format needs conversion to MP4 before using Motion Control. A stylized reference may be rejected by the provider. Nothing is submitted automatically.
 
 Once B is selected, preview both clips for their common duration. Measure A + B switches to the first six seconds for comparison. Reset demo returns to the fixed calibration.
+
+## 1.9.3 · Rebuild A
+
+Choose Dancer or Puppet before opening a puppet Score in A. Keep the page in front during recording. Rebuild A switches the performer using the same motion and replaces the comparison. Studio recordings handed off directly with motor metadata can also be rebuilt using the first panel. Ordinary video files contain no such sidecar. Rebuilt videos are silent. Use the original Studio audio in Full body for an export with music.
+
+The photo guide reuses the bundled dancer and matte with articulated cutouts. Verify the hands and feet in A before saving. Motor accents in the prompt describe the inputs. Mark manual gestures as priority cues when needed. No automatic upload or external generation is involved.

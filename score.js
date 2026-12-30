@@ -29,6 +29,9 @@ const PerformanceScore=(()=>{
    !list(s.names,8,n=>typeof n==='string'&&n.length<=120)||
    !list(s.map,13,i=>Number.isInteger(i)&&i>=-1&&i<8)||
    !Array.isArray(s.frames)||s.frames.length<2||s.frames.length>limit)throw Error('score')
+  if(s.bones!=null&&(!Array.isArray(s.bones)||s.bones.length!==s.frames.length||s.bones.some(r=>!list(r,30,v=>Number.isFinite(v)&&Math.abs(v)<5))))throw Error('bones')
+  if(s.gravity!=null&&(!Number.isFinite(s.gravity)||s.gravity<0||s.gravity>2))throw Error('gravity')
+  if(s.stomp!=null&&!list(s.stomp,2,v=>typeof v==='boolean'))throw Error('stamp')
   if(s.transport){
    const m=s.transport.knots
    if(m!=null&&(!Array.isArray(m)||m.length<2||m.length>4000||m.some((r,i)=>!Array.isArray(r)||![2,3].includes(r.length)||!r.every(Number.isFinite)||r[0]<0||r[1]<0||r[1]>1||i&&r[0]<m[i-1][0])))throw Error('anchors')
@@ -68,7 +71,8 @@ function wireScore(){
  let saved=null,take=null,active=false,url='',notice=''
  const current=()=>soloView==='both'?who:+soloView
  const end=s=>s.frames.at(-1)[0]
- const controls=[...anatomyLabels,'Vänster blink|Left blink','Höger blink|Right blink','Leende|Smile','Större öga V|Enlarge left eye','Större öga H|Enlarge right eye']
+ let bodyPlay=null
+ const faceControls=[...anatomyLabels,'Vänster blink|Left blink','Höger blink|Right blink','Leende|Smile','Större öga V|Enlarge left eye','Större öga H|Enlarge right eye']
  function timing(){
   if(!saved)return
   saved.transport={...filmTiming,bpm}
@@ -87,13 +91,14 @@ function wireScore(){
  function exportFile(){
   if(url)URL.revokeObjectURL(url)
   const blob=new Blob([JSON.stringify(saved)],{type:'application/json'})
+  url=URL.createObjectURL(blob)
   const send=$('scoreDirector')
   if(send){
    send.hidden=saved.style!==7
    send.href='director.html#score='+encodeURIComponent(url)
   }
   const link=$('psSave')
-  link.href=url=URL.createObjectURL(blob)
+  link.href=url
   link.download='operative-score.json'
   link.onclick=e=>{
    if(typeof navigator==='undefined'||!navigator.share||!navigator.canShare||typeof File==='undefined')return
@@ -131,7 +136,8 @@ function wireScore(){
   stop();offset=Math.min(t,duration);redraw()
  }
  function uiScore(){
-  if(active&&style!==9){active=false;notice=''}
+  $('psBody').hidden=saved?.style!==7
+  if(active&&style!==(bodyPlay?10:9)){active=false;notice=''}
   $('psRecord').textContent=tr(take?'■ Avsluta och spara|■ Finish and save':'● Spela in rörelse|● Record motion')
   $('psRecord').setAttribute('aria-pressed',String(!!take))
   $('psRead').disabled=!!take
@@ -141,7 +147,9 @@ function wireScore(){
 
   $('psRecord').disabled=false
   $('psNote').textContent=tr(notice||(!saved?'Spela några slag och avsluta. Bara rörelser sparas.|Record a few beats and finish. Only motion is saved.':active?
+   bodyPlay?'Score styr kroppen. Tryck Spela för att höra studions ljud.|Score controls the body. Press Play for Studio audio.':
    'Score styr ansiktet. Tryck Spela. Ljudet kommer från studion.|Score controls the face. Press Play. Audio comes from Studio.':
+   saved.style===7?'Välj Helkropp eller öppna dansaren i Director.|Choose Full body or open the dancer in Director.':
    'Välj en målfilm eller prova på porträttet.|Choose a target clip or try the portrait.'))
   if(!saved||take)return
   plot()
@@ -149,7 +157,7 @@ function wireScore(){
   if(end(saved)>duration+.01)$('psNote').textContent+=tr(' Ladda originalspåret för hela tidslinjen.| Load the original track for the full timeline.')
   const grid=$('psRoutes')
   grid.replaceChildren()
-  controls.forEach((name,j)=>{
+  faceControls.forEach((name,j)=>{
    const label=document.createElement('label'),select=document.createElement('select')
    label.textContent=tr(name)
    opts(select,['Av|Off',...saved.names.map((n,i)=>(i+1)+' · '+n)],saved.map[j]+1)
@@ -161,19 +169,21 @@ function wireScore(){
   if(!take)return
   const s=take;take=null
   if(s.frames.length>1){
-   saved=s;if(s.style===7)s.stomp=stomp.slice();saved.transport={...filmTiming,bpm};notice='Sparat här. Välj målfilm eller testa på porträttet.|Saved here. Choose a clip or try the portrait.'
+   saved=s;if(s.style===7){s.stomp=stomp.slice();s.gravity=dollGravity}saved.transport={...filmTiming,bpm};notice=s.style===7?'':'Sparat här. Välj målfilm eller testa på porträttet.|Saved here. Choose a clip or try the portrait.'
    persist();exportFile()
   }else notice='För kort. Spela några slag till.|Too short. Record a few beats.'
   uiScore()
  }
- function apply(loading=false){
+ function apply(loading=false,body=saved?.style===7&&style!==9){
   if(!saved||movie)return
   stop()
   if(saved.start>=duration){active=false;notice='Ladda ljudspåret som hör till rörelsen först.|Load the corresponding audio track first.';uiScore();return}
   if(region&&(saved.start<from||end(saved)>to))applyCut(false)
   offset=saved.start;active=true;notice=''
   soloView=String(saved.actor);who=saved.actor;$('cast').value=soloView
-  endStroke(true);stopTracking();style=9;teachJoint=0;ui()
+  endStroke(true);stopTracking()
+  bodyPlay=body?Retarget.player(saved,S,jointRig):null
+  style=body?10:9;teachJoint=0;ui()
   if(!loading&&(filmReady||stillImage))startTracking()
   redraw()
  }
@@ -196,7 +206,8 @@ function wireScore(){
   }
   uiScore();frame(false)
  }
- $('psUse').onclick=()=>apply()
+ $('psBody').onclick=()=>apply(false,true)
+ $('psUse').onclick=()=>apply(false,false)
  $('psPlay').onclick=()=>{
   if(!saved||movie)return
   stop()
@@ -226,6 +237,7 @@ function wireScore(){
    const s=S.parse(await file.text())
    if(take)return
    saved=s;active=false;notice='';restore();persist();exportFile()
+   if(style===10&&s.style===7)apply(false,true)
   }catch{notice='Ogiltig scorefil. Välj en Studio JSON.|Invalid score. Choose a Studio JSON.'}
   uiScore();redraw()
  }
@@ -238,13 +250,16 @@ function wireScore(){
     return f.kind<8?(f.low+(f.high-f.low)*v)/100:v
    }):m
    if(!S.write(take,t,values))finish()
-   else $('psNote').textContent='● 0'+(z+1)+' · '+(t-take.start).toFixed(2)+' / 90 s'
+   else {
+    if(take.style===7&&m.skeleton)(take.bones??=[])[take.frames.length-1]=Retarget.pack(m.skeleton)
+    $('psNote').textContent='● 0'+(z+1)+' · '+(t-take.start).toFixed(2)+' / 90 s'
+   }
   }
   if(saved&&!take&&z===saved.actor){
    $('psSeek').value=t
    $('psCursor').style.left=(100*Math.max(0,Math.min(1,(t-saved.start)/(end(saved)-saved.start))))+'%'
   }
-  if(active&&style===9&&saved){
+  if(active&&saved&&style===(bodyPlay?10:9)){
    const face=S.face(saved,t)
    if(z===saved.actor){
     const values=S.read(saved,t)
@@ -253,6 +268,11 @@ function wireScore(){
      bar.style.transform='scaleY('+Math.abs(values[i])+')'
      bar.style.transformOrigin=values[i]<0?'top':'bottom'
     }
+   }
+   if(bodyPlay){
+    const values=S.read(saved,t)
+    values.skeleton=bodyPlay(t)
+    return values
    }
    const output=face.slice(0,8)
    output.extra=face.slice(8,11)

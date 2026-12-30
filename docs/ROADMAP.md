@@ -241,3 +241,7 @@ Check the frame reader on mobile Safari with photo-library files and low power m
 ### Director 1.9.2
 
 Verify the recording handoff on iOS Safari, a saved video reopened without the original tab and a silent ragdoll JSON. Compare source control peaks, manual annotations and estimated arm lifts. Check that the selected subject and A download stay current when B is replaced.
+
+### Director 1.9.3 · Puppet to dancer
+
+Implemented shared pose replay, photo guide export, joint dragging and adjustable gravity. Next test an asymmetric hand flick and a foot stamp on iPhone, compare both guide exports with the same Score and check recognition and timing in Kling separately. Test overlapping hands and large hip translations for seams and clipping.

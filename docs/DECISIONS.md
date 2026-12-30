@@ -277,3 +277,7 @@ Use a lightweight frame comparison by default for fixed frontal takes. Keep anat
 ## Director 1.9.2 · Reference before comparison
 
 Separate the reference transport from A/B analysis. Keep playback independent of pose model availability. Use transient browser blob links for Studio recordings. A saved file remains the portable route. Rebuild the Kling instruction from cue data and the active reference. Preserve hand edits during analysis and subject changes. The fixed calibration controller stays limited to its own rig.
+
+## 1.9.3 · Save visible motion alongside controls
+
+Eight motor channels omit touch constraints, gravity history and settling. Record 15 planar points at the same timestamps. Studio and Director share a sampler and a photo rig. Preserve the target's segment lengths and partially blend angles toward its rest pose to limit seams. Fixed depth ordering and a single view cannot reconstruct occluded surfaces. This is a local motion guide. Acceptance by an external service is a separate measurement.

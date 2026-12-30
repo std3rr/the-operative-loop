@@ -1,3 +1,53 @@
+let dollGravity=1
+const motors=[],grabs=new Map()
+function liveDoll(z,t,m){
+ const motor=motors[z]??=jointRig(),pose=motor(t,m,{gravity:dollGravity})
+ for(const [key,g] of grabs){
+  if(g.z!==z||!g.moved)continue
+  const f=g.release==null?0:Math.min(1,(performance.now()-g.release)/360)
+  if(f>=1){grabs.delete(key);continue}
+  const rest=Retarget.points(pose)[g.j],a=f*f*(3-2*f)
+  Retarget.drag(pose,g.j,g.xy.map((x,i)=>x+(rest[i]-x)*a))
+  if(f>0&&!playing)redraw()
+ }
+ return pose
+}
+function grabJoints(canvas,z){
+ let ignore=false
+ function locate(e,scene){
+  const r=canvas.getBoundingClientRect(),scale=Math.min(r.width/scene.w,r.height/scene.h)
+  const [a,b,,,x,y]=scene.transform,u=(e.clientX-r.left-r.width/2)/scale+scene.w/2-x,v=(e.clientY-r.top-r.height/2)/scale+scene.h/2-y
+  return {xy:[(a*u+b*v)/(a*a+b*b),(a*v-b*u)/(a*a+b*b)],unit:scale*Math.hypot(a,b)}
+ }
+ canvas.addEventListener?.('pointerdown',e=>{
+  ignore=false
+  const scene=dollScenes[z]
+  if(style!==7||!scene||document.body.classList.contains('pinned'))return
+  const {xy,unit}=locate(e,scene)
+  let j=-1,best=32
+  Retarget.points(scene.pose).forEach((p,i)=>{
+   const d=unit*Retarget.distance(p,xy)
+   if(d<best){best=d;j=i}
+  })
+  if(j<0)return
+  grabs.set(e.pointerId,{z,j,xy,scene,start:xy})
+  canvas.setPointerCapture?.(e.pointerId)
+ })
+ canvas.addEventListener?.('pointermove',e=>{
+  const g=grabs.get(e.pointerId)
+  if(!g||g.z!==z||g.release!=null)return
+  const {xy,unit}=locate(e,g.scene)
+  if(!g.moved&&unit*Retarget.distance(xy,g.start)<4)return
+  g.xy=xy;g.moved=ignore=true;redraw()
+ })
+ for(const event of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener?.(event,e=>{
+  const g=grabs.get(e.pointerId)
+  if(!g||g.release!=null)return
+  grabs.delete(e.pointerId)
+  if(g.moved){g.release=performance.now();grabs.set(Symbol(),g);redraw()}
+ })
+ return ()=>ignore
+}
 let soloView='0',dollZoom=1,dollRotation=0,dollFocus=-1
 const stomp=[false,false],dollScenes=[]
 function stampLeg(socket,side,drive){
@@ -14,7 +64,7 @@ function projectDoll(pose,w,h,zoom,angle,focus){
  const amount=Math.min(1,zoom-1),k=Math.min(w,h)*.54*zoom,a=k*Math.cos(angle),b=k*Math.sin(angle)
  const x=w/2-amount*(a*center[0]-b*center[1]),y=h/2-amount*(b*center[0]+a*center[1])
  const targets=points.map(([part,[u,v]])=>({part,x:x+a*u-b*v,y:y+b*u+a*v}))
- return {transform:[a,b,-b,a,x,y],targets,w,h}
+ return {pose,transform:[a,b,-b,a,x,y],targets,w,h}
 }
 function nearestPart(scene,x,y,max){
  let index=-1
@@ -57,6 +107,10 @@ function selectPartOnStage(j){
  dollFocus=j;stageControls();redraw()
 }
 function wireStage(){
+ $('gravity').oninput=e=>{
+  dollGravity=e.target.value/100
+  $('gravityValue').textContent=dollGravity.toFixed(2)+' g';redraw()
+ }
  $('sceneCast').onchange=e=>{
   soloView=e.target.value;$('cast').value=soloView
   if(soloView!=='both')who=+soloView
@@ -80,7 +134,9 @@ function wireStage(){
   $('cameraZoom').value=100;$('cameraRotate').value=0;stageControls();redraw()
  }
  for(const [z,id] of ['view','twin'].entries()){
+  const dragged=grabJoints($(id),z)
   $(id).onclick=e=>{
+   if(dragged())return
    if(style!==7||!dollScenes[z]||document.body.classList.contains('pinned'))return
    const scene=dollScenes[z],r=$(id).getBoundingClientRect()
    const scale=Math.min(r.width/scene.w,r.height/scene.h)

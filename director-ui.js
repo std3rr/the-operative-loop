@@ -83,16 +83,29 @@ $('findCues').onclick=async()=>{
  finally{len=old;disable(false);jump(before)}
 }
 // Reconstruct a silent rig only when the chosen input is a ragdoll score.
+let originalScore
 async function scoreMovie(file){
  const s=PerformanceScore.parse(await file.text())
  if(s.style!==7)throw Error('style')
  if(!window.MediaRecorder)throw Error('recorder')
  const duration=s.frames.at(-1)[0]-s.start
- if(duration<.51)throw Error('duration')
+ if(duration<.51)throw Error('short')
  const canvas=document.createElement('canvas');canvas.width=720;canvas.height=960
- const ctx=canvas.getContext('2d'),pose=jointRig()
+ const ctx=canvas.getContext('2d'),pose=Retarget.player(s,PerformanceScore,jointRig)
+ const dancer=$('targetRig').value==='dancer'
+ let render
+ if(dancer){
+  const image=new Image()
+  image.src='assets/images/dancer.webp'
+  await image.decode()
+  render=photoRig(image)
+ }
  for(let j=0;j<2;j++)stomp[j]=s.stomp?.[j]===true
- const draw=at=>drawDoll(ctx,720,960,pose(at,PerformanceScore.read(s,s.start+at)),[.4,.95,.9],s.actor)
+ const draw=at=>{
+  const p=pose(at+s.start)
+  if(dancer)render(ctx,720,960,p)
+  else drawDoll(ctx,720,960,p,[.4,.95,.9],s.actor)
+ }
  draw(0)
  const stream=canvas.captureStream(30)
  try{
@@ -107,7 +120,7 @@ async function scoreMovie(file){
     cancelAnimationFrame(raf);document.removeEventListener('visibilitychange',cancel)
     if(interrupted||!parts.length)return no(Error('recorder'))
     const type=parts[0].type||rec.mimeType
-    ok(new File(parts,['ragdoll.'+(type.includes('mp4')?'mp4':'webm')],{type}))
+    ok(new File(parts,[(dancer?'dancer.':'ragdoll.')+(type.includes('mp4')?'mp4':'webm')],{type}))
    }
    rec.start();const start=performance.now()
    document.addEventListener('visibilitychange',cancel)
@@ -115,7 +128,8 @@ async function scoreMovie(file){
     if(rec.state!=='recording')return
     const at=Math.max(0,(now-start)/1000)
     if(at>=duration){rec.stop();return}
-    draw(at);$('report').value=tr('Skapar tyst film · |Rendering silent clip · ')+Math.round(at*100/duration)+'%'
+    try{draw(at)}catch{interrupted=true;rec.stop();return}
+    $('report').value=tr('Skapar tyst film · |Rendering silent clip · ')+Math.round(at*100/duration)+'%'
     raf=requestAnimationFrame(frame)
    }
    raf=requestAnimationFrame(frame)
@@ -128,9 +142,18 @@ async function useFile(file,meta={}){
  pause();disable(true)
  let url,v
  try{
+  const prior=file===originalScore?own:null
+  let scoreFile=null
   $('report').value=tr('Öppnar A …|Opening A …')
   if(/\.json$/i.test(file.name)||file.type==='application/json'){
+   scoreFile=file
    const rendered=await scoreMovie(file);file=rendered.file;meta=rendered.meta
+  }
+  if(!scoreFile&&meta.frames?.length>1){
+   const s=PerformanceScore.begin(7,0,Array(8).fill('motor'),0)
+   s.frames=meta.frames;s.bones=meta.bones
+   if(meta.bpm)s.transport={bpm:meta.bpm,lo:0,hi:1,ease:false,bounce:false,beats:0}
+   scoreFile=new File([JSON.stringify(s)],'studio.json',{type:'application/json'})
   }
   url=URL.createObjectURL(file);v=readyVideo()
   await loadClip(v,url)
@@ -143,26 +166,37 @@ async function useFile(file,meta={}){
    }
   }
   if(!(seconds>.5&&seconds<1e6))throw Error('duration')
+  originalScore=scoreFile
+  $('remake').hidden=!scoreFile
   if(own)URL.revokeObjectURL(own.url)
   for(const u of urls)if(u.startsWith('blob:'))URL.revokeObjectURL(u)
-  urls=[];own={file,url,duration:seconds,markers:[],observed:[],frames:meta.frames||[],bpm:meta.bpm,pair:meta.pair,silent:meta.silent}
+  urls=[];own={file,url,duration:seconds,markers:prior?.markers||[],observed:[],frames:meta.frames||[],bpm:meta.bpm,pair:meta.pair,silent:meta.silent}
   len=seconds;compared=false;single=custom=true;pixels=false;rows=[[],[]]
   $('b').value='';$('cue').value='';$('sync').checked=false;$('width').value='100';$('feedback').checked=false
   rig.hidden=true;source.hidden=false;source.muted=!!meta.silent
   result.removeAttribute('src');result.load();source.src=url;source.load()
   $('guideDownload').href=url;$('guideDownload').download=file.name
+  $('guideDownload').onclick=async e=>{
+   if(!navigator.share)return
+   e.preventDefault()
+   if(await shareRecording(navigator,file)==='fallback'){
+    $('guideDownload').onclick=null;$('guideDownload').click()
+   }
+  }
   $('speed').value='1';seek.max=len
   $('note').value='';$('report').value=tr('A är klar. Spela eller gå till Kling.|A is ready. Play or go to Kling.')
-  edited=false;showMarkers();measures();jump(0)
+  if(!prior)edited=false
+  showMarkers();measures();jump(0)
  }catch(e){
   if(url)URL.revokeObjectURL(url)
   $('a').value=''
-  $('report').value=tr(e.message==='style'?'Välj en Score för marionetten eller en video.|Choose a ragdoll score or video.':'Kunde inte läsa A. Prova en MP4-export från studion.|Could not load A. Try an MP4 Studio export.')
+  $('report').value=tr(e.message==='short'?'För kort tagning. Spela in minst en sekund.|Take too short. Record at least one second.':e.message==='style'?'Välj en Score för marionetten eller en video.|Choose a ragdoll score or video.':'Kunde inte läsa A. Prova en MP4-export från studion.|Could not load A. Try an MP4 Studio export.')
  }finally{
   if(v){v.pause();v.removeAttribute('src');v.load();v.remove()}
   disable(false)
  }
 }
+$('remake').onclick=()=>useFile(originalScore)
 $('a').onchange=()=>useFile($('a').files[0])
 async function receive(){
  const q=new URLSearchParams(location.hash.slice(1))
@@ -280,7 +314,7 @@ $('feedback').onchange=$('width').oninput=()=>{
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('prompt').value);$('note').value=tr('Kopierad|Copied')}catch{$('prompt').select()}}
 function disable(state){
  busy=state
- for(const key of ['play','prev','next','seek','width','feedback','analyse','record','reset','jump','freeze'])$(key).disabled=state
+ for(const key of ['remake','targetRig','a','play','prev','next','seek','width','feedback','analyse','record','reset','jump','freeze'])$(key).disabled=state
 }
 let abort
 $('record').onclick=()=>{

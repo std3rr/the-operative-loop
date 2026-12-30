@@ -40,3 +40,9 @@ Export a studio performance to a video and choose that video as A in [The Direct
 ### Ragdoll handoff
 
 For a style 7 recording, choose Ragdoll → Director or load the exported JSON as A. Frame times are rebased to the take start. New ragdoll files include an optional pair of stomp flags. A score stores no soundtrack. To keep the music, use the video export handoff.
+
+## Puppet poses in 1.9.3
+
+Style 7 may include one bones row per frame, 30 finite values in alternating x and y, in puppet units. Screen-left shoulder, elbow and hand come first, then screen-right arm, screen-left hip, knee and foot, screen-right leg, head, neck and pelvis. Time comes from the matching control row. Interpolate each coordinate between frames. The optional gravity multiplier ranges from zero to two. Old files reconstruct approximate poses by simulating motors at 60 Hz with recorded stamp flags. They cannot recover unsaved touch motion.
+
+In Full body, loading a puppet JSON selects body playback. The Full body button also activates the last saved puppet take. Load the original audio separately to preserve the timeline and record a video with sound. Choose Live to release control. The face mapping remains available separately.

@@ -1,7 +1,8 @@
 // Motor-driven planar ragdoll. Angles are measured from gravity, in radians.
 function jointRig(){
  let last=null,state=[]
- return (t,m)=>{
+ return (t,m,opts={})=>{
+  const flags=opts.stamp??(typeof stomp==='undefined'?[false,false]:stomp)
   const desired=[(m[4]-.36)*.32,(m[5]-.36)*.65,(m[2]-.4)*.85]
   for(let j=0;j<2;j++){
    const k=j?1:-1
@@ -14,7 +15,7 @@ function jointRig(){
   for(let step=0;step<n;step++){
    state.forEach((s,i)=>{
     const distal=i>=3&&i%2===0
-    const gravity=i>=3?9.81/(i<7?.29:.4):0
+    const gravity=i>=3?(opts.gravity??1)*9.81/((i-3)%4<2?.29:.4):0
     const stiffness=distal?68:i<3?125:198
     const torque=stiffness*(desired[i]-s[0])-gravity*Math.sin(s[0])-(distal?8:16)*s[1]
     s[1]+=dt*(torque+(distal?6*state[i-1][1]:0));s[0]+=dt*s[1]
@@ -24,13 +25,13 @@ function jointRig(){
   }
   last=t
   const a=state.map(s=>s[0]),point=([x,y],l,r)=>[x+l*Math.sin(r),y+l*Math.cos(r)]
-  const hip=[a[0]*.68,typeof stomp!=='undefined'&&stomp.some(Boolean) ? .149+.006*m[3]:.084-.17*m[3]],neck=point(hip,-.36,a[1]),head=point(neck,-.162,a[1]+a[2])
+  const hip=[a[0]*.68,flags.some(Boolean) ? .149+.006*m[3]:.084-.17*m[3]],neck=point(hip,-.36,a[1]),head=point(neck,-.162,a[1]+a[2])
   const limbs=[]
   for(let j=0;j<2;j++){
    const k=j?1:-1,i=3+4*j
    const shoulder=point(neck,k*.145,Math.PI/2+a[1]),elbow=point(shoulder,.232,a[i])
    const socket=point(hip,k*.083,Math.PI/2+a[1]*.3),knee=point(socket,.31,a[i+2])
-   const leg=typeof stomp!=='undefined'&&stomp[j]?stampLeg(socket,k,m[6+j]):[knee,point(knee,.31,a[i+3])]
+   const leg=flags[j]?stampLeg(socket,k,m[6+j]):[knee,point(knee,.31,a[i+3])]
    limbs.push([shoulder,elbow,point(elbow,.235,a[i+1]),socket,...leg])
   }
   return {hip,neck,head,limbs,angle:a[1]+a[2]}
@@ -307,7 +308,8 @@ function makeRig(gl,shader){
    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,video)
   }else if(style===7){
    if(layer.width!==w||layer.height!==h){layer.width=w;layer.height=h}
-   drawDoll(c,w,h,rig(t,m),tint,id)
+   if(m.dancer)drawScoreDancer(c,w,h,m.skeleton,id)
+   else drawDoll(c,w,h,m.skeleton||rig(t,m),tint,id)
    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,layer)
   }else if(!loaded){
    const image=faceAsset()

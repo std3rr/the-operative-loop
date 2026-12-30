@@ -1,5 +1,9 @@
 # The Operative Loop
 
+### [Director 1.9.3 · Puppet to dancer](director.html)
+
+Record a Performance Score in [Puppet](studio.html?scene=stamp). Drag hands, elbows, knees or feet while the music plays and adjust gravity. Open the take in Director or load its JSON into A. The default photo dancer follows the motion. Save A as a silent guide. For music, [Full body](studio.html?scene=body) can replay the Score over the original Studio track. See [pose data](docs/PERFORMANCE_SCORE.md) and [export notes](docs/DIRECTOR.md).
+
 ### [Director 1.9.2 · Start with your own movement](director.html)
 
 In Studio record a video, stop recording and choose Open recording in Director. Keep the studio tab open until A is ready. For a saved recording select A in Director. Play at normal speed with the original sound and mark accents before generating. A ragdoll Score can also be opened as a silent video. Add B later for playback and comparison. See [the workflow](docs/DIRECTOR.md).

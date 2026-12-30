@@ -76,3 +76,32 @@ test('a saved ragdoll score becomes a silent reference with relative accents',as
  a.equal(n.source.muted,true)
  a.match(n.prompt.value,/0.20s screen-left arm/)
 })
+test('Director renders dancer frames by default and can rebuild from the same score',async()=>{
+ const {nodes:n,sandbox:s}=boot()
+ const score=require('../score.js').begin(7,0,Array(8).fill('test'),0)
+ score.frames=[[0,0,0,0,0,0,0,0,0],[1,1,1,1,1,1,1,1,1]]
+ s.window=s;s.performance={now:()=>0};s.document.removeEventListener=()=>{}
+ s.Image=class{async decode(){}}
+ let count=0,time=0
+ const make=s.document.createElement
+ s.document.createElement=()=>{
+  const el=make(),ctx=el.getContext()
+  el.getContext=()=>new Proxy(ctx,{get:(o,k)=>k==='getImageData'?()=>({data:new Uint8Array(720*960*4)}):k==='drawImage'?()=>count++:o[k]})
+  el.captureStream=()=>({getTracks:()=>[]})
+  return el
+ }
+ s.MediaRecorder=class{
+  static isTypeSupported(){return true}
+  start(){this.state='recording'}
+  stop(){this.state='inactive';this.ondataavailable({data:new Blob(['mock'],{type:'video/mp4'})});this.onstop()}
+ }
+ s.requestAnimationFrame=fn=>setImmediate(()=>fn(time+=100))
+ n.targetRig.value='dancer'
+ n.a.files=[new File([JSON.stringify(score)],'take.json',{type:'application/json'})]
+ await n.a.onchange()
+ a.equal(n.guideDownload.download,'dancer.mp4')
+ a.ok(count>60)
+ n.targetRig.value='doll';time=0
+ await n.remake.onclick()
+ a.equal(n.guideDownload.download,'ragdoll.mp4')
+})
