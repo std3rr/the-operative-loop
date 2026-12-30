@@ -1,5 +1,9 @@
 # From a distinction to a learning agent
 
+## Director 2.2 · Movement Memory
+
+The local gesture library now detects independent head, arm and leg accents, maps them to stem onsets or grids and recalls a single take. Test small gestures on a fixed-camera portrait clip and measure the rendered peaks separately from the time maps. Next investigate occlusion-aware limb masks, wrist and finger detail, and motion across clip boundaries.
+
 ## Director 2.1 · The Performer
 
 Shipped local voice envelopes, face preview, WAV batches, beat anchors, a repeat window and one local preset. The owner-only Kling adapter needs deployment secrets and a live acceptance test. Next compare a single tracked wrist against the current whole-frame map. Measure beat error, background drift and loss of sharpness independently. Explore hand and finger landmarks, automatic accent candidates and a bank of repeatable gestures.

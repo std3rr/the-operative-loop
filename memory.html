@@ -1,0 +1,39 @@
+<!doctype html><html lang="sv"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Movement Memory · Director 2.2</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:16px 14px 80px;max-width:1120px;color:#eff8ff;background:#091018;font:15px/1.45 system-ui;color-scheme:dark}nav,.row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}a,b{color:#86eacb}a{text-decoration:none}h1{font-size:clamp(29px,5vw,53px);letter-spacing:-.05em;line-height:1;margin:24px 0 12px}h2{font-size:17px;margin:12px 0}p,small,output{color:#b4c6da;font-variant-numeric:tabular-nums}button,select,.btn{font:inherit;font-weight:550;color:inherit;padding:10px 12px;border:1px solid #354555;background:#1a2938;border-radius:11px;cursor:pointer;max-width:100%}button:disabled{opacity:.5}.primary{background:#83f0cc;color:#061a18;border-color:transparent}.btn{position:relative;overflow:hidden}.btn input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}.btn:focus-within{outline:2px solid white}main{display:grid;grid-template-columns:1fr 1.15fr;gap:16px;align-items:start}article,section,details{min-width:0;background:#101d29;padding:13px;border-radius:18px;border:1px solid #223343}article{position:sticky;top:8px}#stage{display:block;width:100%;height:min(53vh,540px);object-fit:contain;background:#061019;border-radius:12px}input[type=range]{width:100%;margin:12px 0;accent-color:#7ee9c7}#time{font-size:13px}#lanes>div{border-top:1px solid #324154;padding:12px 0;display:grid;grid-template-columns:1fr 1fr;gap:6px;min-width:0}#lanes>div>*{min-width:0}#lanes button{text-align:left;color:var(--ink)}#lanes canvas{width:100%;height:37px;display:block;cursor:pointer;grid-column:span 2}#lanes input{accent-color:var(--ink)}#lanes label{font-size:13px}#lanes select{font-size:14px;padding:8px 4px}#lanes .active{border-color:var(--ink);box-shadow:inset 4px 0 var(--ink)}#status{display:block;margin:10px 0;overflow-wrap:anywhere;min-height:22px;color:#ffc581}details{margin-top:12px}summary{cursor:pointer}#tracks{overflow-wrap:anywhere}#tracks label{display:block;padding:4px}#bar{justify-content:flex-start}#bpm{font:inherit;width:66px;padding:8px;border-radius:8px;border:1px solid #566}#notice{font-size:13px;margin:8px 0}#gesture{width:100%}progress{width:100%;accent-color:#85f3cb}#status:empty{display:none}
+@media(max-width:730px){main{grid-template-columns:1fr}article{position:static}#stage{height:36svh}body{padding:10px}article,section{padding:10px}button,.btn{padding:9px}#lanes select{font-size:16px}}
+</style>
+<nav><a href="director.html">← Director</a><small>2.2　 /　 THE OPERATIVE STUDIO</small><button id="lang">EN</button></nav>
+<h1>Movement Memory<span style="color:#83f0cc">.</span></h1>
+<p data-t="Låt handen följa virveln och foten följa basen. Testa den tysta demon eller välj din film.|Let a hand follow the snare and a foot follow the bass. Try the silent demo or pick a video."></p>
+<div class="row" id="bar">
+<label class="btn primary"><span data-t="① Välj film|① Choose video"></span><input id="film" type="file" accept="video/*,.mov"></label>
+<button id="analyse" disabled data-t="Hitta rörelser|Find gestures"></button>
+<label class="btn"><span data-t="② ZIP / ljudspår|② ZIP / audio"></span><input id="audio" type="file" accept=".zip,audio/*" multiple></label>
+<button id="demo">Demo</button>
+</div>
+<p id="notice" data-t="Filmanalys hämtar en modell. De första 30 sekunderna analyseras lokalt. Filma hela kroppen framifrån med stilla kamera.|Analysis downloads a model. The first 30 seconds are processed locally. Film your full body from the front with a fixed camera."></p>
+<progress id="progress" hidden></progress><output id="status" role="status"></output>
+<main><article>
+<canvas id="stage" width="600" height="800"></canvas>
+<video id="video" playsinline muted hidden></video>
+<input type="range" min="0" max="8" value="0" step=".001" id="seek" aria-label="Time">
+<div class="row"><button id="play" class="primary">▶</button><button id="reset">↺</button><output id="time"></output><button id="before" aria-pressed="false">A/B</button></div>
+<div class="row" style="margin-top:12px"><select id="view" aria-label="View"><option value="photo" data-t="Dansare|Dancer"></option><option value="bones" data-t="Leder|Joints"></option><option value="video" disabled data-t="Film · lokal förskjutning|Video · local warp"></option></select>
+<label><input id="ghost" type="checkbox" checked> <span data-t="Originalspår|Original trace"></span></label></div>
+<p id="mode"></p>
+<div class="row"><button id="record" data-t="Spela in|Record"></button><a id="download" hidden data-t="Spara film ↓|Save video ↓"></a><a href="director.html#perform">Voice Batch ↗</a></div>
+<details><summary data-t="Mix och anslag|Mix and onsets"></summary><div id="tracks"></div></details>
+</article>
+<section>
+<div class="row"><h2 data-t="Rörelsespår|Motion tracks"></h2><label>BPM <input type="number" id="bpm" min="40" max="220" value="120"></label></div>
+<small data-t="Välj kroppsdel och ljud. Vita streck är slag. Färgade punkter är gester. Dra reglaget för att flytta dem.|Choose a part and sound. White lines are hits. Coloured dots are gestures. Slide to move them."></small>
+<div id="lanes"></div>
+<h2 id="bank"></h2><select id="gesture" aria-label="Gesture"></select>
+<div class="row" style="margin:10px 0"><button id="listen" data-t="Prova gest|Audition"></button><button id="repeat" data-t="Upprepa på anslag|Repeat on hits"></button></div>
+<small data-t="Varje hittad gest sparas i banken. Spara hela tagningen lokalt för att minnas den efter omladdning.|Detected gestures go into the bank. Save one take locally to remember it after reload."></small>
+<div class="row" style="margin-top:10px"><button id="save" data-t="Spara minne|Save memory"></button><button id="load" data-t="Återkalla|Recall"></button></div>
+</section></main>
+<script src="archive.js"></script><script src="vision.js"></script><script src="body.js"></script><script src="dancer.js"></script><script src="retarget.js"></script><script src="dance-photo.js"></script><script src="choreography.js"></script><script src="memory.js"></script><script src="memory-ui.js"></script>
+</html>

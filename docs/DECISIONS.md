@@ -1,5 +1,9 @@
 # Decision log
 
+## Director 2.2 · Local limb time
+
+Use five source clocks with separate onset assignments. At output time t, keep the current torso and attach each sampled limb relative to its current root. This gives independent timing in pose space. Use the existing photo rig to inspect motion independently of video quality. The optional local video warp is bounded to limit background damage. Prefer explicit stem selection to guessed instrument separation. Keep the saved memory local and exclude media.
+
 ## Director 2.1 · Keep vocal time independent
 
 Voice runs on the audio clock. Quantization changes the mapping from output time to source frame. A repeated motion can therefore occur under a different syllable. Manual anchors make timing inspectable before testing per-joint synthesis. Keep private recordings out of presets. Batch locally and require separate confirmation for each external face analysis and generation.

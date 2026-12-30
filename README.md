@@ -1,5 +1,9 @@
 # The Operative Loop
 
+### [Director 2.2 · Movement Memory](memory.html)
+
+Try the silent demo, tap an accent and repeat it on a second rhythm. Choose a film or open Movement Memory with A loaded in Director. Analyse locally and assign separate stems to each limb and the head. [Workflow and limitations](docs/DIRECTOR.md#22--movement-memory).
+
 ### [Director 2.1 · The Performer](director.html#perform)
 
 Try the silent expression demo, load a voice or ZIP, and choose Use A for a local video. Mark accents at zero sync, turn up Sync and repeat a gesture under a continuing vocal. [Voice Batch, presets, recording and optional Kling setup](docs/DIRECTOR.md#21--the-performer).

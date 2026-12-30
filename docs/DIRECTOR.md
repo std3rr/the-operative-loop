@@ -1,5 +1,21 @@
 # Counterpulse
 
+## 2.2 · Movement Memory
+
+Open [Movement Memory](../memory.html) directly for a silent eight-second synthetic performance. Alternatively choose A in Director and open Movement Memory from its link. A same-origin handshake passes the selected file to the new tab. If popups are blocked, open the page directly and select the file there.
+
+1. Choose a short frontal clip with one visible body. Find gestures loads the existing MediaPipe pose model, then samples up to 30 seconds locally at about 15 Hz. Allow the model download and leave the tab visible. Left and right refer to the screen at the first pose. The tracker keeps that assignment through the take.
+2. Select a ZIP or up to 12 isolated audio tracks. Keep a common start and leading silence. Tracks are decoded sequentially to 16 kHz mono for a lightweight monitor mix. Only the first 30 seconds are kept. Use short files on mobile. A mixed file counts as one source. Check the initial assignments from filenames. Muting in Mix keeps its onset data available.
+3. Choose an instrument or grid and strength on each row. The original accents are short coloured ticks, the adjusted accents are dots and the targets are white lines. The count shows matched versus detected events. Toggle A/B to hear the same mix as you compare poses. BPM affects grids only.
+4. Select a row or tap an accent. Audition plays the original window. Repeat reuses that gesture around every selected hit with a short return to the underlying performance. At zero strength the limb stays original. Save memory replaces one local slot. Recall restores the skeleton, settings and derived gesture bank. Load matching sound files before recall to rebind stems. The source film is excluded.
+5. Choose Dancer for retargeting, Joints for direct inspection, or Video after analysing a clip. Video uses a bounded WebGL inverse displacement around joints. Large jumps, crossed limbs and occlusion can distort the background. Disable Original trace before recording a clean canvas. Real-time capture includes enabled stems, excludes the source movie audio and requires MediaRecorder. The result can be selected as A in Director for the voice workflow.
+
+The detector uses the existing Choreo extrema, acceleration and reversal rules on wrist, ankle and nose paths relative to their roots. It rejects weak tip observations and merges nearby cues. Each bank entry stores an accent with up to 420 ms either side, shortened near its neighbours. Pose gaps are interpolated and can hide motion. Events are kinematic candidates, not semantic action labels. No finger recognition in this version.
+
+Targets come from a 10 ms RMS envelope and onset threshold or a regular grid. Each interior event can move to a unique hit within 280 ms. Nearest pairs win without crossings. The endpoints stay fixed. Strength interpolates the output anchor time and the inverse map samples the source. Unmatched regions follow interpolation. Discrete camera frames and the display refresh rate limit visible precision.
+
+Run node --test tests/memory.test.cjs tests/reference.test.cjs. Verify silence, a single impulse, independent limbs, repeat at time zero and recovery after the last hit. On a phone test a portrait clip, compare both views and replay a downloaded recording.
+
 ## 2.1 · The Performer
 
 Open [The Performer](../director.html#perform). The silent demo supplies synthetic controls. Load one isolated vocal or select an entry in a ZIP. Keep silence and set an audio offset if needed. Analyse decodes locally to 32 kHz mono. Voice Batch writes PCM16 WAV files and a manifest for one source timeline, using Director jobs or segments of 2 to 8 seconds. Use a short excerpt on memory-constrained phones. The preview plays the continuous vocal from the offset. The batch manifest cuts WAV exports only.

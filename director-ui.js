@@ -493,3 +493,19 @@ $('b').onchange=async()=>{
 }
 wireBatch()
 receive()
+
+// Pass only the selected A to a tab opened from this click, without uploading it.
+$('openMemory').onclick=e=>{
+ if(!own?.file||!location.origin||location.origin==='null')return
+ e.preventDefault();pause()
+ const file=own.file,origin=location.origin
+ const tab=window.open('memory.html#take','_blank')
+ if(!tab){$('report').value=tr('Tillåt en ny flik eller öppna Movement Memory separat.|Allow a new tab or open Movement Memory separately.');return}
+ const receive=event=>{
+  if(event.origin!==origin||event.source!==tab||event.data!=='memory-ready-22')return
+  window.removeEventListener('message',receive)
+  tab.postMessage({type:'memory-video-22',file},origin)
+ }
+ window.addEventListener('message',receive)
+ setTimeout(()=>window.removeEventListener('message',receive),30000)
+}
