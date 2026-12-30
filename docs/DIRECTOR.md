@@ -39,3 +39,11 @@ Once B is selected, preview both clips for their common duration. Measure A + B 
 Choose Dancer or Puppet before opening a puppet Score in A. Keep the page in front during recording. Rebuild A switches the performer using the same motion and replaces the comparison. Studio recordings handed off directly with motor metadata can also be rebuilt using the first panel. Ordinary video files contain no such sidecar. Rebuilt videos are silent. Use the original Studio audio in Full body for an export with music.
 
 The photo guide reuses the bundled dancer and matte with articulated cutouts. Verify the hands and feet in A before saving. Motor accents in the prompt describe the inputs. Mark manual gestures as priority cues when needed. No automatic upload or external generation is involved.
+
+## 1.9.4 · Local batch
+
+Open Batch and select several videos or puppet Scores, or use A. If A has a puppet Score, Batch renders the dancer from its poses. Otherwise it reads the video. The 6 s and 8 s profiles keep the original speed and reserve at least 3 s for the tail. For instance, 11.53 s becomes 8 s and 3.53 s. Boundaries are time-based. Music beats and continuity across separate generations are not guaranteed.
+
+The page keeps short MP4 files intact, including audio. Longer sources and Scores require MP4 MediaRecorder support and real-time foreground playback. New renders are silent. Duration and dimensions are checked on decoded output, with a 120 ms duration tolerance for browser recording. Check for dropped frames, SDR, full-body visibility and clean motion manually. Passing checks does not predict model acceptance. Preview each file before sending it.
+
+The ZIP contains numbered clips, prompt.txt and manifest.json. Each job lists the one-based source number, start and end in seconds relative to the take, observed clip properties and suggested Kling Motion Control parameters. Pair each with a separate authorized subject image. The manifest is a local handoff format. An authenticated client must bind each pair and submit each generation separately. Nothing is uploaded or charged by Director. A failed source may leave earlier valid clips in the archive.

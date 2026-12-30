@@ -281,3 +281,7 @@ Separate the reference transport from A/B analysis. Keep playback independent of
 ## 1.9.3 · Save visible motion alongside controls
 
 Eight motor channels omit touch constraints, gravity history and settling. Record 15 planar points at the same timestamps. Studio and Director share a sampler and a photo rig. Preserve the target's segment lengths and partially blend angles toward its rest pose to limit seams. Fixed depth ordering and a single view cannot reconstruct occluded surfaces. This is a local motion guide. Acceptance by an external service is a separate measurement.
+
+## 1.9.4 · Separate local preparation and paid rendering
+
+Use eight seconds as a convenient preset within both Motion Control 3.0 orientation limits. A successful short take does not identify which change resolved earlier failures. Keep subject files outside the archive. Include one explicit job per clip and make no remote calls from the batch interface. Retain the source timeline and leave any timing correction to review.

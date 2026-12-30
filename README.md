@@ -1,5 +1,9 @@
 # The Operative Loop
 
+### [Director 1.9.4 · Batch](director.html#batch)
+
+Prepare multiple puppet Scores and videos locally. Choose a six or eight second profile, check each preview and save the clips, shared prompt and job manifest together as a ZIP. Add a subject image separately for generation. See [batch limitations](docs/DIRECTOR.md).
+
 ### [Director 1.9.3 · Puppet to dancer](director.html)
 
 Record a Performance Score in [Puppet](studio.html?scene=stamp). Drag hands, elbows, knees or feet while the music plays and adjust gravity. Open the take in Director or load its JSON into A. The default photo dancer follows the motion. Save A as a silent guide. For music, [Full body](studio.html?scene=body) can replay the Score over the original Studio track. See [pose data](docs/PERFORMANCE_SCORE.md) and [export notes](docs/DIRECTOR.md).

@@ -245,3 +245,7 @@ Verify the recording handoff on iOS Safari, a saved video reopened without the o
 ### Director 1.9.3 · Puppet to dancer
 
 Implemented shared pose replay, photo guide export, joint dragging and adjustable gravity. Next test an asymmetric hand flick and a foot stamp on iPhone, compare both guide exports with the same Score and check recognition and timing in Kling separately. Test overlapping hands and large hip translations for seams and clipping.
+
+### Director 1.9.4 · Batch
+
+Shipped local multi-source preparation, clip previews, per-file checks and ZIP export. Next verify recording and Files sharing on iPhone, compare fixed time cuts with low-velocity cuts, and evaluate separate timing offsets for feet and hands across repeated renders.

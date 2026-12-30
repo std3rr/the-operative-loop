@@ -46,6 +46,7 @@ function soloUI(){
  $('refName').textContent=own.file.name+' · '+own.duration.toFixed(2)+' s'
  $('warning').textContent=[
   own.duration<3||own.duration>30?tr('Välj ett avsnitt på 3–30 sekunder för Kling.|Choose a 3–30 second section for Kling.'):'',
+  own.duration>10&&own.duration<=30?tr('Över 10 s. Välj filmens riktning eller dela upp i Batch.|Over 10 s. Use video orientation or split in Batch.'):'',
   own.pair?tr('Två figurer spelades in. För Kling välj 01 eller 02 i Studio.|Two figures recorded. Choose 01 or 02 in Studio for Kling.'):'',
   own.file.type.includes('webm')?tr('Konvertera WebM till MP4 om Kling inte tar emot filen.|Convert WebM to MP4 if Kling rejects it.'):'',
   own.silent?tr('Score innehåller inget ljud.|Score has no audio.'):''
@@ -490,4 +491,5 @@ $('b').onchange=async()=>{
   v.pause();v.removeAttribute('src');v.load();v.remove();disable(false)
  }
 }
+wireBatch()
 receive()

@@ -105,3 +105,16 @@ test('Director renders dancer frames by default and can rebuild from the same sc
  await n.remake.onclick()
  a.equal(n.guideDownload.download,'ragdoll.mp4')
 })
+test('batch skips an invalid source and packages the other MP4 without transmission',async()=>{
+ const {nodes:n,sandbox:s}=boot()
+ Object.assign(s,{Blob,TextEncoder})
+ const create=s.document.createElement
+ s.document.createElement=()=>{const v=create();v.duration=8;return v}
+ n.batchSize.value='8';n.batchDirection.value='motion_direction'
+ n.batchInput.files=[new File(['{}'],'bad.json'),new File(['0000ftypisom'],'clip.mp4',{type:'video/mp4'})]
+ await n.batchStart.onclick()
+ a.match(n.batchStatus.textContent,/1 .*1 /)
+ a.equal(n.batchSave.hidden,false)
+ a.equal(n.batchSave.download,'director-batch.zip')
+ URL.revokeObjectURL(n.batchSave.href)
+})
