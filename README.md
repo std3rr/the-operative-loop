@@ -1,5 +1,9 @@
 # The Operative Loop
-### From Logic to Consciousness
+### [Studio 1.6 · Performance Score](studio.html?scene=score)
+
+Record eight timed controls and apply them to another face. Choose Record motion, Finish and save, then Target video. Press Play after tracking starts. Try Loop take or remap a single pulse from a pupil to a whole eye. The latest take stays locally where available. Export JSON to keep additional takes. [Format and replay guide](docs/PERFORMANCE_SCORE.md).
+
+## From Logic to Consciousness
 
 A browser puzzle game about building a clock, memory and eventually a learning agent from small local operations. The central question is what a player can construct from rules they can inspect.
 

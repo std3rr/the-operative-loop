@@ -1,5 +1,9 @@
 # From a distinction to a learning agent
 
+## Studio 1.6 · Performance Score
+
+Record a manual gesture, recall it, map it to one eye and test replay on a moving face. Measure the first source peak against the exported frame, including low frame rate and background interruptions on iPhone. Compare two mappings of the same take before exploring a neural renderer. Keep [score timing](PERFORMANCE_SCORE.md) independent of detector confidence.
+
 ## Studio 1.5 · Hybrid mouth
 
 Compare hybrid and motion-only on a held smile and during rapid alternation. Inspect the edges, tooth brightness, closed-mouth recovery and oscillation across frames. Test Safari memory use, recording audio and sustained throughput on device. Next evaluate temporal smoothing against the loss of beat timing and estimate occlusion before extending to eyes.

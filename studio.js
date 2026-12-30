@@ -75,13 +75,15 @@ function initDemo(){
  buffer=null;duration=12;offset=0;title='';stems=['',''];routes=initial.slice();bpm=120
  isolate(x,24000);rebuild()
 }
+let scoreSession
 function ui(){
+ scoreSession?.check()
  document.documentElement.lang=en?'en':'sv';$('lang').textContent=en?'SV':'EN'
  document.querySelectorAll('[data-t]').forEach(x=>x.textContent=tr(x.dataset.t))
  opts($('styleSel'),['Bioljus|Biolight','Röntgen|X-ray','Pop','Mikroskop|Microscope','Pärlemor|Nacre','Omloppsbanor|Orbits','Porträtt|Portrait','Marionett|Ragdoll','Video · FX','Possession','Helkropp|Full body','Metamorphosis','Visual Instruments'],style)
  $('styleSel').options[8].disabled=!filmReady&&!stillImage
  labels=style===12?visuals.map(f=>f.name):style===11?morphLabels:style===9?anatomyLabels:style===8?filmLabels:(style===7||style===10)?bodyLabels:style===6?portraitLabels:style===5?orbitLabels:style===3?cellLabels:faceLabels
- gestureUI();stageControls()
+ gestureUI();stageControls();scoreSession?.ui()
  if(typeof movieUI==='function')movieUI()
  opts($('mode'),['Reflex','Förväntan|Prediction','Förhandslyssna|Look ahead'],mode)
  for(let [key,label] of Object.entries({reset:'Till början|Restart',volume:'Volym|Volume',expand:'Scenläge|Stage view',styleSel:'Stil|Style',mode:'Beteende|Behaviour',seek:'Position',view:style===12?'Markera område|Select region':style===11?'Hår · A → B|Hair · A → B':style===10?'Kropp · välj led|Body · select joint':'Dansande amöba|Dancing amoeba'}))$(key).setAttribute('aria-label',tr(label))
@@ -176,6 +178,7 @@ function resetAudio(restart){
 }
 $('restartAudio').onclick=()=>resetAudio(true)
 function stop(){
+ scoreSession?.finish()
  if(stroke)endStroke()
  pauseFilm()
  if(typeof finishMovie==="function")finishMovie()
@@ -210,7 +213,7 @@ function play(){
  started=ctx.currentTime;ticked=0
  voiceGain.gain.setTargetAtTime(1,started,.004)
  const source=node
- node.onended=()=>{if(node===source){if(stroke)endStroke();pauseFilm();if(typeof finishMovie==="function")finishMovie();clearTimeout(clockTimer);advance();offset=duration;playing=false;node.disconnect();voiceGain.disconnect();node=null;buttons();redraw()}}
+ node.onended=()=>{if(node===source){scoreSession?.finish();if(stroke)endStroke();pauseFilm();if(typeof finishMovie==="function")finishMovie();clearTimeout(clockTimer);advance();offset=duration;playing=false;node.disconnect();voiceGain.disconnect();node=null;buttons();redraw()}}
  resumed.catch(()=>{if(node===source)resetAudio(false)})
  node.start(0,offset);playing=true;syncFilm(offset)
  armClock()
@@ -318,6 +321,7 @@ function frame(schedule=true){
   })
   if(style===12)m=visualFrame(m,z,canvas)
   if(style===11)morphFrame(m,z)
+  if(scoreSession)m=scoreSession.sample(t,z,m)
   if(who===z)document.querySelectorAll('.route .meter b').forEach((b,j)=>b.style.transform='scaleX('+m[j]+')')
   const scale=Math.min(devicePixelRatio,modelJob?1:1.6,(modelJob?560:900)/Math.max(canvas.clientWidth,canvas.clientHeight))
   const [w,h]=typeof movieSize==="function"&&movieSize(z)||[Math.round(scale*canvas.clientWidth),Math.round(scale*canvas.clientHeight)]
@@ -420,12 +424,17 @@ else {
  initDemo()
  const demoMode=typeof location!=='undefined'&&new URLSearchParams(location.search).get('scene')
  style=demoMode==='face'?9:7
- if(demoMode==='visual'||demoMode===null){style=12;routes=[1,4,5,9,9,9,9,9];mode=0}
+ if(demoMode==='visual'||demoMode==='score'||demoMode===null){style=12;routes=[1,4,5,9,9,9,9,9];mode=0}
+ if(demoMode==='score')routes=[8,1,4,1,4,9,9,9]
  if(demoMode==='morph'){style=11;routes=[1,4,9,9,9,9,9,9];mode=0}
  if(demoMode==='body'){
   style=10;teachJoint=6;stomp[0]=true
   routes=[9,9,9,9,9,9,kickIndex(),9];$('ahead').value=0
  }
  if(demoMode==='stamp'){teachJoint=6;dollFocus=6;stomp[0]=true;routes[6]=1;routes[3]=9}
+}
+if(typeof wireScore==='function'){
+ scoreSession=wireScore()
+ $('scorePanel').open=typeof location!=='undefined'&&new URLSearchParams(location.search).get('scene')==='score'
 }
 ui()

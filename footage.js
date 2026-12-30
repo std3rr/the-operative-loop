@@ -1,3 +1,4 @@
+let loadStudioFilm
 const filmLabels=['Virvel|Twist','Vågor|Waves','Färgsplittring|RGB split','Zoom','Sidled|Pan','Vertikalt|Lift','Spegel|Mirror','Glöd|Glow']
 let filmReady=false,filmURL='',lastFilmStyle=7,filmPlaying=false,filmBlocked=false
 let stillImage=null
@@ -25,17 +26,17 @@ function syncFilm(t){
 function wireFilm(){
  const video=$('footage')
  let revision=0
- function clear(){
+ function clear(keepStyle=false){
   revision++;stillImage=null;video.onloadeddata=video.onerror=null
   pauseFilm();filmReady=false
   if(filmURL){video.removeAttribute('src');video.load();URL.revokeObjectURL(filmURL);filmURL=''}
-  if(style>=8)style=lastFilmStyle
+  if(!keepStyle&&style>=8)style=lastFilmStyle
   stopTracking()
   $('filmClear').hidden=true
   $('filmNote').textContent=tr($('filmNote').dataset.t||'')
   ui()
  }
- $('filmClear').onclick=clear
+ $('filmClear').onclick=()=>clear()
  function present(file,target){
   style=target;teachJoint=style===10?6:0
   $('filmClear').hidden=false
@@ -67,10 +68,13 @@ function wireFilm(){
  }
  $('filmFile').onchange=e=>{
   const file=e.target.files[0];e.target.value=''
+  loadStudioFilm(file)
+ }
+ loadStudioFilm=(file,forScore=false)=>{
   if(!file)return
   const target=style>=8?style:10
   if(style<8)lastFilmStyle=style
-  clear()
+  clear(forScore)
   const url=filmURL=URL.createObjectURL(file)
   video.muted=true;video.playsInline=true;video.loop=true
   video.onloadeddata=()=>{

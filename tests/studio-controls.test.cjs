@@ -38,13 +38,13 @@ test('transport stays live across attention, routing, language, easing and prefe
   postMessage(data){this.last=data;this.length=data.x?.length}
   terminate(){}
  }
- const sandbox={Worker,document:{getElementById:id=>els[id],documentElement:{},querySelectorAll:()=>[],addEventListener(){},createElement:()=>new Element()},
+ const sandbox={Worker,URL,Blob,localStorage:{getItem:k=>sandbox[k],setItem:(k,v)=>sandbox[k]=v},document:{getElementById:id=>els[id],documentElement:{},querySelectorAll:()=>[],addEventListener(){},createElement:()=>new Element()},
   window:{AudioContext:Context,addEventListener(){}},devicePixelRatio:1,Option:Element,clearTimeout,setTimeout,
   requestAnimationFrame:cb=>frame=cb,makeRenderer:()=> (w,h,t,s,m,tint,identity)=>{
    sandbox.pose=m;draws++;assert.ok(m.every(Number.isFinite));assert.equal(tint.length,4);assert.ok([0,1].includes(identity))
   }}
  const run=s=>vm.runInNewContext(s,sandbox)
- run(read('separate.js')+'\n'+read('perception.js')+'\n'+read('recognition.js')+'\n'+read('modulation.js')+'\n'+read('recognition-ui.js')+'\n'+read('motion.js')+'\n'+read('capture.js')+'\n'+read('archive.js')+'\n'+read('embodiment.js')+'\n'+read('footage.js')+'\n'+read('accents.js')+'\n'+read('visual.js')+'\n'+read('morph.js')+'\n'+read('body.js')+'\n'+read('stage.js')+'\n'+read('tracking.js')+'\n'+read('studio.js'))
+ run(read('separate.js')+'\n'+read('perception.js')+'\n'+read('recognition.js')+'\n'+read('modulation.js')+'\n'+read('recognition-ui.js')+'\n'+read('motion.js')+'\n'+read('capture.js')+'\n'+read('archive.js')+'\n'+read('embodiment.js')+'\n'+read('footage.js')+'\n'+read('accents.js')+'\n'+read('visual.js')+'\n'+read('morph.js')+'\n'+read('body.js')+'\n'+read('stage.js')+'\n'+read('tracking.js')+'\n'+read('score.js')+'\n'+read('studio.js'))
  els.styleSel.onchange({target:{value:'5'}})
  assert.equal(run('labels[2]'),'Kärna|Core')
  els.routes.children[0].children.at(-1).onclick()
@@ -353,4 +353,43 @@ test('transport stays live across attention, routing, language, easing and prefe
  assert.equal(run('visualManual'),null)
  els.styleSel.onchange({target:{value:'10'}})
  assert.equal(els.visual.hidden,true)
+
+ // Drive the actual Studio capture, local recall, target ingestion and render path.
+ els.psMeter.children=Array.from({length:8},()=>new Element())
+ els.sceneCast.onchange({target:{value:'0'}})
+ els.styleSel.onchange({target:{value:'12'}})
+ run("stop();offset=0;region=false;visualManual=.63;visualIndex=0;visuals[3].low=-50;visuals[3].high=-50")
+ els.psRecord.onclick()
+ run('ctx.currentTime+=.25;visualManual=.91;frame(false)')
+ els.psRecord.onclick()
+ const take=JSON.parse(sandbox['operative.score.v1'])
+ assert.equal(take.frames[0][1],.63)
+ assert.equal(take.frames.at(-1)[1],.91)
+ assert.equal(take.frames.at(-1)[4],-.5)
+ run('scoreSession=wireScore();scoreSession.ui()')
+ els.footage.load=()=>{}
+ els.footage.pause=()=>{}
+ els.footage.play=()=>Promise.resolve()
+ els.footage.duration=5
+ els.psTarget.onchange({target:{files:[new Blob(['clip'])]}})
+ els.footage.onloadeddata()
+ assert.equal(run('style'),9)
+ assert.ok(run('filmReady'))
+ run('frame(false)')
+ assert.equal(sandbox.pose.extra[2],.63)
+ assert.equal(sandbox.pose[2],-.5)
+ run('seek(.25);frame(false)')
+ assert.equal(sandbox.pose.extra[2],.91)
+ els.lang.onclick()
+ els.psSeek.oninput({target:{value:'.125'}})
+ run('frame(false)')
+ assert.ok(Math.abs(sandbox.pose.extra[2]-.77)<1e-8)
+ els.psLoop.onclick()
+ assert.ok(run('playing&&region&&from===0&&to===.25'))
+ run('stop();stopTracking()')
+ els.psLive.onclick()
+ run('frame(false)')
+ assert.equal(sandbox.pose.extra,undefined)
+ URL.revokeObjectURL(els.psSave.href)
+ URL.revokeObjectURL(els.footage.src)
 })

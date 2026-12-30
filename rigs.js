@@ -137,6 +137,8 @@ const rigFragment=`
 precision highp float;
 uniform sampler2D skin,hairTex;
 uniform vec4 brows,eyes,lips,oval,irisInfo;
+uniform vec3 expressionScore;
+uniform vec2 eyeScore;
 uniform vec2 res,filmSize;
 uniform float filmTime;
 uniform vec4 face,body,light;
@@ -171,6 +173,13 @@ vec3 perform(vec2 st){
  vec2 mouth=toLocal*(p-lips.xy*scale);
  float lip=spot(mouth,vec2(lips.z*.67,max(lips.w,.16*w)));
  q-=body.x*lip*(mouth.y*down*.58+mouth.x*axis*.32);
+ vec2 eyeL=toLocal*(p-eyes.xy*scale),eyeR=toLocal*(p-eyes.zw*scale);
+ vec2 eyeSize=w*vec2(.32,.23);
+ q-=.48*(eyeScore.x*(p-eyes.xy*scale)*spot(eyeL,eyeSize)+eyeScore.y*(p-eyes.zw*scale)*spot(eyeR,eyeSize));
+ vec2 lidSize=w*vec2(.24,.115);
+ q+=down*2.6*(expressionScore.x*eyeL.y*spot(eyeL,lidSize)+expressionScore.y*eyeR.y*spot(eyeR,lidSize));
+ float corner=spot(vec2(abs(mouth.x)-.48*lips.z,mouth.y+.055*w),w*vec2(.245,.235));
+ q+=expressionScore.z*corner*w*(.113*down-.046*sign(mouth.x)*axis);
  vec3 c=texture2D(skin,q/scale).rgb;
  float zone=1.-smoothstep(.72,1.,length(loc/oval.zw));
  float sockets=spot(toLocal*(p-eyes.xy*scale),w*vec2(.33,.16))+spot(toLocal*(p-eyes.zw*scale),w*vec2(.33,.16));
@@ -256,7 +265,7 @@ function makeRig(gl,shader){
  const anchors=['brows','eyes','lips','oval','irisInfo'].map(loc)
  const maskTexture=textures[4]
  let previousMask
- const filmSize=loc('filmSize'),filmTime=loc('filmTime')
+ const filmSize=loc('filmSize'),filmTime=loc('filmTime'),expressionScore=loc('expressionScore'),eyeScore=loc('eyeScore')
  for(const tex of textures){
   gl.bindTexture(gl.TEXTURE_2D,tex)
   for(const key of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,key,gl.CLAMP_TO_EDGE)
@@ -279,6 +288,8 @@ function makeRig(gl,shader){
    gl.uniform2f(filmSize,filmReady?src.videoWidth:src.naturalWidth,filmReady?src.videoHeight:src.naturalHeight)
    gl.uniform1f(filmTime,t)
    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src)
+   gl.uniform2fv(eyeScore,m.eyes||[0,0])
+   gl.uniform3fv(expressionScore,m.extra||[0,0,0])
    const f=faceCoords||(!filmReady&&!stillImage?portraitPoints:null)
    if(f)for(let j=0;j<4;j++)gl.uniform4fv(anchors[j],f.slice(4*j,4*j+4))
    gl.uniform4f(anchors[4],f?.[16]||0,f?.[17]||0,hairMask?1:0,f?1:0)
