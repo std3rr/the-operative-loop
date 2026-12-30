@@ -96,7 +96,15 @@ function transferStudio(){
   input.oninput=()=>{label.querySelector('output').value=input.value+'%';draw()}
   return input
  })
+ function methodHint(){
+  $('methodHint').textContent=tr({
+   hybrid:'02 behåller huden. När munnen öppnas hämtas detaljer inuti från 01. Ett litet nät anpassar ljuset lokalt.|02 keeps its skin. An open mouth reveals detail from 01. A small network matches local lighting.',
+   motion:'Bara pixlar från 02. Kan inte visa dolda tänder.|Only pixels from 02. Cannot reveal hidden teeth.',
+   copy:'Ögon och mun kopieras från 01. Kan ge synliga kanter.|Copy eyes and mouth from 01. Edges may be visible.'
+  }[$('method').value])
+ }
  function ui(){
+  methodHint()
   document.documentElement.lang=en?'en':'sv'
   $('lang').textContent=en?'SV':'EN'
   document.querySelectorAll('[data-t]').forEach(n=>n.textContent=tr(n.dataset.t))
@@ -135,22 +143,40 @@ function transferStudio(){
   const t=Math.max(0,Math.min(1,(1-r)/.38))
   return t*t*(3-2*t)
  }))
+ const driver=surface(256)
  function draw(){
   if(b.readyState<2)return
   ctx.drawImage(b,0,0,screen.width,screen.height)
   const [s,t]=poses
   if(!s||!t||$('original').checked||a.readyState<2)return
   const scale=screen.width/b.videoWidth
-  if(!$('texture').checked){
+  if($('method').value!=='copy'){
    const pins=muscles(s.features,t.features,t,sliders.map(sl=>sl.value/100))
    if(!pins.length)return
-   const x=Math.max(0,Math.floor(Math.min(...pins.map(p=>p[0]-Math.max(p[2],p[3])))*scale))
-   const y=Math.max(0,Math.floor(Math.min(...pins.map(p=>p[1]-Math.max(p[2],p[3])))*scale))
-   const w=Math.min(screen.width,Math.ceil(Math.max(...pins.map(p=>p[0]+Math.max(p[2],p[3])))*scale))-x
-   const h=Math.min(screen.height,Math.ceil(Math.max(...pins.map(p=>p[1]+Math.max(p[2],p[3])))*scale))-y
+   const strength=sliders[2].value/100
+   const hybrid=$('method').value==='hybrid'&&Hybrid.aperture(s.features.gap,strength)>0
+   // Include cheek samples even if both eye controls are muted.
+   const bounds=hybrid?[...pins,[t.centers[2][0],t.centers[2][1]-.42*t.unit,1.22*t.unit,1.22*t.unit]]:pins
+   const x=Math.max(0,Math.floor(Math.min(...bounds.map(p=>p[0]-Math.max(p[2],p[3])))*scale))
+   const y=Math.max(0,Math.floor(Math.min(...bounds.map(p=>p[1]-Math.max(p[2],p[3])))*scale))
+   const w=Math.min(screen.width,Math.ceil(Math.max(...bounds.map(p=>p[0]+Math.max(p[2],p[3])))*scale))-x
+   const h=Math.min(screen.height,Math.ceil(Math.max(...bounds.map(p=>p[1]+Math.max(p[2],p[3])))*scale))-y
    if(w<2||h<2)return
    const image=ctx.getImageData(x,y,w,h)
-   image.data.set(warp(image.data,w,h,pins.map(([a,b,r,q,u,v,c,s])=>[a*scale-x,b*scale-y,r*scale,q*scale,u*scale,v*scale,c,s])))
+   const field=pins.map(([a,b,r,q,u,v,c,s])=>[a*scale-x,b*scale-y,r*scale,q*scale,u*scale,v*scale,c,s])
+   image.data.set(warp(image.data,w,h,field))
+   if(hybrid){
+    const size=Math.min(512,Math.max(128,Math.ceil(2.5*s.unit)))
+    if(driver.canvas.width!==size)driver.canvas.width=driver.canvas.height=size
+    const k=size/(2.5*s.unit),dx=size/2-k*s.centers[2][0],dy=.67*size-k*s.centers[2][1]
+    driver.resetTransform();driver.clearRect(0,0,size,size)
+    driver.setTransform(k,0,0,k,dx,dy);driver.drawImage(a,0,0)
+    const source={unit:s.unit*k,angle:s.angle,features:s.features}
+    const target={unit:t.unit*scale,angle:t.angle,centers:t.centers.map(([u,v])=>[u*scale-x,v*scale-y])}
+    Hybrid.geometry(s.points,a.videoWidth*k,a.videoHeight*k,source,dx,dy)
+    Hybrid.geometry(t.points,b.videoWidth*scale,b.videoHeight*scale,target,-x,-y)
+    Hybrid.interior(image,driver.getImageData(0,0,size,size),source,target,strength,field)
+   }
    ctx.putImageData(image,x,y)
    return
   }
@@ -174,7 +200,8 @@ function transferStudio(){
    ctx.drawImage(src.canvas,-t.unit,-t.unit,t.unit*2,t.unit*2);ctx.restore()
   })
  }
- $('texture').onchange=$('original').onchange=draw
+ $('method').onchange=()=>{methodHint();draw()}
+ $('original').onchange=draw
  const cameras=[surface(384),surface(384)]
  function render(){
   if(!models||[a,b].some(v=>v.readyState<2||v.seeking))return
@@ -187,7 +214,7 @@ function transferStudio(){
     g.drawImage(v,0,0,g.canvas.width,g.canvas.height)
     const points=models[i].detect(g.canvas,false).points
     const p=pose(points,w,h)
-    if(p)p.features=expression(points,w,h,p)
+    if(p){p.points=points;p.features=expression(points,w,h,p)}
     return p
    })
    draw()

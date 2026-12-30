@@ -25,10 +25,16 @@ p{color:#b4c6d3;font-size:14px}nav{flex-wrap:wrap}#status{color:#86e6d3;margin:1
 </section><aside>
 <label class="pick"><video id="a" playsinline preload="auto"></video><span><b data-t="01　Mimik + ljud|01　Expression + audio"></b><small id="an"></small></span><input id="af" type="file" accept="video/*,.mov,.mp4"></label>
 <label class="pick"><video id="b" playsinline muted preload="auto"></video><span><b data-t="02　Målfilm|02　Target clip"></b><small id="bn"></small></span><input id="bf" type="file" accept="video/*,.mov,.mp4"></label>
+<label class="line"><b data-t="Metod|Method"></b>
+<select id="method" style="border:1px solid #405463;border-radius:10px;background:#1a2530;color:inherit;font:inherit;padding:10px;max-width:76%">
+<option value="hybrid" data-t="Hybrid · mun|Hybrid · mouth"></option>
+<option value="motion" data-t="Bara rörelse|Motion only"></option>
+<option value="copy" data-t="Kopiera bilddetaljer|Copy image details"></option>
+</select></label>
+<p id="methodHint"></p>
 <div id="controls"></div>
-<label style="display:block;margin-bottom:8px"><input id="texture" type="checkbox"> <span data-t="Kopiera bilddetaljer från 01|Copy image details from 01"></span></label>
 <label><input id="original" type="checkbox"> <span data-t="Visa originalet|Show original"></span></label>
-<p data-t="Välj två filmer med ett tydligt ansikte i varje. Som standard flyttas bara mimiken. För synliga tänder från 01, slå på bilddetaljer. Liknande vinklar ger bäst resultat.|Choose two clips with one clear face each. Only motion transfers by default. Enable image details to copy visible teeth from 01. Use similar angles."></p>
+<p data-t="Välj ett ansikte per film. Pausa vid ett leende och växla metod för att jämföra samma bildruta.|Choose one face per clip. Pause on a smile and switch methods to compare the same frame."></p>
 <small data-t="Filmerna stannar här på enheten. Spårningsmodellen hämtas när du valt båda filmerna. Inspelning börjar från början.|Clips stay on this device. The tracker downloads once both clips are selected. Recording starts at the beginning."></small>
 </aside></main>
-<script src="vision.js?v=130"></script><script src="video-save.js?v=141"></script><script src="transfer.js?v=141"></script></html>
+<script src="vision.js?v=130"></script><script src="video-save.js?v=141"></script><script src="hybrid.js?v=150"></script><script src="transfer.js?v=150"></script></html>

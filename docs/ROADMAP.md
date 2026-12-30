@@ -1,5 +1,9 @@
 # From a distinction to a learning agent
 
+## Studio 1.5 · Hybrid mouth
+
+Compare hybrid and motion-only on a held smile and during rapid alternation. Inspect the edges, tooth brightness, closed-mouth recovery and oscillation across frames. Test Safari memory use, recording audio and sustained throughput on device. Next evaluate temporal smoothing against the loss of beat timing and estimate occlusion before extending to eyes.
+
 ## Studio 1.4.1 · Performance Transfer
 
 Test both recorders on iPhone Safari and inside the app. Cancel sharing, retry, open the player, save to Files and inspect audio. Compare motion-only with copied texture on two local clips. Compare the raw target and a single eye while paused. Seek, restart and record twice. Verify the source audio and duration in Photos, then try a turn and a temporary occlusion. Measure frame rate before evaluating neural rendering on a cropped face. Check availability and licensing of model weights before redistribution.
