@@ -1,5 +1,9 @@
 # Counterpulse
 
+## Studio 3.15 · Neural Engine
+
+Connect before importing a photo. Inspect A, authorize one HF job and keep the tab open. Save the imported comparison from B. Use HF Jobs to check running work if the tab closes. See [the operating guide](NEURAL-ENGINE.md).
+
 ## Studio 3.14 · Digital Twin
 
 Take from timeline freezes up to six seconds from the playhead at 30 fps. It follows body motion and the selected 3D method up to a non-3D scene, excluding transition compositing, head zoom and facial effects. Load score.json before the returned video. Step through wrist reversals and foot strikes using the shared playhead.

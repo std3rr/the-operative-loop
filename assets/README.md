@@ -1,5 +1,9 @@
 # Media register
 
+## Studio 3.15 · Neural Engine
+
+The GPU path sends a working JPEG and body parameters to the personal HF job only after consent. No personal inputs or credentials ship with Studio. lhm-job.py adapts the official public LHM container at runtime. Weights and upstream code remain external.
+
 ## Studio 3.14 · Digital Twin
 
 The test dance uses procedural gesture commands. The private download contains the user photo and body data. No user photos, neural weights, tokens, rendered user clips or GPU credentials belong in this repository. A local demo fallback is labeled as a control rig.

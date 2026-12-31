@@ -1,0 +1,135 @@
+// Server-only. The token is sealed to one signed-in viewer for one hour.
+const neuralStarts=new Set()
+const neuralHost='https://huggingface.co/api'
+const neuralSetup='https://huggingface.co/settings/tokens/new?tokenType=fineGrained&displayName=Operative-Studio&ownUserPermissions=job.read&ownUserPermissions=job.write'
+const neuralImage='registry.hf.space/3daigc-lhm@sha256:28e82c4c3eded577c5ffdb55924138a2f33786c564292bdfcf75ad4fa61d8bc5'
+const neuralCookie='__Secure-studio-hf'
+const neuralForm=(message='')=>`<!doctype html><html lang="sv"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Neural Engine · Hugging Face</title>
+<style>body{background:#07141e;color:#eef8fc;max-width:31rem;margin:6vh auto;padding:20px;font:16px/1.5 system-ui}a,small{color:#8ef0d2}h1{line-height:1.15}input,button{box-sizing:border-box;width:100%;margin:12px 0;padding:14px;border:1px solid #396276;border-radius:12px;font:inherit;color:white;background:#102634}button{background:#9df5d9;color:#102637;font-weight:650}strong{color:#ffcb8c}</style>
+<small>THE OPERATIVE STUDIO · 3.15</small><h1>Anslut Hugging Face</h1>
+<p>1. <a target="_blank" rel="noreferrer" href="${neuralSetup}">Skapa en Fine-grained-token</a> på ditt personliga konto.</p>
+<p>2. Under <b>Jobs</b>, välj att läsa samt starta och hantera egna jobb. Kontrollera att endast Jobs är valt. Inga repo- eller organisationsrättigheter behövs för anslutningstestet.</p>
+<strong>${message}</strong>
+<form method="post" action="/api/neural/connect" autocomplete="off"><label>3. Hugging Face-token<input type="password" name="token" autocomplete="off" placeholder="hf_…" required maxlength="200"></label><button>Kontrollera och anslut · 0 USD</button></form>
+<p>Studions server kontrollerar kontot. Webbläsaren får en krypterad HttpOnly-cookie i en timme. Nyckeln i Hugging Face fortsätter att gälla tills du återkallar den. Inget GPU-jobb startar här.</p>
+<a href="/memory.html?v=3150#canvas">Till studion</a></html>`
+export async function neuralAPI(request,env,send=fetch,runner=''){
+ const url=new URL(request.url),op=url.pathname.slice('/api/neural/'.length),user=request.headers.get('oai-authenticated-user-id')
+ const headers={'Cache-Control':'private, no-store','Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"}
+ const reply=(status,data)=>Response.json(data,{status,headers})
+ const form=(msg='')=>new Response(neuralForm(msg),{headers:{...headers,'Content-Type':'text/html;charset=UTF-8'}})
+ if(!user)return reply(401,{error:'login'})
+ if(!env.NEURAL_SESSION_KEY)return reply(503,{error:'config'})
+ if(request.method==='GET'&&op==='connect')return form()
+ if(request.method!=='POST'||request.headers.get('Origin')!==url.origin||
+   (op!=='connect'&&request.headers.get('X-Studio-Action')!=='neural'))return reply(403,{error:'origin'})
+ const enc=new TextEncoder(),key=await crypto.subtle.importKey('raw',await crypto.subtle.digest('SHA-256',enc.encode(env.NEURAL_SESSION_KEY)),'AES-GCM',false,['encrypt','decrypt'])
+ async function save(s){
+  const iv=crypto.getRandomValues(new Uint8Array(12))
+  const sealed=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:enc.encode(user)},key,enc.encode(JSON.stringify(s)))
+  const data=btoa(String.fromCharCode(...iv,...new Uint8Array(sealed)))
+  headers['Set-Cookie']=neuralCookie+'='+data+'; Max-Age='+Math.max(0,Math.floor(((s?.until||0)-Date.now())/1000))+'; Path=/api/neural; HttpOnly; Secure; SameSite=Strict'
+ }
+ let s
+ try{
+  const value=request.headers.get('Cookie').split(';').map(x=>x.trim()).find(x=>x.startsWith(neuralCookie+'=')).slice(neuralCookie.length+1)
+  const b=Uint8Array.from(atob(value),c=>c.charCodeAt(0))
+  s=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12),additionalData:enc.encode(user)},key,b.slice(12))))
+  if(s.until<=Date.now())s=null
+ }catch{s=null}
+ const call=(target,method='GET',body,extra={})=>send(target,{method,headers:{Authorization:'Bearer '+s.token,...body?{'Content-Type':'application/json'}:{},...extra},redirect:'error',body,signal:AbortSignal.timeout(25000)})
+ const active=()=>neuralHost+'/jobs/'+s.name+'?label=app%3Doperative315&stage=RUNNING&stage=SCHEDULING'
+ const job=()=>neuralHost+'/jobs/'+s.name+'/'+s.id
+ const proxy=(action,body)=>call('https://'+s.id+'--7861.hf.jobs/'+action,'POST',body,{'X-Run-Key':s.secret})
+ const fail=r=>reply(502,{error:[401,403].includes(r.status)?'scope':r.status===402?'balance':r.status===429?'rate':'provider',status:r.status})
+ try{
+  if(op==='connect'){
+   if(s?.id)return form('Avsluta aktivt jobb först.')
+   if(+request.headers.get('content-length')>1024)return form('Kontrollera nyckeln.')
+   const token=new URLSearchParams(await request.text()).get('token')?.trim()
+   if(!/^hf_[a-zA-Z0-9]{12,190}$/.test(token||''))return form('Kontrollera nyckeln.')
+   s={token,until:Date.now()+3600000}
+   const r=await call(neuralHost+'/whoami-v2')
+   if(!r.ok)return form('Hugging Face kunde inte bekräfta nyckeln.')
+   const info=await r.json(),auth=info.auth?.accessToken
+   const scopes=auth?.fineGrained?.scoped||[]
+   if(auth?.role!=='fineGrained'||!scopes.some(t=>t.entity.type==='user'&&(t.entity.name===info.name||t.entity._id===info.id)&&t.permissions.includes('job.write'))||
+     scopes.some(t=>t.entity.type!=='user'||t.permissions.some(p=>!['job.read','job.write'].includes(p)))||
+     auth.fineGrained.global?.length||auth.fineGrained.canReadGatedRepos||!/^[a-zA-Z0-9_-]+$/.test(info.name))
+    return form('Använd en separat nyckel med enbart Jobs för ditt eget konto. Välj starta och hantera jobb.')
+   s.name=info.name
+   const check=await call(active())
+   if(!check.ok)return form('Kontrollera läsbehörigheten för egna Jobs.')
+   await save(s)
+   return new Response(null,{status:303,headers:{...headers,Location:'/memory.html?v=3150&engine=1#canvas'}})
+  }
+  if(op==='session')return reply(200,s?{name:s.name,until:s.until,id:s.id}:{})
+  if(!s)return reply(401,{error:'session'})
+  if(op==='disconnect'){
+   if(s.id)return reply(409,{error:'active'})
+   await save(null);return reply(200,{})
+  }
+  if(op==='start'){
+   if(!runner||s.until-Date.now()<15*60000)return reply(400,{error:'renew'})
+   if(s.id||neuralStarts.has(s.name))return reply(409,{error:'active'})
+   if((await request.text())!=='confirm-rtx-6000-600')return reply(400,{error:'confirm'})
+   neuralStarts.add(s.name)
+   try{
+    const list=await call(active())
+    if(!list.ok)return fail(list)
+    if((await list.json()).length)return reply(409,{error:'active'})
+    const hw=await call(neuralHost+'/jobs/hardware')
+    if(!hw.ok)return fail(hw)
+    const gpu=(await hw.json()).find(x=>x.name==='rtx-pro-6000')
+    if(!(gpu?.unitCostUSD>0&&gpu.unitLabel==='minute'&&gpu.unitCostUSD<=.046))return reply(409,{error:'price'})
+    s.secret=crypto.randomUUID()+crypto.randomUUID()
+    const spec={dockerImage:neuralImage,command:['python','-u','-c',runner],arguments:[],flavor:gpu.name,
+     labels:{app:'operative315',name:'studio-lhm'},environment:{},secrets:{STUDIO_RUN_KEY:s.secret},
+     expose:{ports:[7861],portsPublic:[]},attempts:1,timeoutSeconds:600,schedulingTimeoutSeconds:180}
+    const result=await call(neuralHost+'/jobs/'+s.name,'POST',JSON.stringify(spec))
+    if(!result.ok)return fail(result)
+    const {id}=await result.json()
+    if(!/^[a-f0-9]{24}$/i.test(id))return reply(502,{error:'unknown'})
+    s.id=id;await save(s);return reply(200,{id})
+   }finally{neuralStarts.delete(s.name)}
+  }
+  if(!s.id||request.headers.get('X-Job-Id')!==s.id)return reply(409,{error:'job'})
+  const done=async phase=>{delete s.id;delete s.secret;await save(s);return reply(200,{phase,ended:true})}
+  if(op==='cancel'){
+   const r=await call(job()+'/cancel','POST')
+   if(!r.ok)return fail(r)
+   return done('CANCELED')
+  }
+  if(op==='status'){
+   const r=await call(job())
+   if(!r.ok)return fail(r)
+   const phase=(await r.json()).status?.stage
+   if(['COMPLETED','CANCELED','ERROR','DELETED'].includes(phase))return done(phase)
+   if(phase!=='RUNNING')return reply(200,{phase:'SCHEDULING'})
+   const status=await proxy('status').catch(()=>null)
+   if(!status||[404,502,503,504].includes(status.status))return reply(200,{phase:'STARTING'})
+   if(!status.ok)return fail(status)
+   const stage=(await status.json()).phase
+   return reply(200,{phase:/^[A-Z_]{1,28}$/.test(stage)?stage:'STARTING'})
+  }
+  if(op==='input'){
+   const size=+request.headers.get('Content-Length')
+   if(!size||size>2600000)return reply(413,{error:'size'})
+   const body=await request.text(),data=JSON.parse(body)
+   if(body.length>2600000||!/^\/9j\/[a-zA-Z0-9+/=]+$/.test(data.photo)||!Array.isArray(data.poses)||!data.poses.length||data.poses.length>180||!data.poses.every(f=>f.body_pose?.length===21))return reply(400,{error:'input'})
+   const r=await proxy('input',body)
+   return r.ok?reply(200,{phase:'ACCEPTED'}):fail(r)
+  }
+  if(op==='result'){
+   const r=await proxy('result')
+   if(!r.ok||r.headers.get('Content-Type')!=='video/mp4')return fail(r)
+   return new Response(r.body,{headers:{...headers,'Content-Type':'video/mp4'}})
+  }
+  if(op==='finish'){
+   const r=await proxy('finish')
+   if(!r.ok)return fail(r)
+   return done('COMPLETED')
+  }
+  return reply(404,{error:'route'})
+ }catch{return op==='connect'?form('Kunde inte nå Hugging Face. Försök igen.'):reply(502,{error:'network'})}
+}

@@ -1,0 +1,26 @@
+# Neural Engine · 3.15
+
+## Connect a personal Hugging Face account
+
+Open Neural Engine in the signed-in Studio, then Connect Hugging Face. Connect before choosing an image, because the form navigates back to Canvas. Use a dedicated [fine-grained token](https://huggingface.co/settings/tokens/new?tokenType=fineGrained&displayName=Operative-Studio&ownUserPermissions=job.read&ownUserPermissions=job.write) with only personal Jobs read and manage access. Check the selection before creating it. Never paste credentials into chat, a GitHub issue or a project file. The isolated form submits to the Studio Worker. It checks identity and the jobs list without starting compute.
+
+The session lasts one hour. Its encrypted HttpOnly cookie is scoped to the signed-in viewer and the neural API. The underlying HF credential outlives the session. Disconnect to clear this browser session and revoke the token on HF when finished. Do not share devices with a session open. No repository write, organization or Inference Provider permission is requested.
+
+## Run one comparison
+
+1. Load a front photo, select Image → 3D and inspect the six-second dance in A. Optionally take a shorter sample from a 3D scene.
+2. Check the selected motion and save the local kit if necessary. Only start after reviewing the charge and transfer notice. The browser sends the working JPEG and up to 180 SMPL-X poses. No ZIP music is submitted.
+3. Stay on the page. The job starts an authenticated HF Jobs port, then accepts a single input. If the private proxy rejects the token, cancel immediately. Inspect the HF Jobs console before retrying. Never make the port public.
+4. Save the returned MP4 from B before leaving. The worker requests shutdown after the file reaches the browser. Closing the tab does not cancel paid work. Use Cancel or [the HF Jobs console](https://huggingface.co/jobs). A reload can lose pending input or output. Keep your local kit.
+
+## Runtime and limits
+
+The Worker uses a fixed public 3DAIGC/LHM container digest, a pinned app.py checksum, a non-interactive adapter and the LHM-500M-HF model. The adapter extracts the inference function from the upstream demo and supplies Studio poses. The upstream UI and ZeroGPU decorator are excluded. It requires the public prior and model downloads plus working CUDA dependencies. Treat the first actual render as an experiment. Check logs for setup, weights, model or render failures. HTTP mocks cannot establish GPU compatibility.
+
+The chosen RTX PRO 6000 matches the Blackwell wheel target of the inspected Space. The server checks the current hardware rate and refuses prices above USD 0.046/min. One attempt, 180 s scheduling timeout and 600 s job timeout. Ten billed minutes cost about USD 0.46 at the checked rate. Timeouts are not a hard currency cap. Starting time and failed runs can be billable. A filtered account check discourages duplicate jobs but cannot atomically lock simultaneous starts across regions. No automatic resubmission.
+
+## Deployment
+
+Bundle neural-api.mjs and lhm-job.py server-side. Pass the Python file contents as the fourth argument to neuralAPI(request, env, fetch, runner) for /api/neural/* only. Serve through trusted authenticated hosting that supplies oai-authenticated-user-id and strips spoofed user headers. Set NEURAL_SESSION_KEY as a high-entropy server secret. Rotation invalidates sessions. Never expose this key, session cookies or upstream authorization headers in diagnostics. The script and job configuration are fixed on the server. No HF token is included in the Docker command, job environment, Studio download or model input.
+
+References include [Jobs configuration](https://huggingface.co/docs/hub/jobs-configuration), [rates](https://huggingface.co/docs/hub/jobs-pricing), [token controls](https://huggingface.co/docs/hub/security-tokens) and [the inspected upstream source](https://huggingface.co/spaces/3DAIGC/LHM/tree/8f600e1a23e3803b26358065dc939353a7a4d8f8).

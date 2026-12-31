@@ -1,5 +1,9 @@
 # From a distinction to a learning agent
 
+## Studio 3.15 · Neural Engine
+
+Implemented Jobs submission, status, cancellation and result import. Pending first authenticated GPU run and iPhone review. Measure startup cost, proxy compatibility, output timing and motion fidelity before selecting cheaper hardware.
+
 ## Studio 3.14 · Digital Twin
 
 Shipped local rehearsal, experimental LHM pose export and synchronized clip review. Pending GPU validation of camera centering, anatomical left and right, wrist reversals, foot contact and seam quality. Benchmark a private job against the local RTX 5090 before enabling any paid queue.

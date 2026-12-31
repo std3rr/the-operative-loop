@@ -81,6 +81,9 @@ const TwinUI=($,tr,figure,sample,stopStudio)=>{
  $('twinResult').onchange=e=>{
   const file=e.target.files[0];e.target.value=''
   if(!file)return
+  loadMovie(file)
+ }
+ function loadMovie(file){
   resetVideo()
   v.onloadedmetadata=()=>{
    if(!source||!Number.isFinite(v.duration))return
@@ -104,8 +107,17 @@ const TwinUI=($,tr,figure,sample,stopStudio)=>{
    message('Privat ZIP med foto och rörelser. Kör separat på GPU.|Private ZIP with photo and motion. Render separately on GPU.')
   }catch{message('Kunde inte packa testet.|Packaging failed.')}
  }
+ Neural($,tr,async()=>{
+  const f=figure(),token=revision
+  if(!f?.src||!f.model)return null
+  const photo=f.src.toDataURL('image/jpeg',.96).split(',')[1]
+  const entries=Twin.entries(frames,f.model.lengths,null)
+  const poses=JSON.parse(await entries[1][1].text())
+  if(revision!==token)return null
+  return JSON.stringify({photo,poses})
+ },loadMovie)
  box.ontoggle=()=>{if(box.open)render();else pause()}
- $('jumpTwin').onclick=()=>{box.open=true;render();box.scrollIntoView?.({block:'start'})}
+ $('jumpTwin').onclick=()=>{box.open=true;$('hfPanel').open=true;render();box.scrollIntoView?.({block:'start'})}
  document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
  return ()=>{invalidate();if(box.open)render()}
 }

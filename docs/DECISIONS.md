@@ -1,5 +1,9 @@
 # Decision log
 
+## Studio 3.15 · Neural Engine
+
+Separate the isolated HF connection form from Canvas. Seal the session to the authenticated user. Require a second explicit action for GPU billing. Use an authenticated port and a per-job capability, a fixed runtime image and an acknowledged result transfer. Keep the offline kit as an independent route.
+
 ## Studio 3.14 · Digital Twin
 
 The local preview and LHM inputs share one sequence of pose commands. Export SMPL-X joint rotations directly from directions to avoid tracking the control video a second time. Rest axes are idealized. Fingers and expressions stay neutral. A numerical round trip tests the coordinate conversion only. Record neural output quality only after actual inference.
