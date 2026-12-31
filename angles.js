@@ -11,13 +11,58 @@ const Angles=(()=>{
  function init($,tr,current,save,front){
   const c=$('angleCanvas'),v=$('turnClip'),time=$('turnTime')
   const note=s=>$('angleNote').textContent=tr(s)
-  let url,serial=0
+  let url,serial=0,controller
+  $('jumpTurn').onclick=()=>{$('angles').open=true;$('angles').scrollIntoView?.({block:'start'})}
+  function running(active){
+   for(const id of ['turnFile','turnTime','autoTurn','takeFront','takeBack','takeSide','backFile','sideFile','mapFace','clearViews'])$(id).disabled=active
+   $('turnProgress').hidden=$('stopTurn').hidden=!active
+  }
+  $('stopTurn').onclick=()=>{
+   controller?.abort();controller=null;running(false)
+   $('turnStatus').textContent=tr('Analys avbruten.|Scan cancelled.')
+  }
+  $('autoTurn').onclick=async()=>{
+   if(controller||!Number.isFinite(v.duration)||v.duration<1)return note('Välj en längre snurrfilm.|Choose a longer clip.')
+   reset()
+   const job=controller=new AbortController(),status=$('turnStatus')
+   running(true)
+   try{
+    const f=await Turn.scan(v,sample,job.signal,i=>{
+     $('turnProgress').value=i;time.value=v.currentTime
+     status.textContent=i===0?tr('Startar lokal analys …|Starting local scan …'):i===18?tr('Passar in ansiktet …|Aligning face …'):tr('Kropp · bild |Body · frame ')+i+'/17'
+    })
+    if(job!==controller)return
+    controller=null;running(false)
+    f.turnSource=url
+    save(f,true)
+    time.value=v.currentTime=f.scan.front
+    status.textContent=tr('3D klar · tryck Spela. |3D ready · press Play. ')+(!f.anchors?tr('Välj Passa in ansikte.|Choose Align face.'):'')
+   }catch(e){
+    if(job!==controller&&job.signal.aborted)return
+    status.textContent=tr(e.message==='front'?'Ingen tydlig helkropp framifrån. Välj en framsida manuellt.|No clear front view. Pick a front frame manually.':e.message==='turn'?'Ingen tydlig profil. Välj vinklar manuellt eller filma ett helt varv.|No clear profile. Pick views manually or film a full turn.':'Analysen kunde inte slutföras. Kontrollera anslutningen och prova manuella vinklar.|Scan failed. Check connection and try manual views.')
+   }finally{if(job===controller){controller=null;running(false)}}
+  }
   function reset(){
+   if(controller)$('stopTurn').onclick()
    serial++;$('anglePanel').hidden=true
    c.onpointerdown=c.onpointermove=c.onpointerup=c.onpointercancel=c.onlostpointercapture=null
    c.width=c.height=1;$('angleApply').onclick=null
    note('')
    const f=current(),info=[]
+   $('turnViews').replaceChildren()
+   if(f?.scan&&url&&f.turnSource===url){
+    for(const [name,t] of [[tr('Fram|Front'),f.scan.front],...f.scan.profiles.map(t=>[tr('Profil|Side'),t]),[tr('Rygg|Back'),f.scan.back]]){
+     if(t==null)continue
+     const btn=document.createElement('button')
+     btn.textContent=name+' '+t.toFixed(1)+' s'
+     btn.onclick=()=>{if(!controller)time.value=v.currentTime=t}
+     $('turnViews').append(btn)
+    }
+   }
+   if(f?.scan){
+    const sec=t=>t.toFixed(1)+' s'
+    info.push(tr('Fram |Front ')+sec(f.scan.front),tr('Profil |Side ')+f.scan.profiles.map(sec).join(' / '),f.scan.back==null?tr('Uppskattad rygg|Estimated back'):tr('Rygg |Back ')+sec(f.scan.back))
+   }
    if(f?.src)info.push(tr(f.anchors?'Ansikte ✓|Face ✓':'Saknar ansiktspunkter · välj Passa in ansikte|Missing face landmarks · choose Align face'))
    if(f?.back)info.push(tr('Rygg ✓|Back ✓'))
    if(f?.profile)info.push(tr('Profildjup |Profile depth ')+Math.round(f.profile*100)+'%')
@@ -96,8 +141,11 @@ const Angles=(()=>{
    finally{URL.revokeObjectURL(link)}
   }
   $('closeTurn').onclick=()=>{
+   if(controller)$('stopTurn').onclick()
+   $('turnStatus').textContent=''
    v.pause();v.onloadedmetadata=v.onerror=null;v.removeAttribute('src');v.load()
    if(url)URL.revokeObjectURL(url)
+   $('turnViews').replaceChildren()
    url=null;$('turnPanel').hidden=true
   }
   $('turnFile').onchange=e=>{
@@ -108,7 +156,7 @@ const Angles=(()=>{
     if(!Number.isFinite(v.duration))return v.onerror()
     time.max=Math.max(0,v.duration-.04);time.value=0;v.currentTime=.001
     $('turnPanel').hidden=false
-    note('Dra i tidsreglaget och välj vinkel. Vänta på framsidan innan du lägger till fler vinklar.|Scrub and choose a view. Wait for the front before adding more views.')
+    note('Välj Bygg automatiskt eller välj bildrutor manuellt med reglaget.|Choose Auto build or select frames manually with the slider.')
    }
    v.onerror=()=>note('Filmen kunde inte läsas. Prova MP4.|Cannot read video. Try MP4.')
    v.src=url=URL.createObjectURL(file)

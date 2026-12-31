@@ -1,5 +1,9 @@
 # Media register
 
+## Studio 3.13 · Turn to 3D
+
+The local turn scanner reuses MediaPipe Pose Landmarker Lite and Face Landmarker through vision.js. Model downloads require network access. The clip, selected frames, masks, point clouds and generated textures are processed in the browser and excluded from the score and repository. No third-party generation service is used.
+
 ## Studio 3.12 · Multiple views
 
 Turn video stays on device. Selected frames are limited to 768 pixels on the longest side. Rear texture, profile measurements and manual face points last for this session only. No private images are bundled.

@@ -1,5 +1,9 @@
 # Decision log
 
+## Studio 3.13 · Turn to 3D
+
+One local pose worker processes independent frames sequentially. Release each bitmap and terminate the worker before loading facial landmarks. Rank candidates using time, projected shoulder width, visibility and orientation. Fit cross sections to segmented clothing and hair, adjust head and torso depth from side spans, and refine front relief from face landmark depth. Back geometry and UVs use reversed limb correspondence. Extend confident interior colors into uncertain areas with a multi-source flood fill. This approximates hidden surfaces. It cannot infer exact patterns under occlusion, reconstruct hair strands or simulate cloth. Test with node --test tests/turn.test.cjs and verify real mobile capture separately.
+
 ## Studio 3.12 · Multiple views
 
 Mirror both limb correspondence and ring position when projecting the reverse texture. Use thorax thickness relative to torso length for a global depth multiplier. The section depth slider remains a relative trim. Transform measured landmarks through the original image when the crop changes. Suppress animation on uncalibrated portraits instead of borrowing demo coordinates.

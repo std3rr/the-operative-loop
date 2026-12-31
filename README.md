@@ -1,5 +1,9 @@
 # The Operative Loop
 
+## Studio 3.13 · Turn to 3D
+
+Open [Canvas](memory.html?v=3130#canvas), choose Turn video → 3D, select a clip, then Auto build. Start and end facing forward, turn once over 10–15 seconds with arms slightly apart and keep head and feet visible. Use a fixed camera and even light. Press Play to animate the result. Add ZIP audio for music.
+
 ## Studio 3.12 · Multiple views
 
 Open More views in [Canvas](memory.html#canvas). Start with a front photo or select Front from a paused turn video. Scrub to a profile and a back view, or import separate photos. Apply each view before moving on. Use Align face to verify the mouth before a close-up.

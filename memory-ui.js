@@ -426,11 +426,11 @@ function vary(p,base,l,j){
 
 const img=new Image()
 let figure=null,demoPhoto=null
-const resetAngles=Angles.init($,tr,()=>figure,f=>{
+const resetAngles=Angles.init($,tr,()=>figure,(f,auto=false)=>{
  if(busy||exporting||photoJob)throw Error('busy')
  const view=$('view').value
  setFigure(f)
- if(f.model&&sections[partIndex]?.scene!=='portrait')useAvatar()
+ if(auto||f.model&&sections[partIndex]?.scene!=='portrait')useAvatar()
  else{$('view').value=view;paint()}
 },file=>{if(!busy&&!exporting)openFigure(file)})
 img.onload=()=>{

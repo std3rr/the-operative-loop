@@ -1,5 +1,9 @@
 # From a distinction to a learning agent
 
+## Studio 3.13 · Turn to 3D
+
+Shipped automatic turn fitting. Validate on real iPhone captures with different lighting, loose clothing, long hair and turns at uneven speeds. Compare facial alignment and silhouette seams against the manual workflow. Explore independent limb depth and confidence-weighted side textures.
+
 ## Studio 3.12 · Multiple views
 
 Shipped manual frame selection, rear texture, side depth and face calibration. Evaluate automatic view selection, silhouette quality at occlusions and independently measured depth per body part next.

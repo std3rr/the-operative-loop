@@ -113,7 +113,7 @@ var Figure=(()=>{
  }
  function detect(image,body,signal,ms=20000){
   return bounded(signal,ms,(finish,cleanup,ended)=>{
-   const worker=new Worker('vision.js?v=3110')
+   const worker=new Worker('vision.js?v=3130')
    cleanup(()=>worker.terminate())
    worker.onerror=worker.onmessageerror=()=>finish(Error('worker'))
    worker.onmessage=async({data})=>{
@@ -139,12 +139,15 @@ var Figure=(()=>{
    src=surface(Math.max(1,Math.round(img.naturalWidth*scale)),Math.max(1,Math.round(img.naturalHeight*scale)))
    src.getContext('2d').drawImage(img,0,0,src.width,src.height)
   }finally{URL.revokeObjectURL(url);img.removeAttribute('src')}
-  let pose,parts,issue,model
+  let pose,parts,issue,model,skin,mask
   const still={src,image:src,x:0,y:0,w:src.width,h:src.height,draw:null,anchors:null}
   progress('body',still)
   try{
    const result=await detect(src,true,signal)
    pose=readBody(result.points)
+   if(result.mask&&typeof Turn!=='undefined'){
+    try{skin=Turn.texture(src,result.mask);mask=result.mask;Object.assign(still,{mask,skin})}catch{}
+   }
    if(fullPose(pose)&&result.mask){
     progress('layers',still)
     parts=await split(src,pose,result.mask,signal)
@@ -168,7 +171,7 @@ var Figure=(()=>{
   }
   const image=parts?surface(w,h):src
   if(parts)image.getContext('2d').drawImage(src,x,y,w,h,0,0,w,h)
-  const face={image,anchors:null,x,y,w,h,src,model}
+  const face={image,anchors:null,x,y,w,h,src,model,skin,mask}
   if(parts){face.redrawFor=f=>compose(src,parts,f);face.draw=face.redrawFor(face);face.rest=parts.rest}
   progress('face',face)
   try{

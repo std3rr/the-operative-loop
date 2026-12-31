@@ -1,5 +1,9 @@
 # Counterpulse
 
+## Studio 3.13 · Turn to 3D
+
+Automatic reconstruction samples 17 frames across a front-to-front turn. After scanning, use the time buttons to review front, profile and rear choices. If a view is wrong, choose a manual frame and calibrate it. Replacing the front rebuilds the figure. Use Align face if the mouth drifts or face detection fails. A rear view may be estimated. Keep the original media to rebuild after reload.
+
 ## Studio 3.12 · Multiple views
 
 Record a slow full turn under even light with the camera fixed, the whole body visible and arms slightly apart. Choose sharp frames manually. Profile uses shoulder-to-hip distance and chest thickness. Back uses joint markers with yellow at nose height on the back of the head. Align face places green markers at the pupils, yellow at the lip center and pink at the screen-right lip corner. Use a frontal expression. Replacing the front resets calibration.

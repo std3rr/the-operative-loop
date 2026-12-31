@@ -1,5 +1,5 @@
 // Loaded only on request, in a classic worker or a throttled main-thread fallback.
-async function openVision(withHair,body=false,quality="lite",maskEnabled=true){
+async function openVision(withHair,body=false,quality="lite",maskEnabled=true,independent=false){
  const base='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14'
  const models='https://storage.googleapis.com/mediapipe-models/'
  const {FilesetResolver,PoseLandmarker,FaceLandmarker,ImageSegmenter}=await import(base+'/vision_bundle.mjs')
@@ -8,11 +8,11 @@ async function openVision(withHair,body=false,quality="lite",maskEnabled=true){
   const tier=['lite','full','heavy'].includes(quality)?quality:'lite'
   const pose=await PoseLandmarker.createFromOptions(files,{
    baseOptions:{modelAssetPath:models+'pose_landmarker/pose_landmarker_'+tier+'/float16/1/pose_landmarker_'+tier+'.task',delegate:'CPU'},
-   runningMode:'VIDEO',numPoses:1,outputSegmentationMasks:maskEnabled,minPoseDetectionConfidence:.45,minPosePresenceConfidence:.45,minTrackingConfidence:.45
+   runningMode:independent?'IMAGE':'VIDEO',numPoses:1,outputSegmentationMasks:maskEnabled,minPoseDetectionConfidence:.45,minPosePresenceConfidence:.45,minTrackingConfidence:.45
   })
   let last=0
   return {hair:false,close:()=>pose.close(),detect(input,hair,timestamp){
-   const result=pose.detectForVideo(input,last=Math.max(last+1,timestamp??Math.floor(performance.now())))
+   const result=independent?pose.detect(input):pose.detectForVideo(input,last=Math.max(last+1,timestamp??Math.floor(performance.now())))
    try{
     const seg=result.segmentationMasks?.[0]
     const mask=seg?{width:seg.width,height:seg.height,bytes:Uint8Array.from(seg.getAsFloat32Array(),v=>Math.round(v*255))}:null
@@ -71,11 +71,11 @@ if(typeof self!=='undefined'&&typeof document==='undefined'){
   try{
    if(data.stills){self.postMessage({pair:await stillLandmarks(data.stills)});return}
    if(data.init){
-    engine=await openVision(data.hair,data.body,data.quality)
+    engine=await openVision(data.hair,data.body,data.quality,true,!!data.independent)
     self.postMessage({ready:true,hair:engine.hair});return
    }
    const result=engine.detect(data.frame,data.hair)
    self.postMessage(result,result.mask?[result.mask.bytes.buffer]:[])
-  }catch{self.postMessage({failed:true})}
+  }catch{self.postMessage({failed:true})}finally{data.frame?.close?.()}
  }
 }

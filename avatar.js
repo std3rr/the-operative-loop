@@ -185,7 +185,7 @@ const Avatar=(()=>{
     gl.bufferData(gl.ARRAY_BUFFER,m.vertices,gl.STATIC_DRAW)
     gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,m.indices,gl.STATIC_DRAW)
     gl.activeTexture(gl.TEXTURE0)
-    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,f.src)
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,f.skin||f.src)
     gl.uniform4f(u.crop,f.x/f.src.width,f.y/f.src.height,f.w/f.src.width,f.h/f.src.height)
     current=f
    }
@@ -239,12 +239,12 @@ const Avatar=(()=>{
  }
  function fitImage(f,points){
   const {src}=f,w=src.width,h=src.height,rest=centers(points)
-  const model=build(rest,null,w,h)
+  const model=build(rest,f.mask||null,w,h)
   const [nx,ny]=rest[12],size=dist(rest,12,13)
   const H=Math.min(h,Math.round(size*3.1)),W=Math.min(w,Math.round(H*.75))
   const x=clamp(Math.round(nx-W*.5),0,w-W),y=clamp(Math.round(ny-H*.39),0,h-H)
   const image=document.createElement('canvas');image.width=W;image.height=H
-  image.getContext('2d').drawImage(src,x,y,W,H,0,0,W,H)
+  image.getContext('2d').drawImage(f.skin||src,x,y,W,H,0,0,W,H)
   return {...f,model,manual:true,rest,image,x,y,w:W,h:H,anchors:reframe(f,x,y,W,H)}
  }
  function editor(canvas,f){
