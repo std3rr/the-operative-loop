@@ -103,17 +103,30 @@ $('precall').onclick=()=>{
  }catch{$('pmsg').value=tr('Inget recept för längden|No preset for this duration')}
 }
 const patch=document.createElement('canvas')
+const media=$('directorMix')
+let playingMedia=false,token=0
 function stop(){
+ token++
+ if(playingMedia)media.pause()
+ playingMedia=false
  cancelAnimationFrame(frame);frame=0;node?.stop();node?.disconnect();node=null
  if(rec?.state==='recording')rec.stop()
  $('pgo').textContent='▶';$('pexport').disabled=false
 }
 async function run(record=false){
- if(frame){stop();if(!record)return}
+ if(frame||playingMedia){stop();if(!record)return}
  pause()
  if(pos>=end()-.02||record)pos=0
- ctx??=new AudioContext()
- await ctx.resume()
+ const native=!!buf&&!record,ticket=token
+ if(native){
+  playingMedia=true
+  media.playbackRate=1;media.currentTime=pos
+  try{await media.play()}catch(e){if(ticket===token)throw e;return}
+ }else{
+  ctx??=new AudioContext()
+  await ctx.resume()
+ }
+ if(ticket!==token)return
  let dest
  if(record){
   if(!c.captureStream||!window.MediaRecorder)throw Error('MediaRecorder')
@@ -129,13 +142,13 @@ async function run(record=false){
   }
   r.start();$('pexport').disabled=true
  }
- if(buf){
+ if(buf&&!native){
   node=ctx.createBufferSource();node.buffer=buf;node.connect(ctx.destination);if(dest)node.connect(dest);node.start(0,pos)
  }
- start=ctx.currentTime-pos;$('pgo').textContent='Ⅱ'
+ start=native?0:ctx.currentTime-pos;$('pgo').textContent='⏸'
  function tickP(){
-  pos=ctx.currentTime-start
-  if(pos>=end()){stop();pos=0;paintP();return}
+  pos=native?media.currentTime:ctx.currentTime-start
+  if(pos>=end()||native&&media.ended){stop();pos=0;paintP();return}
   paintP();frame=requestAnimationFrame(tickP)
  }
  tickP()
@@ -163,19 +176,69 @@ $('puse').onclick=()=>{
 v.onseeked=()=>{if(movie&&!frame)paintP()}
 c.onclick=e=>{if(movie){const r=c.getBoundingClientRect();face={x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height};paintP()}}
 $('perform').ontoggle=()=>{if(!$('perform').open)stop();else{pause();paintP()}}
-$('play').addEventListener('click',stop)
+$('play').addEventListener('click',()=>{if(!directorAudio)stop()})
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()})
 if(location.hash==='#perform')$('perform').open=true
 paintP()
 const V=id=>$('v'+id)
 let file,entries=[],urls=[],rev=0
-function reset(){
- stop();buf=null;trace=null;parts=[];pos=0;paintP();$("kaudio").replaceChildren();rev++;urls.forEach(u=>URL.revokeObjectURL(u));urls=[];V('save').hidden=true;V('rows').replaceChildren();V('note').value=''
+function reset(clear=false){
+ stop();pause();parts=[];$("kaudio").replaceChildren();rev++;urls.forEach(u=>URL.revokeObjectURL(u));urls=[];V('save').hidden=true;V('rows').replaceChildren();V('note').value=''
+ if(clear){
+  directorAudio=null;media.removeAttribute('src');soloUI()
+  if(mixURL)URL.revokeObjectURL(mixURL)
+  mixURL=null;buf=null;trace=null;pos=0;paintP()
+ }
+}
+let mixURL,priorMute
+async function preview(){
+ reset(true)
+ const id=rev,context=new OfflineAudioContext(1,1,32000),stems=[]
+ const list=V('mode').value==='solo'?[entries[V('track').selectedIndex]]:entries
+ if(!entries.length||!list.length)return
+ V('build').disabled=$('pgo').disabled=$('play').disabled=$('pexport').disabled=true
+ try{
+  for(const entry of list){
+   if(id!==rev)return
+   V('note').value=tr('Läser |Reading ')+entry.name
+   try{
+    if((entry.plain?file:entry).size>120000000)continue
+    const pcm=await context.decodeAudioData(entry.plain?await file.arrayBuffer():await zipBytes(file,entry))
+    if(id!==rev)return
+    const mono=context.createBuffer(1,pcm.length,32000)
+    mono.copyToChannel(StudioMix.mono(pcm),0)
+    stems.push({buf:mono,on:true})
+   }catch{}
+  }
+  if(id!==rev)return
+  const mix=stems.length&&StudioMix.mix(stems)
+  if(!mix.peak)throw Error(tr('Tyst eller oläsbart ljud. Prova ZIP · Mix eller WAV.|Silent or unreadable audio. Try ZIP · Mix or WAV.'))
+  media.src=mixURL=URL.createObjectURL(StudioMix.wav(mix))
+  buf=context.createBuffer(1,mix.samples.length,32000);buf.copyToChannel(mix.samples,0)
+  trace=analyse(mix.samples);paintP()
+  directorAudio={
+   start(at,speed){
+    stop();priorMute=source.muted;source.muted=true
+    media.currentTime=at%buf.duration;media.playbackRate=speed
+    media.play().catch(e=>{if(running&&e.name!=='AbortError'){pause();$('note').value=e.message}})
+   },
+   pause(){
+    if(!playingMedia)media.pause()
+    if(priorMute!==undefined){source.muted=priorMute;priorMute=undefined}
+   },
+   speed(x){if(!playingMedia)media.playbackRate=x}
+  }
+  soloUI()
+  V('note').value=stems.length+'/'+list.length+tr(' spår · ▶ hela låten i Performer| tracks · ▶ full song in Performer')
+ }catch(e){V('note').value=e.message}
+ finally{if(id===rev){V('build').disabled=$('play').disabled=false;$('pgo').disabled=$('pexport').disabled=!buf}}
 }
 const url=b=>{const u=URL.createObjectURL(b);urls.push(u);return u}
 V('input').onchange=async()=>{
- reset();const id=rev
+ reset(true);entries=[];const id=rev
+ V('mode').value='mix'
  file=V('input').files[0];V('build').disabled=true;V('track').replaceChildren()
+ $('play').disabled=$('pgo').disabled=$('pexport').disabled=!!file
  if(!file)return
  try{
   const a=/\.zip$/i.test(file.name)?(await zipEntries(file)).filter(x=>!x.name.endsWith('.mp4')):[{name:file.name,plain:true}]
@@ -184,10 +247,13 @@ V('input').onchange=async()=>{
   entries=a
   for(const e of entries)V('track').add(new Option(e.name))
   V('track').selectedIndex=Math.max(0,entries.findIndex(e=>/vocals?|voice|sång|röst/i.test(e.name)))
-  V('build').disabled=false
- }catch{V('note').value='Kunde inte läsa filen. Välj ZIP med ljud eller en ljudfil.'}
+  if(entries.length>12){entries=[];throw Error()}
+  await preview()
+ }catch{if(id===rev){$('play').disabled=false;V('note').value=tr('Välj 1–12 ljudspår.|Select 1–12 audio tracks.')}}
 }
-for(const k of ['track','plan','offset'])V(k).onchange=reset
+V('mode').onchange=preview
+V('track').onchange=()=>{V('mode').value='solo';return preview()}
+for(const k of ['plan','offset'])V(k).onchange=()=>{if(buf)reset()}
 V('build').onclick=async()=>{
  reset();const id=rev
  V('build').disabled=true;V('note').value='Läser ljudet …'
@@ -204,7 +270,7 @@ V('build').onclick=async()=>{
    const channel=pcm.getChannelData(k)
    for(let i=0;i<mono.length;i++)mono[i]+=channel[startSample+i]/pcm.numberOfChannels
   }
-  trace=analyse(mono);buf=context.createBuffer(1,mono.length,32000);buf.copyToChannel(mono,0);pos=0;paintP()
+  trace=analyse(mono);pos=0;paintP()
   const files=[]
   for(const j of jobs){
    const b=voiceWave(pcm,j),a=document.createElement('a'),audio=document.createElement('audio'),row=document.createElement('article')
@@ -217,7 +283,7 @@ V('build').onclick=async()=>{
   if(id!==rev)return
   V('save').href=url(zip);V('save').hidden=false;V('note').value=jobs.length+' klipp · 32 kHz mono · WAV'
  }catch(e){V('note').value=e.message||'Kunde inte läsa ljudet.'}
- finally{V('build').disabled=false}
+ finally{if(id===rev)V('build').disabled=false}
 }
 async function kling(payload){
  const response=await fetch('/api/lips',payload?{method:'POST',headers:{'Content-Type':'application/json','X-Studio-Action':'lip-sync'},body:JSON.stringify(payload)}:{})

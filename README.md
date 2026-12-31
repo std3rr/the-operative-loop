@@ -1,5 +1,9 @@
 # The Operative Loop
 
+### [Studio 3.0 · Canvas](memory.html#canvas)
+
+Pick the last chorus, tap the right arm, choose Repeat and set its pulse. Compare the first chorus. Load your own stems for sound. The example uses a silent 36-second timeline. The Studio menu connects the editors. [Canvas controls and Director monitoring](docs/DIRECTOR.md#30--canvas).
+
 ### [Director 2.5 · Anticipation](memory.html#anticipation)
 
 Preview the first chorus of the silent example. Move the lead slider between 0 and 8 seconds, try Returns only, and compare the same transition with anticipation off. Load a song or ZIP for an audible performance. [Cue timing and audio troubleshooting](docs/DIRECTOR.md#25--anticipation).

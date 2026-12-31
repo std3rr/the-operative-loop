@@ -116,6 +116,7 @@ function cueUI(){
 }
 $('lead').oninput=$('prepare').onchange=$('reprise').onchange=()=>paint()
 $('previewCue').onclick=()=>{
+ if(raf)return stop()
  const all=cueSet()
  const target=all.find(w=>pos>=w.start-.75&&pos<=w.end+2.01)||all.find(w=>w.end>pos)||all[0]
  if(!target)return
@@ -128,7 +129,39 @@ const palette={verse:'#80edcc',chorus:'#ffa67a',break:'#c1a6ff',other:'#81bbff'}
 const letter=id=>id<26?String.fromCharCode(65+id):'G'+(id+1)
 const title=r=>letter(r.id)+' · '+tr(types[r.type])
 const usingForm=()=>filling()&&$('remember').checked&&sections.length>1
-const copyRows=a=>a.map(r=>({...r}))
+const copyRows=a=>JSON.parse(JSON.stringify(a))
+let routed=[],graphData
+function editFlow(i,j,key,value){
+ const row=sections[i]
+ if(j<0)row.method=value
+ else{
+  row.links??={};row.links[j]??={};row.links[j][key]=value
+ }
+ raw=false;sync();paint()
+}
+const graph=typeof window!=='undefined'&&document.createElementNS?Flow.mount($,i=>jump(sections[i].start),editFlow):null
+function routeSong(){
+ routed=[];graphData=null
+ if(!clips.length)return
+ const cache=new Map()
+ const routes=sections.map(row=>lanes.map((l,i)=>Flow.route(row,i,l,bank[i].length,tracks.length)))
+ routed=routes.map(row=>row.map(({track,method},i)=>{
+  const lane=lanes[i],key=i+'/'+track
+  if(!cache.has(key)){
+   if(track===lane.select.selectedIndex)cache.set(key,lane)
+   else{
+    const a=tracks[track],hits=a.hits.filter(t=>t<songLength())
+    const args=[$('transport').value==='bounce',bank[i].map(e=>e.time),hits,+lane.slider.value/100]
+    const plan=usingForm()?Sections.arrange(Song,clips,...args):Song.plan(lo,hi,songLength(),...args)
+    cache.set(key,{...lane,plan,hits,energy:hits.map(t=>a.energy?.get(t)??.5)})
+   }
+  }
+  return {...cache.get(key),repeat:method==='repeat',learn:method==='learn',original:method==='still',
+   get variation(){return lane.variation}}
+ }))
+ graphData={rows:sections,routes,tracks,names:names.map(tr),labels:sections.map(title),colors:sections.map(r=>palette[r.type]),tr}
+ graph?.(graphData,partIndex)
+}
 function setForm(rows,id){
  proposals=copyRows(rows);sections=copyRows(rows);identity=id
  $('remember').checked=sections.length>1;$('returnVar').value=35
@@ -141,6 +174,7 @@ function activeSection(t){
 function showPart(index){
  if(index<0||index===partIndex||!clips[index])return
  partIndex=index
+ if(graphData)graph?.(graphData,index)
  const c=clips[index]
  buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)))
  const strip=$('formBar'),btn=buttons[index]
@@ -379,7 +413,7 @@ function buildTracks(choice){
  sync()
 }
 function sync(){
- updateSong();renderForm()
+ graphData=null;updateSong();renderForm()
  lanes.forEach((lane,i)=>{
   const a=tracks[lane.select.selectedIndex],percent=+lane.slider.value
   lane.hits=a.hits.filter(t=>t<lengthNow()&&(!range()||t>=lo&&t<hi))
@@ -394,6 +428,7 @@ function sync(){
   lane.map=M.clock(bank[i].map(e=>e.time),lane.hits,duration,percent/100)
   lane.info.textContent=percent+'% · '+(lane.learn?'≈ '+lane.hits.length:lane.repeat?'↻ '+lane.hits.length:lane.map.pairs.length+'/'+bank[i].length)
  })
+ routeSong()
 }
 function bankUI(){
  familyUI()
@@ -414,6 +449,7 @@ function language(){
  document.documentElement.lang=en?'en':'sv'
  $('lang').textContent=en?'SV':'EN'
  document.querySelectorAll('[data-t]').forEach(x=>x.textContent=tr(x.dataset.t))
+ if(raf)$('previewCue').textContent=tr('⏸ Pausa|⏸ Pause')
  buildTracks();bankUI();paint()
 }
 function init(data,ratio,film){
@@ -429,13 +465,13 @@ function init(data,ratio,film){
  if(!film&&!virtual&&!sounds.length)lanes[0].learn=lanes[0].family.length>1
  buildTracks();bankUI();paint()
 }
-function charts(){
- lanes.forEach(({chart,hits,map,repeat,learn,slider},i)=>{
+function charts(current){
+ current.forEach(({chart,hits,map,repeat,learn,slider},i)=>{
   repeat=repeat||learn
   const b=chart.getContext('2d'),x=t=>t*840/duration
   b.fillStyle='#061320';b.fillRect(0,0,840,70)
   if(filling()){
-   const state=lanes[i].plan.at(pos),{part}=state
+   const state=current[i].plan.at(pos),{part}=state
    const xx=t=>t*840/part.size
    b.fillStyle='#c9d6e8'
    for(const t of part.hits)b.fillRect(xx(t),5,2,60)
@@ -486,9 +522,10 @@ function paint(){
  }
  const body=bodyTime()
  const base=M.sample(frames,body)
- const clocks=lanes.map(l=>raw||limit||l.repeat||l.learn?body:song?l.plan.at(pos).time:(back?l.reverse:l.map)(body))
+ const current=song&&routed[partIndex]||lanes
+ const clocks=current.map(l=>raw||limit||l.original||l.repeat||l.learn?body:song?l.plan.at(pos).time:(back?l.reverse:l.map)(body))
  let p=M.pose(frames,body,clocks)
- if(!raw&&!limit)lanes.forEach((l,j)=>{if(l.repeat||l.learn)vary(p,base,l,j)})
+ if(!raw&&!limit)current.forEach((l,j)=>{if(l.repeat||l.learn)vary(p,base,l,j)})
  if(!raw&&song?.section)Sections.vary(p,song.section,pos,+$('returnVar').value/100)
  const cue=cueUI()
  if(cue){
@@ -505,6 +542,7 @@ function paint(){
   const k=(pos-cut)/.16,w=k*k*(3-2*k)
   for(let i=0;i<p.length;i++)p[i]=p[i].map((x,j)=>prior[i][j]+w*(x-prior[i][j]))
  }
+ if(song&&!raw)current.forEach((l,j)=>{if(l.original)for(const id of M.groups[j].slice(1))p[id]=base[id].slice()})
  const view=$('view').value,w=canvas.width,h=canvas.height,sz=Math.min(w/aspect,h),x=(w-aspect*sz)/2,y=(h-sz)/2
  g.fillStyle='#08141f';g.fillRect(0,0,w,h)
  if(view==='video'&&original&&v.readyState>=2){
@@ -524,7 +562,7 @@ function paint(){
   if($('ghost').checked&&!raw)bones(base,true,sz,x,y)
   bones(p,false,sz,x,y)
  }
- charts();$('seek').value=pos
+ charts(current);$('seek').value=pos
  $('time').value=song?pos.toFixed(2)+' / '+songLength().toFixed(2)+' s':(back?'← ':'')+body.toFixed(2)+' / '+duration.toFixed(2)+' s'
  $('before').textContent=raw?'A · Original':'B · Sync';$('before').setAttribute('aria-pressed',String(raw))
  if($('mini').clientWidth){
@@ -540,7 +578,10 @@ function stop(){
  cancelAnimationFrame(raf);raf=0;v.pause();limit=0
  for(const n of nodes){try{n.stop()}catch{}n.disconnect()}nodes=[]
  if(recorder?.state==='recording')recorder.stop()
- $('miniPlay').textContent=$('play').textContent='▶';$('record').disabled=false
+ for(const b of [$('play'),$('miniPlay'),$('flowPlay')]){b.textContent='▶';b.setAttribute('aria-label',tr('Spela|Play'))}
+ $('previewCue').textContent=tr('▶ Prova övergång|▶ Preview transition')
+
+ $('record').disabled=false
 }
 function jump(t){stop();pass=0;back=false;pos=Math.min(lengthNow(),Math.max(0,t));paint()}
 function videoPlay(){
@@ -608,6 +649,8 @@ async function run(record=false,until=0,previewEnd=0){
   n.start(origin,pos);nodes.push(n)
  }else start=native?0:now()-offset
  let lastClock=now(),lastChange=performance.now()
+ for(const b of [$('play'),$('miniPlay'),$('flowPlay')]){b.textContent='⏸';b.setAttribute('aria-label',tr('Pausa|Pause'))}
+ $('previewCue').textContent=tr('⏸ Pausa|⏸ Pause')
  videoPlay()
  function tick(){
   if(ticket!==sequence)return
@@ -636,7 +679,7 @@ async function run(record=false,until=0,previewEnd=0){
  tick()
 }
 function fail(e){stop();msg(tr('Kunde inte köra · |Could not run · ')+e.message)}
-$('miniPlay').onclick=$('play').onclick=()=>raf?stop():run().catch(fail)
+$('flowPlay').onclick=$('miniPlay').onclick=$('play').onclick=()=>raf?stop():run().catch(fail)
 $('record').onclick=()=>run(true).catch(fail)
 $('reset').onclick=()=>jump(range()?lo:0)
 $('miniAB').onclick=$('before').onclick=()=>{raw=!raw;paint()}
@@ -859,13 +902,23 @@ function warp(a,b){
  catch{$('view').value='bones';msg('Filmvyn kräver WebGL. Visar leder.|Video view requires WebGL. Showing joints.');return v}
 }
 init(M.demo(),.75,false);language()
-if(['#sections','#anticipation'].includes(globalThis.location?.hash))formDemo()
+if(['#sections','#anticipation','#canvas'].includes(globalThis.location?.hash))formDemo()
 if(globalThis.location?.hash==='#anticipation')jump(5.8)
+if(typeof window!=='undefined'&&window.addEventListener){
+ window.addEventListener('studio-view',()=>{
+  if(!['#canvas','#anticipation','#sections'].includes(location.hash))return
+  if(!songLength()&&!original&&!clipURL&&!busy)formDemo()
+  else if(songLength()&&!filling()){$('fillSong').checked=true;$('fillSong').onchange()}
+  const id=!songLength()?'bar':location.hash==='#anticipation'?'anticipate':location.hash==='#sections'?'formBar':'canvas'
+  $(id).scrollIntoView({block:'center'})
+ })
+}
 if(typeof window!=='undefined'&&window.opener&&location.hash==='#take'&&location.origin!=='null'){
- const receive=e=>{
-  if(e.source!==window.opener||e.origin!==location.origin||e.data?.type!=='memory-video-22'||!(e.data.file instanceof Blob))return
+ const receive=async e=>{
+  if(e.source!==window.opener||e.origin!==location.origin||e.data?.type!=='memory-video-22'||!(e.data.file instanceof Blob||e.data.soundtrack instanceof Blob))return
   window.removeEventListener('message',receive)
-  if(!clipURL&&!busy)openMovie(e.data.file)
+  if(!clipURL&&!busy&&e.data.file instanceof Blob)await openMovie(e.data.file)
+  if(e.data.soundtrack instanceof Blob)await $('audio').onchange({target:{files:[e.data.soundtrack]}})
  }
  window.addEventListener('message',receive)
  window.opener.postMessage('memory-ready-22',location.origin)

@@ -131,3 +131,17 @@ test('Performer recalls a marked accent and keeps source time separate',()=>{
  a.match(n.pclock.value,/0.50.*0.39/)
  n.pzero.onclick();a.match(n.pclock.value,/0.00/)
 })
+test('Director imports a whole ZIP before Play, even with a silent voice',async()=>{
+ const {nodes:n,sandbox:s}=boot()
+ const data=[new Float32Array(32000),new Float32Array(32000).fill(.25)]
+ const zip=await require('../batch').zip(data.map((samples,i)=>[i?'bass.wav':'voice.wav',require('../monitor').wav({samples,rate:32000})]))
+ Object.assign(s,{Blob,TextDecoder,Option:class{},requestAnimationFrame:()=>1,OfflineAudioContext:class{
+ createBuffer(_,length,sampleRate){const out=new Float32Array(length);return {length,sampleRate,duration:length/sampleRate,numberOfChannels:1,getChannelData:()=>out,copyToChannel:x=>out.set(x)}}
+ async decodeAudioData(bytes){const b=this.createBuffer(1,32000,32000);b.copyToChannel(Float32Array.from(new Int16Array(bytes,44),x=>x/32768));return b}
+ }})
+ n.vtrack.add=()=>{};n.vinput.files=[new File([zip],'mix.zip')]
+ await n.vinput.onchange()
+ a.match(n.vnote.value,/2\/2/)
+ await n.pgo.onclick();a.ok(n.directorMix.played);n.pgo.onclick()
+ n.directorMix.played=false;n.source.currentTime=n.result.currentTime=0;n.speed.value=1;n.play.onclick();a.ok(n.directorMix.played)
+})

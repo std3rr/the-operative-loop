@@ -1,6 +1,6 @@
 const test=require('node:test'),a=require('node:assert/strict')
 const vm=require('node:vm'),fs=require('node:fs')
-function boot(){
+function boot(graph=false){
  const read=name=>fs.readFileSync(__dirname+'/../'+name,'utf8')
  const nodes={},html=read('memory.html'),store={}
  let tick,seconds=0
@@ -15,6 +15,11 @@ function boot(){
  const s={setTimeout,clearTimeout,document:{getElementById:id=>nodes[id],documentElement:{},createElement:el,querySelectorAll:()=>[],addEventListener(){}},
   Image:class {},Option:class{},localStorage:{getItem:k=>store[k],setItem:(k,v)=>store[k]=v},performance:{now:()=>seconds*1000},
   requestAnimationFrame:f=>{tick=f;return 1},cancelAnimationFrame(){tick=null}}
+ if(graph){
+  s.window={addEventListener(){}}
+  s.document.createElementNS=el
+  Object.assign(nodes.flowPort,{clientWidth:320,clientHeight:340,addEventListener(){}})
+ }
  for(const [,f]of html.matchAll(/script src="([^"?]+)/g))vm.runInNewContext(read(f),s)
  return {n:nodes,env:s,advance:t=>{seconds+=t;tick()},store}
 }
@@ -159,9 +164,36 @@ test('chorus preview respects the lead, returns only and saved values',async()=>
  n.formDemo.onclick();n.prepare.checked=true;n.lead.value=3
  n.reprise.checked=true;n.reprise.onchange()
  n.previewCue.onclick()
+ a.match(n.previewCue.textContent,/⏸/);a.equal(n.flowPlay.textContent,"⏸")
  a.ok(Math.abs(n.seek.value-24.3)<.001)
  advance(2.2);a.ok(Math.abs(n.prepBar.value-.5)<.001)
  advance(3.6);a.equal(n.seek.value,30)
  n.save.onclick();n.lead.value=0;n.reprise.checked=false;n.load.onclick()
  a.equal(n.lead.value,3);a.equal(n.reprise.checked,true)
+})
+test('Anticipation mirrors transport state in both players',async()=>{
+ const {n}=boot()
+ n.formDemo.onclick()
+ await n.play.onclick()
+ a.equal(n.play.textContent,'⏸');a.equal(n.miniPlay.textContent,'⏸')
+ n.miniPlay.onclick();a.equal(n.play.textContent,'▶')
+})
+test('Canvas edits only the chosen chorus and restores its arm channel',()=>{
+ const {n,store}=boot(true)
+ n.formDemo.onclick()
+ const tap=i=>n.flowMap.children[i].onclick()
+ tap(5)
+ n.flowMethod.value='repeat';n.flowMethod.onchange()
+ tap(8)
+ n.flowTrack.value='2';n.flowTrack.onchange()
+ n.save.onclick()
+ const rows=JSON.parse(store['director.memory.22']).form.sections
+ a.equal(rows[1].method,undefined)
+ a.equal(rows[4].method,'repeat')
+ a.equal(rows[4].links[1].track,2)
+ n.formDemo.onclick();n.load.onclick()
+ tap(5);tap(8)
+ a.equal(n.flowTrack.value,'2')
+ n.flowPlus.onclick();a.ok(parseInt(n.flowScale.textContent)>100)
+ n.flowFit.onclick();a.ok(parseInt(n.flowScale.textContent)<50)
 })

@@ -3,7 +3,7 @@ const $=id=>document.getElementById(id),D=Director
 let en=localStorage.getItem('operative-loop.language')==='en'
 const tr=s=>s.split('|')[+en]||s.split('|')[0]
 const source=$('source'),result=$('result'),rig=$('rig'),graph=$('graph'),seek=$('seek')
-let pixels=false
+let pixels=false,directorAudio=null
 const skew=()=>$('sync').checked?ArmTrace.offset(stats.events):0
 $('sync').onchange=()=>jump(t)
 let rows=take.rows,stats,clock,custom=false,running=false,stamp=0,t=0,len=6,drawGuide,busy=false
@@ -41,7 +41,7 @@ function soloUI(){
  $('analyse').textContent=tr($('b').files[0]?'Mät A + B|Measure A + B':'Hitta armlyft i A|Find arm lifts in A')
  $('loop').hidden=$('calibration').hidden=true
  $('sound').textContent=tr(source.muted?'Slå på ljud|Enable audio':'Stäng av ljud|Mute')
- $('sound').hidden=!!own.silent
+ $('sound').hidden=!!own.silent||!!directorAudio
  $('sound').setAttribute('aria-pressed',String(!source.muted))
  $('refName').textContent=own.file.name+' · '+own.duration.toFixed(2)+' s'
  $('warning').textContent=[
@@ -220,7 +220,7 @@ function ui(){
  document.documentElement.lang=en?'en':'sv'
  $('lang').textContent=en?'SV':'EN'
  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=tr(e.dataset.t))
- $('play').textContent=tr(running?'Ⅱ Paus|Ⅱ Pause':'▶ Spela|▶ Play')
+ $('play').textContent=tr(running?'⏸ Paus|⏸ Pause':'▶ Spela|▶ Play')
  $('resultLabel').textContent=custom?'02 · B':take.kling?'02 · Kling':'02 · '+tr('Lokal dansare|Local dancer')
  $('sourceLabel').textContent=!rig.hidden?'01 · '+tr('Nästa|Next'):custom?'01 · A':'01 · '+tr('Referens|Guide')
  $('status').textContent=tr(custom?'Egna klipp · uppskattad timing|Your clips · estimated timing':take.kling?'Uppmätt på Kling-resultatet · tryck på en träff|Measured on Kling output · tap a hit':'Lokal kalibrering · ingen Kling-rendering. Tryck på ett lyft.|Local calibration · no Kling render. Tap a lift.')
@@ -280,7 +280,7 @@ function jump(at){
  paint()
 }
 function pause(){
- running=false;source.pause();result.pause();cancelAnimationFrame(stamp)
+ running=false;source.pause();result.pause();directorAudio?.pause();cancelAnimationFrame(stamp)
  $('play').textContent=tr('▶ Spela|▶ Play')
 }
 function tick(){
@@ -295,14 +295,16 @@ $('play').onclick=()=>{
  if(running)return pause()
  if(t>=len-.03)jump(0)
  if(skew()&&t+skew()<0)jump(-skew())
- running=true;ui()
+ running=true
+ directorAudio?.start(t,+$('speed').value)
+ ui()
  for(const v of single?[source]:[source,result]){
   v.playbackRate=+$('speed').value
   v.play().catch(e=>{if(e.name!=='AbortError'){pause();$('note').value=tr('Öppna klippen i Safari.|Open the clips in Safari.')}})
  }
  tick()
 }
-$('speed').onchange=()=>{for(const v of single?[source]:[source,result])v.playbackRate=+$('speed').value}
+$('speed').onchange=()=>{directorAudio?.speed(+$('speed').value);for(const v of single?[source]:[source,result])v.playbackRate=+$('speed').value}
 $('prev').onclick=()=>jump(t-1/30);$('next').onclick=()=>jump(t+1/30)
 $('reset').onclick=()=>jump(0);$('jump').onclick=()=>jump(2.28);$('freeze').onclick=()=>jump(4)
 seek.oninput=()=>jump(+seek.value)
@@ -496,15 +498,16 @@ receive()
 
 // Pass only the selected A to a tab opened from this click, without uploading it.
 $('openMemory').onclick=e=>{
- if(!own?.file||!location.origin||location.origin==='null')return
+ const soundtrack=$('vinput').files[0]
+ if(!(own?.file||soundtrack)||!location.origin||location.origin==='null')return
  e.preventDefault();pause()
- const file=own.file,origin=location.origin
+ const file=own?.file,origin=location.origin
  const tab=window.open('memory.html#take','_blank')
  if(!tab){$('report').value=tr('Tillåt en ny flik eller öppna Movement Memory separat.|Allow a new tab or open Movement Memory separately.');return}
  const receive=event=>{
   if(event.origin!==origin||event.source!==tab||event.data!=='memory-ready-22')return
   window.removeEventListener('message',receive)
-  tab.postMessage({type:'memory-video-22',file},origin)
+  tab.postMessage({type:'memory-video-22',file,soundtrack},origin)
  }
  window.addEventListener('message',receive)
  setTimeout(()=>window.removeEventListener('message',receive),30000)

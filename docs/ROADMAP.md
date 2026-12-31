@@ -1,5 +1,9 @@
 # From a distinction to a learning agent
 
+## Studio 3.0 · Canvas
+
+The first graph connects song sections, movement methods, five body regions and audio tracks. The same routes drive playback and recording. Next experiments include copying a branch across returns, zoom-dependent detail and direct editing of connections. Verify Safari pinch, page scrolling, media playback after ZIP import and long-song memory use on a physical phone before expanding the graph.
+
 ## Director 2.5 · Anticipation
 
 Prepare for a marked chorus with a controllable lookahead. Distinguish a known section boundary from prediction on an unseen stream. Next compare lead time, preparation depth and perceived alignment in real takes. Verify the default native monitor on physical iOS with a multi-stem ZIP, silent switch, headphones and interruptions. Check recording separately through Web Audio.

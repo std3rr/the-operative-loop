@@ -1,5 +1,17 @@
 # Counterpulse
 
+## 3.0 · Canvas
+
+[Open Canvas](../memory.html#canvas). The same Studio menu appears in Director, Canvas, Studio, Dance and Transfer. Switching between Canvas, Section Memory, Anticipation and Gesture Learning on the same page keeps the session. To move from Director to Canvas with files, use Canvas 3.0 and allow the new tab. Video and soundtrack travel via a same-origin message. Select Find gestures for the new video. Other page changes can discard unsaved work.
+
+1. Choose ZIP / audio or use the silent example. Fill entire song enables the graph. The detector proposes boundaries. Correct them under Edit song sections or split a single long section.
+2. Tap a song node to seek. Its branch leads to a method and five body parts. Tap the middle node to collapse or unfold, or to return from a limb to the whole section. Change the method below the graph.
+3. Pick an arm, leg or head to override its method and track. The number beside the method indexes the track menu. The text below shows the effective track and method. Inherit restores the section or global setting. Sync retimes motion, Repeat replays the chosen gesture, Vary uses the learned family. Missing examples fall back to Sync. Original keeps that limb on the underlying film clock.
+4. Pinch around a point, pan with one finger, or use + and −. Fit shows the song. Focus or a double tap on blank space centers the current branch. Use the section strip for small nodes. Drag outside the graph to scroll the page.
+5. Play or pause from the graph, stage or pocket player. Section choices affect preview and recording. Save stores the graph with the poses. Load the same soundtrack in the same order before recalling. The two choruses share a phrase by default and can use independent routes.
+
+[Performer / ZIP](../director.html#perform) reads up to 12 tracks and prepares a local 32 kHz mono monitor. Wait for the track count. Play in Performer covers the song, Director Play follows the video length and speed. The video sound is muted during mix playback. Choose a voice track to solo it, or switch back to Mix. Analyse + create WAV prepares the selected voice for batch use. Silent or unreadable files show a message. The built-in visual demos are silent.
+
 ## 2.5 · Anticipation
 
 [Preview the silent transition](../memory.html#anticipation). The example opens at 5.8 seconds and the first chorus starts at 8 seconds. Use Preview transition to play from just before preparation until two seconds into the chorus. Toggle Anticipate chorus to compare. Returns only skips the first occurrence of each chorus family. In the example the next qualifying chorus begins at 28 seconds.

@@ -1,5 +1,11 @@
 # Decision log
 
+## Studio 3.0 · Occurrence routing and monitor ownership
+
+Store the section method and per-limb overrides on the timeline occurrence. Family identity still controls phrase memory. Resolve inherited choices when rebuilding the song and reuse each limb/track plan across sections. The graph is a structured editor for those routes. Arbitrary signal wiring is outside this version.
+
+Use one native audio element for the two Director previews. Decode before the play gesture so playback can start directly from a tap. Monitor all decodable tracks by default, even when the voice is silent. Keep WAV extraction separate. Changing the import invalidates outstanding decodes. Test transport labels, a silent vocal with a non-silent second stem, pinch geometry, branch inheritance and saved route isolation.
+
 ## Director 2.5 · Lookahead and monitor output
 
 Use the section map to read the next opening pose and the direction just after it. The pose calculation is a pure function of song time so scrubbing, replay and capture use the same path. A repeated-family filter approximates familiarity. It does not infer a future boundary from a live microphone.
