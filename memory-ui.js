@@ -487,8 +487,21 @@ $('pin').onclick=$('pinGraph').onclick=e=>{
  if(typeof window!=='undefined'&&window.dispatchEvent)window.dispatchEvent(new Event('resize'))
 }
 landscape?.addEventListener?.('change',pinLayout)
-let klingJobs=[]
-function showInstructions(jobs){
+const elastic=ElasticUI.mount($,tr,()=>{
+ if(busy||exporting||recorder?.state==='recording')return false
+ stop();return true
+},(file,map)=>{
+ const row=sections[partIndex]
+ if(!songMode()||!row)throw Error('section')
+ const offset=map.trimIn||0
+ if(map.end!=null&&Math.abs((clips[partIndex].end-row.start)-(map.end-map.start))>.15)throw Error('length')
+ if(!confirm(tr('Byt till återställd film i vald sektion? |Replace the selected scene with the restored clip? ')+title(row)))return false
+ stop();scenes.restore(file,row,offset);jump(row.start);return true
+})
+let klingJobs=[],klingBlobs=[]
+
+function showInstructions(jobs,blobs){
+ klingBlobs=blobs
  klingJobs=jobs
  $('klingClip').replaceChildren(...jobs.map((j,i)=>new Option(j.file,i)))
  $('klingClip').value='0'
@@ -499,6 +512,7 @@ function showInstructions(jobs){
 function selectPrompt(){
  const j=klingJobs[+$('klingClip').value]
  if(!j)return
+ elastic.offer(klingBlobs[+$('klingClip').value],j)
  $('klingPrompt').value=j.prompt
  $('klingTiming').textContent=j.file+(j.from==null?'':' · '+j.from.toFixed(3)+'–'+j.to.toFixed(3)+' s · '+tr('Trimma |Trim ')+Math.round(j.trimIn*1000)+' / '+Math.round(j.trimOut*1000)+' ms')
  $('klingStatus').textContent=''
@@ -516,7 +530,7 @@ $('klingCopy').onclick=async()=>{
  }
 }
 function language(){
- pinLayout();selectPrompt()
+ pinLayout();selectPrompt();elastic.refresh()
  document.documentElement.lang=en?'en':'sv'
  $('lang').textContent=en?'SV':'EN'
  document.querySelectorAll('[data-t]').forEach(x=>x.textContent=tr(x.dataset.t))
@@ -762,7 +776,7 @@ async function run(record=false,until=0,previewEnd=0,job=null){
     $('exportStatus').textContent=tr('Klar · |Ready · ')+a.download+' · '+(blob.size/1e6).toFixed(1)+' MB'
     offerRecording(a,blob,tr)
     const scene=sections.length&&sections.every(Scenes.facial)?'face':sections.length===1?sections[0].scene:'film'
-    showInstructions([{file:a.download,prompt:Cuts.prompt({scene})}])
+    showInstructions([{file:a.download,scene,prompt:Cuts.prompt({scene})}],[blob])
    }
    $('sendKling').hidden=true
    r.start();$('exportFocus').textContent=tr('Visa export|View export');$('record').disabled=$('record').hidden=true
@@ -852,7 +866,7 @@ function cutInfo(){
 for(const k of ['cutPre','cutPost','cutMode','cutCap'])$(k).oninput=cutInfo
 let exporting=false
 async function exportMovie(){
- if(exporting||busy)return
+ if(exporting||busy||elastic.running())return
  const cuts=['one','all'].includes($('cutMode').value)
  const jobs=cuts?cutList():[],here=pos,zip=$('cutMode').value==='all'||jobs.length>1
  if(cuts&&(!songMode()||!jobs.length))throw Error(tr('Välj en låt med sektioner.|Choose a sectioned song.'))
@@ -890,7 +904,7 @@ async function exportMovie(){
   link.clearPreview?.();if(outURL)URL.revokeObjectURL(outURL)
   link.href=outURL=URL.createObjectURL(blob);link.download=zip?'Canvas.zip':entries[0][0];link.hidden=false
   if(!zip)offerRecording(link,blob,tr)
-  showInstructions(jobs)
+  showInstructions(jobs,jobs.map((_,i)=>entries[i][1]))
   $('exportStatus').textContent=tr('Klar · |Ready · ')+link.download+' · '+(blob.size/1e6).toFixed(1)+' MB'
   jump(here)
  }finally{

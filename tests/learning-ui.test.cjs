@@ -439,3 +439,34 @@ test('pin toggles both controls and 5 s handles explain an incompatible cap',()=
  a.match(n.cutPreVal.value,/5000 ms/);a.equal(n.cutCap.value,'0')
  a.ok(n.capHint.textContent)
 })
+test('Elastic Time takes an export, persists its map and applies an inverse render with original trim',async()=>{
+ const {env,n,store}=boot(true)
+ const original=env.document.createElement
+ let nextDuration=8.8,links=0
+ env.document.createElement=tag=>tag==='video'?{
+  duration:nextDuration,videoWidth:540,videoHeight:720,paused:true,readyState:4,
+  pause(){},load(){},removeAttribute(){},currentTime:0,seeking:false
+ }:tag==='canvas'?{getContext:()=>new Proxy({},{get:(_,key)=>key==='getImageData'?()=>({data:new Uint8Array(96*128*4)}):()=>{}})}:original()
+ env.URL={createObjectURL:()=> 'blob:local'+(++links),revokeObjectURL(){}}
+ Object.assign(env,{Blob,File,Uint8Array,VideoFrame:class{},VideoEncoder:class{},offerRecording(){},confirm:()=>true})
+ n.formDemo.onclick()
+ n.elPower.value='2.5';n.elLimit.value='10'
+ vm.runInNewContext(`Elastic.energy=()=>0;ElasticMP4.encode=async (canvas,seconds,draw)=>{
+  await draw(.25,.5)
+  return new Blob(['mock'],{type:'video/mp4'})
+ }`,env)
+ await n.elSource.onchange({target:{files:[{name:'clip.mp4'}]}})
+ await n.elMake.onclick()
+ const m=JSON.parse(store['canvas.elastic.1'])
+ a.equal(m.source,8.8);a.equal(n.elMap.hidden,false)
+ m.start=8;m.end=16;m.trimIn=.4;m.trimOut=.4
+ await n.elJSON.onchange({target:{files:[{text:async()=>JSON.stringify(m)}]}})
+ nextDuration=19
+ await n.elReturn.onchange({target:{files:[{}]}})
+ a.match(n.elMessage.textContent,/15 %/)
+ nextDuration=8.8
+ await n.elReturn.onchange({target:{files:[{}]}})
+ a.equal(n.elUse.hidden,false,n.elMessage.textContent)
+ n.flowMap.children[2].onclick();n.elUse.onclick()
+ a.equal(n.sceneType.value,'clip');a.equal(n.sceneOffset.value,.4)
+})

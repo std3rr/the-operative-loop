@@ -151,7 +151,7 @@ const Scenes=(()=>{
   }
   function assign(id,row){
    const f=files.get(id)
-   change({scene:usesFile(row)?row.scene:'clip',file:id,filename:f?.name,offset:0,x:.5,y:.5},row)
+   change({scene:usesFile(row)?row.scene:'clip',file:id,filename:f?.name,elasticFile:null,offset:0,x:.5,y:.5},row)
    if(f&&row.scene==='possess')start()
   }
   get('Type').onchange=e=>{
@@ -270,7 +270,7 @@ const Scenes=(()=>{
    const v=a.v
    if(a.failed){note('Filmen kan inte spelas. Prova MP4.|Cannot play this clip. Try MP4.');return false}
    if(!Number.isFinite(v.duration)||v.duration<=0||v.readyState<2)return false
-   const t=time(row,pos-inPoint+row.start,v.duration),hold=row.hold&&t>=v.duration-.041
+   const t=time(row,row.elasticFile===row.file?pos:pos-inPoint+row.start,v.duration),hold=row.hold&&t>=v.duration-.041
    if(!v.seeking&&Math.abs(v.currentTime-t)>(playing&&!v.paused ? .1:.025))v.currentTime=t
    if(playing&&!hold&&v.paused&&!a.blocked)v.play().catch(e=>{if(e.name!=='AbortError')a.blocked=true})
    if((!playing||hold)&&!v.paused)v.pause()
@@ -339,7 +339,12 @@ const Scenes=(()=>{
    }
    throw Error(tr('Scenen kunde inte laddas.|Scene could not load.'))
   }
-  return {show,draw,pause,ready,prepare,available:r=>files.has(r.file)}
+  function restore(file,row,offset){
+   const id=key(file)
+   files.set(id,file)
+   change({scene:'clip',file:id,elasticFile:id,filename:file.name,offset,hold:true},row)
+  }
+  return {show,draw,pause,ready,prepare,restore,available:r=>files.has(r.file)}
  }
  return {time,crop,create,label,usesFile,features,level,facial,preset}
 })()

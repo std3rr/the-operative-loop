@@ -1,5 +1,9 @@
 # From a distinction to a learning agent
 
+## Studio 3.5 · Elastic Time
+
+Shipped adaptive motion-reference timing and local inverse rendering. Both paths use the same transferable timing map. Next compare a straight 1.5× slowdown and adaptive stretching through the same provider. Measure missed accents separately from timing error. Check iPhone encoding, sustained memory use and motion caused by camera movement.
+
 ## Studio 3.4.2 · Mobile editing
 
 Shipped a pinned player, time-based handles and a manual Kling handoff. Verify both orientations during playback and inspect exported boundaries on iPhone.

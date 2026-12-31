@@ -1,5 +1,9 @@
 # The Operative Loop
 
+### [Studio 3.5 · Elastic Time](memory.html?v=350#canvas)
+
+Open Elastic Time under Export. Import a motion clip or use a freshly exported take, then make a silent MP4 and save its matching JSON clock. Import the generated performance in the same panel to recover the source timing. [Workflow, tests and limits](docs/DIRECTOR.md#35--elastic-time).
+
 ### [Studio 3.4.2 · Mobile playback](memory.html?v=342#canvas)
 
 Pin the preview, rotate into split view and set independent export handles up to five seconds. Each take includes a motion prompt for manual use in Kling.

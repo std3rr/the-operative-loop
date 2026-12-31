@@ -1,5 +1,17 @@
 # Counterpulse
 
+## 3.5 · Elastic Time
+
+1. Open [Canvas](../memory.html?v=350#canvas) over HTTPS. Expand Elastic Time under Export. Use a local 3–30 second video or choose Use export. For a batch, select the take in the Kling panel first. Choose a cap at least as long as your source, leaving room for expansion. Start with 2.5× and 10 s for a short clip.
+2. Make Kling clip scans at 30 samples per second. The chart follows source time. Higher bars mean more time given to the motion and orange marks stretch above 1.5×. The duration limit scales down extra time. Change the slider to see a forecast, then render again. Keep the tab visible throughout.
+3. Save both MP4 and JSON. Only the most recent map is cached on this browser, subject to storage availability. Send the silent reference to your motion service with your subject image. Keep the entire performance intact without cuts or new lead-ins. The site does not submit a generation.
+4. Verify the active map name or open the matching JSON. Opening the returned clip starts restoration. The restore button can repeat the operation after changing the map. The full returned duration maps to the full reference duration. A difference over 15% prompts a check. This guard cannot detect a different take of similar length, inserted frames or a service changing the choreography.
+5. Save the restored MP4, or select a Canvas section and confirm replacement with the restored video. The original mix stays on the Canvas clock. Takes prepared directly from an export retain the leading trim and section boundaries. Join split takes in an editor before replacing a whole section. Files imported independently lack section trim metadata.
+
+The local encoder requires WebCodecs with H.264 and a decodable input. It renders a silent, single-track MP4 with a target short edge of 720 and long edge up to 1280 pixels. Results use approximately 30 fps with exact track duration to the nearest 1/90000 second. No original audio is embedded. The time warp affects the whole image. Lighting and camera changes can trigger it. Stretching repeats existing poses and cannot create missing intermediate poses.
+
+Run `node --test tests/elastic.test.cjs tests/learning-ui.test.cjs`. For manual QA check an isolated hand accent, a still hold, a shorter cap, saving and reloading the JSON, cancellation, and a return clip with a different duration. Test a round trip with the reference itself before comparing a generated performance. The browser test uses simulated codecs. Playback and hardware encoding still need device checks.
+
 ## 3.4.2 · Mobile playback and export
 
 Use Pin video on the player or graph. In portrait the video stays above the editor with transport at the bottom. Landscape uses the left pane for both and scrolls the controls on the right. Short landscape windows start pinned unless you saved another choice. Pinning keeps the same playback clock and recording surface.

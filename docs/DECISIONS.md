@@ -1,5 +1,11 @@
 # Decision log
 
+## Studio 3.5 · An invertible clock per motion take
+
+Use global and local luminance changes above a noise floor to score consecutive low-resolution frames. Adapt thresholds to the clip, spread peaks over adjacent poses and scale only the added time to fit the limit. The resulting strictly increasing piecewise linear map converts source time to reference time. Reference rendering samples its inverse. Returning footage samples the forward map with a duration ratio. Each render reads from the original clip for that pass, without accumulating playback-rate error.
+
+A small AVC writer packages timestamp-ordered WebCodecs access units with a single sample table and no audio. It rejects reordered frames. Test with known frame indices before evaluating visually. A provider may invent or omit gestures even when our clock round trip is exact. This version addresses timing only. A future local warp would need consistent masks and occlusion handling.
+
 ## Studio 3.4.2 · Keep the player mounted
 
 CSS repositions the same drawing surface and transport. A saved pin choice overrides the short landscape default. Milliseconds convert to song seconds once in the clip planner. Prioritize requested handles over an incompatible split limit. Keep the final upload and credit decision in Kling.
