@@ -1,5 +1,9 @@
 # The Operative Loop
 
+## Studio 3.9 · Expression dynamics and personal dancers
+
+In [Canvas](memory.html#canvas), choose Your image at the top to replace the bundled dancer locally. For motion, use one front-facing person including hands and feet. Restore dancer reverses the swap without resetting the song or movements. In Face tracks, choose Stink Face, select a bass stem and adjust attack and release. A second expression can follow a different stem in the same section.
+
 ## Studio 3.8 · Face tracks
 
 In [Canvas](memory.html#canvas), choose a dancer, puppet, portrait, tracked face or drawn face. Use Eyes, brows and expression to jump to Face tracks below the limb lanes. Choose Stink Face and adjust the base intensity. Tap an unassigned eyelid pad to start with a quarter-note pulse, or choose an instrument or logic track. Each section remembers its own settings.

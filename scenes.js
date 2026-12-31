@@ -47,8 +47,60 @@ const Scenes=(()=>{
   shock:[.75,.93,.93,-.7,-.7,-.1,0],
   dreamy:[.14,.02,.08,.72,.69,.32,0]
  }
- function expression(row,source){
-  const v=source.slice(),m=moods[row.mood]||moods.neutral,k=(row.moodDepth??80)/100
+ // 10 ms RMS bins. Cache by source identity, never by playback position.
+ const levels=new WeakMap(),curves=new WeakMap()
+ function envelope(source,r,t){
+  if(!source||t<0)return 0
+  let input=levels.get(source)
+  if(!input){
+   const data=source.samples||source.buf?.getChannelData(0)
+   if(data){
+    const step=Math.max(1,Math.round((source.rate||source.buf.sampleRate)/100))
+    input=new Float32Array(Math.ceil(data.length/step))
+    for(let i=0;i<input.length;i++){
+     let sum=0
+     for(let j=i*step;j<Math.min(data.length,i*step+step);j++)sum+=data[j]*data[j]
+     input[i]=Math.sqrt(sum/step)
+    }
+    const sorted=input.filter(x=>x>.001).sort(),peak=Math.max(.003,sorted[Math.floor(sorted.length*.95)]||0)
+    for(let i=0;i<input.length;i++)input[i]=clamp((input[i]/peak-.035)/.965,0,1)
+   }else{
+    const hits=source.hits||[]
+    input=new Float32Array(Math.ceil((hits.at(-1)||0)*100)+10)
+    for(const h of hits)input.fill(source.energy?.get(h)??1,Math.round(h*100),Math.round(h*100)+8)
+   }
+   levels.set(source,input)
+  }
+  const attack=r.attack??90,release=r.release??450
+  let cache=curves.get(r)
+  if(!cache||cache.input!==input||cache.attack!==attack||cache.release!==release){
+   const a=attack?Math.pow(.1,10/attack):0,b=release?Math.pow(.1,10/release):0
+   const out=new Float32Array(input.length+1)
+   for(let i=0;i<input.length;i++){
+    const k=input[i]>out[i]?a:b
+    out[i+1]=input[i]+(out[i]-input[i])*k
+   }
+   cache={input,out,attack,release};curves.set(r,cache)
+  }
+  const x=t*100,j=Math.floor(x),out=cache.out
+  if(x<=input.length)return out[j]+((out[j+1]??out[j])-out[j])*(x-j)
+  return release?out.at(-1)*Math.pow(.1,(input.length-x)*10/release):0
+ }
+ function mixMood(row,tracks,monitor,t,show){
+  const v=moods.neutral.slice()
+  let total=0
+  for(const [name,r] of Object.entries(row.moodRoutes||{})){
+   if(!moods[name]||name==='neutral')continue
+   const level=r.track===-2?1:envelope(r.track===-1?monitor:tracks[r.track],r,t)
+   const amount=level*r.depth/100
+   total+=amount
+   if(show)show(name,amount)
+   moods[name].forEach((value,i)=>v[i]+=amount*value)
+  }
+  return v.map(x=>x/Math.max(1,total))
+ }
+ function expression(row,source,mixed){
+  const v=source.slice(),m=mixed||moods[row.mood]||moods.neutral,k=mixed?1:(row.moodDepth??80)/100
   for(const [j,key] of [1,2,4,5,6].entries()){
    const offset=m[j]*k
    if(source[key]==null&&key<5&&!offset)continue
@@ -88,7 +140,7 @@ const Scenes=(()=>{
   let current=null,pending,tracker,loading=false,last=0,focus=null
   const get=id=>$('scene'+id)
   const note=s=>get('Note').textContent=tr(s)
-  let portrait,portraitLoading=false,render,failure=false,loadError=false
+  let figure=null,portrait,portraitLoading=false,render,failure=false,loadError=false
   function still(){
    if(!portraitLoading){
     portraitLoading=true
@@ -119,18 +171,61 @@ const Scenes=(()=>{
    const row=active();if(!row)return
    row.headZoom=+e.target.value;get('HeadValue').value=row.headZoom+'×';paint()
   }
-  let faceLights=[]
+  let moodMeter,faceLights=[]
   function faceRows(row,tracks){
    faceLights=[]
    const panel=$('faceRack')
    panel.hidden=!(bodyHead(row)||facial(row))
    if(panel.hidden)return
    $('faceSection').textContent=get('Title').textContent
+   function editMood(){
+    const name=row.mood||'neutral',r=row.moodRoutes?.[name]
+    const mode=r?.track??(row.moodRoutes?-3:-2)
+    $('moodControls').hidden=name==='neutral'
+    $('moodActive').hidden=name==='neutral'
+    $('moodSource').replaceChildren(new Option(tr('Av|Off'),'-3'),new Option(tr('Konstant|Constant'),'-2'),new Option(tr('Hela mixen|Full mix'),'-1'),...tracks.map((s,i)=>new Option(s.name,String(i))))
+    $('moodSource').value=String(mode)
+    $('moodTimes').hidden=mode< -1
+    $('moodDepth').value=r?.depth??row.moodDepth??80
+    $('moodValue').value=$('moodDepth').value+'%'
+    for(const [id,key,def] of [['Attack','attack',90],['Release','release',450]]){
+     $('mood'+id).value=r?.[key]??def
+     $('mood'+id+'Val').value=$('mood'+id).value+' ms'
+     $('mood'+id).oninput=e=>{
+      if(!row.moodRoutes?.[name])return
+      row.moodRoutes[name][key]=+e.target.value
+      $('mood'+id+'Val').value=e.target.value+' ms';paint()
+     }
+    }
+    $('moodSource').onchange=e=>{
+     const track=+e.target.value
+     row.moodRoutes??={}
+     if(track===-3)delete row.moodRoutes[name]
+     else row.moodRoutes[name]={track,depth:+$('moodDepth').value,attack:+$('moodAttack').value,release:+$('moodRelease').value}
+     editMood();paint()
+    }
+    $('moodDepth').oninput=e=>{
+     row.moodDepth=+e.target.value
+     if(row.moodRoutes?.[name])row.moodRoutes[name].depth=row.moodDepth
+     $('moodValue').value=row.moodDepth+'%';paint()
+    }
+    const meters={}
+    const entries=Object.entries(row.moodRoutes||{})
+    $('moodActive').replaceChildren(...entries.map(([key,binding])=>{
+     const b=document.createElement('button'),bar=document.createElement('meter')
+     const title=Array.from($('faceMood').options).find(o=>o?.value===key)?.textContent||key
+     b.textContent=title+' · '+(binding.track===-2?tr('Konstant|Constant'):binding.track===-1?'Mix':tracks[binding.track]?.name||'—')
+     b.onclick=()=>{row.mood=key;$('faceMood').value=key;editMood();paint()}
+     bar.min=0;bar.max=1;bar.value=0;meters[key]=bar;b.append(bar);return b
+    }))
+    moodMeter=(key,value)=>{if(meters[key])meters[key].value=value}
+   }
    $('faceMood').value=row.mood||'neutral'
-   $('moodDepth').value=row.moodDepth??80
-   $('moodValue').value=$('moodDepth').value+'%'
-   $('faceMood').onchange=e=>{row.mood=e.target.value;paint()}
-   $('moodDepth').oninput=e=>{row.moodDepth=+e.target.value;$('moodValue').value=row.moodDepth+'%';paint()}
+   $('faceMood').onchange=e=>{
+    row.mood=e.target.value
+    editMood();paint()
+   }
+   editMood()
    $('faceRows').replaceChildren(...[5,6,2,4,1].map(j=>{
     const title=tr(j===5?'Vänster öga|Left eye':j===6?'Höger öga|Right eye':features[j])
     const lane=document.createElement('div'),label=document.createElement('strong')
@@ -317,6 +412,10 @@ const Scenes=(()=>{
    }
    if(a)a.visible=true
    if(!background&&current!==(a||null)){current=a||null;focus=null}
+   if(figure&&(row?.scene==='portrait'||!figure.draw&&(row?.scene==='photo'||!row?.scene&&$('view').value==='photo'||row?.scene==='doll'&&row.look==='photo'))){
+    row??={start:0}
+    animate(figure.image,figure.anchors,figure.w,figure.h);return true
+   }
    if(row?.scene==='doll'){
     const head=animate(null,null,0,0,true)
     const pattern=row.moveCadence||row.cadence
@@ -342,7 +441,7 @@ const Scenes=(()=>{
      const track=row.faceTracks?.[j]??(j===0?row.voice??-1:j===1?-1:-2)
      if(j>0&&track!==-2&&!Flow.onHit((tracks[track]||tracks[0]).hits,row.start,pos,row.faceCadence?.[j],tracks[0].grid))return 0
      return track===-2?null:level(tracks[track],pos,monitor,tracks[0])
-    }))
+    }),row.moodRoutes&&row.mood!=='neutral'?mixMood(row,tracks,monitor,pos,!background&&row===active()&&moodMeter):null)
     const i=row.faceTracks?.[0]??row.voice??-1
     const buf=tracks[i]?.buf
     const lips=row.lip!==false&&LipSync.shape(tracks[i]?.visemes,pos+(row.delay||0)/1000)
@@ -353,9 +452,10 @@ const Scenes=(()=>{
     if(body){
      const head={zoom:row.headZoom||1,open:shape.open*amount,wide:shape.wide*amount,values:values.map(x=>(x||0)*amount)}
      if(row.scene==='doll'&&row.look!=='photo')return head
-     src=still()
+     if(figure&&!figure.anchors)return head
+     src=figure?.image||still()
      if(src&&amount&&!failure){
-      try{render??=Actor.renderer();head.image=render(src,234,312,Actor.portrait,values.map(x=>x||0),shape,amount)}
+      try{render??=Actor.renderer();head.image=render(src,figure?.w||234,figure?.h||312,figure?.anchors||Actor.portrait,values.map(x=>x||0),shape,amount)}
       catch{failure=true}
      }
      return head
@@ -441,6 +541,7 @@ const Scenes=(()=>{
    if(rows.some(r=>r.scene==='portrait'))await ready({scene:'portrait'})
   }
   async function ready(row){
+   if(row.scene==='portrait'&&figure)return
    if(row.scene==='portrait')still()
    const player=usesFile(row)&&load(row)
    for(let i=0;i<120;i++){
@@ -455,8 +556,8 @@ const Scenes=(()=>{
    files.set(id,file)
    change({scene:'clip',file:id,elasticFile:id,filename:file.name,offset,hold:true},row)
   }
-  return {show,draw,pause,ready,prepare,restore,available:r=>files.has(r.file)}
+  return {setFigure:f=>{figure=f},show,draw,pause,ready,prepare,restore,available:r=>files.has(r.file)}
  }
- return {time,crop,create,label,usesFile,features,level,facial,preset,bodyHead,expression}
+ return {time,crop,create,label,usesFile,features,level,facial,preset,bodyHead,expression,mixMood}
 })()
 if(typeof module!=='undefined')module.exports=Scenes

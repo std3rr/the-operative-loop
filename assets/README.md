@@ -1,5 +1,9 @@
 # Media register
 
+## Studio 3.9 · Expression dynamics and personal dancers
+
+User photos are decoded in the browser and resized to at most 1152 pixels on the longest side. The existing vision loader downloads the model files when needed. The image stays local, is excluded from saved scores and appears in rendered exports when selected. No personal media or new model weights are bundled.
+
 ## 3.4 · Local speech model
 
 [HeadAudio 1.1.0](https://github.com/met4citizen/HeadAudio/tree/fda35c9b21197001787ddebdc877e0cd05ffc52e) by Mika Suominen, MIT. [head-audio-worker.js](../head-audio-worker.js) retains the notice and combines parameters, ringbuffer, vadgate, mfcc, classifier and processor with the base64 data from dist/model-en-mixed.bin. The wrapper reads the record headers, means and inverse covariance factors and collects viseme events at 16 kHz. No new character images or audio recordings are bundled. The same fictional dancer texture supplies the portrait and projected body.

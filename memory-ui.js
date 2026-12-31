@@ -425,7 +425,34 @@ function vary(p,base,l,j){
 }
 
 const img=new Image()
-img.onload=()=>{photo=photoRig(img);if(frames)paint()};img.src='assets/images/dancer.webp'
+let figure=null,demoPhoto=null
+img.onload=()=>{demoPhoto=photoRig(img);if(!figure)photo=demoPhoto;if(frames)paint()};img.src='assets/images/dancer.webp'
+function setFigure(f){
+ figure=f;scenes.setFigure(f);photo=f?f.draw:demoPhoto
+ $('figureReset').hidden=!f
+ if(f){
+  $('view').value='photo'
+  if(sections[partIndex]&&!['','photo','portrait','doll'].includes(sections[partIndex].scene||'')){
+   $('figureStatus').scrollIntoView?.({block:'nearest'})
+  }
+ }
+ Flow.setPhoto(f)
+ if(graphData)graph?.(graphData,partIndex)
+ paint()
+}
+$('figureReset').onclick=()=>{setFigure(null);$('figureStatus').textContent=tr('Demodansaren är tillbaka.|Demo dancer restored.')}
+$('figureFile').onchange=async e=>{
+ const file=e.target.files[0];if(!file||busy)return
+ e.target.value='';stop();lock(true)
+ const status=$('figureStatus')
+ status.textContent=tr('Letar efter kropp och ansikte lokalt …|Finding body and face locally …')
+ try{
+  const f=await Figure.load(file)
+  setFigure(f)
+  status.textContent=file.name+' · '+tr(f.draw?(f.anchors?'Dansare + ansikte|Dancer + face':'Dansare · inget ansikte hittades|Dancer · face not found'):f.anchors?'Porträtt · ingen helkropp hittades|Portrait · no full body detected':'Stillbild · kontrollera nätet eller prova ett tydligare foto|Still image · check the network or try a clearer photo')+tr(' · Välj Dansare eller Porträtt. Bilden sparas inte.| · Select Dancer or Portrait. Image not saved.')
+ }catch{status.textContent=tr('Kunde inte läsa bilden. Prova JPG eller PNG.|Cannot open image. Try JPEG or PNG.')}
+ finally{lock(false)}
+}
 const slots=[1,2,0,0,3]
 let logic=[],resetLogic=true,estimate=null
 function grid(){
@@ -745,7 +772,7 @@ function paint(){
   }else if((view==='photo'||Scenes.usesFile(row))&&photo){
    const rig=p.map(([a,b])=>[a-frames[0][1][14][0],b-frames[0][1][14][1]+.084])
    photo(g,w,h,Retarget.unpack(rig.flat()),null,drawn)
-   if($('ghost').checked&&!raw&&!(drawn?.zoom>1)){
+   if(!figure&&$('ghost').checked&&!raw&&!(drawn?.zoom>1)){
     const rest=readBody(dancerData.joints).coords.map(([a,b])=>[a*720,b*960])
     const ref=base.map(([a,b])=>[a-frames[0][1][14][0],b-frames[0][1][14][1]+.084])
     bones(g,Retarget.fit(rest,Retarget.unpack(ref.flat())),true,h/1200,60,167*h/1200)
@@ -1032,7 +1059,7 @@ $('repeat').onclick=()=>{const l=lanes[active];l.repeat=!l.repeat;l.learn=false;
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()})
 function lock(state){
  busy=state
- for(const id of ['film','audio','play','flowPlay','miniPlay','audible','retryAudio','record','demo','formDemo','load','save','listen','analyse'])$(id).disabled=state
+ for(const id of ['film','figureFile','figureReset','audio','play','flowPlay','miniPlay','audible','retryAudio','record','demo','formDemo','load','save','listen','analyse'])$(id).disabled=state
  $('progress').hidden=!state
  if(!state){cueUI();$('analyse').disabled=!clipURL||!Number.isFinite(v.duration);bankUI()}
 }

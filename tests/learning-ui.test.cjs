@@ -622,3 +622,32 @@ test('face pads route eyelids separately, share brows with the tree and recall a
  a.equal(n.faceMood.value,'stink');a.equal(lane(2)[4].value,-65)
  a.equal(lane(0)[2].children[3].className,'on')
 })
+test('a photo can replace the dancer and return to the demo without changing saved motion',async()=>{
+ const {n,env,store}=boot(true)
+ n.formDemo.onclick()
+ env.Figure={load:async()=>({draw:()=>{},anchors:[.5]})}
+ n.save.onclick()
+ const original=store['director.memory.22']
+ await n.figureFile.onchange({target:{files:[{name:'a.jpg'}]}})
+ a.equal(n.figureReset.hidden,false)
+ n.figureReset.onclick()
+ a.equal(n.figureReset.hidden,true)
+ n.save.onclick()
+ a.equal(store['director.memory.22'],original)
+})
+test('section mood sources keep separate attack and release after recall',()=>{
+ const {n,store}=boot(true)
+ n.formDemo.onclick()
+ const pick=(el,value)=>el.onchange({target:{value}})
+ pick(n.faceMood,'stink');pick(n.moodSource,'2')
+ n.moodAttack.oninput({target:{value:'110'}})
+ n.moodRelease.oninput({target:{value:'820'}})
+ pick(n.faceMood,'shock');pick(n.moodSource,'1')
+ n.save.onclick()
+ const routes=JSON.parse(store['director.memory.22']).form.sections[0].moodRoutes
+ a.equal(routes.stink.attack,110);a.equal(routes.stink.release,820)
+ a.equal(routes.shock.track,1)
+ n.formDemo.onclick();n.load.onclick()
+ a.equal(n.moodActive.children.length,2)
+ pick(n.faceMood,'stink');a.equal(n.moodRelease.value,820)
+})

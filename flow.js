@@ -1,12 +1,18 @@
 // Graph coordinates stay in song space. Only the viewport changes on pinch.
 const Flow=(()=>{
- const thumbs=new WeakMap()
+ let thumbs=new WeakMap(),figure=null
+ function setPhoto(f){figure=f;thumbs=new WeakMap()}
  function thumb(row){
   const key=[row.scene,row.file,row.look].join('/')
   if(thumbs.get(row)?.key===key)return thumbs.get(row)
   const c=document.createElement('canvas'),g=c.getContext('2d')
   c.width=72;c.height=96;c.key=key;c.last=-Infinity
   thumbs.set(row,c)
+  if(figure&&(row.scene==='portrait'||row.scene==='photo'||!row.scene||row.scene==='doll'&&row.look==='photo')){
+   const src=row.scene==='portrait'?figure.image:figure.src
+   if(src){const k=Math.min(72/src.width,96/src.height);g.drawImage(src,(72-src.width*k)/2,(96-src.height*k)/2,src.width*k,src.height*k)}
+   return c
+  }
   if(row.scene==='portrait'||row.scene==='photo'||row.look==='photo'&&row.scene==='doll'){
    const image=new Image()
    image.onload=()=>{if(c.last===-Infinity){
@@ -328,6 +334,6 @@ const Flow=(()=>{
    draw(focus)
   }
  }
- return {hitIndex,detect,slot,steps,combine,thumbnail,zoom,route,mount,patterns,cadence,filterHits,beat,options,onHit}
+ return {setPhoto,hitIndex,detect,slot,steps,combine,thumbnail,zoom,route,mount,patterns,cadence,filterHits,beat,options,onHit}
 })()
 if(typeof module!=='undefined')module.exports=Flow

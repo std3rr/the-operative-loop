@@ -1,5 +1,11 @@
 # Decision log
 
+## Studio 3.9 · Expression dynamics and personal dancers
+
+Measure each audio source in 10 ms RMS bins normalized to its active 95th percentile. Synthetic pulse and logic tracks drive 80 ms gates. Cache the one-pole envelope by source and settings. Attack and release specify time to cover 90% of a step change. Sample the curve by song time, including after seeks. Scale combined weights above one to preserve relative contributions. Keep the existing constant expression for older scores.
+
+Use the existing local MediaPipe models sequentially for pose segmentation and a cropped face scan. Split a full silhouette into ten overlapping rigid layers, rotate in the source joint frames and composite the face in head coordinates. No generative fill is applied. Use a portrait when full pose is unavailable. The image is session-only and the global swap does not modify the stored choreography.
+
 ## Studio 3.8 · Face tracks
 
 Store the new eye lanes at indices 5 and 6, keeping existing face route indices intact. Reuse the same trigger masks, beat grid and sources as the head tree. Compute the base expression plus signed lane responses at song time. Speech aperture remains separate. The photo and tracked-face shader uses local image deformation, including a nose lift. Drawn faces and 3D puppets approximate the same cues with geometric controls. Old scenes default to neutral. No new models or media assets are required.

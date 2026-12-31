@@ -1,5 +1,11 @@
 # Counterpulse
 
+## Studio 3.9 · Expression dynamics and personal dancers
+
+Try Stink Face at 80% with the bass, attack 90 ms and release 450 ms. A sustained bass note holds the expression. Shorten attack for sharper entries or extend release for a slower return. Select Surprised and a snare to layer another response. Use a meter button to return to a mapping, Off to remove it or Neutral to pause the stack. Constant keeps an expression active in silence. The ordinary eye and brow patterns and vocal mouth shapes remain available.
+
+Your image affects Dancer, Portrait and the photo look of the 3D puppet. It leaves video clips and the geometric puppet alone. For best results, keep limbs separated from the torso. Whole-body mode is a layered cutout with a replaced background. Overlapping limbs, missing pixels and extreme poses may reveal seams. Check the message below the import controls. A cropped person may yield a portrait only, and a failed face detection leaves the image unanimated in portrait mode. The photo and audio are excluded from saved scores. Load the files again after refreshing.
+
 ## Studio 3.8 · Face tracks
 
 Face tracks has five eight-step lanes for left and right eye closure, left and right eyebrow lift and shared pupil dilation. Choose the input before programming the pattern, or tap a resting row to start with only the tapped step. A gold outline follows each lane’s most recent hit. Negative intensity reverses an accent. Zero removes the accent while retaining the base mood. The base intensity is independent of these signed controls. The scene expression slider remains the master.

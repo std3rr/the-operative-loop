@@ -25,3 +25,17 @@ test('a base expression adds asymmetric lids and brows without replacing speech'
  a.ok(hit[2]<base[2]);a.equal(hit[4],base[4])
  a.equal(Scenes.expression({},[0,0,null,null,null,0,0])[2],null)
 })
+test('bass attack and release are seekable, independent of display FPS and combine with a second mood',()=>{
+ const samples=Float32Array.from({length:2000},(_,i)=>i>=200&&i<1000?.5:0)
+ const bass={buf:{sampleRate:1000,getChannelData:()=>samples}}
+ const routes={stink:{track:0,depth:100,attack:100,release:400}}
+ const at=t=>Scenes.mixMood({moodRoutes:routes},[bass],null,t)
+ a.equal(at(.1)[6],0)
+ a.ok(Math.abs(at(.3)[6]-.94*.9)<.001)
+ a.ok(Math.abs(at(1.4)[6]-.094)<.001)
+ a.ok(at(.25)[6]<at(.3)[6])
+ routes.shock={track:1,depth:100,attack:0,release:0}
+ const v=Scenes.mixMood({moodRoutes:routes},[bass,{hits:[.5]}],null,.53)
+ a.ok(v[0]>0&&v[6]>0&&v[6]<.5)
+ a.equal(at(1.9)[6],at(1.9)[6])
+})

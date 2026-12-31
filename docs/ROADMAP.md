@@ -1,5 +1,9 @@
 # From a distinction to a learning agent
 
+## Studio 3.9 · Expression dynamics and personal dancers
+
+Shipped instrument-driven expression layers, attack and release, plus temporary user photos for portraits and dancing cutouts. Verify on a phone with a front-facing photo, a cropped portrait, a long bass note and a snare accent. Check seek, export and reset. Future work includes occlusion handling and manual joint correction.
+
 ## Studio 3.8 · Face tracks
 
 Shipped five face lanes, independent eye control and seven section expressions. Next compare the appearance of eyelid closure and lip corners on physical phones, including exports with fast changes and different face orientations.
