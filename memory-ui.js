@@ -426,8 +426,50 @@ function vary(p,base,l,j){
 
 const img=new Image()
 let figure=null,demoPhoto=null
-img.onload=()=>{demoPhoto=photoRig(img);if(!figure)photo=demoPhoto;if(frames)paint()};img.src='assets/images/dancer.webp'
+img.onload=()=>{
+ demoPhoto=photoRig(img);if(!figure)photo=demoPhoto
+ const rest=readBody(dancerData.joints).coords.map(([x,y])=>[x*360,y*480])
+ const bytes=new Uint8Array(360*480)
+ for(let i=0;i<dancerData.runs.length;i+=2)bytes.fill(255,dancerData.runs[i],dancerData.runs[i+1])
+ const model=Avatar.build(rest,{width:360,height:480,bytes},360,480)
+ scenes.setDemo({src:img,x:405,y:74,w:234,h:312,model})
+ if(frames)paint()
+};img.src='assets/images/dancer.webp'
+function hideFit(){
+ $('fitPanel').hidden=true;$('fitApply').onclick=null
+ const c=$('fitCanvas')
+ c.onpointerdown=c.onpointermove=c.onpointerup=c.onpointercancel=c.onlostpointercapture=null
+ c.width=c.height=1
+}
+$('fitCancel').onclick=hideFit
+$('figureFit').onclick=()=>{
+ if(!figure?.src)return
+ const apply=Avatar.editor($('fitCanvas'),figure)
+ $('fitPanel').hidden=false
+ $('fitPanel').scrollIntoView?.({block:'center'})
+ $('fitApply').onclick=()=>{
+  try{const result=apply();setFigure(result);useAvatar()}
+  catch{$('figureStatus').textContent=tr('Flytta isär lederna och försök igen.|Separate the joints and retry.')}
+ }
+}
+function useAvatar(){
+ if(photoJob){if(photoJob.partial)finishFigure(photoJob,{...photoJob.partial,forceRig:true});return}
+ if(figure&&!figure.model){
+  if(!figure.src)return
+  try{setFigure(Avatar.fitImage(figure,Avatar.template(figure.src.width,figure.src.height)))}
+  catch{$('figureFit').onclick();return}
+ }
+ $('view').value='avatar';raw=false
+ const row=sections[partIndex]
+ if(row){row.scene='doll';row.look='avatar';raw=false;sync()}
+
+ $('figureStatus').textContent=tr(!figure?'3D · demodansare|3D · demo dancer':figure.manual?'3D · mall. Välj Passa in leder om punkterna hamnar fel.|3D · template. Use Fit joints to align the figure.':'3D · din silhuett. Dra i sidled för att vrida.|3D · your silhouette. Drag horizontally to turn.')
+ paint()
+}
+$('figure3D').onclick=useAvatar
 function setFigure(f){
+ hideFit()
+ $('figureFit').hidden=!f?.src
  figure=f;scenes.setFigure(f);photo=f?f.draw:demoPhoto
  $('figureReset').hidden=!f
  if(f){
@@ -444,12 +486,18 @@ let photoJob=null
 function finishFigure(job,f){
  if(!job||job!==photoJob)return
  photoJob=null;job.controller.abort()
- $('figureActions').hidden=true
+ $('figure3D').disabled=busy;$('figureActions').hidden=true
  const status=$('figureStatus')
  if(!f){status.textContent=tr('Bildimport avbruten.|Image import cancelled.');return}
  const prior=figure,view=$('view').value
  try{
   setFigure(f)
+  const scene=sections[partIndex]?.scene
+  const portrait=f.anchors&&!(2*f.anchors[15]*f.w/f.h<.26)
+  if(f.src&&(f.forceRig||(!f.stillOnly&&(!scene||scene==='photo'||scene==='doll')&&(f.model||(!f.draw&&!portrait))))){
+   useAvatar()
+   return
+  }
   const kind=f.draw?(f.anchors?'Dansare + ansikte|Dancer + face':'Dansare utan ansiktsstyrning|Dancer without face controls'):f.anchors?'Porträtt · ingen helkropp hittades|Portrait · no full body detected':'Stillbild|Still image'
   const warning=f.issue==='timeout'?' · Analysen tog för lång tid.| · Analysis timed out.':f.issue?' · Analysen blev ofullständig. Kontrollera nätet.| · Analysis incomplete. Check your connection.':''
   status.textContent=job.name+' · '+tr(kind)+tr(warning)+tr(' · Välj Dansare eller Porträtt. Bilden sparas inte.| · Select Dancer or Portrait. Image not saved.')
@@ -460,17 +508,18 @@ function finishFigure(job,f){
  }
 }
 $('figureCancel').onclick=()=>finishFigure(photoJob)
-$('figureUse').onclick=()=>{if(photoJob?.partial)finishFigure(photoJob,photoJob.partial)}
+$('figureUse').onclick=()=>{if(photoJob?.partial)finishFigure(photoJob,{...photoJob.partial,stillOnly:!photoJob.partial.draw})}
 $('figureReset').onclick=()=>{finishFigure(photoJob);setFigure(null);$('figureStatus').textContent=tr('Demodansaren är tillbaka.|Demo dancer restored.')}
 async function openFigure(file){
  finishFigure(photoJob)
  const job=photoJob={controller:new AbortController(),name:file.name}
  const status=$('figureStatus')
- $('figureActions').hidden=false;$('figureUse').hidden=true
+ $('figure3D').disabled=true;$('figureActions').hidden=false;$('figureUse').hidden=true
  status.textContent=tr('Öppnar bilden …|Opening image …')
  function progress(stage,partial){
   if(photoJob!==job)return
   job.partial=partial
+  $('figure3D').disabled=busy
   $('figureUse').hidden=false
   $('figureUse').textContent=tr(partial.draw?'Använd kroppen nu|Use body now':'Visa stillbild nu|Use still now')
   status.textContent=tr({
@@ -1093,10 +1142,10 @@ $('gesture').onchange=e=>{lanes[active].pick=e.target.selectedIndex;bankUI();syn
 $('listen').onclick=()=>{const e=bank[active][lanes[active].pick];pos=e.start;run(false,e.end).catch(fail)}
 $('repeat').onclick=()=>{const l=lanes[active];l.repeat=!l.repeat;l.learn=false;raw=false;sync();bankUI();paint()}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()})
-function lock(state){
- if(state)finishFigure(photoJob)
+function lock(state,keepPhoto=false){
+ if(state&&!keepPhoto)finishFigure(photoJob)
  busy=state
- for(const id of ['film','figureReset','audio','play','flowPlay','miniPlay','audible','retryAudio','record','demo','formDemo','load','save','listen','analyse'])$(id).disabled=state
+ for(const id of ['film','figureReset','figure3D','figureFit','audio','play','flowPlay','miniPlay','audible','retryAudio','record','demo','formDemo','load','save','listen','analyse'])$(id).disabled=state
  $('progress').hidden=!state
  if(!state){cueUI();$('analyse').disabled=!clipURL||!Number.isFinite(v.duration);bankUI()}
 }
@@ -1174,7 +1223,7 @@ function tracksUI(){
 $('audio').onchange=async e=>{
  const files=Array.from(e.target.files);e.target.value=''
  if(!files.length)return
- stop();lock(true);$('progress').value=0
+ stop();lock(true,true);$('progress').value=0
  try{
   const decoder=new OfflineAudioContext(1,1,16000),items=[],result=[],failed=[]
   for(const f of files){
@@ -1215,6 +1264,7 @@ $('audio').onchange=async e=>{
    rows.forEach(r=>r.voice=4+voice)
    LipSync.start(result[voice]).then(paint)
   }
+  if($('view').value==='avatar')for(const r of rows)if(!r.scene)Object.assign(r,{scene:'doll',look:'avatar'})
   setForm(rows,JSON.stringify(result.map(s=>[s.name,s.buf.length,s.hits.length,s.hits.slice(0,5)])))
   useEstimate(Flow.detect(result))
   tracksUI();autoFill()

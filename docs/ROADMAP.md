@@ -1,5 +1,9 @@
 # From a distinction to a learning agent
 
+## Studio 3.11 · Photo to 3D
+
+Shipped local single-view fitting and manual alignment. Next evaluate joint seams during large bends, optional rear-view textures and sustained playback on iPhone during ZIP decoding.
+
 ## Studio 3.10.1 · Interruptible image import
 
 Tested worker timeout, cancellation, stale completions and accepting a body during pending face analysis. Next verify actual Safari memory pressure, interrupted model downloads, rapid replacement and playback during import on device.

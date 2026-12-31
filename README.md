@@ -1,5 +1,9 @@
 # The Operative Loop
 
+## Studio 3.11 · Photo to 3D
+
+In [Canvas](memory.html#canvas), load a full-body photo, add a ZIP of stems and press Play. Image → 3D assigns the photo to the puppet. Drag to turn it. If alignment fails, use Fit joints and adjust the markers before applying.
+
 ## Studio 3.10.1 · Interruptible image import
 
 In [Canvas](memory.html#canvas), Choose image or video keeps playback available during image analysis. Use still now skips the remaining models. Use body now keeps the extracted dancer without waiting for face tracking. Cancel image import retains the previous figure.

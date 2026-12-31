@@ -113,7 +113,7 @@ var Figure=(()=>{
  }
  function detect(image,body,signal,ms=20000){
   return bounded(signal,ms,(finish,cleanup,ended)=>{
-   const worker=new Worker('vision.js?v=3101')
+   const worker=new Worker('vision.js?v=3110')
    cleanup(()=>worker.terminate())
    worker.onerror=worker.onmessageerror=()=>finish(Error('worker'))
    worker.onmessage=async({data})=>{
@@ -139,7 +139,7 @@ var Figure=(()=>{
    src=surface(Math.max(1,Math.round(img.naturalWidth*scale)),Math.max(1,Math.round(img.naturalHeight*scale)))
    src.getContext('2d').drawImage(img,0,0,src.width,src.height)
   }finally{URL.revokeObjectURL(url);img.removeAttribute('src')}
-  let pose,parts,issue
+  let pose,parts,issue,model
   const still={src,image:src,x:0,y:0,w:src.width,h:src.height,draw:null,anchors:null}
   progress('body',still)
   try{
@@ -148,6 +148,10 @@ var Figure=(()=>{
    if(fullPose(pose)&&result.mask){
     progress('layers',still)
     parts=await split(src,pose,result.mask,signal)
+    check(signal)
+    const rest=parts?.rest||pose.coords.map(([x,y])=>[x*src.width,y*src.height])
+    const world=readBody(result.world,pose.left)?.coords
+    if(typeof Avatar!=='undefined')model=Avatar.build(rest,result.mask,src.width,src.height,world)
    }
   }catch(error){
    check(signal)
@@ -164,7 +168,7 @@ var Figure=(()=>{
   }
   const image=parts?surface(w,h):src
   if(parts)image.getContext('2d').drawImage(src,x,y,w,h,0,0,w,h)
-  const face={image,anchors:null,x,y,w,h,src}
+  const face={image,anchors:null,x,y,w,h,src,model}
   if(parts){face.draw=compose(src,parts,face);face.rest=parts.rest}
   progress('face',face)
   try{

@@ -168,7 +168,7 @@ const Scenes=(()=>{
   let current=null,pending,tracker,loading=false,last=0,focus=null
   const get=id=>$('scene'+id)
   const note=s=>get('Note').textContent=tr(s)
-  let figure=null,portrait,portraitLoading=false,render,failure=false,loadError=false
+  let demoModel,figure=null,portrait,portraitLoading=false,render,failure=false,loadError=false
   function still(){
    if(!portraitLoading){
     portraitLoading=true
@@ -191,7 +191,7 @@ const Scenes=(()=>{
    finally{loading=false;get('Start').disabled=false;paint()}
   }
   get('Start').onclick=()=>{if(!tracker)return start();for(const a of players.values())a.scan=null;paint()}
-  for(const [id,key] of [['Strength','strength'],['Angle','yaw'],['Twist','twist'],['Reach','reach'],['Lift','lift']]){
+  for(const [id,key] of [['Depth','depth'],['Strength','strength'],['Angle','yaw'],['Twist','twist'],['Reach','reach'],['Lift','lift']]){
    get(id).oninput=e=>{const row=active();if(!row)return;row[key]=+e.target.value;get(id+'Val').value=row[key]+(id==='Angle'||id==='Twist'?'°':'%');paint()}
   }
   for(const [id,key] of [['Turn','turnTrack'],['Kick','kickTrack'],['Spin','spin']])get(id).onchange=e=>change({[key]:+e.target.value})
@@ -359,7 +359,9 @@ const Scenes=(()=>{
    }
    get('Start').hidden=row.scene!=='possess'
    get('Doll').hidden=row.scene!=='doll'
-   for(const [id,key,def] of [['Strength','strength',85],['Angle','yaw',0],['Twist','twist',0],['Reach','reach',24],['Lift','lift',0]]){
+   get('Volume').hidden=row.look!=='avatar'
+   if(row.look==='avatar')get('Model').textContent=tr(!figure?'Demo · ladda en helkroppsbild för egen figur.|Demo · load a full-body image for your own character.':figure.manual?'Manuell 3D · justera med Passa in leder.|Manual 3D · adjust with Fit joints.':figure.model?'3D från silhuett · uppskattad rygg.|3D from silhouette · estimated back.':'Välj Passa in leder för en helkroppsbild.|Use Fit joints with a full-body image.')
+   for(const [id,key,def] of [['Depth','depth',100],['Strength','strength',85],['Angle','yaw',0],['Twist','twist',0],['Reach','reach',24],['Lift','lift',0]]){
     get(id).value=row[key]??def
     get(id+'Val').value=get(id).value+(id==='Angle'||id==='Twist'?'°':'%')
    }
@@ -474,6 +476,7 @@ const Scenes=(()=>{
    }
    if(a)a.visible=true
    if(!background&&current!==(a||null)){current=a||null;focus=null}
+   if(!row?.scene&&$('view').value==='avatar')row={start:0,...row,scene:'doll',look:'avatar'}
    if(figure&&(row?.scene==='portrait'||!figure.draw&&(row?.scene==='photo'||!row?.scene&&$('view').value==='photo'||row?.scene==='doll'&&row.look==='photo'))){
     row??={start:0}
     animate(figure.image,figure.anchors,figure.w,figure.h);return true
@@ -493,6 +496,11 @@ const Scenes=(()=>{
      const angle=55*Math.sin(yaw*Math.PI/180)
      const coords=Doll.pose(m.p,angle,clamp(twist,-35,35),reach,lift).map(([x,y,z])=>[x*2.1/(2.1-z),y*2.1/(2.1-z)+.084])
      photo(g,w,h,Retarget.unpack(coords.flat()),null,head);return true
+    }
+    if(row.look==='avatar'){
+     const f=figure||demoModel
+     if(f?.model&&Avatar.draw(g,w,h,f,m.p,yaw,twist,reach,lift,head,(row.depth??100)/100))return true
+     if(!background)get('Model').textContent=tr('Visar roboten. Kontrollera helkroppsbild och WebGL.|Showing robot. Check full-body image and WebGL.')
     }
     if(Doll.draw(g,w,h,m.p,yaw,twist,reach,lift,head))return true
     if(!background)note('3D kräver WebGL. Visar leder.|3D needs WebGL. Showing joints.')
@@ -516,7 +524,7 @@ const Scenes=(()=>{
     const amount=(row.strength??85)/100
     if(body){
      const head={zoom:row.headZoom||1,open:shape.open*amount,wide:shape.wide*amount,values:values.map(x=>(x||0)*amount)}
-     if(row.scene==='doll'&&row.look!=='photo')return head
+     if(row.scene==='doll'&&row.look!=='photo'&&row.look!=='avatar')return head
      if(figure&&!figure.anchors)return head
      src=figure?.image||still()
      if(src&&amount&&!failure){
@@ -621,7 +629,7 @@ const Scenes=(()=>{
    files.set(id,file)
    change({scene:'clip',file:id,elasticFile:id,filename:file.name,offset,hold:true},row)
   }
-  return {setFigure:f=>{figure=f},show,draw,pause,ready,prepare,restore,available:r=>files.has(r.file)}
+  return {setDemo:f=>{demoModel=f},setFigure:f=>{figure=f},show,draw,pause,ready,prepare,restore,available:r=>files.has(r.file)}
  }
  return {time,crop,create,label,usesFile,features,level,facial,preset,bodyHead,expression,mixMood}
 })()

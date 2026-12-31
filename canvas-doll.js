@@ -6,7 +6,7 @@ const Doll=(()=>{
  const unit=a=>mul(a,1/(Math.hypot(...a)||1))
  const cross=([x,y,z],[a,b,c])=>[y*c-z*b,z*a-x*c,x*b-y*a]
  function turn([x,y,z],yaw){return [x*Math.cos(yaw)+z*Math.sin(yaw),y,z*Math.cos(yaw)-x*Math.sin(yaw)]}
- function pose(p,angle,twist,reach,lift){
+ function pose(p,angle,twist,reach,lift,fit={}){
   const q=[],yaw=rad(angle),upper=yaw+rad(twist)
   const hip=[(p[14][0]-.375)*.6,p[14][1]-.51,0]
   q[14]=hip
@@ -17,16 +17,16 @@ const Doll=(()=>{
    const direction=[Math.sin(phi)*Math.cos(tilt),Math.cos(phi)*Math.cos(tilt),Math.sin(tilt)]
    q[j]=add(q[i],turn(mul(direction,length),r))
   }
-  bone(14,13,.245,.09*reach,yaw);bone(13,12,.112,0,upper)
+  bone(14,13,.245,.09*reach,yaw);bone(13,12,fit.neck??.112,0,upper)
   for(const [a,s] of [[0,-1],[3,1]]){
-   q[a]=add(q[13],turn([s*.099,.009,0],upper))
-   bone(a,a+1,.148,reach*.67,upper)
-   bone(a+1,a+2,.139,reach*.94,upper)
+   q[a]=add(q[13],turn([s*(fit.shoulder??.099),.009,0],upper))
+   bone(a,a+1,fit.arm??.148,reach*.67,upper)
+   bone(a+1,a+2,fit.forearm??.139,reach*.94,upper)
    const k=a+6
-   q[k]=add(hip,turn([s*.065,0,0],yaw))
+   q[k]=add(hip,turn([s*(fit.hip??.065),0,0],yaw))
    const bend=Math.max(0,Math.min(.95,lift*(s<0?.45:1)+(.89-p[k+2][1])*2.4))
-   bone(k,k+1,.185,bend,yaw)
-   bone(k+1,k+2,.186,-bend*.66,yaw)
+   bone(k,k+1,fit.thigh??.185,bend,yaw)
+   bone(k+1,k+2,fit.shin??.186,-bend*.66,yaw)
   }
   return q
  }

@@ -1,5 +1,9 @@
 # Media register
 
+## Studio 3.11 · Photo to 3D
+
+The demo reuses the registered dancer and mask. The browser builds geometry at runtime. Personal source images and generated textures are session-local and excluded from the repository and score.
+
 ## Studio 3.10.1 · Interruptible image import
 
 Canvas now uses a local working copy at most 768 pixels on the longest side for still import. This supersedes the earlier 1152-pixel limit. No imported photos, masks or landmarks are packaged with the site.

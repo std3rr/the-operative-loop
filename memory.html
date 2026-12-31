@@ -171,6 +171,9 @@
 #moodActive button{width:100%;text-align:left;margin:4px 0;overflow-wrap:anywhere}
 #moodActive meter{display:block;width:100%;height:14px;accent-color:#83f0cc}
 #figureActions[hidden],#figureUse[hidden]{display:none}
+#fitCanvas{display:block;touch-action:none;width:auto;height:auto;max-height:58svh;max-width:100%;margin:12px auto;border-radius:12px}
+#fitPanel{padding:10px;background:#102433;border-radius:12px}
+#figure3D{color:#93f6db;border-color:#50ac9c}
 #figureStatus{display:block;margin:6px 0;overflow-wrap:anywhere}
 #faceRack{border:1px solid #48516d;border-radius:14px;padding:12px;background:#101c2a;margin:16px 0;scroll-margin-top:38svh}
 #faceRack h2{color:#dbbdff}
@@ -205,6 +208,8 @@
 <p data-t="Välj en låtdel i grafen. Byt scen under grafen eller tryck på en kroppsdel för att styra rörelsen. Demon är tyst. Välj ZIP för att höra din låt.|Pick a song section. Change the scene below the graph or tap a body part to adjust movement. The demo is silent. Load a ZIP to hear your song."></p>
 <div class="row" id="bar">
 <label class="btn primary"><span data-t="① Välj bild eller film|① Choose image or video"></span><input id="film" type="file" accept="image/*,video/*,.mov,.heic,.heif"></label>
+<button id="figure3D" data-t="Bild → 3D|Image → 3D"></button>
+<button id="figureFit" hidden data-t="Passa in leder|Fit joints"></button>
 <button id="figureReset" hidden data-t="Återställ dansaren|Restore dancer"></button>
 <button id="analyse"  disabled data-t="Hitta rörelser|Find gestures"></button>
 <label class="btn"><span data-t="② ZIP / ljudspår|② ZIP / audio"></span><input id="audio" type="file" accept=".zip,audio/*" multiple></label>
@@ -214,6 +219,11 @@
 <div class="row" id="figureActions" hidden>
 <button type="button" class="primary" id="figureUse" hidden></button>
 <button type="button" id="figureCancel" data-t="Avbryt bildimport|Cancel image import"></button>
+</div>
+<div id="fitPanel" hidden>
+<small data-t="Dra punkterna till axlar, armbågar, handleder, höfter, knän och fotleder. Sätt den gula på näsan. Använd en helkroppsbild framifrån.|Drag points onto shoulders, elbows, wrists, hips, knees and ankles. Place yellow on the nose. Use a front-facing full-body image."></small>
+<canvas id="fitCanvas"></canvas>
+<div class="row"><button id="fitApply" class="primary" data-t="Bygg 3D|Build 3D"></button><button id="fitCancel" data-t="Avbryt|Cancel"></button></div>
 </div>
 <section id="exportBox">
 <div class="outputTools">
@@ -323,7 +333,8 @@
 <div id="sceneDoll" hidden>
 <label><span data-t="Rörelse|Move"></span><select id="sceneMove"><option value="base" data-t="Rörelseträdet|Movement tree"></option><option value="wave" data-t="Vinka|Wave"></option><option value="lock" data-t="Robotstopp|Robot lock"></option><option value="stomp" data-t="Stampa|Stomp"></option><option value="swing" data-t="Pendla|Swing"></option><option value="box" data-t="Boxas|Box"></option><option value="turn" data-t="Piruett|Turn"></option></select></label>
 <label><span data-t="Anslag för rörelse, vridning och knälyft|Hits for move, twist and knee lift"></span><select id="sceneCadence"></select></label><div class="steps" id="sceneSteps"></div>
-<label><span data-t="Gestalt|Appearance"></span><select id="sceneLook"><option value="rig" data-t="3D-docka|3D puppet"></option><option value="photo" data-t="Fotodansare · framifrån|Photo dancer · front view"></option></select></label>
+<label><span data-t="Gestalt|Appearance"></span><select id="sceneLook"><option value="rig" data-t="3D-docka|3D puppet"></option><option value="avatar" data-t="3D från bild|3D from image"></option><option value="photo" data-t="Fotodansare · framifrån|Photo dancer · front view"></option></select></label>
+<div id="sceneVolume" hidden><label><span data-t="Kroppsdjup|Body depth"></span> <output id="sceneDepthVal"></output><input id="sceneDepth" type="range" min="55" max="145" step="5"></label><small id="sceneModel"></small></div>
 <small data-t="Dra i sidled på dockan för att vrida den. Armar och ben följer rörelseträdet.|Drag sideways on the puppet to turn it. The movement tree drives its limbs."></small><label><span data-t="Rotation|Rotation"></span> <output id="sceneAngleVal"></output><input type="range" min="-180" max="180" id="sceneAngle"></label><label><span data-t="Vrid överkropp|Torso twist"></span> <output id="sceneTwistVal"></output><input type="range" min="-70" max="70" id="sceneTwist"></label><label><span data-t="Sträck fram armar|Reach forward"></span> <output id="sceneReachVal"></output><input type="range" min="-85" max="95" id="sceneReach"></label><label><span data-t="Böj knän|Knee bend"></span> <output id="sceneLiftVal"></output><input type="range" min="0" max="95" id="sceneLift"></label>
 <label><span data-t="Snurr|Spin"></span><select id="sceneSpin"><option value="0">0°/s</option><option value="45">45°/s</option><option value="-45">−45°/s</option><option value="90">90°/s</option><option value="-90">−90°/s</option></select></label>
 <label><span data-t="Ljud till vridning|Twist input"></span><select id="sceneTurn"></select></label>
@@ -383,7 +394,7 @@
 <div class="row"><output id="bounds"></output><small data-t="Musiken går framåt|Audio stays forward"></small></div>
 <small id="clipHelp" data-t="Dra tidsreglaget och sätt start och slut. Inspelning följer ett varv, vid studs även vägen tillbaka.|Scrub and set the in and out points. Recording captures one cycle including the return for bounce."></small>
 </div>
-<div class="row" style="margin-top:12px"><select id="view" aria-label="View"><option value="photo" data-t="Dansare|Dancer"></option><option value="bones" data-t="Leder|Joints"></option><option value="video" disabled data-t="Film · lokal förskjutning|Video · local warp"></option></select>
+<div class="row" style="margin-top:12px"><select id="view" aria-label="View"><option value="photo" data-t="Dansare|Dancer"></option><option value="bones" data-t="Leder|Joints"></option><option value="video" disabled data-t="Film · lokal förskjutning|Video · local warp"></option><option value="avatar" data-t="3D från bild|3D from image"></option></select>
 <label><input id="ghost" type="checkbox" checked> <span data-t="Originalspår|Original trace"></span></label></div>
 <p id="mode"></p>
 <a href="director.html#perform">Voice Batch</a>
@@ -454,5 +465,5 @@
 <small data-t="Varje hittad gest sparas i banken. Spara hela tagningen lokalt för att minnas den efter omladdning.|Detected gestures go into the bank. Save one take locally to remember it after reload."></small>
 <div class="row" style="margin-top:10px"><button id="save" data-t="Spara minne|Save memory"></button><button id="load" data-t="Återkalla|Recall"></button></div>
 </section></main>
-<script src="video-save.js"></script><script src="transitions.js"></script><script src="archive.js"></script><script src="vision.js"></script><script src="body.js"></script><script src="dancer.js"></script><script src="retarget.js"></script><script src="figure.js?v=3101"></script><script src="dance-photo.js?v=3100"></script><script src="choreography.js"></script><script src="memory.js"></script><script src="monitor.js?v=301"></script><script src="anticipation.js"></script><script src="sections.js"></script><script src="song.js"></script><script src="learning.js"></script><script src="rigs.js?v=3100"></script><script src="tracking.js"></script><script src="canvas-actor.js?v=3100"></script><script src="canvas-doll.js?v=3100"></script><script src="lip-sync.js?v=340"></script><script src="batch.js"></script><script src="section-export.js?v=342"></script><script src="scenes.js?v=3100"></script><script src="flow.js?v=3100"></script><script src="elastic.js?v=351"></script><script src="elastic-mp4.js?v=350"></script><script src="elastic-ui.js?v=351"></script><script src="memory-ui.js?v=3101"></script>
+<script src="video-save.js"></script><script src="transitions.js"></script><script src="archive.js"></script><script src="vision.js?v=3110"></script><script src="body.js"></script><script src="dancer.js"></script><script src="retarget.js"></script><script src="avatar.js?v=3110"></script><script src="figure.js?v=3110"></script><script src="dance-photo.js?v=3110"></script><script src="choreography.js"></script><script src="memory.js"></script><script src="monitor.js?v=301"></script><script src="anticipation.js"></script><script src="sections.js"></script><script src="song.js"></script><script src="learning.js"></script><script src="rigs.js?v=3110"></script><script src="tracking.js"></script><script src="canvas-actor.js?v=3110"></script><script src="canvas-doll.js?v=3110"></script><script src="lip-sync.js?v=340"></script><script src="batch.js"></script><script src="section-export.js?v=342"></script><script src="scenes.js?v=3110"></script><script src="flow.js?v=3110"></script><script src="elastic.js?v=351"></script><script src="elastic-mp4.js?v=350"></script><script src="elastic-ui.js?v=351"></script><script src="memory-ui.js?v=3110"></script>
 </html>

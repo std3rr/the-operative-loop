@@ -1,5 +1,9 @@
 # Decision log
 
+## Studio 3.11 · Photo to 3D
+
+Pose landmarks and silhouette samples fit ten textured volumes to the existing robot joints. Projected front colors approximate the unseen surfaces. The rear head uses estimated hair color. Expect seams at elbows, hands and in profile. A manual template bypasses unavailable pose models. WebGL failure falls back to the robot or joint view. Keep the image, landmarks and mesh in memory only. Test simultaneous audio import and pose failure as well as manual edits and score round trips.
+
 ## Studio 3.10.1 · Interruptible image import
 
 A pending still must not lock the transport. Decode has a 10 s deadline. Pose and face run sequentially in disposable vision workers with 20 s and 15 s limits respectively. Partition the 768 px working image in short slices and check cancellation between them. Preserve the last accepted figure until commit, ignore superseded jobs and allow early acceptance. No automatic main-thread model retry on worker failure. This trades detail at high zoom for lower working memory.

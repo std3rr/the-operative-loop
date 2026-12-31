@@ -148,7 +148,13 @@ test('native playback uses audible WAV mix from ZIP even with a failed entry',as
  n.route.value='media'
  Object.assign(n.nativeMix,{load(){},removeAttribute(){},play(){started++}})
  n.formDemo.onclick()
+ const src={width:538,height:768}
+ env.Figure={load:async()=>({src,image:src})}
+ const photo=n.film.onchange({target:{files:[{name:'dancer.jpg'}]}})
  await n.audio.onchange({target:{files:[zip]}})
+ await photo
+ a.equal(n.view.value,'avatar')
+ a.equal(n.sceneLook.value,'avatar')
  a.ok(monitorFile,n.status.textContent)
  a.match(n.mixInfo.textContent,/bad.wav/)
  const output=new Int16Array(await monitorFile.arrayBuffer(),44)
@@ -737,4 +743,23 @@ test('the body can be used without waiting for face tracking, including after a 
  a.match(n.figureStatus.textContent,/current.jpg/)
  a.equal(n.figureActions.hidden,true)
  a.equal(n.figureReset.hidden,false)
+})
+test('a failed pose scan can drive the 3D rig, adjust joints and retain the appearance in the score',async()=>{
+ const {env,n,store}=boot(true)
+ n.formDemo.onclick()
+ const src={width:538,height:768}
+ env.Figure={load:async()=>({src,image:src,issue:'timeout'})}
+ await n.film.onchange({target:{files:[{name:'a.jpg'}]}})
+ a.equal(n.view.value,'avatar')
+ a.equal(n.sceneType.value,'doll')
+ a.equal(n.sceneLook.value,'avatar')
+ n.figureFit.onclick()
+ a.equal(n.fitPanel.hidden,false)
+ n.fitApply.onclick()
+ n.sceneDepth.oninput({target:{value:'125'}})
+ n.save.onclick()
+ const row=JSON.parse(store['director.memory.22']).form.sections[0]
+ a.equal(row.look,'avatar')
+ a.equal(row.depth,125)
+ a.ok(!store['director.memory.22'].includes('a.jpg'))
 })

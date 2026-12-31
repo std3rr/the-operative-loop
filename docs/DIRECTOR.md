@@ -1,5 +1,9 @@
 # Counterpulse
 
+## Studio 3.11 · Photo to 3D
+
+Choose an unobstructed front view with hands clear of the torso. Image → 3D can skip pending detection and use a template. Fit joints edits the source projection. Adjust body depth in the 3D puppet section. The existing motion lanes, expressions and camera drive the new appearance. Each newly detected song section without a method inherits the active 3D photo view. ZIP decoding leaves pending photo detection running. Use still now remains an explicit opt-out. Reopen the local photo when restoring a score.
+
 ## Studio 3.10.1 · Interruptible image import
 
 The image status line shows decoding, pose detection, layer preparation and face detection. A stall can be cancelled at any stage. The pose and face workers have separate time limits. If face tracking is unavailable, an extracted body remains usable. A still alone cannot animate the limbs. Select the same image again to retry. Wait for the chosen result before exporting because export cancels an unfinished import.

@@ -16,7 +16,7 @@ async function openVision(withHair,body=false,quality="lite",maskEnabled=true){
    try{
     const seg=result.segmentationMasks?.[0]
     const mask=seg?{width:seg.width,height:seg.height,bytes:Uint8Array.from(seg.getAsFloat32Array(),v=>Math.round(v*255))}:null
-    return {points:result.landmarks[0],mask}
+    return {points:result.landmarks[0],world:result.worldLandmarks?.[0],mask}
    }finally{result.close?.()}
   }}
  }
