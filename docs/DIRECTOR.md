@@ -1,5 +1,20 @@
 # Counterpulse
 
+## 2.4 · Section Memory
+
+[Play the 36-second silent example](../memory.html#sections). Its section labels are predefined to illustrate movement recall. Compare B at 8 and 28 seconds using Next return. A uses the same source interval at 0 and 20 seconds. C is a short break. The automatic detector runs on audio import.
+
+1. Choose a film, find gestures and load a song or ZIP. The detector considers all loaded stems before muting. Multiple proposed sections turn on Fill entire song and Remember sections. With a single segment enable Fill to edit manually. Disable Remember sections to return to the continuous 2.3.1 arrangement.
+2. Tap a section to seek. Each letter shares one movement phrase. The counter shows its occurrence and the source readout shows the interval in the original film. The variation slider affects later visits only. At zero the added rotations disappear. Differences from local instrument timing, pose transitions or active gesture settings can remain.
+3. In Edit song sections, change a group label or source window, link a passage to an existing letter or give it its own group. Different groups can share a label. Scrub to a boundary and split, move the nearest internal boundary or join the previous section. Leave 0.5 s on either side. Restore suggestions discards section edits. Save memory replaces one local slot. Reload the same stems in the same order before Recall. Raw recordings are excluded.
+4. Record in real time as before. Dancer and Joints interpolate briefly across changes. Video switches source positions and may show cuts or seek latency. Select a manual source interval if the automatic movement choice is unsuitable.
+
+Every 0.5 s the detector measures RMS, relative stem levels, envelope modulation, frequency bands and pitch classes from windowed FFTs. It compares neighbourhoods of up to four seconds on either side, retaining prominent changes and sustained quiet stretches. Similarity uses both average and quarter-by-quarter profiles. The highest-energy recurring group is a chorus candidate, other recurring groups are verse candidates and low-level intervals can be breaks. Unmatched material may remain Other. These are editable hypotheses. A loud bridge, a quiet chorus or different lyrics over identical backing can lead to incorrect labels. Detection does not use lyrics or a cloud model.
+
+The motion planner ranks overlapping windows of the chosen source interval by joint travel. Each family reuses one window on every visit. Bounce or loop fills the section before part-specific timing is solved against that passage's instrument hits. At 100% return variation the extra rotations stay below eight degrees. Stem playback is not restarted at section boundaries.
+
+Run node --test tests/sections.test.cjs tests/learning-ui.test.cjs. Tests include synthetic repeated audio, identical tone with changing pulse density, silence, irregular onsets, manual corrections and preset recall. The synthetic tests do not establish accuracy on commercial songs.
+
 ## 2.3.1 · Fill entire song
 
 Choose a clip and Find gestures. Select a film interval using In and Out. Load a song or ZIP. When the longest stem is longer than the selection, Fill entire song activates automatically. Once becomes Bounce. You can choose Loop to go forward each time. With Fill disabled, the previous short preview modes remain available. Choosing Once exits Fill.

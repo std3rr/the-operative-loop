@@ -36,18 +36,126 @@ const lanes=names.map((n,j)=>{
 let frames,duration,aspect,bank,active=0,sounds=[],tracks=[],pos=0,raw=false,original=false,busy=false
 let raf=0,ctx,start,nodes=[],recorder,limit=0,clipURL,outURL,photo,shader
 let lo=0,hi=0,pass=0,back=false,sequence=0
-const songLength=()=>Math.max(0,...sounds.map(s=>s.buf.duration))
-const filling=()=>Boolean($('fillSong').checked&&sounds.length)
+let virtual=false,sections=[],proposals=[],clips=[],partIndex=-1,identity='',buttons=[]
+const types={verse:'Vers|Verse',chorus:'Refräng|Chorus',break:'Break',other:'Övrigt|Other'}
+const palette={verse:'#80edcc',chorus:'#ffa67a',break:'#c1a6ff',other:'#81bbff'}
+const letter=id=>id<26?String.fromCharCode(65+id):'G'+(id+1)
+const title=r=>letter(r.id)+' · '+tr(types[r.type])
+const usingForm=()=>filling()&&$('remember').checked&&sections.length>1
+const copyRows=a=>a.map(r=>({...r}))
+function setForm(rows,id){
+ proposals=copyRows(rows);sections=copyRows(rows);identity=id
+ $('remember').checked=sections.length>1;$('returnVar').value=35
+ $('partNote').textContent=''
+}
+function activeSection(t){
+ const i=sections.findIndex(r=>r.start>t)
+ return i<0?sections.length-1:Math.max(0,i-1)
+}
+function showPart(index){
+ if(index<0||index===partIndex||!clips[index])return
+ partIndex=index
+ const c=clips[index]
+ buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)))
+ const strip=$('formBar'),btn=buttons[index]
+ if(btn&&strip.clientWidth){
+  const x=btn.getBoundingClientRect().left-strip.getBoundingClientRect().left
+  if(x<0||x+btn.offsetWidth>strip.clientWidth)strip.scrollLeft+=x-(strip.clientWidth-btn.offsetWidth)/2
+ }
+ $('partPick').selectedIndex=index
+ $('currentPart').textContent=title(c)+' · '+(c.visit+1)
+ $('partGroup').value=String(c.id);$('partName').value=c.type
+ $('partPhrase').value=c.slot==null?'auto':String(c.slot)
+ $('partMerge').disabled=!index
+ $('again').disabled=sections.filter(s=>s.id===c.id).length<2
+ $('sourceSpan').value=usingForm()?tr('Film |Video ')+c.from.toFixed(2)+'–'+c.to.toFixed(2)+' s':tr('Minne av|Memory off')
+}
+function renderForm(){
+ const enabled=filling()&&sections.length
+ $('formPanel').hidden=!enabled
+ clips=enabled?Sections.layout(sections,frames,lo,hi,songLength()):[]
+ partIndex=-1
+ if(!enabled)return
+ $('varPct').value=$('returnVar').value+'%'
+ $('partPick').replaceChildren(...sections.map((r,i)=>new Option(r.start.toFixed(2)+' s · '+title(r),i)))
+ const unique=[...new Map(sections.map(r=>[r.id,r])).values()]
+ $('partGroup').replaceChildren(...unique.map(r=>new Option(title(r),r.id)),new Option(tr('+ Egen grupp|+ Separate family'),'new'))
+ const span=hi-lo,w=Math.min(span,Math.max(.5,span*.52))
+ $('partPhrase').replaceChildren(new Option('Auto','auto'),...[0,.25,.5,.75,1].map(f=>{
+  const x=lo+(span-w)*f
+  return new Option(x.toFixed(2)+'–'+(x+w).toFixed(2)+' s',f)
+ }))
+ buttons=sections.map((r,i)=>{
+  const b=document.createElement('button')
+  b.style.setProperty('--tone',palette[r.type]);b.style.flexGrow=String(clips[i].end-r.start)
+  b.textContent=letter(r.id)+'\n'+tr(types[r.type])+'\n'+r.start.toFixed(1)+' s'
+  b.onclick=()=>jump(r.start)
+  return b
+ })
+ $('formBar').replaceChildren(...buttons)
+ showPart(activeSection(pos))
+}
+function commitForm(){
+ stop();$('partNote').textContent='';sync();paint()
+}
+function familyEdit(fields){
+ const r=sections[partIndex]
+ for(const s of sections)if(s.id===r.id)Object.assign(s,fields)
+ commitForm()
+}
+function freshID(){return 1+Math.max(...sections.map(s=>s.id))}
+$('remember').onchange=()=>{
+ if(sections.length===1)$('partNote').textContent=tr('Dela låten för att markera fler avsnitt.|Split the track to create more sections.')
+ commitForm()
+}
+$('partPick').onchange=e=>jump(sections[e.target.selectedIndex].start)
+$('partName').onchange=e=>familyEdit({type:e.target.value})
+$('partPhrase').onchange=e=>familyEdit({slot:e.target.value==='auto'?null:+e.target.value})
+$('partGroup').onchange=e=>{
+ const r=sections[partIndex],match=sections.find(s=>s.id===+e.target.value)
+ if(match)Object.assign(r,{id:match.id,type:match.type,slot:match.slot})
+ else Object.assign(r,{id:freshID(),slot:null})
+ commitForm()
+}
+$('partSplit').onclick=()=>{
+ const r=clips[partIndex]
+ if(!r||Math.min(pos-r.start,r.end-pos)<.5){$('partNote').textContent=tr('Välj en punkt minst 0,5 s från en gräns.|Pick a point at least 0.5 s from an edge.');return}
+ sections.splice(partIndex+1,0,{id:freshID(),type:'other',start:pos})
+ $('remember').checked=true;commitForm()
+}
+$('partMerge').onclick=()=>{if(partIndex>0){sections.splice(partIndex,1);commitForm()}}
+$('partMove').onclick=()=>{
+ const i=sections.map((r,i)=>i).slice(1).sort((a,b)=>Math.abs(sections[a].start-pos)-Math.abs(sections[b].start-pos))[0]
+ if(!i||pos-sections[i-1].start<.5||clips[i].end-pos<.5){$('partNote').textContent=tr('Lämna minst 0,5 s på varje sida.|Leave at least 0.5 s on each side.');return}
+ sections[i].start=pos;commitForm()
+}
+$('partReset').onclick=()=>{sections=copyRows(proposals);$('remember').checked=sections.length>1;commitForm()}
+$('returnVar').oninput=e=>{$('varPct').value=e.target.value+'%';paint()}
+$('again').onclick=()=>{
+ const id=sections[partIndex].id
+ const next=sections.find((s,i)=>i>partIndex&&s.id===id)||sections.find(s=>s.id===id)
+ jump(next.start)
+}
+function formDemo(){
+ stop();virtual=true;sounds=[];tracksUI()
+ setForm(['verse','chorus','break','verse','chorus'].map((type,i)=>({start:[0,8,16,20,28][i],type,id:[0,1,2,0,1][i]})),'demo36')
+ init(M.demo(),.75,false);lanes[0].learn=false;buildTracks(slots);bankUI();paint()
+ msg('Tyst demo · förinställda delar. Ladda ljud för automatisk analys.|Silent demo · preset sections. Load audio for automatic detection.')
+}
+$('formDemo').onclick=formDemo
+
+const songLength=()=>virtual?36:Math.max(0,...sounds.map(s=>s.buf.duration))
+const filling=()=>Boolean($('fillSong').checked&&songLength())
 const songMode=()=>filling()&&!limit
 const lengthNow=()=>filling()?songLength():duration
 const bodyTime=()=>songMode()?lanes[0].plan.at(pos).base:back?lo+hi-pos:pos
 function updateSong(){
- $('fillSong').disabled=!sounds.length
+ $('fillSong').disabled=!songLength()
  $('clipHelp').hidden=filling()
  $('passNav').hidden=!filling()
  $('seek').max=lengthNow()
 
- $('songInfo').textContent=!sounds.length?tr('Ladda en låt eller ZIP för att fylla hela låten.|Load a song or ZIP to enable full length.'):!filling()?tr('Aktivera för att upprepa bara rörelsen.|Enable to repeat just the movement.'):
+ $('songInfo').textContent=!songLength()?tr('Ladda en låt eller ZIP för att fylla hela låten.|Load a song or ZIP to enable full length.'):!filling()?tr('Aktivera för att upprepa bara rörelsen.|Enable to repeat just the movement.'):
  tr('Film |Video ')+(hi-lo).toFixed(2)+' s → '+tr('låt |song ')+songLength().toFixed(2)+tr(' s. Varje pass synkas mot sina egna anslag. Inspelning följer hela låten.| s. Each pass follows its own hits. Recording lasts the entire song.')
 }
 $('fillSong').onchange=()=>{
@@ -64,7 +172,7 @@ function skipPass(by){
 $('prevPass').onclick=()=>skipPass(-1)
 $('nextPass').onclick=()=>skipPass(1)
 function autoFill(){
- $('fillSong').checked=songLength()>hi-lo+.01
+ $('fillSong').checked=sections.length>1||songLength()>hi-lo+.01
  if(filling()&&$('transport').value==='once')$('transport').value='bounce'
 }
 const range=()=>!filling()&&!limit&&$('transport').value!=='once'
@@ -160,7 +268,9 @@ function vary(p,base,l,j){
  let q
  if(l.learn){
   const phase=(tm-event.time)/Math.max(.001,tm<event.time?event.time-event.start:event.end-event.time)
-  q=Learning.synth(l.family,phase,idx,l.seed,l.variation/100,l.energy[idx]??.5,base,j)
+  const section=songMode()&&l.plan.at(pos).section
+  const localHit=section?idx-hits.findIndex(t=>t>=section.start):idx
+  q=Learning.synth(l.family,phase,localHit,l.seed,l.variation/100,l.energy[idx]??.5,base,j)
  }else q=M.pose(frames,bodyTime(),lanes.map((_,k)=>k===j?tm:bodyTime()))
  for(const i of M.groups[j].slice(1))p[i]=base[i].map((x,k)=>x+(q[i][k]-x)*weight*l.slider.value/100)
 }
@@ -183,13 +293,14 @@ function buildTracks(choice){
  sync()
 }
 function sync(){
- updateSong()
+ updateSong();renderForm()
  lanes.forEach((lane,i)=>{
   const a=tracks[lane.select.selectedIndex],percent=+lane.slider.value
   lane.hits=a.hits.filter(t=>t<lengthNow()&&(!range()||t>=lo&&t<hi))
   lane.energy=lane.hits.map(t=>a.energy?.get(t)??.5)
   if(filling()){
-   lane.plan=Song.plan(lo,hi,songLength(),$('transport').value==='bounce',bank[i].map(e=>e.time),lane.hits,percent/100)
+   const args=[$('transport').value==='bounce',bank[i].map(e=>e.time),lane.hits,percent/100]
+   lane.plan=usingForm()?Sections.arrange(Song,clips,...args):Song.plan(lo,hi,songLength(),...args)
    lane.info.textContent=percent+'% · '+(lane.learn||lane.repeat?'↻ '+lane.hits.length:lane.plan.matched+'/'+lane.plan.total)
    return
   }
@@ -229,7 +340,7 @@ function init(data,ratio,film){
   Object.assign(l,{repeat:false,pick:0,variation:75,tolerance:50,learn:false,seed:1})
   l.slider.value=85;train(j);l.pick=l.families[0]?.[0].index??0
  })
- if(!film)lanes[0].learn=lanes[0].family.length>1
+ if(!film&&!virtual&&!sounds.length)lanes[0].learn=lanes[0].family.length>1
  buildTracks();bankUI();paint()
 }
 function charts(){
@@ -281,6 +392,7 @@ function bones(p,ghost,scale,dx,dy){
 function paint(){
  const song=songMode()?lanes[0].plan.at(pos):null
  if(song){
+  showPart(activeSection(pos))
   back=song.back;pass=song.index
   const total=lanes[0].plan.parts.length
   $('passLabel').value='Pass '+(pass+1)+' / '+total
@@ -291,6 +403,14 @@ function paint(){
  const clocks=lanes.map(l=>raw||limit||l.repeat||l.learn?body:song?l.plan.at(pos).time:(back?l.reverse:l.map)(body))
  const p=M.pose(frames,body,clocks)
  if(!raw&&!limit)lanes.forEach((l,j)=>{if(l.repeat||l.learn)vary(p,base,l,j)})
+ if(!raw&&song?.section)Sections.vary(p,song.section,pos,+$('returnVar').value/100)
+ // For pose views ease into the next sample window. The source film still cuts.
+ const cut=song?.section?.start
+ if(!raw&&cut>0&&pos-cut<.16&&$('view').value!=='video'){
+  const prior=M.sample(frames,lanes[0].plan.at(cut-.0001).base)
+  const k=(pos-cut)/.16,w=k*k*(3-2*k)
+  for(let i=0;i<p.length;i++)p[i]=p[i].map((x,j)=>prior[i][j]+w*(x-prior[i][j]))
+ }
  const view=$('view').value,w=canvas.width,h=canvas.height,sz=Math.min(w/aspect,h),x=(w-aspect*sz)/2,y=(h-sz)/2
  g.fillStyle='#08141f';g.fillRect(0,0,w,h)
  if(view==='video'&&original&&v.readyState>=2){
@@ -405,7 +525,7 @@ $('repeat').onclick=()=>{const l=lanes[active];l.repeat=!l.repeat;l.learn=false;
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()})
 function lock(state){
  busy=state
- for(const id of ['film','audio','play','record','demo','load','save','listen','analyse'])$(id).disabled=state
+ for(const id of ['film','audio','play','record','demo','formDemo','load','save','listen','analyse'])$(id).disabled=state
  $('progress').hidden=!state
  if(!state){$('analyse').disabled=!clipURL||!Number.isFinite(v.duration);bankUI()}
 }
@@ -510,17 +630,23 @@ $('audio').onchange=async e=>{
    $('progress').value=result.length/items.length
    await new Promise(r=>setTimeout(r,0))
   }
-  sounds=result;tracksUI();autoFill()
+  msg('Letar efter återkommande avsnitt …|Finding recurring sections …')
+  const rows=await Sections.detect(result.map(a=>a.buf.getChannelData(0)),async progress=>{
+   $('progress').value=progress;await new Promise(r=>setTimeout(r,0))
+  })
+  virtual=false;sounds=result
+  setForm(rows,JSON.stringify(result.map(s=>[s.name,s.buf.length,s.hits.length,s.hits.slice(0,5)])))
+  tracksUI();autoFill()
   const patterns=[/snare|virvel|drum/i,/hat|guitar|perc/i,/kick|drum/i,/bass|bas/i,/vox|vocal|voice/i]
   buildTracks(patterns.map((re,j)=>{const k=sounds.findIndex(a=>re.test(a.name));return 4+(k<0?j%sounds.length:k)}))
-  jump(0);msg(tr('Spår klara · välj instrument per kroppsdel.|Ready · choose a stem for each part.'))
+  jump(0);msg(rows.length===1?'Ingen tydlig upprepning. Dela låten manuellt under Justera låtens delar.|No clear repetition. Split the track under Edit song sections.':rows.length+tr(' föreslagna delar · tryck på en bokstav för att jämföra.| suggested sections · tap a letter to compare.'))
  }catch(e){fail(e)}finally{lock(false)}
 }
-$('demo').onclick=()=>{sounds=[];tracksUI();init(M.demo(),.75,false);buildTracks(slots);paint();msg('Demo · 8 s')}
+$('demo').onclick=()=>{virtual=false;setForm([],'');sounds=[];tracksUI();init(M.demo(),.75,false);buildTracks(slots);paint();msg('Demo · 8 s')}
 const key='director.memory.22'
 $('save').onclick=()=>{
  try{
-  const state={frames,aspect,lo,hi,fill:filling(),mode:$('transport').value,bpm:$('bpm').value,lanes:lanes.map(l=>[l.pick,l.repeat,l.slider.value,l.select.selectedIndex,l.select.value,l.learn,l.tolerance,l.variation,l.seed])}
+  const state={frames,aspect,lo,hi,form:{identity,sections,enabled:$('remember').checked,variation:$('returnVar').value},fill:filling(),mode:$('transport').value,bpm:$('bpm').value,lanes:lanes.map(l=>[l.pick,l.repeat,l.slider.value,l.select.selectedIndex,l.select.value,l.learn,l.tolerance,l.variation,l.seed])}
   localStorage.setItem(key,JSON.stringify(state))
   msg('Rörelser sparade lokalt. Ljud och film sparas inte.|Poses saved locally. Audio and video excluded.')
  }catch{msg('Inte tillräckligt med lagring.|Storage unavailable.')}
@@ -529,11 +655,15 @@ $('load').onclick=()=>{
  try{
   const a=JSON.parse(localStorage.getItem(key))
   if(!a?.frames?.length)throw Error()
+  if(a.form?.identity==='demo36'&&!sounds.length)formDemo()
+  if(a.form?.identity===identity&&a.form.sections?.length&&a.form.sections.every((r,i,rows)=>types[r.type]&&r.start<songLength()&&(i?r.start>rows[i-1].start:r.start===0))){
+   sections=copyRows(a.form.sections);$('remember').checked=a.form.enabled;$('returnVar').value=a.form.variation
+  }
   $('bpm').value=a.bpm;init(a.frames,a.aspect,false)
   if(a.lo>=0&&a.hi<=duration&&a.hi-a.lo>=.199){
    lo=a.lo;hi=a.hi;$('transport').value=a.mode;bounds()
   }
-  $('fillSong').checked=!!sounds.length&&(a.fill??false)
+  $('fillSong').checked=!!songLength()&&(a.fill??false)
   let missing=false
   buildTracks(a.lanes.map(([k,r,s,index,name,learn=false,tolerance=50,variation=75,seed=1],i)=>{
    const l=lanes[i];l.pick=Math.min(bank[i].length-1,k);l.repeat=r&&l.pick>=0;l.slider.value=s;Object.assign(l,{learn,tolerance,variation,seed});train(i)
@@ -602,6 +732,7 @@ function warp(a,b){
  catch{$('view').value='bones';msg('Filmvyn kräver WebGL. Visar leder.|Video view requires WebGL. Showing joints.');return v}
 }
 init(M.demo(),.75,false);language()
+if(globalThis.location?.hash==='#sections')formDemo()
 if(typeof window!=='undefined'&&window.opener&&location.hash==='#take'&&location.origin!=='null'){
  const receive=e=>{
   if(e.source!==window.opener||e.origin!==location.origin||e.data?.type!=='memory-video-22'||!(e.data.file instanceof Blob))return

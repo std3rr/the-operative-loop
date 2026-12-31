@@ -1,5 +1,11 @@
 # Decision log
 
+## Director 2.4 · Separate section identity from its musical label
+
+Use local signal features and explicit families. A family owns the slice of the player's movement. Renaming a family affects its suggested movement energy and leaves links intact. A manually selected phrase overrides the energy choice. Keep edits in the existing local preset and check stem metadata plus onset summaries before restoring the section map. This approximate match is not a unique track ID.
+
+Rebuild the local source clock at every section boundary while audio stays continuous. Return variation is a small deterministic limb rotation with a tapered envelope, independent of the learned gesture blend. Dancer and Joints ease into new phrases over 160 ms. Video keeps the cut because two different sets of background pixels cannot be joined by the pose renderer.
+
 ## Director 2.3.1 · Song time owns the edit
 
 Plan unmodified motion passes first, then solve the time map separately per pass and body part. Map clip accents into reverse order before matching on return passes. Lock turn boundaries, including the final truncated interval. Keep the soundtrack clock continuous for repeated and learned gestures. Do not copy or reverse source media. Use the longest loaded stem as the endpoint to preserve the shared arrangement even if a shorter solo stem ends earlier. Muting does not change the duration.

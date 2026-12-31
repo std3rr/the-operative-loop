@@ -1,5 +1,9 @@
 # From a distinction to a learning agent
 
+## Director 2.4 · Section Memory
+
+Detect changes in sound and suggest recurring families. Attach a source movement window to each family and fit it independently to the hits on each return. The player can correct splits, labels, links and phrase choices. Next evaluate with consented recordings across genres, including instrumental drops, tempo shifts, long intros and through-composed songs. Measure boundary error separately from whether two passages belong together and whether their labels make sense.
+
 ## Director 2.3.1 · Fill entire song
 
 Expand the chosen movement interval across the soundtrack before aligning gestures to local hits. Keep preview loop and bounce available separately. Next measure reverse video seeking and memory use with a full-length multistem mix on iPhone.

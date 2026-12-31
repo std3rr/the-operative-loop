@@ -78,3 +78,47 @@ test('full song keeps one audio clock through turns and a short last pass',async
  n.nextPass.onclick();a.equal(n.seek.value,8);n.prevPass.onclick();a.equal(n.seek.value,0)
  n.fillSong.checked=false;n.fillSong.onchange();a.equal(n.seek.max,8)
 })
+test('section demo shares phrase, edits and restores without audio files',()=>{
+ const {n,store}=boot()
+ n.formDemo.onclick()
+ a.equal(n.seek.max,36)
+ a.equal(n.formBar.children.length,5)
+ const first=n.sourceSpan.value
+ n.again.onclick();a.equal(n.seek.value,20);a.equal(n.sourceSpan.value,first)
+ n.partPick.onchange({target:{selectedIndex:1}});a.equal(n.seek.value,8)
+ n.again.onclick();a.equal(n.seek.value,28)
+ n.partName.onchange({target:{value:'verse'}})
+ n.seek.oninput({target:{value:31}});n.partSplit.onclick();a.equal(n.formBar.children.length,6)
+ n.save.onclick()
+ const s=JSON.parse(store['director.memory.22'])
+ a.equal(s.form.sections[1].type,'verse')
+ n.demo.onclick();n.load.onclick()
+ a.equal(n.formBar.children.length,6)
+ n.partReset.onclick();a.equal(n.formBar.children.length,5)
+})
+test('import runs analysis and manual phrase choices follow the entire family',async()=>{
+ const {env,n,store}=boot()
+ const wave=new Float32Array(32*16000)
+ for(let i=0;i<wave.length;i++){
+  const t=i/16000,alt=t%16>=8
+  wave[i]=Math.sin(t*2*Math.PI*(alt?700:200))*(alt?.4:.2)
+ }
+ const buffer=out=>({length:out.length,duration:out.length/16000,sampleRate:16000,numberOfChannels:1,getChannelData:()=>out})
+ env.OfflineAudioContext=class{
+  async decodeAudioData(){return buffer(wave)}
+  createBuffer(_,len){return buffer(new Float32Array(len))}
+ }
+ await n.audio.onchange({target:{files:[{name:'test.wav',size:10,arrayBuffer(){}}]}})
+ a.equal(n.formBar.children.length,4)
+ n.formBar.children[1].onclick()
+ n.partPhrase.onchange({target:{value:'0.25'}})
+ n.again.onclick();a.equal(n.seek.value,24)
+ a.equal(n.partPhrase.value,'0.25')
+ n.seek.oninput({target:{value:23}})
+ n.partMove.onclick();n.save.onclick()
+ const state=JSON.parse(store['director.memory.22'])
+ a.equal(state.form.sections[3].start,23)
+ n.partReset.onclick();n.load.onclick()
+ n.formBar.children[3].onclick()
+ a.equal(n.seek.value,23);a.equal(n.partPhrase.value,'0.25')
+})

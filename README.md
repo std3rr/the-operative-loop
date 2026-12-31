@@ -1,5 +1,9 @@
 # The Operative Loop
 
+### [Director 2.4 · Section Memory](memory.html#sections)
+
+Try the silent A–B–break–A–B demo. Jump to the next return, adjust variation, then load a song or ZIP to detect section candidates locally. [Edit boundaries, link phrases and learn how the detector works](docs/DIRECTOR.md#24--section-memory).
+
 ### [Director 2.3.1 · Fill entire song](memory.html)
 
 Load an isolated track or stem ZIP longer than the motion. Fill entire song enables Bounce by default when starting from Once. Playback traverses the song once, fitting gestures independently to each forward and reverse pass. [Timing and export](docs/DIRECTOR.md#231--fill-entire-song).
