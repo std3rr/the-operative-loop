@@ -1,5 +1,11 @@
 # Decision log
 
+## Studio 3.4 · A shared mouth timeline and clean section cuts
+
+The chosen mono stem runs through a local HeadAudio processor in a worker. Cache one byte per 16 ms hop on the track. Time lookup includes two hops of lead for classifier smoothing and an adjustable offset. Interpolate adjacent classes into aperture and spread. All three renderers read this trace independently of display frame rate and mix volume. The upstream model uses synthetic English speech. Swedish singing and separated stems require listening tests.
+
+Section export pins a scene and its routes across handles, skips transition composition and records the existing canvas and mix. The edit list stores intended song times. MediaRecorder provides browser-native encoding with approximate timing. A future offline encoder could guarantee exact frame counts. The photo variant projects a 3D rig onto existing front-view texture pieces, limiting turns to avoid exposing missing surfaces.
+
 ## Studio 3.3 · Reusing Possession
 
 Use the original readFace anchor layout, face detector and fragment shader. Additional voice uniforms default to zero in the standalone editor. Scale video frames to a maximum 960-pixel edge before face processing. Preserve the unmodified source if tracking fails. Keep facial controls local to each occurrence. Derive mouth shape from a fixed PCM window so scrubbing does not require replaying an audio worklet.

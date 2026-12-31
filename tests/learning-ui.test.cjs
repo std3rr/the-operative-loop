@@ -356,3 +356,74 @@ test('3D puppet keeps limb controls, yaw and two sound bindings through recall',
  a.equal(n.sceneType.value,'doll')
  a.equal(n.sceneAngle.value,72);a.equal(n.sceneKick.value,'3');a.equal(n.sceneTurn.value,'0')
 })
+test('node lengths, saved moves and selected render continue the chosen scene into both handles',async()=>{
+ const {env,n,store,advance}=boot(true)
+ n.formDemo.onclick()
+ a.match(n.flowMap.children[2].textContent,/8.00 s/)
+ n.flowMap.children[2].onclick()
+ n.sceneType.onchange({target:{value:'doll'}})
+ n.sceneMove.onchange({target:{value:'lock'}});n.sceneLook.onchange({target:{value:'photo'}})
+ n.save.onclick()
+ const sec=JSON.parse(store['director.memory.22']).form.sections[1]
+ a.equal(sec.move,'lock');a.equal(sec.look,'photo')
+ n.cutMode.value='one';n.cutPre.value=15;n.cutPost.value=30;n.cutMode.oninput()
+ a.match(n.cutInfo.textContent,/9.50 s/)
+ n.stage.captureStream=()=>({getTracks:()=>[]})
+ env.URL={createObjectURL:()=> 'blob:export'}
+ env.Blob=Blob;env.offerRecording=()=>{}
+ env.MediaRecorder=env.window.MediaRecorder=class{
+  mimeType='video/mp4'
+  start(){this.state='recording'}
+  stop(){this.state='inactive';this.ondataavailable({data:new Blob(['mock'])});this.onstop()}
+ }
+ const result=n.record.onclick()
+ await new Promise(resolve=>setImmediate(resolve))
+ a.equal(n.seek.value,7.5);a.equal(n.sceneType.value,'doll')
+ advance(9);a.equal(n.sceneType.value,'doll')
+ advance(.51);await result
+ a.equal(n.download.download,'Canvas-02-01.mp4')
+ a.equal(n.seek.value,8)
+})
+test('a separate ZIP vocal reaches the face via the worker and keeps the selected timing',async()=>{
+ const {env,n}=boot(true),Batch=require('../batch'),Mix=require('../monitor')
+ const samples=Float32Array.from({length:32000},(_,i)=>.3*Math.sin(i*i/64000))
+ const zip=await Batch.zip([['drums.wav',Mix.wav({rate:16000,samples:new Float32Array(samples.length)})],['lead-vocals.wav',Mix.wav({rate:16000,samples})]])
+ zip.name='take.zip'
+ Object.assign(env,{Blob,TextDecoder,URL:{createObjectURL:()=> 'blob:test',revokeObjectURL(){}}})
+ const buffer=out=>({length:out.length,duration:out.length/16000,sampleRate:16000,numberOfChannels:1,getChannelData:()=>out})
+ env.OfflineAudioContext=class{
+  async decodeAudioData(bytes){return buffer(Float32Array.from(new Int16Array(bytes,44),x=>x/32768))}
+  createBuffer(_,len){return buffer(new Float32Array(len))}
+ }
+ let stream
+ env.Worker=class{
+  postMessage({samples,rate}){stream=require('../head-audio-worker').analyse(samples,rate);this.onmessage({data:{stream}})}
+  terminate(){}
+ }
+ n.formDemo.onclick()
+ await n.audio.onchange({target:{files:[zip]}})
+ a.ok(stream,n.status.textContent)
+ n.sceneType.onchange({target:{value:'face'}})
+ a.equal(n.sceneVoice.value,'5')
+ n.sceneDelay.oninput({target:{value:'40'}})
+ n.seek.oninput({target:{value:.41}})
+ a.equal(n.sceneViseme.textContent,'HeadAudio · '+require('../lip-sync').shape(stream,.45).label)
+})
+test('section batch packs five movies and an edit list',async()=>{
+ const {env,n,advance}=boot(true)
+ n.formDemo.onclick();n.cutMode.value='all';n.cutPre.value=12;n.cutPost.value=12
+ n.stage.captureStream=()=>({getTracks:()=>[]})
+ let archive
+ Object.assign(env,{Blob,TextEncoder,URL:{createObjectURL:b=>{archive=b;return 'blob:zip'}}})
+ env.MediaRecorder=env.window.MediaRecorder=class{
+  mimeType='video/mp4'
+  start(){this.state='recording'}
+  stop(){this.state='inactive';this.ondataavailable({data:new Blob(['mock'])});this.onstop()}
+ }
+ const result=n.record.onclick()
+ for(let j=0;j<5;j++){await new Promise(r=>setImmediate(r));advance(10)}
+ await result
+ a.equal(n.download.download,'Canvas.zip')
+ const content=await archive.text()
+ a.ok(content.includes('edit.json')&&content.includes('Canvas-05-01.mp4')&&content.includes('"trimIn"'))
+})

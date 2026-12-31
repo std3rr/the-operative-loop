@@ -1,5 +1,9 @@
 # Media register
 
+## 3.4 · Local speech model
+
+[HeadAudio 1.1.0](https://github.com/met4citizen/HeadAudio/tree/fda35c9b21197001787ddebdc877e0cd05ffc52e) by Mika Suominen, MIT. [head-audio-worker.js](../head-audio-worker.js) retains the notice and combines parameters, ringbuffer, vadgate, mfcc, classifier and processor with the base64 data from dist/model-en-mixed.bin. The wrapper reads the record headers, means and inverse covariance factors and collects viseme events at 16 kHz. No new character images or audio recordings are bundled. The same fictional dancer texture supplies the portrait and projected body.
+
 The Studio portrait is bundled for local rendering.
 
 Use `audio/` for short MP3 or Ogg playback files, `images/` for optimized WebP or PNG images and `icons/` for self-contained SVGs. Prefer lowercase descriptive names. Keep large editing masters and frequent binary revisions outside normal Git history. Evaluate [Git LFS](https://docs.github.com/en/repositories/working-with-files/managing-large-files/about-git-large-file-storage) for large files that need versioning.

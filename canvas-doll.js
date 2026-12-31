@@ -113,6 +113,33 @@ const Doll=(()=>{
   try{render??=renderer();g.drawImage(render(q,angle,twist),0,0,w,h);return true}
   catch{render=()=>{throw Error('WebGL')};return false}
  }
- return {pose,draw,vertex,fragment}
+ function motion(src,move,beat){
+  const p=src.map(v=>v.slice()),a=beat*Math.PI,s=Math.sin(a),c=Math.cos(a)
+  let yaw=0,twist=0,lift=0,reach=0
+  function arm(j,r,t){
+   for(const angle of [r,t]){
+    const [x,y]=p[j];p[++j]=[x+.15*Math.sin(angle),y+.15*Math.cos(angle)]
+   }
+  }
+  if(move==='wave'){
+   arm(3,2.1+.4*c,3+.68*Math.sin(2*a));twist=14*s
+  }else if(move==='lock'){
+   const k=Math.tanh(7*Math.sin(2*a))
+   arm(0,-1.45,-1.6-1.42*k);arm(3,1.45,1.6-1.42*k);twist=22*k
+  }else if(move==='stomp'){
+   lift=Math.max(0,Math.sin(2*a))**2;p[10][0]+=.09*lift
+   p[11][1]-=.17*lift;arm(0,-.5,-1.65-lift)
+  }else if(move==='swing'){
+   for(const j of [0,3])arm(j,.98*s,1.35*s+.27*c)
+   yaw=26*s;twist=18*c
+  }else if(move==='box'){
+   arm(0,-.32,-2.62);arm(3,1.15-.6*c,1.7+.9*c)
+   reach=.55*Math.max(0,s);twist=-37*s
+  }else if(move==='turn'){
+   yaw=beat*90;arm(0,-1.6+.5*c,-1.5+.6*s);arm(3,1.6-.5*c,1.5-.6*s)
+  }
+  return {p,yaw,twist,lift,reach}
+ }
+ return {motion,pose,draw,vertex,fragment}
 })()
 if(typeof module!=='undefined')module.exports=Doll

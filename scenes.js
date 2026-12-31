@@ -3,7 +3,8 @@ const Scenes=(()=>{
  const clamp=(x,a,b)=>Math.max(a,Math.min(x,b))
  function time(row,pos,duration){
   const end=Math.max(0,duration-.04),start=clamp(+row.offset||0,0,end)
-  const elapsed=Math.max(0,pos-row.start)
+  const elapsed=pos-row.start
+  if(elapsed<0&&duration>0)return Math.min(end,row.hold?Math.max(0,start+elapsed):((start+elapsed)%duration+duration)%duration)
   return Math.min(end,start+(row.hold?elapsed:elapsed%(duration-start)))
  }
  function crop(w,h,ratio,{x=.5,y=.5,zoom=1}){
@@ -18,7 +19,7 @@ const Scenes=(()=>{
  function preset(tracks){
   const find=(pattern,fallback)=>{const index=tracks.findIndex(s=>pattern.test(s.name));return index<0?fallback:index}
   const kick=find(/kick|bastrumma/i,find(/drum|trumm/i,0)),snare=find(/snare|virvel|clap/i,1)
-  const voice=find(/vocals?|vox|voice|sång|röst/i,-1)
+  const voice=typeof LipSync!=='undefined'?LipSync.vocal(tracks):find(/vocals?|vox|voice|sång|röst/i,-1)
   return {0:voice,1:find(/hat|cymbal|perc/i,2),2:kick,3:find(/bass|^bas[. _-]/i,3),4:snare}
  }
  function level(track,t,monitor,grid){
@@ -96,6 +97,12 @@ const Scenes=(()=>{
    if(get('Live').style)get('Live').style.touchAction=row.scene==='doll'?'pan-y':''
    get('Video').hidden=!video
    get('Mouth').hidden=!facial(row)
+   get('Lip').checked=row.lip!==false
+   get('Delay').value=row.delay||0
+   get('DelayVal').value=(row.delay||0)+' ms'
+   get('Move').value=row.move||'base';get('Look').value=row.look||'rig'
+   const input=tracks[row.faceTracks?.[0]??row.voice??-1]
+   if(facial(row)&&row.lip!==false&&input?.buf&&!input.analysis)LipSync.start(input).then(paint)
    get('Preset').onclick=()=>{
     const faceTracks=preset(tracks)
     change({faceTracks,voice:faceTracks[0]},row)
@@ -166,6 +173,10 @@ const Scenes=(()=>{
   get('Offset').onchange=e=>change({offset:Math.max(0,+e.target.value||0)})
   get('Hold').onchange=e=>change({hold:e.target.checked})
   get('Zoom').oninput=e=>{active().zoom=+e.target.value;paint()}
+  get('Lip').onchange=e=>change({lip:e.target.checked})
+  get('Delay').oninput=e=>change({delay:+e.target.value})
+  get('Move').onchange=e=>change({move:e.target.value})
+  get('Look').onchange=e=>change({look:e.target.value})
   get('Voice').onchange=e=>change({voice:+e.target.value,faceTracks:{...active().faceTracks,0:+e.target.value}})
   get('Follow').onchange=async e=>{
    const row=active()
@@ -202,7 +213,7 @@ const Scenes=(()=>{
    return a
   }
   function pause(){for(const a of players.values())a.v.pause();current=null;focus=null}
-  function draw(g,w,h,row,next,pos,playing,p,monitor,tracks,background=false,inPoint=row?.start){
+  function draw(g,w,h,row,next,pos,playing,p,monitor,tracks,background=false,inPoint=row?.start,photo){
    for(const k of players.keys())if((k!==row&&k!==next)||!usesFile(k)||!k.file)release(k)
    const a=usesFile(row)&&row.file&&load(row)
    if(usesFile(next)&&next.file){
@@ -213,10 +224,17 @@ const Scenes=(()=>{
    if(!background&&current!==(a||null)){current=a||null;focus=null}
    if(row?.scene==='doll'){
     const drive=id=>id==null||id===-2?0:level(tracks[id],pos,monitor,tracks[0])
-    const twist=clamp((row.twist||0)+drive(row.turnTrack)*64,-85,85)
-    const lift=clamp((row.lift||0)/100+drive(row.kickTrack),0,1)
-    const yaw=(row.yaw||0)+(pos-inPoint)*(row.spin||0)
-    if(Doll.draw(g,w,h,p,yaw,twist,(row.reach??24)/100,lift))return true
+    const m=Doll.motion(p,row.move,(pos-inPoint)/(tracks[0]?.hits?.[1]||.5))
+    const twist=clamp((row.twist||0)+drive(row.turnTrack)*64+m.twist,-85,85)
+    const lift=clamp((row.lift||0)/100+drive(row.kickTrack)+m.lift,0,1)
+    const yaw=m.yaw+(row.yaw||0)+(pos-inPoint)*(row.spin||0)
+    const reach=clamp((row.reach??24)/100+m.reach,-1,1)
+    if(photo&&row.look==='photo'){
+     const angle=55*Math.sin(yaw*Math.PI/180)
+     const coords=Doll.pose(m.p,angle,clamp(twist,-35,35),reach,lift).map(([x,y,z])=>[x*2.1/(2.1-z),y*2.1/(2.1-z)+.084])
+     photo(g,w,h,Retarget.unpack(coords.flat()));return true
+    }
+    if(Doll.draw(g,w,h,m.p,yaw,twist,reach,lift))return true
     if(!background)note('3D kräver WebGL. Visar leder.|3D needs WebGL. Showing joints.')
     return false
    }
@@ -227,7 +245,10 @@ const Scenes=(()=>{
     })
     const i=row.faceTracks?.[0]??row.voice??-1
     const buf=tracks[i]?.buf
-    const shape=Actor.mouth(i===-1?monitor?.samples:buf?.getChannelData(0),i===-1?monitor?.rate:buf?.sampleRate,pos,values[0])
+    const lips=row.lip!==false&&LipSync.shape(tracks[i]?.visemes,pos+(row.delay||0)/1000)
+    if(!background)get('Viseme').textContent=lips?'HeadAudio · '+lips.label:
+     tr(row.lip===false||!buf?'Klang och nivå|Spectrum and level':tracks[i].failedLip?'Modellfel · klang och nivå|Model error · spectral fallback':'Analyserar röst …|Analysing voice …')
+    const shape=lips||Actor.mouth(i===-1?monitor?.samples:buf?.getChannelData(0),i===-1?monitor?.rate:buf?.sampleRate,pos,values[0])
     const amount=(row.strength??85)/100
     if(row.scene==='face'||!src){
      face(g,w,h,p,values.map(x=>x==null?x:x*amount),pos,{open:shape.open*amount,wide:shape.wide*amount});return
@@ -300,7 +321,25 @@ const Scenes=(()=>{
    if(!background&&!loading)note((+row.offset||0)>=v.duration?'Start efter filmens slut.|Start beyond clip end.':v.duration.toFixed(2)+' s')
    return true
   }
-  return {show,draw,pause}
+  async function prepare(rows){
+   if(rows.some(r=>r.scene==='possess')){
+    await start()
+    for(let i=0;i<300&&loading;i++)await new Promise(r=>setTimeout(r,100))
+    if(!tracker)throw Error(tr('Starta ansiktsspårning före export.|Start face tracking before export.'))
+   }
+   if(rows.some(r=>r.scene==='portrait'))await ready({scene:'portrait'})
+  }
+  async function ready(row){
+   if(row.scene==='portrait')still()
+   const player=usesFile(row)&&load(row)
+   for(let i=0;i<120;i++){
+    if(player?.failed)break
+    if(player?player.v.readyState>=2&&!player.v.seeking:row.scene!=='portrait'||portrait)return
+    await new Promise(resolve=>setTimeout(resolve,50))
+   }
+   throw Error(tr('Scenen kunde inte laddas.|Scene could not load.'))
+  }
+  return {show,draw,pause,ready,prepare,available:r=>files.has(r.file)}
  }
  return {time,crop,create,label,usesFile,features,level,facial,preset}
 })()

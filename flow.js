@@ -1,5 +1,37 @@
 // Graph coordinates stay in song space. Only the viewport changes on pinch.
 const Flow=(()=>{
+ const thumbs=new WeakMap()
+ function thumb(row){
+  const key=[row.scene,row.file,row.look].join('/')
+  if(thumbs.get(row)?.key===key)return thumbs.get(row)
+  const c=document.createElement('canvas'),g=c.getContext('2d')
+  c.width=72;c.height=96;c.key=key;c.last=-Infinity
+  thumbs.set(row,c)
+  if(row.scene==='portrait'||row.scene==='photo'||row.look==='photo'&&row.scene==='doll'){
+   const image=new Image()
+   image.onload=()=>{if(c.last===-Infinity){
+    if(row.scene==='portrait')g.drawImage(image,405,74,234,312,0,0,72,96)
+    else g.drawImage(image,0,0,72,96)
+   }}
+   image.src='assets/images/dancer.webp'
+  }
+  g.lineCap='round';g.lineWidth=7;g.strokeStyle='#8fe2d1';g.fillStyle='#ffbf86'
+  if(Scenes.facial(row)){
+   g.beginPath();g.ellipse(36,47,26,34,0,0,7);g.fill()
+   g.fillStyle='#123244';g.fillRect(19,38,10,6);g.fillRect(43,38,10,6);g.fillRect(28,59,16,5)
+  }else if(Scenes.usesFile(row)){
+   g.beginPath();g.moveTo(23,29);g.lineTo(53,48);g.lineTo(23,67);g.fill()
+  }else{
+   g.beginPath();g.arc(36,19,10,0,7);g.fill()
+   g.beginPath();g.moveTo(10,26);g.lineTo(36,35);g.lineTo(62,23);g.moveTo(36,35);g.lineTo(36,56);g.lineTo(18,84);g.moveTo(36,56);g.lineTo(55,84);g.stroke()
+  }
+  return c
+ }
+ function thumbnail(row,canvas,playing){
+  const c=thumbs.get(row),now=performance.now()
+  if(!c||playing&&now-c.last<200)return
+  c.getContext('2d').drawImage(canvas,0,0,72,96);c.last=now
+ }
  function zoom(v,x,y,f,u=x,w=y){
   const k=Math.max(.08,Math.min(3,v.k*f))
   return {x:u-(x-v.x)*k/v.k,y:w-(y-v.y)*k/v.k,k}
@@ -53,7 +85,7 @@ const Flow=(()=>{
   function node(x,y,w,label,tone,action,selected){
    const b=document.createElement('button')
    Object.assign(b.style,{left:(x-w/2)+'px',top:y+'px',width:w+'px',borderColor:tone})
-   b.textContent=label;b.onclick=action;b.setAttribute('aria-pressed',String(selected));layer.append(b)
+   b.textContent=label;b.onclick=action;b.setAttribute('aria-pressed',String(selected));layer.append(b);return b
   }
   function changeFx(){
    if(edgeIndex<1)return
@@ -82,7 +114,12 @@ const Flow=(()=>{
    }
    edge.setAttribute('d',path);edge.setAttribute('stroke','#68bcaf');edge.setAttribute('stroke-width',2);edge.setAttribute('fill','none')
    svg.append(edge);layer.append(svg)
-   rows.forEach((s,i)=>node(i*216+168,8,122,labels[i]+'\n'+s.start.toFixed(1)+' s'+(s.scene?' · '+Scenes.label(s,tr):''),colors[i],()=>{edgeIndex=-1;part=-1;pick(i);draw(true)},i===index&&edgeIndex<0))
+   rows.forEach((s,i)=>{
+    const duration=(rows[i+1]?.start??model.length)-s.start
+    const b=node(i*216+168,8,122,labels[i]+'\n'+duration.toFixed(2)+' s',colors[i],()=>{edgeIndex=-1;part=-1;pick(i);draw(true)},i===index&&edgeIndex<0)
+    b.title=Scenes.label(s,tr)+' · '+s.start.toFixed(2)+'–'+(s.start+duration).toFixed(2)+' s'
+    b.className='sceneNode';b.append(thumb(s))
+   })
    $('fxPanel').hidden=!transition;$('sceneBox').hidden=$('flowProps').hidden=transition
    if(transition){
     const target=rows[edgeIndex],fx=target.fx||{},timing=model.plan[edgeIndex]
@@ -161,6 +198,6 @@ const Flow=(()=>{
    draw(focus)
   }
  }
- return {zoom,route,mount}
+ return {thumbnail,zoom,route,mount}
 })()
 if(typeof module!=='undefined')module.exports=Flow

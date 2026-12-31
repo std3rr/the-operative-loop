@@ -133,6 +133,7 @@ const letter=id=>id<26?String.fromCharCode(65+id):'G'+(id+1)
 const title=r=>letter(r.id)+' · '+tr(types[r.type])
 const usingForm=()=>filling()&&$('remember').checked&&sections.length>1
 const copyRows=a=>JSON.parse(JSON.stringify(a))
+let forced=null
 let routed=[],graphData,fxPlan=[]
 const scenes=Scenes.create($,tr,()=>sections[partIndex],()=>{
  raw=false;sync();paint()
@@ -177,7 +178,7 @@ function routeSong(){
    get variation(){return lane.variation}}
  }))
  fxPlan=Transitions.plan(sections,tracks,songLength(),$('bpm').value)
- graphData={rows:sections,plan:fxPlan,routes,tracks,names:names.map(tr),labels:sections.map(title),colors:sections.map(r=>palette[r.type]),tr}
+ graphData={length:songLength(),rows:sections,plan:fxPlan,routes,tracks,names:names.map(tr),labels:sections.map(title),colors:sections.map(r=>palette[r.type]),tr}
  graph?.(graphData,partIndex)
 }
 function setForm(rows,id){
@@ -191,8 +192,8 @@ function activeSection(t){
 }
 function showPart(index){
  if(index<0||index===partIndex||!clips[index])return
- partIndex=index
- $('sceneTitle').textContent=tr('Scen · |Scene · ')+title(sections[index])+' · '+sections[index].start.toFixed(1)+' s'
+ partIndex=index;cutInfo()
+ $('sceneTitle').textContent=tr('Scen · |Scene · ')+title(sections[index])+' · '+sections[index].start.toFixed(2)+'–'+clips[index].end.toFixed(2)+' s'
  scenes.show(sections[index],tracks)
  if(graphData)graph?.(graphData,index)
  const c=clips[index]
@@ -260,7 +261,7 @@ $('partGroup').onchange=e=>{
 $('partSplit').onclick=()=>{
  const r=clips[partIndex]
  if(!r||Math.min(pos-r.start,r.end-pos)<.5){$('partNote').textContent=tr('Välj en punkt minst 0,5 s från en gräns.|Pick a point at least 0.5 s from an edge.');return}
- sections.splice(partIndex+1,0,{id:freshID(),type:'other',start:pos})
+ sections.splice(partIndex+1,0,{id:freshID(),type:'other',start:pos,voice:sections[partIndex].voice})
  $('remember').checked=true;commitForm()
 }
 $('partMerge').onclick=()=>{if(partIndex>0){sections.splice(partIndex,1);commitForm()}}
@@ -288,7 +289,7 @@ const songLength=()=>virtual?36:Math.max(0,...sounds.map(s=>s.buf.duration))
 const filling=()=>Boolean($('fillSong').checked&&songLength())
 const songMode=()=>filling()&&!limit
 const lengthNow=()=>filling()?songLength():duration
-const bodyTime=()=>songMode()?lanes[0].plan.at(pos).base:back?lo+hi-pos:pos
+const bodyTime=()=>songMode()?lanes[0].plan.at(sectionTime()).base:back?lo+hi-pos:pos
 function updateSong(){
  $('fillSong').disabled=!songLength()
  $('clipHelp').hidden=filling()
@@ -537,10 +538,17 @@ function buffer(i){
  if(b.width!==canvas.width||b.height!==canvas.height){b.width=canvas.width;b.height=canvas.height}
  return b
 }
+function sectionTime(){
+ if(!forced)return pos
+ const a=sections[forced.index].start,b=sections[forced.index+1]?.start??songLength(),span=b-a
+ if(span<=0)return pos
+ const u=((pos-a)%(2*span)+2*span)%(2*span)
+ return Math.min(b-.00001,a+Math.min(u,2*span-u))
+}
 function paint(){
- const song=songMode()?lanes[0].plan.at(pos):null
+ const song=songMode()?lanes[0].plan.at(sectionTime()):null
  if(song){
-  showPart(activeSection(pos))
+  showPart(forced?.index??activeSection(pos))
   back=song.back;pass=song.index
   const total=lanes[0].plan.parts.length
   $('passLabel').value='Pass '+(pass+1)+' / '+total
@@ -549,11 +557,11 @@ function paint(){
  const body=bodyTime()
  const base=M.sample(frames,body)
  const current=song&&routed[partIndex]||lanes
- const clocks=current.map(l=>raw||limit||l.original||l.repeat||l.learn?body:song?l.plan.at(pos).time:(back?l.reverse:l.map)(body))
+ const clocks=current.map(l=>raw||limit||l.original||l.repeat||l.learn?body:song?l.plan.at(sectionTime()).time:(back?l.reverse:l.map)(body))
  let p=M.pose(frames,body,clocks)
  if(!raw&&!limit)current.forEach((l,j)=>{if(l.repeat||l.learn)vary(p,base,l,j)})
  if(!raw&&song?.section)Sections.vary(p,song.section,pos,+$('returnVar').value/100)
- const cue=cueUI()
+ const cue=!forced&&cueUI()
  if(cue){
   const first=clips[cue.index]
   const opening=M.sample(frames,first.from),follow=M.sample(frames,Math.min(first.to,first.from+.24))
@@ -562,14 +570,14 @@ function paint(){
  const prepared=$('prepare').checked&&+$('lead').value>0&&cueSet().some(w=>w.end===song?.section?.start)
  meter()
  // For pose views ease into the next sample window. The source film still cuts.
- const cut=song?.section?.start
+ const cut=!forced&&song?.section?.start
  if(!raw&&!prepared&&cut>0&&pos-cut<.16&&$('view').value!=='video'){
   const prior=M.sample(frames,lanes[0].plan.at(cut-.0001).base)
   const k=(pos-cut)/.16,w=k*k*(3-2*k)
   for(let i=0;i<p.length;i++)p[i]=p[i].map((x,j)=>prior[i][j]+w*(x-prior[i][j]))
  }
  if(song&&!raw)current.forEach((l,j)=>{if(l.original)for(const id of M.groups[j].slice(1))p[id]=base[id].slice()})
- const fx=song&&fxPlan.length?Transitions.at(fxPlan,pos):null
+ const fx=forced?{index:forced.index,mix:1}:song&&fxPlan.length?Transitions.at(fxPlan,pos):null
  const row=fx?sections[fx.index]:null
  const index=fx?.index
  if(fx&&fx.mix<1){
@@ -577,11 +585,11 @@ function paint(){
   picture(before.getContext('2d'),sections[index-1],row,true,fxPlan[index-1].at)
   picture(after.getContext('2d'),row,sections[index-1],false,fxPlan[index].at)
   Transitions.composite(g,before,after,fx.type,fx.mix)
- }else picture(g,row,row&&sections[index+1],false,fx&&fxPlan[index].at)
+ }else picture(g,row,!forced&&row&&sections[index+1],false,forced?row.start:fx&&fxPlan[index].at)
  function picture(g,row,next,background,inPoint){
   const view=row?.scene||$('view').value,w=canvas.width,h=canvas.height,sz=Math.min(w/aspect,h),x=(w-aspect*sz)/2,y=(h-sz)/2
   g.fillStyle='#08141f';g.fillRect(0,0,w,h)
-  const drawn=scenes.draw(g,w,h,row,next,pos,!!raf,p,monitor,tracks,background,inPoint)
+  const drawn=scenes.draw(g,w,h,row,next,pos,!!raf,p,monitor,tracks,background,inPoint,photo)
   if(!background&&view!=='video'&&original&&!v.paused)v.pause()
   if(drawn){
    // The scene owns this frame, including recording and both previews.
@@ -604,7 +612,8 @@ function paint(){
   }
  }
  if(!$('fxPanel').hidden)$('fxLive').getContext('2d').drawImage(canvas,0,0,192,256)
- if(recorder?.state==='recording')$('exportProgress').value=pos
+ if(recorder?.state==='recording')$('exportProgress').value=pos-(forced?.from||0)
+ if(row&&fx.mix===1)Flow.thumbnail(row,canvas,!!raf)
  if(row)$('sceneLive').getContext('2d').drawImage(canvas,0,0,156,208)
  charts(current);$('seek').value=pos
  $('time').value=song?pos.toFixed(2)+' / '+songLength().toFixed(2)+' s':(back?'← ':'')+body.toFixed(2)+' / '+duration.toFixed(2)+' s'
@@ -617,7 +626,7 @@ function paint(){
  $('mode').textContent=(song?'Pass '+(pass+1)+(back?' ← ':' → ')+body.toFixed(2)+' s · ':back?tr('Ljud |Audio ')+pos.toFixed(2)+' s · ':'')+(limit?tr('Gest · original|Gesture · original'):tr(raw?'A · Original|A · Original':'B · Synkroniserad|B · Quantized'))+' · '+tr(sounds.length?'Egen mix|Your mix':'Tyst rutnät|Silent grid')
 }
 function stop(){
- sequence++
+ sequence++;forced=null
  scenes.pause();webActive=false;output?.node.disconnect();output=null
  media.pause()
  cancelAnimationFrame(raf);raf=0;v.pause();limit=0
@@ -631,15 +640,16 @@ function stop(){
 }
 function jump(t){stop();pass=0;back=false;pos=Math.min(lengthNow(),Math.max(0,t));paint()}
 function videoPlay(){
- if(!original||$('view').value!=='video'||songMode()&&sections[activeSection(pos)]?.scene)return
+ if(!original||$('view').value!=='video'||songMode()&&sections[forced?.index??activeSection(pos)]?.scene)return
  v.currentTime=bodyTime();if(back)v.pause();else v.play().catch(()=>{})
 }
-async function run(record=false,until=0,previewEnd=0){
- if(busy)return
+async function run(record=false,until=0,previewEnd=0,job=null){
+ if(busy)return job?.finish(null)
  if(failedImport&&!sounds.length){msg('ZIP saknar läsbart ljud. Välj en ny fil eller öppna demon igen.|No readable audio. Select another file or reopen the demo.');return}
- stop();limit=until
+ stop();limit=until;forced=job
  const ticket=sequence,mode=until?'once':$('transport').value,loop=!filling()&&mode!=='once'
- if(until){pass=0;back=false}
+ if(job){pos=job.from;pass=0;back=false;raw=false}
+ else if(until){pass=0;back=false}
  else if(record||pos>=(loop?hi:lengthNow())-.005||loop&&pos<lo){pos=loop?lo:0;pass=0;back=false}
  const span=hi-lo,offset=loop?pos-lo+pass*span:pos
  let dest
@@ -655,21 +665,29 @@ async function run(record=false,until=0,previewEnd=0){
     native=true;$('route').value='media'
    }
   }
-  if(ticket!==sequence)return
+  if(ticket!==sequence)return job?.finish(null)
   if(native){
    try{
     loadMedia();media.currentTime=pos;media.muted=false
     await media.play()
-    if(ticket!==sequence)return
+    if(ticket!==sequence)return job?.finish(null)
 
    }catch(e){
-    if(ticket!==sequence)return
+    if(ticket!==sequence)return job?.finish(null)
     native=false;media.pause();$('route').value='web';await resumeWeb()
    }
   }
-  if(ticket!==sequence)return
+  if(ticket!==sequence)return job?.finish(null)
  }
  paint()
+ if(job){
+  await scenes.ready(sections[job.index])
+  if(ticket!==sequence)return job.finish(null)
+  paint()
+  await scenes.ready(sections[job.index])
+  if(ticket!==sequence)return job.finish(null)
+  paint()
+ }
  if(record){
   if(!canvas.captureStream||!window.MediaRecorder)throw Error(tr('Videoexport saknas i den här webbläsaren.|Video export unavailable in this browser.'))
   const s=canvas.captureStream(30)
@@ -681,9 +699,10 @@ async function run(record=false,until=0,previewEnd=0){
    r.onerror=()=>{stop();$('exportStatus').textContent=tr('Inspelningen avbröts.|Recording interrupted.')}
    r.onstop=()=>{
     s.getTracks().forEach(x=>x.stop())
-    if(recorder!==r)return
+    if(recorder!==r)return job?.finish(null)
     $('finish').hidden=$('exportProgress').hidden=true
     $('exportFocus').textContent=tr('Exportera video|Export video');$('record').hidden=false
+    if(job)return job.finish(job.complete&&chunks.length?new Blob(chunks,{type:r.mimeType||chunks[0].type}):null)
     const a=$('download')
     if(!chunks.length){$('exportStatus').textContent=tr('Ingen film skapades. Försök igen.|Empty recording. Try again.');return}
     const type=r.mimeType||chunks[0].type
@@ -695,8 +714,9 @@ async function run(record=false,until=0,previewEnd=0){
    }
    r.start();$('exportFocus').textContent=tr('Visa export|View export');$('record').disabled=$('record').hidden=true
    $('finish').hidden=$('exportProgress').hidden=false
-   $('exportProgress').max=lengthNow();$('exportProgress').value=0
-   $('exportStatus').textContent=tr('Exporterar i realtid …|Exporting in real time …')
+   $('exportProgress').max=job?job.to-job.from:lengthNow();$('exportProgress').value=0
+   if(job)$('finish').textContent=tr('Avbryt|Cancel')
+   $('exportStatus').textContent=(job?job.number+'/'+job.count+' · ':'')+tr('Exporterar i realtid …|Exporting in real time …')
    $('download').clearPreview?.();$('download').hidden=true
   }catch(e){s.getTracks().forEach(x=>x.stop());throw e}
  }
@@ -729,6 +749,7 @@ async function run(record=false,until=0,previewEnd=0){
   if(sounds.length&&performance.now()-lastChange>2200){
    stop();msg('Ljudet startade inte. Välj Byt spelare och spela.|Audio stalled. Try Switch player and play.');return
   }
+  if(job&&elapsed>=job.to){job.complete=true;stop();return}
   if(previewEnd&&elapsed>=previewEnd){stop();pos=previewEnd;paint();return}
   if(loop){
    if(record&&elapsed>=span*(mode==='bounce'?2:1)){stop();pass=0;back=false;pos=lo;paint();return}
@@ -751,7 +772,68 @@ function fail(e){stop();msg(tr('Kunde inte köra · |Could not run · ')+e.messa
 $('flowPlay').onclick=$('miniPlay').onclick=$('play').onclick=()=>raf?stop():run().catch(fail)
 $('exportFocus').onclick=()=>{$('exportBox').scrollIntoView({block:'center'});if(!$('record').hidden&&!$('record').disabled)return $('record').onclick()}
 $('finish').onclick=stop
-$('record').onclick=()=>run(true).catch(e=>{fail(e);$('exportStatus').textContent=e.message})
+function cutList(){
+ const jobs=Cuts.plan(sections,songLength(),$('cutPre').value,$('cutPost').value,+$('cutCap').value)
+ return $('cutMode').value==='one'?jobs.filter(x=>x.index===partIndex):jobs
+}
+function cutInfo(){
+ const mode=$('cutMode').value
+ $('cutPanel').hidden=mode!=='one'&&mode!=='all'
+ if($('cutPanel').hidden)return
+ const jobs=cutList(),j=jobs[0]
+ $('cutInfo').textContent=!j||!songMode()?tr('Öppna en låt med sektioner.|Open a sectioned song.'):
+ (mode==='one'?title(sections[j.index])+' · ':'')+jobs.length+tr(' klipp · | clips · ')+
+ jobs.reduce((n,x)=>n+x.to-x.from,0).toFixed(2)+' s · '+tr('före / efter |before / after ')+
+ ['cutPre','cutPost'].map(k=>(Math.min(90,Math.max(0,Math.round(+$(k).value||0)))/30).toFixed(2)).join(' / ')+' s'
+}
+for(const k of ['cutPre','cutPost','cutMode','cutCap'])$(k).oninput=cutInfo
+let exporting=false
+async function exportMovie(){
+ if(exporting||busy)return
+ const cuts=['one','all'].includes($('cutMode').value)
+ const jobs=cuts?cutList():[],here=pos,zip=$('cutMode').value==='all'||jobs.length>1
+ if(cuts&&(!songMode()||!jobs.length))throw Error(tr('Välj en låt med sektioner.|Choose a sectioned song.'))
+ stop();exporting=true
+ const token=sequence
+ $('record').disabled=true
+ try{
+  const rows=cuts?[...new Set(jobs.map(x=>sections[x.index]))]:songMode()?sections:[]
+  for(const row of rows)if(Scenes.usesFile(row)&&!scenes.available(row))throw Error(tr('Välj videon för |Select video for ')+title(row))
+  const waiting=rows.filter(r=>Scenes.facial(r)&&r.lip!==false).map(r=>LipSync.start(tracks[r.faceTracks?.[0]??r.voice??-1])).filter(Boolean)
+  if(sounds.length)await resumeWeb()
+  if(waiting.length){$('exportStatus').textContent=tr('Förbereder läppsynk …|Preparing lip sync …');await Promise.all(waiting)}
+  if(token!==sequence)return
+  if(rows.some(r=>r.scene==='portrait'||r.scene==='possess'))await scenes.prepare(rows)
+  if(token!==sequence)return
+  if(!cuts)return await run(true)
+  const entries=[]
+  for(const [i,job] of jobs.entries()){
+   const row=sections[job.index]
+
+   const state={...job,number:i+1,count:jobs.length}
+   const done=new Promise(resolve=>state.finish=resolve)
+   await run(true,0,0,state)
+   const result=await done
+   if(!result)throw Error(tr('Export avbruten.|Export cancelled.'))
+   const file='Canvas-'+String(job.index+1).padStart(2,'0')+'-'+String(job.part).padStart(2,'0')+(result.type.includes('mp4')?'.mp4':'.webm')
+   job.file=file;job.trimIn=job.start-job.from;job.trimOut=job.to-job.end
+   entries.push([file,result])
+  }
+  const link=$('download')
+  if(zip)entries.push(['edit.json',new Blob([JSON.stringify({targetFPS:30,seconds:jobs},null,2)])])
+  const blob=zip?await Batch.zip(entries):entries[0][1]
+  link.clearPreview?.();if(outURL)URL.revokeObjectURL(outURL)
+  link.href=outURL=URL.createObjectURL(blob);link.download=zip?'Canvas.zip':entries[0][0];link.hidden=false
+  if(!zip)offerRecording(link,blob,tr)
+  $('exportStatus').textContent=tr('Klar · |Ready · ')+link.download+' · '+(blob.size/1e6).toFixed(1)+' MB'
+  jump(here)
+ }finally{
+  exporting=false
+  if(recorder?.state!=='recording')$('record').disabled=false
+  $('finish').textContent=tr('Avsluta och spara|Finish and save')
+ }
+}
+$('record').onclick=()=>exportMovie().catch(e=>{fail(e);$('exportStatus').textContent=e.message})
 $('reset').onclick=()=>jump(range()?lo:0)
 $('miniAB').onclick=$('before').onclick=()=>{raw=!raw;paint()}
 $('seek').oninput=e=>jump(+e.target.value)
@@ -875,6 +957,11 @@ $('audio').onchange=async e=>{
    $('progress').value=progress;await new Promise(r=>setTimeout(r,0))
   })
   failedImport=false;virtual=false;sounds=result;skipped=failed;rebuildMix()
+  const voice=LipSync.vocal(result)
+  if(voice>=0){
+   rows.forEach(r=>r.voice=4+voice)
+   LipSync.start(result[voice]).then(paint)
+  }
   setForm(rows,JSON.stringify(result.map(s=>[s.name,s.buf.length,s.hits.length,s.hits.slice(0,5)])))
   tracksUI();autoFill()
   const patterns=[/snare|virvel|drum/i,/hat|guitar|perc/i,/kick|drum/i,/bass|bas/i,/vox|vocal|voice/i]

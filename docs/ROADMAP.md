@@ -1,5 +1,9 @@
 # From a distinction to a learning agent
 
+## Studio 3.4 · Lip Sync
+
+Shipped local vocal classification, per-section timing, thumbnail nodes, overlapping clip exports and six puppet moves with a front-facing photo option. Automated tests cover worker inference, stem routing, seek, scene isolation, packaging and recall. Next, compare Swedish singing against hand-marked closures on iPhone, then measure encoded handles in an editor and test a front-facing reference in Kling. Recognition quality and acceptance by external services remain open questions.
+
 ## Studio 3.3 · Embodied Canvas
 
 The face tree reaches live video and the dancer portrait. The depth-tested 3D puppet combines pose timing with controlled rotations and instrument routing. Evaluate native mobile tracking cost and compare the local spectral mouth with a trained viseme model on an isolated vocal. Score timing and shape separately.

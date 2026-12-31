@@ -1,5 +1,9 @@
 # The Operative Loop
 
+### [Studio 3.4 · Lip Sync](memory.html?v=340#canvas)
+
+Import a ZIP with an isolated vocal. Choose Portrait for the demo dancer or Possession for your own video. Watch the mouth label while seeking. Section cards show duration and a miniature. Export one scene or a ZIP with overlapping handles for editing. Choose 3D puppet to try six beat-driven gestures and the front-facing photo dancer. [Instructions and limitations](docs/DIRECTOR.md#34--lip-sync).
+
 ### [Studio 3.3 · Embodied Canvas](memory.html#canvas)
 
 The dancer becomes a close-up portrait at 8 seconds, then a rotating 3D puppet at 16.5 seconds in the silent demo. Choose Possession for an uploaded video. Assign stems to facial features and try a separate kick track for the puppet's knee. [Setup and limitations](docs/DIRECTOR.md#33--embodied-canvas).
