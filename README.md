@@ -1,5 +1,13 @@
 # The Operative Loop
 
+## Studio 3.16 · Ensemble & Multicam
+
+[Open Canvas](memory.html?v=3160#canvas). Select a section, choose Dancer or 3D puppet, then Apply scene to all sections. Undo restores the previous scene settings. Body routing, beat patterns and movement methods are optional. Section boundaries, families and transitions remain independent.
+
+Use Batch · full body + head in video export. Choose a close-up scale, handles and optional split length. Export video records sequentially, so keep the tab visible. The results list includes previews, individual downloads, editable Kling prompts and copy buttons. The ZIP contains the original Kling.txt and edit.json with planned trim times. Download current prompts separately after editing. No remote generation starts automatically.
+
+For two characters choose 3D from image, store one fitted figure in A, then load another and store B. Enable both to render separate takes using the same motion. Two cameras and two performers produce four takes per part. These local characters live only in this tab. The head camera follows the rig in the local renderer. Imported LHM movies are flat video files. Use the existing video close-up controls for those.
+
 ## Studio 3.15 · Neural Engine
 
 Open [Neural Engine](memory.html?v=3150&engine=1#canvas) on the authenticated deployment. Rehearse locally for free. Connect a personal Jobs token only for [the experimental GPU workflow](docs/NEURAL-ENGINE.md). Static mirrors support local and manual comparison only.

@@ -17,14 +17,33 @@ const Cuts=(()=>{
   })
   return jobs
  }
+ function applyScene(rows,index,links){
+  const keys='scene look move moveCadence spin twist yaw depth reach lift kickTrack turnTrack headZoom voice lip delay strength faceDepth faceTracks faceCadence mood moodDepth moodRoutes file filename offset hold follow x y zoom elasticFile'.split(' ')
+  if(links)keys.push('links','method','cadence')
+  const snapshot=row=>JSON.parse(JSON.stringify(Object.fromEntries(keys.map(k=>[k,row[k]]))))
+  const source=snapshot(rows[index]),targets=rows.filter((_,i)=>i!==index)
+  const prior=targets.map(snapshot)
+  function put(row,data){
+   for(const k of keys)delete row[k]
+   Object.assign(row,JSON.parse(JSON.stringify(data)))
+  }
+  targets.forEach(row=>put(row,source))
+  return ()=>targets.forEach((row,i)=>put(row,prior[i]))
+ }
+ function takes(cuts,mode,zoom,duet){
+  const cameras=mode==='both'?['body','head']:[mode||'scene']
+  return cuts.flatMap(cut=>(duet?['A','B']:['']).flatMap(cast=>cameras.map(camera=>({
+   ...cut,cast,camera,zoom:camera==='head'?Math.min(7,Math.max(1.5,+zoom||4)):camera==='body'?1:undefined
+  }))))
+ }
  function prompt(job){
-  const face=['possess','face','portrait','close'].includes(job.scene)
-  const focus=face?'Preserve precise mouth shapes, eyebrow accents, blinks and subtle head turns.':
+  const face=job.zoom>1||job.camera==='head'||job.camera!=='body'&&['possess','face','portrait','close'].includes(job.scene)
+  const focus=face?'Keep the head and shoulders framed. Preserve precise mouth shapes, eyebrow accents, blinks and subtle head turns.':
    job.scene==='film'?'Keep the order and timing of every gesture and facial expression.':
    'Match the full-body performance, including independent arm movements, foot contacts and knee accents.'
   return 'Use the subject image for identity, clothing and setting. Follow the entire motion clip at original speed, including the beginning and end. '+focus+
    ' Preserve tiny twitches, asymmetric accents, abrupt stops and mechanical reversals. Keep the framing stable. No extra gestures, smoothing, cuts or camera moves.'
  }
- return {plan,ms,fits,prompt}
+ return {plan,ms,fits,prompt,applyScene,takes}
 })()
 if(typeof module!=='undefined')module.exports=Cuts

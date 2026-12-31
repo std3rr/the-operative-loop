@@ -1,5 +1,9 @@
 # Decision log
 
+## Studio 3.16 · Ensemble & Multicam
+
+Make camera and performer export overrides temporary. Each take uses the same song intervals and handle settings. Rendering them sequentially avoids running four WebGL renderers on a phone. MediaRecorder can drop frames, so the common edit plan does not guarantee frame-identical recordings. Keep figures in the current tab and write only the slot letter to metadata. A cancelled batch retains completed clips in the list. Keep the existing manual Kling handoff and never submit an export for paid generation.
+
 ## Studio 3.15.2 · Render failures
 
 Keep the first observed private job failure visible after HF finalizes the job. Reuse the local matte to avoid a second segmentation model download where possible. Keep the upstream mask path for clients without a matte. Smaller animation batches trade extra calls for lower peak GPU demand while preserving the motion timeline.

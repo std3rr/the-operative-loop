@@ -478,7 +478,9 @@ const Scenes=(()=>{
     const reach=clamp((row.reach??24)/100+m.reach,-1,1)
     return {m,yaw,twist,reach,lift}
   }
-  function draw(g,w,h,row,next,pos,playing,p,monitor,tracks,background=false,inPoint=row?.start,photo){
+  const currentFigure=()=>figure
+  function draw(g,w,h,row,next,pos,playing,p,monitor,tracks,background=false,inPoint=row?.start,photo,take){
+   const figure=take?.performer||currentFigure()
    if(!background&&row===active())for(const light of faceLights)light(pos)
    for(const k of players.keys())if((k!==row&&k!==next)||!usesFile(k)||!k.file)release(k)
    const a=usesFile(row)&&row.file&&load(row)
@@ -527,7 +529,7 @@ const Scenes=(()=>{
     const shape=lips||Actor.mouth(i===-1?monitor?.samples:buf?.getChannelData(0),i===-1?monitor?.rate:buf?.sampleRate,pos,values[0])
     const amount=(row.strength??85)/100
     if(body){
-     const head={zoom:row.headZoom||1,open:shape.open*amount,wide:shape.wide*amount,values:values.map(x=>(x||0)*amount)}
+     const head={zoom:take?.zoom||row.headZoom||1,open:shape.open*amount,wide:shape.wide*amount,values:values.map(x=>(x||0)*amount)}
      if(row.scene==='doll'&&row.look!=='photo'&&row.look!=='avatar')return head
      if(figure&&!figure.anchors)return head
      src=figure?.image||still()

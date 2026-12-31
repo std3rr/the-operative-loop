@@ -1,5 +1,9 @@
 # From a distinction to a learning agent
 
+## Studio 3.16 · Ensemble & Multicam
+
+Scene propagation, paired local head and body cameras, two separate avatar takes and a Kling clip list are available. Next measure actual frame drift across real-time passes on iPhone, compare skinning with different proportions and check memory during a long song. A shared stage, independent motion per character and novel cameras from a persistent LHM model remain open.
+
 ## Studio 3.15 · Neural Engine
 
 Implemented Jobs submission, status, cancellation and result import. The first authenticated GPU run reached Gaussian reconstruction. Verify the 3.15.3 raster adapter on GPU and review the returned MP4 on iPhone. Measure startup cost, proxy compatibility, output timing and motion fidelity before selecting cheaper hardware.

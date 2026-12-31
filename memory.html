@@ -1,5 +1,5 @@
 <!doctype html><html lang="sv"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Canvas · Director 3.5</title>
+<title>Canvas · Ensemble &amp; Multicam 3.16</title>
 <style>
 #flowMap button.sceneNode{display:flex;align-items:center;gap:5px;text-align:left;font-size:12px;line-height:18px;padding:3px}
 .sceneNode canvas{width:32px;height:43px;flex-shrink:0;background:#163447;border-radius:8px;order:-1}
@@ -93,6 +93,12 @@
 #cutPanel .pads output{text-align:right;font-size:14px;font-variant-numeric:tabular-nums}
 #cutPanel .pads input{width:100%;margin:0;grid-column:1/-1;height:34px}
 #capHint{color:#ffcb98}
+.takes{display:grid;gap:10px;padding:12px;background:#102634;border:1px solid #335459;border-radius:12px;margin:10px 0}
+.takes select{max-width:100%}#cutPanel #takeZoom{width:100%;display:block}
+#takeList{display:grid;gap:8px;margin:12px 0;max-height:55vh;overflow:auto}
+#takeList article{position:static;background:#102634;display:grid;gap:7px;min-width:0;border:1px solid #335459;border-radius:12px;padding:12px;overflow-wrap:anywhere}
+#takeList summary{cursor:pointer;color:#9df5d9}#takeList p{font-size:14px;line-height:1.5}
+#takeList .row{flex-wrap:wrap}#takeList video{max-width:100%;max-height:32vh}
 #sendKling{margin-top:12px;border-top:1px solid #335459;padding-top:12px}
 #sendKling textarea{display:block;width:100%;min-height:110px;margin:10px 0;padding:10px;border:1px solid #354555;background:#091018;color:inherit;font:16px/1.4 system-ui;border-radius:10px}
 #sendKling .row{justify-content:flex-start}
@@ -285,7 +291,23 @@
 <div class="outputTools">
 <label><span data-t="Ljudutgång|Audio output"></span> <select id="route"><option value="media" data-t="Mediespelare|Media player"></option><option value="web">Web Audio</option></select></label>
 <div class="row"><label><span data-t="Omfång|Range"></span><select id="cutMode"><option value="full" data-t="Hela filmen|Whole film"></option><option value="one" data-t="Vald sektion|Selected section"></option><option value="all" data-t="Alla sektioner · ZIP|All sections · ZIP"></option></select></label></div>
+<button id="pairTakes" data-t="Batch · helkropp + huvud|Batch · full body + head"></button>
 <div id="cutPanel" hidden>
+<div class="takes">
+<b>3.16 · Ensemble &amp; Multicam</b>
+<label><span data-t="Kamera|Camera"></span> <select id="takeMode">
+<option value="scene" data-t="Enligt scenen|As staged"></option>
+<option value="both" data-t="Helkropp + huvud|Full body + head"></option>
+<option value="body" data-t="Helkropp|Full body"></option>
+<option value="head" data-t="Följ huvudet|Follow head"></option></select></label>
+<label id="takeScale" hidden><span data-t="Närbild|Close-up"></span> <b id="takeValue">4×</b><input type="range" min="1.5" max="7" step=".1" value="4" id="takeZoom"></label>
+<small data-t="För Dansare eller 3D-docka. Välj samma scen på alla sektioner i Canvas för två synkade kameror genom låten.|For Dancer or 3D puppet. Apply one scene to all sections in Canvas for two synced views throughout the song."></small>
+<details><summary data-t="Två karaktärer · separata klipp|Two characters · separate clips"></summary>
+<small data-t="Använd 3D från bild. Ladda en helkroppsbild, spara A och upprepa för B. Bilderna ligger bara i denna flik.|Use 3D from image. Load a full-body photo, store A and repeat for B. Photos stay in this tab."></small>
+<div class="row"><button id="castA" data-t="Spara som A|Store as A"></button><button id="castB" data-t="Spara som B|Store as B"></button><button id="castReset" data-t="Rensa|Clear"></button></div>
+<output id="castState"></output>
+<label><input type="checkbox" id="castBoth" disabled> <span data-t="Exportera A och B med samma koreografi|Export A and B with the same choreography"></span></label></details>
+</div>
 <div class="pads">
 <label><span data-t="Före|Before"></span><output id="cutPreVal" for="cutPre"></output><input id="cutPre" type="range" min="0" max="5000" step="1" value="400"></label>
 <label><span data-t="Efter|After"></span><output id="cutPostVal" for="cutPost"></output><input id="cutPost" type="range" min="0" max="5000" step="1" value="400"></label>
@@ -339,7 +361,9 @@
 </details></details>
 <div id="sendKling" hidden>
 <div class="row"><b>Kling · Motion Control</b><select id="klingClip" aria-label="Klipp / Clip"></select></div>
-<small data-t="Spara filmen först. Packa upp ZIP om du har flera klipp. Öppna Motion Control i Kling, välj din bild och använd klippet som rörelsereferens. Klistra in texten och starta där. Inget skickas automatiskt.|Save the video first. Unzip multiple clips. In Kling Motion Control, select your subject image and use the clip as motion reference. Paste the prompt and generate there. Nothing is sent automatically."></small>
+<small data-t="Spara ett klipp eller hela ZIP-filen. Använd en motivbild med samma utsnitt i Kling. Inget skickas automatiskt.|Save one clip or the ZIP. Use a matching subject framing in Kling. Nothing is sent automatically."></small>
+<button id="promptFile" hidden data-t="Hämta alla aktuella prompter|Download current prompts"></button>
+<div id="takeList"></div>
 <small id="klingTiming"></small>
 <textarea id="klingPrompt" aria-label="Kling prompt" rows="4" spellcheck="false"></textarea>
 <div class="row"><button id="klingCopy" data-t="Kopiera instruktion|Copy prompt"></button><a class="btn primary" href="https://app.klingai.com/" target="_blank" rel="noopener noreferrer" data-t="Öppna Kling|Open Kling"></a><output role="status" id="klingStatus"></output></div>
@@ -386,6 +410,11 @@
 <select id="sceneType" aria-label="Scen / Scene">
 <option value="" data-t="Följ global vy|Use global view"></option><option value="photo" data-t="Dansare|Dancer"></option><option value="possess" data-t="Possession · egen video|Possession · own video"></option><option value="portrait" data-t="Porträtt · dansaren|Portrait · dancer"></option><option value="doll" data-t="3D-docka|3D puppet"></option><option value="face" data-t="Ansikte · tecknat|Face · drawn"></option><option value="bones" data-t="Leder|Joints"></option><option value="clip" data-t="Video · helbild|Video · full frame"></option><option value="close" data-t="Video · närbild|Video · close-up"></option></select>
 </div></div>
+<div class="row"><button id="sceneAll" data-t="Använd scen på alla sektioner|Apply scene to all sections"></button>
+<button id="setupPair" data-t="Till kameror|Set up cameras"></button>
+<button id="sceneUndo" hidden data-t="Ångra|Undo"></button></div>
+<label><input id="sceneLinks" type="checkbox"> <span data-t="Kopiera även rörelsemetod, slag och kroppens spår|Also copy movement method, steps and body tracks"></span></label>
+<small id="sceneApplied" role="status"></small>
 <div id="sceneDoll" hidden>
 <label><span data-t="Rörelse|Move"></span><select id="sceneMove"><option value="base" data-t="Rörelseträdet|Movement tree"></option><option value="wave" data-t="Vinka|Wave"></option><option value="lock" data-t="Robotstopp|Robot lock"></option><option value="stomp" data-t="Stampa|Stomp"></option><option value="swing" data-t="Pendla|Swing"></option><option value="box" data-t="Boxas|Box"></option><option value="turn" data-t="Piruett|Turn"></option></select></label>
 <label><span data-t="Anslag för rörelse, vridning och knälyft|Hits for move, twist and knee lift"></span><select id="sceneCadence"></select></label><div class="steps" id="sceneSteps"></div>
@@ -521,5 +550,5 @@
 <small data-t="Varje hittad gest sparas i banken. Spara hela tagningen lokalt för att minnas den efter omladdning.|Detected gestures go into the bank. Save one take locally to remember it after reload."></small>
 <div class="row" style="margin-top:10px"><button id="save" data-t="Spara minne|Save memory"></button><button id="load" data-t="Återkalla|Recall"></button></div>
 </section></main>
-<script src="video-save.js"></script><script src="transitions.js"></script><script src="archive.js"></script><script src="vision.js?v=3150"></script><script src="body.js"></script><script src="dancer.js"></script><script src="retarget.js"></script><script src="avatar.js?v=3150"></script><script src="figure.js?v=3150"></script><script src="dance-photo.js?v=3150"></script><script src="choreography.js"></script><script src="memory.js"></script><script src="monitor.js?v=301"></script><script src="anticipation.js"></script><script src="sections.js"></script><script src="song.js"></script><script src="learning.js"></script><script src="rigs.js?v=3150"></script><script src="tracking.js"></script><script src="canvas-actor.js?v=3150"></script><script src="canvas-doll.js?v=3150"></script><script src="lip-sync.js?v=340"></script><script src="batch.js"></script><script src="section-export.js?v=342"></script><script src="scenes.js?v=3150"></script><script src="flow.js?v=3150"></script><script src="elastic.js?v=351"></script><script src="elastic-mp4.js?v=350"></script><script src="elastic-ui.js?v=351"></script><script src="turn.js?v=3150"></script><script src="angles.js?v=3150"></script><script src="twin.js?v=3150"></script><script src="jobs-ui.js?v=3154"></script><script src="twin-ui.js?v=3154"></script><script src="memory-ui.js?v=3150"></script>
+<script src="video-save.js"></script><script src="transitions.js"></script><script src="archive.js"></script><script src="vision.js?v=3150"></script><script src="body.js"></script><script src="dancer.js"></script><script src="retarget.js"></script><script src="avatar.js?v=3150"></script><script src="figure.js?v=3150"></script><script src="dance-photo.js?v=3150"></script><script src="choreography.js"></script><script src="memory.js"></script><script src="monitor.js?v=301"></script><script src="anticipation.js"></script><script src="sections.js"></script><script src="song.js"></script><script src="learning.js"></script><script src="rigs.js?v=3150"></script><script src="tracking.js"></script><script src="canvas-actor.js?v=3150"></script><script src="canvas-doll.js?v=3150"></script><script src="lip-sync.js?v=340"></script><script src="batch.js"></script><script src="section-export.js?v=3160"></script><script src="scenes.js?v=3160"></script><script src="flow.js?v=3150"></script><script src="elastic.js?v=351"></script><script src="elastic-mp4.js?v=350"></script><script src="elastic-ui.js?v=351"></script><script src="turn.js?v=3150"></script><script src="angles.js?v=3150"></script><script src="twin.js?v=3150"></script><script src="jobs-ui.js?v=3154"></script><script src="twin-ui.js?v=3154"></script><script src="memory-ui.js?v=3160"></script>
 </html>

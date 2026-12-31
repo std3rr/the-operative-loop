@@ -812,3 +812,36 @@ test('Test dance starts immediately, restarts and pauses without moving the proj
  a.equal(n.seek.value,cursor)
  a.match(n.twinStatus.textContent,/Test/)
 })
+test('apply one scene, undo, then export both cameras for five sections',async()=>{
+ const {env,n,advance}=boot(true)
+ n.formDemo.onclick()
+ n.sceneType.onchange({target:{value:'doll'}})
+ n.sceneHeadZoom.oninput({target:{value:'2'}})
+ n.sceneAll.onclick()
+ n.seek.oninput({target:{value:12}})
+ a.equal(n.sceneType.value,'doll')
+ a.equal(n.sceneHeadZoom.value,2)
+ n.sceneUndo.onclick()
+ a.notEqual(n.sceneType.value,'doll')
+ n.seek.oninput({target:{value:0}})
+ n.sceneAll.onclick()
+ n.setupPair.onclick();a.equal(n.cutMode.value,'all');a.equal(n.takeMode.value,'both');n.takeZoom.value=4
+ n.cutPre.value=400;n.cutPost.value=400;n.cutMode.oninput()
+ a.match(n.cutInfo.textContent,/10 /)
+ n.stage.captureStream=()=>({getTracks:()=>[]})
+ let archive
+ Object.assign(env,{Blob,TextEncoder,URL:{createObjectURL:b=>{archive=b;return 'blob:zip'}}})
+ env.MediaRecorder=env.window.MediaRecorder=class{
+  mimeType='video/mp4'
+  start(){this.state='recording'}
+  stop(){this.state='inactive';this.ondataavailable({data:new Blob(['mock'])});this.onstop()}
+ }
+ const result=n.record.onclick()
+ for(let j=0;j<10;j++){await new Promise(r=>setImmediate(r));advance(10)}
+ await result
+ a.equal(n.takeList.children.length,10)
+ const content=await archive.text()
+ a.ok(content.includes('Canvas-05-01-head.mp4')&&content.includes('Canvas-05-01-body.mp4'))
+ a.match(content,/eyebrow/);a.match(content,/foot contacts/)
+ a.equal(n.sceneHeadZoom.value,2)
+})
