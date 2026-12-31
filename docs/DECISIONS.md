@@ -1,5 +1,11 @@
 # Decision log
 
+## Studio 3.2 · Transitions and scene properties
+
+Store the incoming edge on each occurrence. Compute one visual schedule whenever tracks, cues or sections change. Keep the musical timeline and movement clocks running independently of a delayed cut. Both layers share the pose for that musical instant. Each clip has a separate muted player and local in point, including when a file repeats. The live stage, previews and recording use the same composite. Reuse two offscreen surfaces during blends.
+
+Render the property tree from the active method. Retain hidden routes when switching methods. Export uses local MediaRecorder with format negotiation and the existing share and download helper. Tests cover timing, fallback, independent brow assignments, recall and a simulated recording. Browser-specific recording and sharing still need hardware verification.
+
 ## Studio 3.1 · Visual sources per occurrence
 
 Scene selection is independent of gesture routing and phrase identity. Preserve the song transport on every cut. A local video is muted and follows elapsed time within the section. Keep only the current and upcoming scene videos loaded. Save file metadata and scene settings locally, then ask for the files again on reload. Face tracking is opt-in. The manual crop works without a model.

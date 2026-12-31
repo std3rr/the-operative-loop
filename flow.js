@@ -10,8 +10,9 @@ const Flow=(()=>{
   if((method==='learn'&&l.family.length<2)||(method==='repeat'&&!count))method='sync'
   return {method,track:link.track>=0&&link.track<n?link.track:l.select.selectedIndex}
  }
- function mount($,pick,edit){
+ function mount($,pick,edit,preview){
   const box=$('flowPort'),layer=$('flowMap'),method=$('flowMethod'),instrument=$('flowTrack')
+  let edgeIndex=-1,previousScene
   let v={x:0,y:0,k:1},model,index=-1,part=-1,open=true,width,height,lastTap=0
   const pointers=new Map()
   function apply(){layer.style.transform='translate('+v.x+'px,'+v.y+'px) scale('+v.k+')';$('flowScale').textContent=Math.round(100*v.k)+'%'}
@@ -19,7 +20,7 @@ const Flow=(()=>{
    const w=box.clientWidth,h=box.clientHeight
    if(!w)return
    const k=Math.max(.08,Math.min(1.15,(w-14)/(all?width:324),(h-10)/height))
-   v={x:w/2-k*(all?width/2:index*146+168),y:(h-k*height)/2,k};apply()
+   v={x:w/2-k*(all?width/2:(edgeIndex>0?edgeIndex-.5:index)*216+168),y:(h-k*height)/2,k};apply()
   }
   function scale(f,x=box.clientWidth/2,y=box.clientHeight/2){v=zoom(v,x,y,f);apply()}
   $('flowFit').onclick=()=>center(true);$('flowHere').onclick=()=>center()
@@ -54,28 +55,78 @@ const Flow=(()=>{
    Object.assign(b.style,{left:(x-w/2)+'px',top:y+'px',width:w+'px',borderColor:tone})
    b.textContent=label;b.onclick=action;b.setAttribute('aria-pressed',String(selected));layer.append(b)
   }
+  function changeFx(){
+   if(edgeIndex<1)return
+   edit(edgeIndex,-1,'fx',{type:$('fxKind').value,track:+$('fxTrack').value,beat:+$('fxBeat').value,beats:+$('fxLength').value})
+  }
+  for(const key of ['fxKind','fxTrack','fxBeat','fxLength'])$(key).onchange=changeFx
+  $('fxTry').onclick=()=>preview(edgeIndex)
+  $('fxDone').onclick=()=>{edgeIndex=-1;part=-1;draw(true)}
   function draw(focus){
    if(!model||index<0)return
-   const {rows,names,tracks,tr,labels,colors,routes}=model,row=rows[index],cx=index*146+168
+   const {rows,names,tracks,tr,labels,colors,routes}=model,row=rows[index],cx=(edgeIndex>0?edgeIndex-.5:index)*216+168
+   const transition=edgeIndex>0,face=row.scene==='face',video=Scenes.usesFile(row)
+   const special=face||video
+   const fxName=r=>tr(Transitions.names[r.fx?.type]||Transitions.names.cut)
    const modes={'':part<0?tr('Globala val|Global settings'):tr('Ärv sektion|Inherit section'),sync:tr('Synka|Sync'),still:tr('Original|Original'),repeat:tr('Repetera|Repeat'),learn:tr('Variera|Vary')}
-   width=336+(rows.length-1)*146;height=open?318:146
+   width=336+(rows.length-1)*216;height=open?318:146
    layer.replaceChildren()
    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg')
    svg.setAttribute('width',width);svg.setAttribute('height',height)
    const edge=document.createElementNS(svg.namespaceURI,'path')
    let path='M168 34H'+(width-168)+' M'+cx+' 60V86'
    if(open){
-    path+=' M'+cx+' 138V158h-82v18 M'+cx+' 158h82v18 M'+cx+' 158V242h-108v16 M'+cx+' 242v16 M'+cx+' 242h108v16'
+    if(transition)path+=' M'+cx+' 138V158h-82v18 M'+cx+' 158h82v18'
+    else if(video)path+=' M'+cx+' 138V158h-82v18 M'+cx+' 158h82v18 M'+cx+' 158V242h-108v16 M'+cx+' 242v16'+(row.scene==='close'?' M'+cx+' 242h108v16':'')
+    else path+=' M'+cx+' 138V158h-82v18 M'+cx+' 158h82v18 M'+cx+' 158V242h-108v16 M'+cx+' 242v16 M'+cx+' 242h108v16'
    }
    edge.setAttribute('d',path);edge.setAttribute('stroke','#68bcaf');edge.setAttribute('stroke-width',2);edge.setAttribute('fill','none')
    svg.append(edge);layer.append(svg)
-   rows.forEach((s,i)=>node(i*146+168,8,122,labels[i]+'\n'+s.start.toFixed(1)+' s'+(s.scene?' · '+Scenes.label(s,tr):''),colors[i],()=>{part=-1;pick(i);draw(true)},i===index))
-   node(cx,86,174,(open?'▾ ':'▸ ')+(row.method?modes[row.method]:tr('Kroppsdelar|Body parts')),'#89ead0',()=>{if(part<0)open=!open;else open=true;part=-1;draw(true)},part<0)
-   if(open)names.forEach((name,j)=>{
+   rows.forEach((s,i)=>node(i*216+168,8,122,labels[i]+'\n'+s.start.toFixed(1)+' s'+(s.scene?' · '+Scenes.label(s,tr):''),colors[i],()=>{edgeIndex=-1;part=-1;pick(i);draw(true)},i===index&&edgeIndex<0))
+   $('fxPanel').hidden=!transition;$('sceneBox').hidden=$('flowProps').hidden=transition
+   if(transition){
+    const target=rows[edgeIndex],fx=target.fx||{},timing=model.plan[edgeIndex]
+    $('fxTitle').textContent=labels[edgeIndex-1]+' / '+labels[edgeIndex]
+    $('fxKind').value=fx.type||'cut'
+    $('fxTrack').replaceChildren(new Option(tr('Sektionsstart|Section start'),'-1'),...tracks.map((s,i)=>new Option((i+1)+' · '+s.name,i)))
+    $('fxTrack').value=String(fx.track??-1)
+    $('fxBeat').value=String(fx.beat||1);$('fxLength').value=String(fx.beats||1)
+    $('fxBeat').disabled=!(fx.track>=0);$('fxLength').disabled=timing.type==='cut'
+    $('fxTime').textContent=(timing.missing?tr('Anslag saknas. Sektionsstart används. |No hit. Using section start. '):'')+timing.at.toFixed(2)+' s · '+timing.span.toFixed(2)+' s'
+    const field=id=>()=>{$(id).focus?.();$(id).scrollIntoView?.({block:'nearest'})}
+    node(cx,86,174,fxName(target)+' · '+timing.at.toFixed(2)+' s','#ffbd82',field('fxKind'),false)
+    node(cx-82,176,150,fx.track>=0?(tracks[fx.track]?.name||'').slice(0,14)+'\n'+tr('Anslag |Hit ')+(fx.beat||1):tr('Sektionsstart|Section start'),'#ffbd82',field('fxTrack'),false)
+    node(cx+82,176,150,timing.type==='cut'?tr('Direkt|Instant'):(fx.beats||1)+tr(' slag| beats'),'#ffbd82',field('fxLength'),false)
+   }else{
+   node(cx,86,174,(open?'▾ ':'▸ ')+(special?Scenes.label(row,tr):row.method?modes[row.method]:tr('Kroppsdelar|Body parts')),'#89ead0',()=>{if(part<0)open=!open;else open=true;part=-1;draw(true)},part<0)
+   if(open&&!special)names.forEach((name,j)=>{
     const r=routes[index][j]
     node(cx+(j<2?j*164-82:(j-3)*108),j<2?176:258,j<2?150:104,name+'\n'+modes[r.method]+' · '+(r.track+1),'#7389af',()=>{part=j;draw(false)},part===j)
    })
-   $('flowLabel').textContent=labels[index]+(part<0?'':' → '+names[part])
+   const props=face?Scenes.features:video?['Film|Clip','Start','Loop','Utsnitt|Framing',...(row.scene==='close'?['Spåra|Track']:[])]:names
+   if(open&&special)props.forEach((name,j)=>{
+    const choice=row.faceTracks?.[j]??(j===0?row.voice??-1:j===1?-1:-2)
+    const source=choice===-2?tr('Rörelse|Motion'):choice===-1?'Mix':(choice+1)+' · '+(tracks[choice]?.name||'').slice(0,8)
+    const value=face?source:[row.filename?.slice(0,13)||tr('Välj|Select'),(row.offset||0)+' s',row.hold?tr('Frys|Hold'):'Loop',row.scene==='close'?(row.zoom||2)+'×':tr('Helbild|Full'),row.follow?'Auto':tr('Manuell|Manual')][j]
+    node(cx+(j<2?j*164-82:(j-3)*108),j<2?176:258,j<2?150:104,tr(name)+'\n'+value,'#ac98e0',()=>{
+     part=j;draw(false)
+     if(face)$('flowProps').scrollIntoView?.({block:'nearest'})
+     if(video){
+      const id=['sceneClip','sceneOffset','sceneHold',row.scene==='close'?'sceneZoom':'sceneType','sceneFollow'][j]
+      $(id).scrollIntoView?.({block:'nearest'});$(id).focus?.({preventScroll:true})
+     }
+    },part===j)
+   })
+   $('flowLabel').textContent=labels[index]+(part<0?'':' → '+tr(props[part]))
+   method.hidden=special
+   if(special){
+    instrument.hidden=video||part<0
+    if(face&&part>=0){
+     instrument.replaceChildren(...(part>=2?[new Option(tr('Rörelse|Motion'),'-2')]:[]),new Option(tr('Hela mixen|Full mix'),'-1'),...tracks.map((s,i)=>new Option((i+1)+' · '+s.name,i)))
+     instrument.value=String(row.faceTracks?.[part]??(part===0?row.voice??-1:part===1?-1:-2))
+    }
+    $('flowHint').textContent=video?tr('Välj en egenskap i trädet för att hitta reglaget.|Pick a property to locate its control.'):part<0?tr('Välj mun, pupiller, bryn eller huvud i trädet.|Pick the mouth, pupils, brows or head.'):tr('Välj vad som styr rörelsen.|Choose a motion source.')
+   }else{
    method.replaceChildren(...Object.entries(modes).map(([v,n])=>new Option(n,v)))
    const link=part<0?row:row.links?.[part]||{}
    method.value=link.method||''
@@ -83,13 +134,28 @@ const Flow=(()=>{
    instrument.replaceChildren(new Option(tr('Ärv spår|Inherit track'),'-1'),...tracks.map((s,i)=>new Option((i+1)+' · '+s.name,i)))
    instrument.value=String(link.track??-1)
    $('flowHint').textContent=part<0?tr('Välj en kroppsdel för att styra den separat.|Pick a body part to route it separately.'):tracks[routes[index][part].track].name+' · '+modes[routes[index][part].method]
+   }
+   }
+   rows.forEach((target,i)=>{
+    if(!i)return
+    node((i-.5)*216+168,8,72,fxName(target)+'\n'+model.plan[i].at.toFixed(2),'#ffbd82',()=>{
+     part=-1;open=true;pick(i);edgeIndex=i;draw(true)
+     $('fxLive').getContext('2d').drawImage($('stage'),0,0,192,256)
+     $('fxPanel').scrollIntoView?.({block:'nearest'})
+    },edgeIndex===i)
+    layer.children[layer.children.length-1].className='edgeNode'
+   })
    if(focus)center()
   }
   method.onchange=()=>edit(index,part,'method',method.value)
-  instrument.onchange=()=>edit(index,part,'track',+instrument.value)
+  instrument.onchange=()=>edit(index,part,model.rows[index].scene==='face'?'faceTrack':'track',+instrument.value)
   window.addEventListener('resize',()=>{if(model)center()})
   return (data,i)=>{
-   const focus=index!==i||model?.rows!==data.rows
+   if(model?.rows!==data.rows||edgeIndex>=data.rows.length)edgeIndex=-1
+   if(edgeIndex>0&&model?.rows===data.rows&&model.labels.length!==data.labels.length)edgeIndex=-1
+   const focus=index!==i||model?.rows!==data.rows||previousScene!==data.rows[i]?.scene
+   if(focus)open=true
+   previousScene=data.rows[i]?.scene
    model=data;index=i
    if(focus)part=-1
    draw(focus)

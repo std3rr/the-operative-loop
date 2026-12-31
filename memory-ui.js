@@ -133,19 +133,30 @@ const letter=id=>id<26?String.fromCharCode(65+id):'G'+(id+1)
 const title=r=>letter(r.id)+' · '+tr(types[r.type])
 const usingForm=()=>filling()&&$('remember').checked&&sections.length>1
 const copyRows=a=>JSON.parse(JSON.stringify(a))
-let routed=[],graphData
+let routed=[],graphData,fxPlan=[]
 const scenes=Scenes.create($,tr,()=>sections[partIndex],()=>{
  raw=false;sync();paint()
 },paint)
 function editFlow(i,j,key,value){
  const row=sections[i]
- if(j<0)row.method=value
+ if(key==='fx')row.fx=value
+ else if(key==='faceTrack'){
+  row.faceTracks??={};row.faceTracks[j]=value
+  if(j===0)row.voice=value
+ }
+ else if(j<0)row.method=value
  else{
   row.links??={};row.links[j]??={};row.links[j][key]=value
  }
  raw=false;sync();paint()
 }
-const graph=typeof window!=='undefined'&&document.createElementNS?Flow.mount($,i=>jump(sections[i].start),editFlow):null
+const graph=typeof window!=='undefined'&&document.createElementNS?Flow.mount($,i=>jump(sections[i].start),editFlow,i=>{
+ const fx=fxPlan[i]
+ if(!fx||busy)return
+ if(raf)return stop()
+ jump(Math.max(0,fx.at-.8))
+ return run(false,0,Math.min(songLength(),fx.at+fx.span+1)).catch(fail)
+}):null
 function routeSong(){
  routed=[];graphData=null
  if(!clips.length)return
@@ -165,7 +176,8 @@ function routeSong(){
   return {...cache.get(key),repeat:method==='repeat',learn:method==='learn',original:method==='still',
    get variation(){return lane.variation}}
  }))
- graphData={rows:sections,routes,tracks,names:names.map(tr),labels:sections.map(title),colors:sections.map(r=>palette[r.type]),tr}
+ fxPlan=Transitions.plan(sections,tracks,songLength(),$('bpm').value)
+ graphData={rows:sections,plan:fxPlan,routes,tracks,names:names.map(tr),labels:sections.map(title),colors:sections.map(r=>palette[r.type]),tr}
  graph?.(graphData,partIndex)
 }
 function setForm(rows,id){
@@ -266,7 +278,7 @@ $('again').onclick=()=>{
 }
 function formDemo(){
  failedImport=false;stop();virtual=true;sounds=[];rebuildMix();tracksUI()
- setForm(['verse','chorus','break','verse','chorus'].map((type,i)=>({start:[0,8,16,20,28][i],type,id:[0,1,2,0,1][i],...(globalThis.location?.hash==='#canvas'?{scene:['','face','bones','','face'][i]}:{})})),'demo36')
+ setForm(['verse','chorus','break','verse','chorus'].map((type,i)=>({start:[0,8,16,20,28][i],type,id:[0,1,2,0,1][i],...(globalThis.location?.hash==='#canvas'?{scene:['','face','bones','','face'][i],fx:{type:['cut','morph','zoom','cut','morph'][i],beats:2,track:0,beat:i===2?2:1}}:{})})),'demo36')
  init(M.demo(),.75,false);lanes[0].learn=false;buildTracks(slots);bankUI();paint()
  msg('Tyst demo · välj en låtdel och byt scen under grafen. Ladda ZIP för ljud.|Silent demo · pick a section and change the scene below the graph. Load ZIP for sound.')
 }
@@ -507,7 +519,7 @@ function charts(current){
   b.fillStyle='#fff';b.fillRect(x(pos)-2,0,4,70)
  })
 }
-function bones(p,ghost,scale,dx,dy){
+function bones(g,p,ghost,scale,dx,dy){
  const point=i=>[p[i][0]*scale+dx,p[i][1]*scale+dy]
  g.lineCap='round';g.lineJoin='round'
  g.globalAlpha=ghost ? .37 : 1
@@ -518,6 +530,12 @@ function bones(p,ghost,scale,dx,dy){
   if(j<5&&!ghost){g.fillStyle=colors[j];g.beginPath();g.arc(...point(ids.at(-1)),j===4?29:j===active?18:12,0,7);g.fill()}
  }
  g.globalAlpha=1
+}
+const buffers=[]
+function buffer(i){
+ const b=buffers[i]??=document.createElement('canvas')
+ if(b.width!==canvas.width||b.height!==canvas.height){b.width=canvas.width;b.height=canvas.height}
+ return b
 }
 function paint(){
  const song=songMode()?lanes[0].plan.at(pos):null
@@ -551,30 +569,42 @@ function paint(){
   for(let i=0;i<p.length;i++)p[i]=p[i].map((x,j)=>prior[i][j]+w*(x-prior[i][j]))
  }
  if(song&&!raw)current.forEach((l,j)=>{if(l.original)for(const id of M.groups[j].slice(1))p[id]=base[id].slice()})
- const row=song?sections[partIndex]:null
- const view=row?.scene||$('view').value,w=canvas.width,h=canvas.height,sz=Math.min(w/aspect,h),x=(w-aspect*sz)/2,y=(h-sz)/2
- g.fillStyle='#08141f';g.fillRect(0,0,w,h)
- const drawn=scenes.draw(g,w,h,row,row&&sections[partIndex+1],pos,!!raf,p,monitor,tracks)
- if(view!=='video'&&original&&!v.paused)v.pause()
- if(drawn){
-  // The scene owns this frame, including recording and both previews.
- }else if(view==='video'&&original&&v.readyState>=2){
-  if(!v.seeking&&Math.abs(v.currentTime-body)>(raf&&!back ? .12 : .025))v.currentTime=body
-  const src=raw?v:warp(base,p)
-  g.drawImage(src,x,y,sz*aspect,sz)
-  if($('ghost').checked&&!raw)bones(base,true,sz,x,y)
- }else if((view==='photo'||Scenes.usesFile(row))&&photo){
-  const rig=p.map(([a,b])=>[a-frames[0][1][14][0],b-frames[0][1][14][1]+.084])
-  photo(g,w,h,Retarget.unpack(rig.flat()))
-  if($('ghost').checked&&!raw){
-   const rest=readBody(dancerData.joints).coords.map(([a,b])=>[a*720,b*960])
-   const ref=base.map(([a,b])=>[a-frames[0][1][14][0],b-frames[0][1][14][1]+.084])
-   bones(Retarget.fit(rest,Retarget.unpack(ref.flat())),true,h/1200,60,167*h/1200)
+ const fx=song&&fxPlan.length?Transitions.at(fxPlan,pos):null
+ const row=fx?sections[fx.index]:null
+ const index=fx?.index
+ if(fx&&fx.mix<1){
+  const before=buffer(0),after=buffer(1)
+  picture(before.getContext('2d'),sections[index-1],row,true,fxPlan[index-1].at)
+  picture(after.getContext('2d'),row,sections[index-1],false,fxPlan[index].at)
+  Transitions.composite(g,before,after,fx.type,fx.mix)
+ }else picture(g,row,row&&sections[index+1],false,fx&&fxPlan[index].at)
+ function picture(g,row,next,background,inPoint){
+  const view=row?.scene||$('view').value,w=canvas.width,h=canvas.height,sz=Math.min(w/aspect,h),x=(w-aspect*sz)/2,y=(h-sz)/2
+  g.fillStyle='#08141f';g.fillRect(0,0,w,h)
+  const drawn=scenes.draw(g,w,h,row,next,pos,!!raf,p,monitor,tracks,background,inPoint)
+  if(!background&&view!=='video'&&original&&!v.paused)v.pause()
+  if(drawn){
+   // The scene owns this frame, including recording and both previews.
+  }else if(view==='video'&&original&&v.readyState>=2){
+   if(!v.seeking&&Math.abs(v.currentTime-body)>(raf&&!back ? .12 : .025))v.currentTime=body
+   const src=raw?v:warp(base,p)
+   g.drawImage(src,x,y,sz*aspect,sz)
+   if($('ghost').checked&&!raw)bones(g,base,true,sz,x,y)
+  }else if((view==='photo'||Scenes.usesFile(row))&&photo){
+   const rig=p.map(([a,b])=>[a-frames[0][1][14][0],b-frames[0][1][14][1]+.084])
+   photo(g,w,h,Retarget.unpack(rig.flat()))
+   if($('ghost').checked&&!raw){
+    const rest=readBody(dancerData.joints).coords.map(([a,b])=>[a*720,b*960])
+    const ref=base.map(([a,b])=>[a-frames[0][1][14][0],b-frames[0][1][14][1]+.084])
+    bones(g,Retarget.fit(rest,Retarget.unpack(ref.flat())),true,h/1200,60,167*h/1200)
+   }
+  }else{
+   if($('ghost').checked&&!raw)bones(g,base,true,sz,x,y)
+   bones(g,p,false,sz,x,y)
   }
- }else{
-  if($('ghost').checked&&!raw)bones(base,true,sz,x,y)
-  bones(p,false,sz,x,y)
  }
+ if(!$('fxPanel').hidden)$('fxLive').getContext('2d').drawImage(canvas,0,0,192,256)
+ if(recorder?.state==='recording')$('exportProgress').value=pos
  if(row)$('sceneLive').getContext('2d').drawImage(canvas,0,0,156,208)
  charts(current);$('seek').value=pos
  $('time').value=song?pos.toFixed(2)+' / '+songLength().toFixed(2)+' s':(back?'← ':'')+body.toFixed(2)+' / '+duration.toFixed(2)+' s'
@@ -597,6 +627,7 @@ function stop(){
  $('previewCue').textContent=tr('▶ Prova övergång|▶ Preview transition')
 
  $('record').disabled=false
+ $('fxTry').textContent=tr('Prova övergång|Preview transition')
 }
 function jump(t){stop();pass=0;back=false;pos=Math.min(lengthNow(),Math.max(0,t));paint()}
 function videoPlay(){
@@ -640,16 +671,34 @@ async function run(record=false,until=0,previewEnd=0){
  }
  paint()
  if(record){
-  if(!canvas.captureStream||!window.MediaRecorder)throw Error('MediaRecorder')
+  if(!canvas.captureStream||!window.MediaRecorder)throw Error(tr('Videoexport saknas i den här webbläsaren.|Video export unavailable in this browser.'))
   const s=canvas.captureStream(30)
-  if(sounds.length){dest=ctx.createMediaStreamDestination();s.addTrack(dest.stream.getAudioTracks()[0])}
-  const chunks=[],r=recorder=new MediaRecorder(s)
-  r.ondataavailable=e=>chunks.push(e.data)
-  r.onstop=()=>{
-   s.getTracks().forEach(x=>x.stop());if(outURL)URL.revokeObjectURL(outURL)
-   const a=$('download');a.href=outURL=URL.createObjectURL(new Blob(chunks,{type:r.mimeType}));a.download='Movement-Memory.'+(r.mimeType.includes('mp4')?'mp4':'webm');a.hidden=false
-  }
-  r.start();$('record').disabled=true
+  try{
+   if(sounds.length){dest=ctx.createMediaStreamDestination();s.addTrack(dest.stream.getAudioTracks()[0])}
+   const mimeType=['video/mp4','video/webm;codecs=vp8,opus','video/webm'].find(t=>MediaRecorder.isTypeSupported?.(t))
+   const chunks=[],r=recorder=new MediaRecorder(s,mimeType?{mimeType}:undefined)
+   r.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)}
+   r.onerror=()=>{stop();$('exportStatus').textContent=tr('Inspelningen avbröts.|Recording interrupted.')}
+   r.onstop=()=>{
+    s.getTracks().forEach(x=>x.stop())
+    if(recorder!==r)return
+    $('finish').hidden=$('exportProgress').hidden=true
+    $('exportFocus').textContent=tr('Exportera video|Export video');$('record').hidden=false
+    const a=$('download')
+    if(!chunks.length){$('exportStatus').textContent=tr('Ingen film skapades. Försök igen.|Empty recording. Try again.');return}
+    const type=r.mimeType||chunks[0].type
+    const blob=new Blob(chunks,{type})
+    a.clearPreview?.();if(outURL)URL.revokeObjectURL(outURL)
+    a.href=outURL=URL.createObjectURL(blob);a.download='Canvas.'+(type.includes('mp4')?'mp4':'webm');a.hidden=false
+    $('exportStatus').textContent=tr('Klar · |Ready · ')+a.download+' · '+(blob.size/1e6).toFixed(1)+' MB'
+    offerRecording(a,blob,tr)
+   }
+   r.start();$('exportFocus').textContent=tr('Visa export|View export');$('record').disabled=$('record').hidden=true
+   $('finish').hidden=$('exportProgress').hidden=false
+   $('exportProgress').max=lengthNow();$('exportProgress').value=0
+   $('exportStatus').textContent=tr('Exporterar i realtid …|Exporting in real time …')
+   $('download').clearPreview?.();$('download').hidden=true
+  }catch(e){s.getTracks().forEach(x=>x.stop());throw e}
  }
  const now=()=>native?media.currentTime:sounds.length?ctx.currentTime:performance.now()/1000
  if(sounds.length&&!native){
@@ -667,6 +716,7 @@ async function run(record=false,until=0,previewEnd=0){
   const origin=now();start=origin-offset
   n.start(origin,pos);nodes.push(n)
  }else start=native?0:now()-offset
+ $('fxTry').textContent=tr('Pausa|Pause')
  let lastClock=now(),lastChange=performance.now()
  for(const b of [$('play'),$('miniPlay'),$('flowPlay')]){b.textContent='⏸';b.setAttribute('aria-label',tr('Pausa|Pause'))}
  $('previewCue').textContent=tr('⏸ Pausa|⏸ Pause')
@@ -699,7 +749,9 @@ async function run(record=false,until=0,previewEnd=0){
 }
 function fail(e){stop();msg(tr('Kunde inte köra · |Could not run · ')+e.message)}
 $('flowPlay').onclick=$('miniPlay').onclick=$('play').onclick=()=>raf?stop():run().catch(fail)
-$('record').onclick=()=>run(true).catch(fail)
+$('exportFocus').onclick=()=>{$('exportBox').scrollIntoView({block:'center'});if(!$('record').hidden&&!$('record').disabled)return $('record').onclick()}
+$('finish').onclick=stop
+$('record').onclick=()=>run(true).catch(e=>{fail(e);$('exportStatus').textContent=e.message})
 $('reset').onclick=()=>jump(range()?lo:0)
 $('miniAB').onclick=$('before').onclick=()=>{raw=!raw;paint()}
 $('seek').oninput=e=>jump(+e.target.value)

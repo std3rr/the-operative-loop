@@ -13,8 +13,24 @@ const Scenes=(()=>{
  const labels={photo:'Dansare|Dancer',face:'Ansikte|Face',bones:'Leder|Joints',clip:'Video',close:'Närbild|Close-up'}
  const label=(row,tr)=>tr(labels[row.scene]||'Standard|Default')
  const usesFile=row=>['clip','close'].includes(row?.scene)
- function face(g,w,h,p,energy,t){
-  const tilt=clamp((p[12][0]-p[13][0])*4,-.48,.48)
+ const features=['Mun|Mouth','Pupiller|Pupils','Vänster bryn|Left brow','Huvud|Head','Höger bryn|Right brow']
+ function level(track,t,monitor,grid){
+  const samples=track?.buf
+  if(samples){
+   const x=samples.getChannelData(0),i=Math.floor(t*samples.sampleRate)
+   let amp=0
+   for(let j=i;j<Math.min(x.length,i+800);j+=4)amp=Math.max(amp,Math.abs(x[j]))
+   return Math.min(1,Math.sqrt(amp))
+  }
+  if(!track&&monitor)return Math.sqrt(monitor.levels[Math.floor(t*20)]||0)
+  const hits=track?.hits||grid?.hits||[]
+  let i=hits.length-1
+  while(i>=0&&hits[i]>t)i--
+  return i<0?0:Math.exp((hits[i]-t)*8)
+ }
+ function face(g,w,h,p,values,t){
+  const [energy,eyes,left,head,right]=values
+  const tilt=clamp(head==null?(p[12][0]-p[13][0])*4:head*.45,-.48,.48)
   const oval=(x,y,a,b,c)=>{g.beginPath();g.ellipse(x,y,a,b,0,0,2*Math.PI);g.fillStyle=c;g.fill()}
   g.save();g.translate(w/2+tilt*w*.14,h*.47+(p[12][1]-.2)*h*.38)
   g.scale(w/600,h/800);g.rotate(tilt)
@@ -22,10 +38,10 @@ const Scenes=(()=>{
   oval(0,0,213,268,'#7ae4c7');oval(0,10,199,251,'#102735')
   const blink=Math.min(1,Math.abs(Math.sin(t*.92+.7))*15)
   for(const d of [-1,1]){
-   const x=d*83,brow=(p[d<0?2:5][1]-p[13][1])*68
+   const x=d*83,drive=d<0?left:right,brow=drive==null?(p[d<0?2:5][1]-p[13][1])*68-energy*12:-32*drive
    oval(x,-33,56,2+blink*34,'#e1fff6')
-   oval(x+tilt*24,-33,16+energy*9,blink*(19+energy*9),'#091721')
-   g.fillStyle='#ffbe85';g.fillRect(x-48,-108+clamp(brow,-32,20)-energy*18,96,12)
+   oval(x+tilt*24,-33,16+eyes*9,blink*(19+eyes*9),'#091721')
+   g.fillStyle='#ffbe85';g.fillRect(x-48,-108+clamp(brow,-32,20),96,12)
   }
   oval(0,109,66+energy*9,10+energy*55,'#ffb57d')
   oval(0,109,56+energy*9,3+energy*49,'#07141c')
@@ -43,7 +59,7 @@ const Scenes=(()=>{
    const video=usesFile(row)
    get('Type').value=row.scene||''
    get('Video').hidden=!video
-   get('Mouth').hidden=row.scene!=='face'
+   get('Mouth').hidden=true
    get('Voice').replaceChildren(new Option(tr('Hela mixen|Full mix'),'-1'),...tracks.map((s,i)=>new Option(s.name,i)))
    get('Voice').value=String(row.voice??-1)
    get('Clip').replaceChildren(new Option(tr('Välj film|Select clip'),''),...[...files].map(([id,f])=>new Option(f.name,id)))
@@ -102,58 +118,59 @@ const Scenes=(()=>{
    a.v.pause();a.v.onloadeddata=a.v.onseeked=a.v.onerror=null
    a.v.removeAttribute('src');a.v.load();URL.revokeObjectURL(a.url);players.delete(id)
   }
-  function load(id){
+  function load(row){
+   const id=row.file
    if(!files.has(id))return
-   if(players.has(id))return players.get(id)
+   if(players.has(row)&&players.get(row).id===id)return players.get(row)
+   if(players.has(row))release(row)
    const v=document.createElement('video'),url=URL.createObjectURL(files.get(id))
-   const a={v,url,failed:false,blocked:false}
-   players.set(id,a)
+   const a={id,v,url,failed:false,blocked:false}
+   players.set(row,a)
    v.muted=true;v.defaultMuted=true;v.playsInline=true;v.preload='auto'
-   v.onloadeddata=v.onseeked=()=>{if(current===a&&v.paused)paint()}
+   v.onloadeddata=v.onseeked=()=>{if(a.visible&&v.paused)paint()}
    v.onerror=()=>{a.failed=true;if(current===a)paint()}
    v.src=url;v.load()
    return a
   }
-  function pause(){current?.v.pause();current=null;focus=null}
-  function draw(g,w,h,row,next,pos,playing,p,monitor,tracks){
-   const id=usesFile(row)&&row.file,preload=usesFile(next)&&next.file
-   for(const k of players.keys())if(k!==id&&k!==preload)release(k)
-   const a=id&&load(id)
-   if(preload)load(preload)
-   if(current!==(a||null)){pause();current=a||null}
+  function pause(){for(const a of players.values())a.v.pause();current=null;focus=null}
+  function draw(g,w,h,row,next,pos,playing,p,monitor,tracks,background=false,inPoint=row?.start){
+   for(const k of players.keys())if((k!==row&&k!==next)||!usesFile(k)||!k.file)release(k)
+   const a=usesFile(row)&&row.file&&load(row)
+   if(usesFile(next)&&next.file){
+    const other=load(next)
+    if(other&&!background&&next.start>row.start){other.visible=false;other.v.pause()}
+   }
+   if(a)a.visible=true
+   if(!background&&current!==(a||null)){current=a||null;focus=null}
    if(row?.scene==='face'){
-    const track=tracks[row.voice],samples=track?.buf
-    let level=monitor?.levels[Math.floor(pos*20)]||0
-    if(samples){
-     const x=samples.getChannelData(0),i=Math.floor(pos*samples.sampleRate)
-     level=0
-     for(let j=i;j<Math.min(x.length,i+800);j+=4)level=Math.max(level,Math.abs(x[j]))
-    }else if(track||!monitor){
-     level=0
-     for(const t of track?.hits||tracks[0]?.hits||[])if(t<=pos&&pos-t<.25)level=Math.exp((t-pos)*13)
-    }
-    face(g,w,h,p,Math.min(1,Math.sqrt(level)),pos);return true
+    const values=features.map((_,j)=>{
+     const track=row.faceTracks?.[j]??(j===0?row.voice??-1:j===1?-1:-2)
+     return track===-2?null:level(tracks[track],pos,monitor,tracks[0])
+    })
+    face(g,w,h,p,values,pos);return true
    }
    if(!a)return false
    const v=a.v
    if(a.failed){note('Filmen kan inte spelas. Prova MP4.|Cannot play this clip. Try MP4.');return false}
    if(!Number.isFinite(v.duration)||v.duration<=0||v.readyState<2)return false
-   const t=time(row,pos,v.duration),hold=row.hold&&t>=v.duration-.041
+   const t=time(row,pos-inPoint+row.start,v.duration),hold=row.hold&&t>=v.duration-.041
    if(!v.seeking&&Math.abs(v.currentTime-t)>(playing&&!v.paused ? .1:.025))v.currentTime=t
    if(playing&&!hold&&v.paused&&!a.blocked)v.play().catch(e=>{if(e.name!=='AbortError')a.blocked=true})
    if((!playing||hold)&&!v.paused)v.pause()
    const W=v.videoWidth,H=v.videoHeight
    if(!W||!H)return false
    if(row.scene==='close'){
-    if(row.follow&&tracker&&performance.now()-last>100){
+    if(!background&&row.follow&&tracker&&performance.now()-last>100){
      last=performance.now()
      try{
       const pt=tracker.detect(v,false).points?.[1]
       if(pt)focus={x:focus?focus.x*.55+pt.x*.45:pt.x,y:focus?focus.y*.55+pt.y*.45:pt.y}
      }catch{focus=null}
     }
-    const r=crop(W,H,w/h,{x:row.x,y:row.y,zoom:row.zoom||2,...(row.follow&&tracker?focus:null)})
+    const r=crop(W,H,w/h,{x:row.x,y:row.y,zoom:row.zoom||2,...(row.follow&&tracker?(background?a.focus:focus):null)})
     g.drawImage(v,r.x,r.y,r.w,r.h,0,0,w,h)
+    if(background)return true
+    a.focus=focus
     const thumb=get('Thumb'),q=thumb.getContext('2d')
     const th=Math.round(240*H/W)
     if(thumb.height!==th)thumb.height=th
@@ -163,11 +180,11 @@ const Scenes=(()=>{
     const k=Math.min(w/W,h/H)
     g.drawImage(v,(w-W*k)/2,(h-H*k)/2,W*k,H*k)
    }
-   if(!loading)note((+row.offset||0)>=v.duration?'Start efter filmens slut.|Start beyond clip end.':v.duration.toFixed(2)+' s')
+   if(!background&&!loading)note((+row.offset||0)>=v.duration?'Start efter filmens slut.|Start beyond clip end.':v.duration.toFixed(2)+' s')
    return true
   }
   return {show,draw,pause}
  }
- return {time,crop,create,label,usesFile}
+ return {time,crop,create,label,usesFile,features,level}
 })()
 if(typeof module!=='undefined')module.exports=Scenes

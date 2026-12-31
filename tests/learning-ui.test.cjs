@@ -254,3 +254,60 @@ test('two local clips share no audio and second clip takes over at eight seconds
  n.save.onclick()
  a.ok(!store['director.memory.22'].includes('blob:'))
 })
+test('the property tree follows scene changes and stores two separate brow inputs',()=>{
+ const {n,store}=boot(true)
+ n.formDemo.onclick()
+ const nodes=()=>n.flowMap.children
+ n.sceneType.onchange({target:{value:'face'}})
+ a.match(nodes()[7].textContent,/Mun/)
+ a.ok(!nodes().some(b=>b.textContent?.includes('arm')))
+ for(const [j,k] of [[9,1],[11,2]]){
+  nodes()[j].onclick()
+  n.flowTrack.value=String(k);n.flowTrack.onchange()
+ }
+ n.save.onclick()
+ a.deepEqual(JSON.parse(store['director.memory.22']).form.sections[0].faceTracks,{2:1,4:2})
+ n.sceneType.onchange({target:{value:'close'}})
+ a.match(nodes()[7].textContent,/Film/)
+ a.match(nodes()[11].textContent,/Spåra/)
+ n.sceneType.onchange({target:{value:'photo'}})
+ a.match(nodes()[7].textContent,/arm/)
+})
+test('orange node edits, previews and recalls the second beat of the chorus',async()=>{
+ const {n,advance,store}=boot(true)
+ n.formDemo.onclick()
+ const edge=()=>n.flowMap.children.find(b=>b.className==='edgeNode')
+ edge().onclick()
+ a.equal(n.fxPanel.hidden,false)
+ n.fxKind.value='morph';n.fxTrack.value='0';n.fxBeat.value='2';n.fxLength.value='2';n.fxBeat.onchange()
+ a.match(n.fxTime.textContent,/8.50 s · 1.00 s/)
+ await n.fxTry.onclick()
+ a.ok(Math.abs(n.seek.value-7.7)<.001)
+ advance(1.3);a.equal(n.seek.value,9)
+ advance(2);a.equal(n.seek.value,10.5)
+ n.save.onclick()
+ a.equal(JSON.parse(store['director.memory.22']).form.sections[1].fx.type,'morph')
+ n.formDemo.onclick();n.load.onclick()
+ edge().onclick();a.equal(n.fxBeat.value,'2')
+})
+test('export from graph starts at zero and offers nonempty finalized MP4',async()=>{
+ const {n,env,advance}=boot(true)
+ let blob,stopped=false
+ n.formDemo.onclick();n.seek.oninput({target:{value:5}})
+ n.exportBox.scrollIntoView=()=>{}
+ n.stage.captureStream=()=>({getTracks:()=>[{stop(){stopped=true}}]})
+ env.URL={createObjectURL:b=>{blob=b;return 'blob:export'}}
+ env.Blob=Blob
+ env.MediaRecorder=env.window.MediaRecorder=class{
+  static isTypeSupported=t=>t==='video/mp4'
+  mimeType='video/mp4'
+  start(){this.state='recording'}
+  stop(){this.state='inactive';this.ondataavailable({data:new Blob(['mock'])});this.onstop()}
+ }
+ env.offerRecording=()=>{}
+ await n.exportFocus.onclick()
+ a.equal(n.seek.value,0);a.equal(n.finish.hidden,false)
+ advance(2);n.finish.onclick()
+ a.ok(stopped);a.equal(blob.size,4)
+ a.equal(n.download.download,'Canvas.mp4');a.equal(n.download.hidden,false)
+})

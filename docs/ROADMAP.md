@@ -1,5 +1,9 @@
 # From a distinction to a learning agent
 
+## Studio 3.2 · Transitions
+
+Incoming visual transitions are editable graph nodes with independent grid or stem cues. Each scene displays its own controls. Export is available directly above the graph. The next device check is a two-video morph triggered by a drum stem, followed by MP4 playback from the iPhone share sheet. Compare rendered cut times against the displayed trigger times.
+
 ## Studio 3.1 · Scenes
 
 A song occurrence now selects a dancer, joint view, audio-driven face or local video with optional close-up tracking. The play and pause icons use matching SVG paths. Next, measure clip startup and cut timing on mobile Safari and explore applying a separate movement analysis to each source.

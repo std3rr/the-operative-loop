@@ -1,5 +1,21 @@
 # Counterpulse
 
+## 3.2 · Transitions
+
+[Open Canvas](../memory.html#canvas). The silent example morphs into the face at 8 seconds. At 120 BPM the next Zoom starts on the second quarter-note pulse of the break, at 16.5 seconds. For your own project, load the song or ZIP first. Each occurrence can have its own scene and incoming transition.
+
+1. Select the orange node between two scenes. The number on it is the resolved start in seconds. Use Fit to see the sequence, then Focus to center a selection.
+2. Choose Cut for an instant change, Zoom for a push into the outgoing image and a pull back out of the incoming image, or Morph for a geometric warp and blend. Morph bends horizontal bands of the two rendered images. It does not infer corresponding faces or generate missing frames.
+3. Choose Section start or select an instrument or pulse and the first, second, third or fourth hit inside the incoming section. Its start is inclusive and its end exclusive. The previous visual continues until the hit. Missing hits revert to the section start with an on-screen notice. Song playback and musical section boundaries stay in place.
+4. Choose 0.25 to 4 beats for a continuous transition. Length follows the BPM control and is shortened if necessary to finish inside the incoming section. Preview transition starts up to 0.8 seconds early. Done returns to scene editing.
+5. The face tree routes mouth, pupils, left brow, head and right brow independently. Assign different tracks to the two brows. Motion restores the pose-driven brow or head. On video nodes choose a clip, in point, end behavior or framing. Close-up adds tracking. Dancer and Joints keep limb routing. Save stores the settings locally. Reload the same stems in the same order and reselect local video files before exporting a recalled project.
+
+### Export video
+
+Tap **Export video** above the graph or below the stage. Recording starts at the beginning of the song when Fill entire song is enabled. Keep the tab visible and let it finish, or choose **Finish and save** for a shorter take. Playback controls and seeking can end a recording early. Choose **Save or share** and use Save Video or Save to Files on iPhone. The resulting panel also offers Open video and Download file. Export uses the browser recorder at 600 × 800 and a requested 30 fps. MP4 is preferred with WebM fallback. The active mix is included. Scene clips remain muted. The example has no audio track. The browser determines format and frame delivery.
+
+Run `node --test tests/transitions.test.cjs tests/learning-ui.test.cjs`. Verify the second hit, a missing hit, a change of scene tree and a complete export on the target device. Export tests simulate the recorder. Check the saved file's audio and the share sheet on an actual phone.
+
 ## 3.1 · Scenes
 
 Open [Canvas](../memory.html#canvas) and choose a song occurrence. The scene selector is beside a live preview under the graph. The selected view and clip belong to this occurrence, including when two choruses share a phrase. Import the song before configuring the scenes because importing a new song replaces its section list.

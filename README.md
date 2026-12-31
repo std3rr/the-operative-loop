@@ -1,5 +1,9 @@
 # The Operative Loop
 
+### [Studio 3.2 · Transitions](memory.html#canvas)
+
+Tap an orange node between two scenes. Pick Cut, Morph or Zoom. Use a section boundary, a grid pulse or an imported instrument hit as the cue. Preview the transition and export the stage with its soundtrack. The example is silent and shows the first morph at 8 seconds. [Controls, timing and video export](docs/DIRECTOR.md#32--transitions).
+
 ### [Studio 3.1 · Scenes](memory.html#canvas)
 
 Watch the silent example cut from a dancer to a face at 8 seconds, then to joints at 16 seconds. Pick a song node and use Scene below the graph to choose a different view or add local videos. Load a song or ZIP for sound. [Scene controls and limitations](docs/DIRECTOR.md#31--scenes).
