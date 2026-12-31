@@ -1,5 +1,9 @@
 # Decision log
 
+## Director 2.3.1 · Song time owns the edit
+
+Plan unmodified motion passes first, then solve the time map separately per pass and body part. Map clip accents into reverse order before matching on return passes. Lock turn boundaries, including the final truncated interval. Keep the soundtrack clock continuous for repeated and learned gestures. Do not copy or reverse source media. Use the longest loaded stem as the endpoint to preserve the shared arrangement even if a shorter solo stem ends earlier. Muting does not change the duration.
+
 ## Director 2.3 · Learning from examples and independent clocks
 
 Use phase-normalized trajectories and local segment angles for transparent, on-device grouping. Keep singletons visible and require two examples to vary. Seed the blend per hit to make scrubbing and repeated playback reproducible. Mix directions on a circle to handle angle wrap. Keep the existing memory key and load 2.2 presets with learning disabled.

@@ -1,5 +1,9 @@
 # From a distinction to a learning agent
 
+## Director 2.3.1 · Fill entire song
+
+Expand the chosen movement interval across the soundtrack before aligning gestures to local hits. Keep preview loop and bounce available separately. Next measure reverse video seeking and memory use with a full-length multistem mix on iPhone.
+
 ## Director 2.3 · Gesture Learning
 
 Grouped a single take into movement families per body part. The player can inspect and blend these examples, route them to onsets and repeat a marked section forward or in both directions. Next evaluate with repeated intentional gestures at several speeds, measure false groupings and allow corrections. Test reverse seeking on real iPhone footage before promising frame accuracy.

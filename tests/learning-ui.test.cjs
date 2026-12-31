@@ -12,11 +12,11 @@ function boot(){
  }
  for(const [,id] of html.matchAll(/id="(\w+)"/g))nodes[id]=el()
  Object.assign(nodes.stage,{width:600,height:800});nodes.bpm.value=120
- const s={document:{getElementById:id=>nodes[id],documentElement:{},createElement:el,querySelectorAll:()=>[],addEventListener(){}},
+ const s={setTimeout,document:{getElementById:id=>nodes[id],documentElement:{},createElement:el,querySelectorAll:()=>[],addEventListener(){}},
   Image:class {},Option:class{},localStorage:{getItem:k=>store[k],setItem:(k,v)=>store[k]=v},performance:{now:()=>seconds*1000},
   requestAnimationFrame:f=>{tick=f;return 1},cancelAnimationFrame(){tick=null}}
  for(const [,f]of html.matchAll(/script src="([^"?]+)/g))vm.runInNewContext(read(f),s)
- return {n:nodes,advance:t=>{seconds+=t;tick()},store}
+ return {n:nodes,env:s,advance:t=>{seconds+=t;tick()},store}
 }
 test('saved family, seed, range and bounce survive recall and pause',async()=>{
  const {n,advance,store}=boot()
@@ -44,4 +44,37 @@ test('2.2 presets keep legacy repeat and default to one pass',()=>{
  store[k]=JSON.stringify(s);n.load.onclick();n.save.onclick()
  const r=JSON.parse(store[k])
  a.equal(r.mode,'once');a.equal(r.lanes[0][1],true);a.equal(r.lanes[0][5],false)
+})
+test('full song keeps one audio clock through turns and a short last pass',async()=>{
+ const {env,n,advance}=boot(),starts=[]
+ function buffer(length,rate){
+  const samples=new Float32Array(length)
+  return {length,duration:length/rate,sampleRate:rate,numberOfChannels:1,getChannelData:()=>samples}
+ }
+ env.OfflineAudioContext=class{
+  async decodeAudioData(){
+   const b=buffer(35*16000,16000)
+   for(const t of [1,11,34])b.getChannelData().fill(.6,t*16000,t*16000+500)
+   return b
+  }
+  createBuffer(_,len,rate){return buffer(len,rate)}
+ }
+ let clock
+ env.AudioContext=class{
+  constructor(){clock=this;this.currentTime=0}
+  resume(){}
+  createGain(){return {gain:{},connect(){}}}
+  createBufferSource(){return {start(origin,at){starts.push([at,this.loop])},stop(){},connect(){},disconnect(){}}}
+ }
+ await n.audio.onchange({target:{files:[{name:'drums.wav',size:10,arrayBuffer(){}}]}})
+ a.equal(n.seek.max,35,n.status.textContent);a.equal(n.fillSong.checked,true);a.equal(n.transport.value,'bounce')
+ a.equal(n.tracks.children[0].children.at(-1),' drums.wav · 3')
+ await n.play.onclick()
+ const move=t=>{clock.currentTime=t;advance(0)}
+ move(9);a.match(n.mode.textContent,/Pass 2 ← 7.00/)
+ move(17);a.match(n.mode.textContent,/Pass 3 → 1.00/)
+ move(34.5);a.match(n.mode.textContent,/Pass 5 → 2.50/);a.equal(n.seek.value,34.5)
+ move(35);a.equal(n.seek.value,0);a.deepEqual(starts,[[0,undefined]])
+ n.nextPass.onclick();a.equal(n.seek.value,8);n.prevPass.onclick();a.equal(n.seek.value,0)
+ n.fillSong.checked=false;n.fillSong.onchange();a.equal(n.seek.max,8)
 })

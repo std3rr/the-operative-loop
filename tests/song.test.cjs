@@ -1,0 +1,20 @@
+const test=require('node:test'),a=require('node:assert/strict')
+const Song=require('../song')
+test('expand a trimmed gesture first, then fit each pass to its own hit',()=>{
+ const s=Song.plan(2,4,5.75,true,[1.9,2.5,4.1],[.6,3.38,4.65],1)
+ a.deepEqual(s.parts.map(p=>p.events),[[.5],[1.5],[.5]])
+ for(const t of [.6,3.38,4.65])a.ok(Math.abs(s.at(t).time-2.5)<1e-8)
+ a.equal(s.at(2).time,4);a.equal(s.at(4).time,2)
+ a.equal(s.at(5.75).time,3.75)
+ a.equal(s.at(3.38).back,true)
+})
+test('forward wrap and bypass use fixed camera time through gaps',()=>{
+ const s=Song.plan(1,3,7,false,[1.5],[.7,2.4],0)
+ a.equal(s.at(2).time,1);a.equal(s.at(2.4).time,1.4)
+ a.equal(s.at(7).time,2)
+})
+test('short song cuts inside first pass and never matches beyond its end',()=>{
+ const s=Song.plan(1,9,1.5,true,[2,3],[1.1,2],1)
+ a.equal(s.parts.length,1);a.equal(s.at(1.5).time,2.5)
+ a.deepEqual(s.parts[0].events,[1])
+})

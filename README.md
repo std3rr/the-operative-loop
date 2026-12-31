@@ -1,5 +1,9 @@
 # The Operative Loop
 
+### [Director 2.3.1 · Fill entire song](memory.html)
+
+Load an isolated track or stem ZIP longer than the motion. Fill entire song enables Bounce by default when starting from Once. Playback traverses the song once, fitting gestures independently to each forward and reverse pass. [Timing and export](docs/DIRECTOR.md#231--fill-entire-song).
+
 ### [Director 2.3 · Gesture Learning](memory.html)
 
 Play the silent demo or load a frontal clip and your stems. Choose an arm, leg or head, compare similar gestures and vary them on each hit. Mark a range for Loop or Bounce. [Learning, playback and export](docs/DIRECTOR.md#23--gesture-learning).

@@ -18,6 +18,10 @@ const lanes=names.map((n,j)=>{
  slider.oninput=()=>{sync();paint()}
  chart.onclick=e=>{
   active=j
+  if(songMode()){
+   const {part}=lanes[j].plan.at(pos)
+   bankUI();jump(part.start+part.size*(e.clientX-chart.getBoundingClientRect().left)/chart.clientWidth);return
+  }
   const at=(e.clientX-chart.getBoundingClientRect().left)/chart.clientWidth*duration
   const lane=lanes[j]
   let t=at,dist=.3
@@ -32,24 +36,61 @@ const lanes=names.map((n,j)=>{
 let frames,duration,aspect,bank,active=0,sounds=[],tracks=[],pos=0,raw=false,original=false,busy=false
 let raf=0,ctx,start,nodes=[],recorder,limit=0,clipURL,outURL,photo,shader
 let lo=0,hi=0,pass=0,back=false,sequence=0
-const range=()=>!limit&&$('transport').value!=='once'
+const songLength=()=>Math.max(0,...sounds.map(s=>s.buf.duration))
+const filling=()=>Boolean($('fillSong').checked&&sounds.length)
+const songMode=()=>filling()&&!limit
+const lengthNow=()=>filling()?songLength():duration
+const bodyTime=()=>songMode()?lanes[0].plan.at(pos).base:back?lo+hi-pos:pos
+function updateSong(){
+ $('fillSong').disabled=!sounds.length
+ $('clipHelp').hidden=filling()
+ $('passNav').hidden=!filling()
+ $('seek').max=lengthNow()
+
+ $('songInfo').textContent=!sounds.length?tr('Ladda en låt eller ZIP för att fylla hela låten.|Load a song or ZIP to enable full length.'):!filling()?tr('Aktivera för att upprepa bara rörelsen.|Enable to repeat just the movement.'):
+ tr('Film |Video ')+(hi-lo).toFixed(2)+' s → '+tr('låt |song ')+songLength().toFixed(2)+tr(' s. Varje pass synkas mot sina egna anslag. Inspelning följer hela låten.| s. Each pass follows its own hits. Recording lasts the entire song.')
+}
+$('fillSong').onchange=()=>{
+ stop();pos=0;back=false;pass=0
+ if(filling()&&$('transport').value==='once')$('transport').value='bounce'
+ buildTracks();bankUI();paint()
+}
+function skipPass(by){
+ const plan=lanes[0].plan
+ if(!filling()||!plan)return
+ const i=plan.at(pos).index+by
+ if(plan.parts[i])jump(plan.parts[i].start)
+}
+$('prevPass').onclick=()=>skipPass(-1)
+$('nextPass').onclick=()=>skipPass(1)
+function autoFill(){
+ $('fillSong').checked=songLength()>hi-lo+.01
+ if(filling()&&$('transport').value==='once')$('transport').value='bounce'
+}
+const range=()=>!filling()&&!limit&&$('transport').value!=='once'
 function bounds(){
  $('bounds').value=lo.toFixed(2)+' – '+hi.toFixed(2)+' s'
  $('span').style.marginLeft=lo*100/duration+'%'
  $('span').style.width=(hi-lo)*100/duration+'%'
 }
 function trim(side){
+ const mark=bodyTime()
  stop();back=false;pass=0
  if(side===0){lo=0;hi=duration}
- if(side===1)lo=Math.max(0,Math.min(pos,hi-.2))
- if(side===2)hi=Math.max(pos,lo+.2)
+ if(side===1)lo=Math.max(0,Math.min(mark,hi-.2))
+ if(side===2)hi=Math.min(duration,Math.max(mark,lo+.2))
  if(side&&$('transport').value==='once')$('transport').value='loop'
+ if(filling())pos=0
  bounds();sync();paint()
 }
 $('markIn').onclick=()=>trim(1)
 $('markOut').onclick=()=>trim(2)
 $('whole').onclick=()=>trim(0)
-$('transport').onchange=()=>{stop();pass=0;back=false;sync();paint()}
+$('transport').onchange=()=>{
+ stop();pass=0;back=false
+ if(filling()&&$('transport').value==='once'){$('fillSong').checked=false;pos=0}
+ buildTracks();bankUI();paint()
+}
 function train(j){
  const l=lanes[j]
  l.families=Learning.learn(frames,j,bank[j],l.tolerance)
@@ -70,7 +111,7 @@ function familyUI(){
   const button=document.createElement('button')
   button.textContent=x.e.time.toFixed(2)+' s'
   button.setAttribute('aria-pressed',String(x.index===l.pick))
-  button.onclick=()=>{l.pick=x.index;bankUI();sync();jump(x.e.time)}
+  button.onclick=()=>{l.pick=x.index;bankUI();sync();jump(filling()?Math.max(0,x.e.time-lo):x.e.time)}
   $('members').append(button)
  }
  $('strict').value=l.tolerance;$('strictValue').value=l.tolerance+'%'
@@ -120,7 +161,7 @@ function vary(p,base,l,j){
  if(l.learn){
   const phase=(tm-event.time)/Math.max(.001,tm<event.time?event.time-event.start:event.end-event.time)
   q=Learning.synth(l.family,phase,idx,l.seed,l.variation/100,l.energy[idx]??.5,base,j)
- }else q=M.pose(frames,back?lo+hi-pos:pos,lanes.map((_,k)=>k===j?tm:back?lo+hi-pos:pos))
+ }else q=M.pose(frames,bodyTime(),lanes.map((_,k)=>k===j?tm:bodyTime()))
  for(const i of M.groups[j].slice(1))p[i]=base[i].map((x,k)=>x+(q[i][k]-x)*weight*l.slider.value/100)
 }
 
@@ -131,7 +172,7 @@ function buildTracks(choice){
  const step=60/Math.min(220,Math.max(40,+$('bpm').value||120))
  tracks=['Puls · 1/4|Pulse · 1/4','Mellanslag|Offbeat','Puls · 1/8|Pulse · 1/8','Puls · 1/2|Pulse · 1/2'].map((name,i)=>{
   const hits=[]
-  for(let t=i===1?step/2:0;t<duration;t+=step*[1,1,.5,2][i])hits.push(t)
+  for(let t=i===1?step/2:0;t<lengthNow();t+=step*[1,1,.5,2][i])hits.push(t)
   return {name:tr(name),hits}
  }).concat(sounds)
  lanes.forEach((lane,i)=>{
@@ -142,10 +183,16 @@ function buildTracks(choice){
  sync()
 }
 function sync(){
+ updateSong()
  lanes.forEach((lane,i)=>{
   const a=tracks[lane.select.selectedIndex],percent=+lane.slider.value
-  lane.hits=a.hits.filter(t=>t<duration&&(!range()||t>=lo&&t<hi))
+  lane.hits=a.hits.filter(t=>t<lengthNow()&&(!range()||t>=lo&&t<hi))
   lane.energy=lane.hits.map(t=>a.energy?.get(t)??.5)
+  if(filling()){
+   lane.plan=Song.plan(lo,hi,songLength(),$('transport').value==='bounce',bank[i].map(e=>e.time),lane.hits,percent/100)
+   lane.info.textContent=percent+'% · '+(lane.learn||lane.repeat?'↻ '+lane.hits.length:lane.plan.matched+'/'+lane.plan.total)
+   return
+  }
   lane.reverse=M.clock(bank[i].map(e=>e.time),lane.hits.map(x=>lo+hi-x).reverse(),duration,percent/100)
   lane.map=M.clock(bank[i].map(e=>e.time),lane.hits,duration,percent/100)
   lane.info.textContent=percent+'% · '+(lane.learn?'≈ '+lane.hits.length:lane.repeat?'↻ '+lane.hits.length:lane.map.pairs.length+'/'+bank[i].length)
@@ -177,7 +224,7 @@ function init(data,ratio,film){
  $('seek').max=duration;pos=0;raw=false
  $('view').options[2].disabled=!original
  $('view').value='photo'
- lo=0;hi=duration;pass=0;back=false;$('transport').value='once';bounds()
+ lo=0;hi=duration;pass=0;back=false;$('transport').value='once';autoFill();bounds()
  lanes.forEach((l,j)=>{
   Object.assign(l,{repeat:false,pick:0,variation:75,tolerance:50,learn:false,seed:1})
   l.slider.value=85;train(j);l.pick=l.families[0]?.[0].index??0
@@ -190,6 +237,21 @@ function charts(){
   repeat=repeat||learn
   const b=chart.getContext('2d'),x=t=>t*840/duration
   b.fillStyle='#061320';b.fillRect(0,0,840,70)
+  if(filling()){
+   const state=lanes[i].plan.at(pos),{part}=state
+   const xx=t=>t*840/part.size
+   b.fillStyle='#c9d6e8'
+   for(const t of part.hits)b.fillRect(xx(t),5,2,60)
+   b.fillStyle=colors[i]
+   for(const t of part.events){
+    b.fillRect(xx(t)-2,7,5,14)
+    const dest=part.map.pairs.find(p=>p[1]===t)?.[0]??t
+    if(!repeat||raw||!+slider.value){b.beginPath();b.arc(xx(raw?t:dest),43,7,0,7);b.fill()}
+   }
+   if(repeat&&!raw&&+slider.value)for(const t of part.hits)b.fillRect(xx(t)-6,36,12,14)
+   b.fillStyle='#fff';b.fillRect(xx(state.offset)-2,0,4,70)
+   return
+  }
   if(range()){b.fillStyle='#173e42';b.fillRect(x(lo),0,x(hi)-x(lo),70)}
   b.fillStyle='#c9d6e8'
   for(const t of hits)b.fillRect(x(t),5,2,60)
@@ -217,9 +279,16 @@ function bones(p,ghost,scale,dx,dy){
  g.globalAlpha=1
 }
 function paint(){
- const body=back?lo+hi-pos:pos
+ const song=songMode()?lanes[0].plan.at(pos):null
+ if(song){
+  back=song.back;pass=song.index
+  const total=lanes[0].plan.parts.length
+  $('passLabel').value='Pass '+(pass+1)+' / '+total
+  $('prevPass').disabled=!pass;$('nextPass').disabled=pass+1>=total
+ }
+ const body=bodyTime()
  const base=M.sample(frames,body)
- const clocks=lanes.map(l=>raw||limit||l.repeat||l.learn?body:(back?l.reverse:l.map)(body))
+ const clocks=lanes.map(l=>raw||limit||l.repeat||l.learn?body:song?l.plan.at(pos).time:(back?l.reverse:l.map)(body))
  const p=M.pose(frames,body,clocks)
  if(!raw&&!limit)lanes.forEach((l,j)=>{if(l.repeat||l.learn)vary(p,base,l,j)})
  const view=$('view').value,w=canvas.width,h=canvas.height,sz=Math.min(w/aspect,h),x=(w-aspect*sz)/2,y=(h-sz)/2
@@ -242,14 +311,14 @@ function paint(){
   bones(p,false,sz,x,y)
  }
  charts();$('seek').value=pos
- $('time').value=(back?'← ':'')+body.toFixed(2)+' / '+duration.toFixed(2)+' s'
+ $('time').value=song?pos.toFixed(2)+' / '+songLength().toFixed(2)+' s':(back?'← ':'')+body.toFixed(2)+' / '+duration.toFixed(2)+' s'
  $('before').textContent=raw?'A · Original':'B · Sync';$('before').setAttribute('aria-pressed',String(raw))
  if($('mini').clientWidth){
   $('mini').getContext('2d').drawImage(canvas,0,0,240,320)
   $('miniAB').textContent=$('before').textContent
   $('miniTime').value=body.toFixed(2)+' s'
  }
- $('mode').textContent=(back?tr('Ljud |Audio ')+pos.toFixed(2)+' s · ':'')+(limit?tr('Gest · original|Gesture · original'):tr(raw?'A · Original|A · Original':'B · Synkroniserad|B · Quantized'))+' · '+tr(sounds.length?'Egen mix|Your mix':'Tyst rutnät|Silent grid')
+ $('mode').textContent=(song?'Pass '+(pass+1)+(back?' ← ':' → ')+body.toFixed(2)+' s · ':back?tr('Ljud |Audio ')+pos.toFixed(2)+' s · ':'')+(limit?tr('Gest · original|Gesture · original'):tr(raw?'A · Original|A · Original':'B · Synkroniserad|B · Quantized'))+' · '+tr(sounds.length?'Egen mix|Your mix':'Tyst rutnät|Silent grid')
 }
 function stop(){
  sequence++
@@ -258,17 +327,17 @@ function stop(){
  if(recorder?.state==='recording')recorder.stop()
  $('miniPlay').textContent=$('play').textContent='▶';$('record').disabled=false
 }
-function jump(t){stop();pass=0;back=false;pos=Math.min(duration,Math.max(0,t));paint()}
+function jump(t){stop();pass=0;back=false;pos=Math.min(lengthNow(),Math.max(0,t));paint()}
 function videoPlay(){
  if(!original||$('view').value!=='video')return
- v.currentTime=back?lo+hi-pos:pos;if(back)v.pause();else v.play().catch(()=>{})
+ v.currentTime=bodyTime();if(back)v.pause();else v.play().catch(()=>{})
 }
 async function run(record=false,until=0){
  if(busy)return
  stop();limit=until
- const ticket=sequence,mode=until?'once':$('transport').value,loop=mode!=='once'
+ const ticket=sequence,mode=until?'once':$('transport').value,loop=!filling()&&mode!=='once'
  if(until){pass=0;back=false}
- else if(record||pos>=(loop?hi:duration)-.005||loop&&pos<lo){pos=loop?lo:0;pass=0;back=false}
+ else if(record||pos>=(loop?hi:lengthNow())-.005||loop&&pos<lo){pos=loop?lo:0;pass=0;back=false}
  const span=hi-lo,offset=loop?pos-lo+pass*span:pos
  let dest
  if(sounds.length){ctx??=new AudioContext();await ctx.resume();if(ticket!==sequence)return}
@@ -310,7 +379,11 @@ async function run(record=false,until=0){
    if(changed)videoPlay()
   }else{
    pos=elapsed
-   if(pos>=(limit||duration)){pos=limit||0;stop();paint();return}
+   if(pos>=(limit||lengthNow())){pos=limit&&!filling()?limit:0;stop();paint();return}
+   if(songMode()){
+    const s=lanes[0].plan.at(pos)
+    if(pass!==s.index){back=s.back;pass=s.index;videoPlay()}
+   }
   }
   raf=requestAnimationFrame(tick);paint()
  }
@@ -326,7 +399,7 @@ $('view').onchange=()=>{if(raf&&$('view').value==='video')videoPlay();else v.pau
 $('ghost').oninput=paint
 $('bpm').oninput=()=>{buildTracks();paint()}
 $('lang').onclick=()=>{en=!en;language()}
-$('gesture').onchange=e=>{lanes[active].pick=e.target.selectedIndex;bankUI();sync();jump(bank[active][lanes[active].pick].time)}
+$('gesture').onchange=e=>{lanes[active].pick=e.target.selectedIndex;bankUI();sync();jump(Math.max(0,bank[active][lanes[active].pick].time-(filling()?lo:0)))}
 $('listen').onclick=()=>{const e=bank[active][lanes[active].pick];pos=e.start;run(false,e.end).catch(fail)}
 $('repeat').onclick=()=>{const l=lanes[active];l.repeat=!l.repeat;l.learn=false;raw=false;sync();bankUI();paint()}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()})
@@ -419,7 +492,7 @@ $('audio').onchange=async e=>{
    if(it.size>120000000)throw Error('120 MB / '+it.name)
    msg(tr('Analyserar |Analysing ')+it.name)
    const pcm=await decoder.decodeAudioData(await it.bytes())
-   const rate=pcm.sampleRate,len=Math.min(pcm.length,30*rate),buf=decoder.createBuffer(1,len,rate)
+   const rate=pcm.sampleRate,len=pcm.length,buf=decoder.createBuffer(1,len,rate)
    const out=buf.getChannelData(0)
    for(let j=0;j<pcm.numberOfChannels;j++){
     const a=pcm.getChannelData(j)
@@ -437,7 +510,7 @@ $('audio').onchange=async e=>{
    $('progress').value=result.length/items.length
    await new Promise(r=>setTimeout(r,0))
   }
-  sounds=result;tracksUI()
+  sounds=result;tracksUI();autoFill()
   const patterns=[/snare|virvel|drum/i,/hat|guitar|perc/i,/kick|drum/i,/bass|bas/i,/vox|vocal|voice/i]
   buildTracks(patterns.map((re,j)=>{const k=sounds.findIndex(a=>re.test(a.name));return 4+(k<0?j%sounds.length:k)}))
   jump(0);msg(tr('Spår klara · välj instrument per kroppsdel.|Ready · choose a stem for each part.'))
@@ -447,7 +520,7 @@ $('demo').onclick=()=>{sounds=[];tracksUI();init(M.demo(),.75,false);buildTracks
 const key='director.memory.22'
 $('save').onclick=()=>{
  try{
-  const state={frames,aspect,lo,hi,mode:$('transport').value,bpm:$('bpm').value,lanes:lanes.map(l=>[l.pick,l.repeat,l.slider.value,l.select.selectedIndex,l.select.value,l.learn,l.tolerance,l.variation,l.seed])}
+  const state={frames,aspect,lo,hi,fill:filling(),mode:$('transport').value,bpm:$('bpm').value,lanes:lanes.map(l=>[l.pick,l.repeat,l.slider.value,l.select.selectedIndex,l.select.value,l.learn,l.tolerance,l.variation,l.seed])}
   localStorage.setItem(key,JSON.stringify(state))
   msg('Rörelser sparade lokalt. Ljud och film sparas inte.|Poses saved locally. Audio and video excluded.')
  }catch{msg('Inte tillräckligt med lagring.|Storage unavailable.')}
@@ -460,6 +533,7 @@ $('load').onclick=()=>{
   if(a.lo>=0&&a.hi<=duration&&a.hi-a.lo>=.199){
    lo=a.lo;hi=a.hi;$('transport').value=a.mode;bounds()
   }
+  $('fillSong').checked=!!sounds.length&&(a.fill??false)
   let missing=false
   buildTracks(a.lanes.map(([k,r,s,index,name,learn=false,tolerance=50,variation=75,seed=1],i)=>{
    const l=lanes[i];l.pick=Math.min(bank[i].length-1,k);l.repeat=r&&l.pick>=0;l.slider.value=s;Object.assign(l,{learn,tolerance,variation,seed});train(i)
