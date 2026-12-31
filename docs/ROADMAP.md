@@ -1,5 +1,9 @@
 # From a distinction to a learning agent
 
+## Director 2.5 · Anticipation
+
+Prepare for a marked chorus with a controllable lookahead. Distinguish a known section boundary from prediction on an unseen stream. Next compare lead time, preparation depth and perceived alignment in real takes. Verify the default native monitor on physical iOS with a multi-stem ZIP, silent switch, headphones and interruptions. Check recording separately through Web Audio.
+
 ## Director 2.4 · Section Memory
 
 Detect changes in sound and suggest recurring families. Attach a source movement window to each family and fit it independently to the hits on each return. The player can correct splits, labels, links and phrase choices. Next evaluate with consented recordings across genres, including instrumental drops, tempo shifts, long intros and through-composed songs. Measure boundary error separately from whether two passages belong together and whether their labels make sense.

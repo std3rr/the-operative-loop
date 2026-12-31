@@ -1,5 +1,21 @@
 # Counterpulse
 
+## 2.5 · Anticipation
+
+[Preview the silent transition](../memory.html#anticipation). The example opens at 5.8 seconds and the first chorus starts at 8 seconds. Use Preview transition to play from just before preparation until two seconds into the chorus. Toggle Anticipate chorus to compare. Returns only skips the first occurrence of each chorus family. In the example the next qualifying chorus begins at 28 seconds.
+
+Select up to 8.0 seconds of lead in 0.1 second steps. The initial setting is 1.5 seconds. Zero bypasses anticipation. The effective window cannot extend before the previous section. The countdown shows remaining time. For a personal song, enable Fill entire song and Remember sections, then check that the desired family is labelled Chorus under Edit song sections. The section preset retains the lead, toggle and return preference. A/B original bypasses the choreography effects.
+
+The body eases towards the upcoming phrase entry. Midway it lowers the hips and shifts against the coming movement. Arm and head counter-rotation use the next 240 ms of available motion. The existing post-cut blend is skipped on prepared entries. Music stays on its own timeline. This reads future samples from a known recording. A source-video cut can remain visible, especially with a moving camera. Dancer and Joints show the pose more directly.
+
+### ZIP monitoring
+
+The demo contains no soundtrack. Import a supported audio file or ZIP. The full audio length is selected on import, even for short tracks. Unreadable entries are listed beside the mix when other entries succeed. The local mix includes enabled stems only and limits the peak to 0.86 with at most fourfold gain. Near-total cancellation falls back to the strongest channel or stem. Check enabled stems under Mix and onsets. Find sound moves to the first detected signal. A nonzero meter shows samples in the mix, not physical speaker output.
+
+On iPhone, regular song playback defaults to a local WAV in the media player. Use Switch player and play to compare against Web Audio. Clip loops and recording use Web Audio. The WAV and decoded buffers require local memory. Reload a smaller ZIP when troubleshooting resource limits. No media or credentials are sent to an audio service.
+
+Run node --test tests/anticipation.test.cjs tests/monitor.test.cjs tests/learning-ui.test.cjs. Tests include timing limits, returns, pose endpoints, preset recall and a ZIP with a silent stem and an unreadable entry. The UI tests simulate decoding and playback. A real device test is still needed.
+
 ## 2.4 · Section Memory
 
 [Play the 36-second silent example](../memory.html#sections). Its section labels are predefined to illustrate movement recall. Compare B at 8 and 28 seconds using Next return. A uses the same source interval at 0 and 20 seconds. C is a short break. The automatic detector runs on audio import.

@@ -12,7 +12,7 @@ function boot(){
  }
  for(const [,id] of html.matchAll(/id="(\w+)"/g))nodes[id]=el()
  Object.assign(nodes.stage,{width:600,height:800});nodes.bpm.value=120
- const s={setTimeout,document:{getElementById:id=>nodes[id],documentElement:{},createElement:el,querySelectorAll:()=>[],addEventListener(){}},
+ const s={setTimeout,clearTimeout,document:{getElementById:id=>nodes[id],documentElement:{},createElement:el,querySelectorAll:()=>[],addEventListener(){}},
   Image:class {},Option:class{},localStorage:{getItem:k=>store[k],setItem:(k,v)=>store[k]=v},performance:{now:()=>seconds*1000},
   requestAnimationFrame:f=>{tick=f;return 1},cancelAnimationFrame(){tick=null}}
  for(const [,f]of html.matchAll(/script src="([^"?]+)/g))vm.runInNewContext(read(f),s)
@@ -63,6 +63,7 @@ test('full song keeps one audio clock through turns and a short last pass',async
  env.AudioContext=class{
   constructor(){clock=this;this.currentTime=0}
   resume(){}
+  createBuffer(_,len,rate){return buffer(len,rate)}
   createGain(){return {gain:{},connect(){}}}
   createBufferSource(){return {start(origin,at){starts.push([at,this.loop])},stop(){},connect(){},disconnect(){}}}
  }
@@ -121,4 +122,46 @@ test('import runs analysis and manual phrase choices follow the entire family',a
  n.partReset.onclick();n.load.onclick()
  n.formBar.children[3].onclick()
  a.equal(n.seek.value,23);a.equal(n.partPhrase.value,'0.25')
+})
+test('native playback uses audible WAV mix from ZIP even with a failed entry',async()=>{
+ const {env,n,advance}=boot(),Batch=require('../batch'),Mix=require('../monitor')
+ const samples=new Float32Array(2*16000)
+ samples.fill(.23,16000,16800)
+ const wav=Mix.wav({rate:16000,samples}),silence=Mix.wav({rate:16000,samples:new Float32Array(samples.length)})
+ const zip=await Batch.zip([['drums.wav',wav],['rest.wav',silence],['bad.wav',new Blob(['bad'])]])
+ zip.name='take.zip'
+ let monitorFile,started=0
+ Object.assign(env,{Blob,TextDecoder,URL:{createObjectURL:f=>{monitorFile=f;return 'blob:test'},revokeObjectURL(){}}})
+ const buffer=out=>({length:out.length,duration:out.length/16000,sampleRate:16000,numberOfChannels:1,getChannelData:()=>out})
+ env.OfflineAudioContext=class{
+  async decodeAudioData(bytes){
+   if(bytes.byteLength<44)throw Error('decode')
+   return buffer(Float32Array.from(new Int16Array(bytes,44),x=>x/32768))
+  }
+  createBuffer(_,len){return buffer(new Float32Array(len))}
+ }
+ n.route.value='media'
+ Object.assign(n.nativeMix,{load(){},removeAttribute(){},play(){started++}})
+ n.formDemo.onclick()
+ await n.audio.onchange({target:{files:[zip]}})
+ a.ok(monitorFile,n.status.textContent)
+ a.match(n.mixInfo.textContent,/bad.wav/)
+ const output=new Int16Array(await monitorFile.arrayBuffer(),44)
+ a.ok(output[16000]>10000)
+ await n.play.onclick()
+ a.equal(started,1);a.equal(n.nativeMix.muted,false)
+ n.nativeMix.currentTime=1.02;advance(1.02)
+ a.ok(n.meter.value>.3);a.equal(n.seek.value,1.02)
+ n.nativeMix.ended=true;advance(1);a.equal(n.seek.value,0)
+})
+test('chorus preview respects the lead, returns only and saved values',async()=>{
+ const {n,advance}=boot()
+ n.formDemo.onclick();n.prepare.checked=true;n.lead.value=3
+ n.reprise.checked=true;n.reprise.onchange()
+ n.previewCue.onclick()
+ a.ok(Math.abs(n.seek.value-24.3)<.001)
+ advance(2.2);a.ok(Math.abs(n.prepBar.value-.5)<.001)
+ advance(3.6);a.equal(n.seek.value,30)
+ n.save.onclick();n.lead.value=0;n.reprise.checked=false;n.load.onclick()
+ a.equal(n.lead.value,3);a.equal(n.reprise.checked,true)
 })

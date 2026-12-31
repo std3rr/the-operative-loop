@@ -1,5 +1,11 @@
 # Decision log
 
+## Director 2.5 · Lookahead and monitor output
+
+Use the section map to read the next opening pose and the direction just after it. The pose calculation is a pure function of song time so scrubbing, replay and capture use the same path. A repeated-family filter approximates familiarity. It does not infer a future boundary from a live microphone.
+
+Build one peak-limited local mono monitor mix. A silent stem should not attenuate the others. Read stem features before monitor normalization. Prefer the device media player on iOS for forward song playback and use its clock for the visuals. Web Audio drives recording and short clip loops. Offer explicit switching and show a source meter. The meter cannot prove that the operating system routed audio to a speaker.
+
 ## Director 2.4 · Separate section identity from its musical label
 
 Use local signal features and explicit families. A family owns the slice of the player's movement. Renaming a family affects its suggested movement energy and leaves links intact. A manually selected phrase overrides the energy choice. Keep edits in the existing local preset and check stem metadata plus onset summaries before restoring the section map. This approximate match is not a unique track ID.

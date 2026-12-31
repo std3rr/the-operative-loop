@@ -37,6 +37,92 @@ let frames,duration,aspect,bank,active=0,sounds=[],tracks=[],pos=0,raw=false,ori
 let raf=0,ctx,start,nodes=[],recorder,limit=0,clipURL,outURL,photo,shader
 let lo=0,hi=0,pass=0,back=false,sequence=0
 let virtual=false,sections=[],proposals=[],clips=[],partIndex=-1,identity='',buttons=[]
+const media=$('nativeMix')
+let monitor=null,monitorURL='',liveMix=null,skipped=[]
+const ios=/iP(hone|ad|od)/.test(globalThis.navigator?.userAgent||'')||(/Macintosh/.test(globalThis.navigator?.userAgent||'')&&globalThis.navigator?.maxTouchPoints>1)
+$('route').value=ios?'media':'web'
+function clearMonitor(){
+ media.pause();liveMix=null;monitor=null
+ if(monitorURL){
+  media.removeAttribute('src');media.load();URL.revokeObjectURL(monitorURL);monitorURL=''
+ }
+}
+function loadMedia(){
+ if(monitorURL||!monitor)return
+ monitorURL=URL.createObjectURL(StudioMix.wav(monitor))
+ media.src=monitorURL;media.muted=false;media.load()
+}
+function rebuildMix(){
+ clearMonitor()
+ $('monitorBox').hidden=!sounds.length
+ if(!sounds.length)return
+ monitor=StudioMix.mix(sounds)
+ if($('route').value==='media'&&monitor.peak)loadMedia()
+ meter()
+}
+function meter(){
+ if(!monitor)return
+ const x=monitor.levels[Math.floor(pos*20)]||0
+ $('meter').value=Math.sqrt(x)
+ const n=sounds.filter(s=>s.on).length
+ const state=!n?tr('Alla spår avstängda|All stems muted'):!monitor.peak?tr('Tyst mix|Silent mix'):x<.0005?tr('Tyst här|Quiet here'):Math.round(20*Math.log10(x))+' dBFS'
+ $('mixInfo').textContent=n+'/'+sounds.length+tr(' spår · | tracks · ')+state+(monitor.cancelled?tr(' · Fasfel, ett spår spelas| · Phase cancellation, playing one track'):'')+(skipped.length?tr(' · Hoppade över | · Skipped ')+skipped.join(', '):'')
+}
+$('audible').onclick=()=>{
+ if(!monitor)return
+ const first=monitor.levels.findIndex(x=>x>.002)
+ if(first<0){msg('Ingen tydlig signal. Kontrollera valda spår.|No clear signal. Check enabled stems.');return}
+ if(first/20>duration&&!filling()){$('fillSong').checked=true;$('fillSong').onchange()}
+ jump(Math.max(0,first/20-.1))
+}
+$('route').onchange=()=>{
+ stop()
+ if($('route').value==='media')loadMedia()
+ paint()
+}
+$('retryAudio').onclick=()=>{
+ $('route').value=$('route').value==='media'?'web':'media'
+ $('route').onchange()
+ run().catch(fail)
+}
+function playbackSession(){
+ try{if(globalThis.navigator?.audioSession)navigator.audioSession.type='playback'}catch{}
+}
+async function resumeWeb(){
+ if(!ctx||ctx.state==='closed')ctx=new (globalThis.AudioContext||globalThis.webkitAudioContext)()
+ let timer
+ try{
+  await Promise.race([ctx.resume(),new Promise((_,no)=>timer=setTimeout(()=>no(Error('AudioContext')),2200))])
+  if(ctx.state&&ctx.state!=='running')throw Error('AudioContext')
+ }finally{clearTimeout(timer)}
+}
+function cueSet(){
+ return usingForm()?Anticipation.targets(clips,+$('lead').value||.1,$('reprise').checked):[]
+}
+function cueUI(){
+ const seconds=+$('lead').value
+ const all=cueSet(),enabled=$('prepare').checked&&seconds>0
+ const next=all.find(w=>w.end>pos)
+ const cue=enabled&&songMode()&&!raw?Anticipation.cue(clips,pos,seconds,$('reprise').checked):null
+ $('leadText').value=seconds.toFixed(1)+' s'
+ $('previewCue').disabled=busy||!all.length||!!(recorder?.state==='recording')
+ $('prepBar').value=cue?.progress||0
+ $('cueText').textContent=!usingForm()?tr('Aktivera sektionsminnet och markera en refräng.|Enable section memory and mark a chorus.'):
+  !all.length?tr('Ingen passande refräng. Kontrollera avsnittens namn.|No matching chorus. Check section labels.'):
+  raw||!enabled?tr('Utan förberedelse|Without preparation'):
+  !next?tr('Sista refrängen har börjat.|Final chorus has started.'):
+  (cue?tr('Förbereder · |Preparing · '):tr('Nästa refräng om |Next chorus in '))+(next.end-pos).toFixed(1)+' s'
+ return cue
+}
+$('lead').oninput=$('prepare').onchange=$('reprise').onchange=()=>paint()
+$('previewCue').onclick=()=>{
+ const all=cueSet()
+ const target=all.find(w=>pos>=w.start-.75&&pos<=w.end+2.01)||all.find(w=>w.end>pos)||all[0]
+ if(!target)return
+ jump(Math.max(0,target.start-.7))
+ run(false,0,Math.min(songLength(),target.end+2)).catch(fail)
+}
+
 const types={verse:'Vers|Verse',chorus:'Refräng|Chorus',break:'Break',other:'Övrigt|Other'}
 const palette={verse:'#80edcc',chorus:'#ffa67a',break:'#c1a6ff',other:'#81bbff'}
 const letter=id=>id<26?String.fromCharCode(65+id):'G'+(id+1)
@@ -137,7 +223,7 @@ $('again').onclick=()=>{
  jump(next.start)
 }
 function formDemo(){
- stop();virtual=true;sounds=[];tracksUI()
+ stop();virtual=true;sounds=[];rebuildMix();tracksUI()
  setForm(['verse','chorus','break','verse','chorus'].map((type,i)=>({start:[0,8,16,20,28][i],type,id:[0,1,2,0,1][i]})),'demo36')
  init(M.demo(),.75,false);lanes[0].learn=false;buildTracks(slots);bankUI();paint()
  msg('Tyst demo · förinställda delar. Ladda ljud för automatisk analys.|Silent demo · preset sections. Load audio for automatic detection.')
@@ -172,7 +258,7 @@ function skipPass(by){
 $('prevPass').onclick=()=>skipPass(-1)
 $('nextPass').onclick=()=>skipPass(1)
 function autoFill(){
- $('fillSong').checked=sections.length>1||songLength()>hi-lo+.01
+ $('fillSong').checked=songLength()>0
  if(filling()&&$('transport').value==='once')$('transport').value='bounce'
 }
 const range=()=>!filling()&&!limit&&$('transport').value!=='once'
@@ -401,12 +487,20 @@ function paint(){
  const body=bodyTime()
  const base=M.sample(frames,body)
  const clocks=lanes.map(l=>raw||limit||l.repeat||l.learn?body:song?l.plan.at(pos).time:(back?l.reverse:l.map)(body))
- const p=M.pose(frames,body,clocks)
+ let p=M.pose(frames,body,clocks)
  if(!raw&&!limit)lanes.forEach((l,j)=>{if(l.repeat||l.learn)vary(p,base,l,j)})
  if(!raw&&song?.section)Sections.vary(p,song.section,pos,+$('returnVar').value/100)
+ const cue=cueUI()
+ if(cue){
+  const first=clips[cue.index]
+  const opening=M.sample(frames,first.from),follow=M.sample(frames,Math.min(first.to,first.from+.24))
+  p=Anticipation.prepare(p,opening,follow,cue.progress)
+ }
+ const prepared=$('prepare').checked&&+$('lead').value>0&&cueSet().some(w=>w.end===song?.section?.start)
+ meter()
  // For pose views ease into the next sample window. The source film still cuts.
  const cut=song?.section?.start
- if(!raw&&cut>0&&pos-cut<.16&&$('view').value!=='video'){
+ if(!raw&&!prepared&&cut>0&&pos-cut<.16&&$('view').value!=='video'){
   const prior=M.sample(frames,lanes[0].plan.at(cut-.0001).base)
   const k=(pos-cut)/.16,w=k*k*(3-2*k)
   for(let i=0;i<p.length;i++)p[i]=p[i].map((x,j)=>prior[i][j]+w*(x-prior[i][j]))
@@ -442,6 +536,7 @@ function paint(){
 }
 function stop(){
  sequence++
+ media.pause()
  cancelAnimationFrame(raf);raf=0;v.pause();limit=0
  for(const n of nodes){try{n.stop()}catch{}n.disconnect()}nodes=[]
  if(recorder?.state==='recording')recorder.stop()
@@ -452,7 +547,7 @@ function videoPlay(){
  if(!original||$('view').value!=='video')return
  v.currentTime=bodyTime();if(back)v.pause();else v.play().catch(()=>{})
 }
-async function run(record=false,until=0){
+async function run(record=false,until=0,previewEnd=0){
  if(busy)return
  stop();limit=until
  const ticket=sequence,mode=until?'once':$('transport').value,loop=!filling()&&mode!=='once'
@@ -460,7 +555,32 @@ async function run(record=false,until=0){
  else if(record||pos>=(loop?hi:lengthNow())-.005||loop&&pos<lo){pos=loop?lo:0;pass=0;back=false}
  const span=hi-lo,offset=loop?pos-lo+pass*span:pos
  let dest
- if(sounds.length){ctx??=new AudioContext();await ctx.resume();if(ticket!==sequence)return}
+ let native=false
+ if(sounds.length){
+  playbackSession()
+  if(!monitor?.peak)throw Error(tr('Tyst mix. Välj ett hörbart spår under Mix och anslag.|Silent mix. Enable a track under Mix and onsets.'))
+  const canMedia=!loop&&!record&&pos<songLength()&&typeof media.play==='function'
+  native=canMedia&&$('route').value==='media'
+  if(!native){
+   try{await resumeWeb()}catch(e){
+    if(!canMedia)throw e
+    native=true;$('route').value='media'
+   }
+  }
+  if(ticket!==sequence)return
+  if(native){
+   try{
+    loadMedia();media.currentTime=pos;media.muted=false
+    await media.play()
+    if(ticket!==sequence)return
+
+   }catch(e){
+    if(ticket!==sequence)return
+    native=false;media.pause();$('route').value='web';await resumeWeb()
+   }
+  }
+  if(ticket!==sequence)return
+ }
  paint()
  if(record){
   if(!canvas.captureStream||!window.MediaRecorder)throw Error('MediaRecorder')
@@ -474,24 +594,30 @@ async function run(record=false,until=0){
   }
   r.start();$('record').disabled=true
  }
- const now=()=>sounds.length?ctx.currentTime:performance.now()/1000
- const mix=sounds.filter(s=>s.on&&s.buf.duration>(loop?lo:pos))
- const ready=mix.map(s=>{
-  if(!loop||s.buf.duration>=hi)return s.buf
-  const pad=ctx.createBuffer(1,Math.ceil(hi*s.buf.sampleRate),s.buf.sampleRate)
-  pad.copyToChannel(s.buf.getChannelData(0),0);return pad
- })
- const origin=now()
- start=origin-offset
- for(const buf of ready){
-  const n=ctx.createBufferSource(),gain=ctx.createGain();n.buffer=buf;gain.gain.value=.85/mix.length
+ const now=()=>native?media.currentTime:sounds.length?ctx.currentTime:performance.now()/1000
+ if(sounds.length&&!native){
+  const count=Math.max(monitor.samples.length,loop?Math.ceil(hi*monitor.rate):0)
+  if(!liveMix||liveMix.length!==count){
+   liveMix=ctx.createBuffer(1,count,monitor.rate)
+   liveMix.getChannelData(0).set(monitor.samples)
+  }
+  const n=ctx.createBufferSource(),gain=ctx.createGain();n.buffer=liveMix;gain.gain.value=1
   if(loop){n.loop=true;n.loopStart=lo;n.loopEnd=hi}
   n.connect(gain);gain.connect(ctx.destination);if(dest)gain.connect(dest)
+  const origin=now();start=origin-offset
   n.start(origin,pos);nodes.push(n)
- }
+ }else start=native?0:now()-offset
+ let lastClock=now(),lastChange=performance.now()
  videoPlay()
  function tick(){
-  const elapsed=Math.max(0,now()-start)
+  if(ticket!==sequence)return
+  const clock=now(),elapsed=Math.max(0,clock-start)
+  if(clock!==lastClock){lastClock=clock;lastChange=performance.now()}
+  if(native&&media.ended){stop();pos=0;paint();return}
+  if(sounds.length&&performance.now()-lastChange>2200){
+   stop();msg('Ljudet startade inte. Välj Byt spelare och spela.|Audio stalled. Try Switch player and play.');return
+  }
+  if(previewEnd&&elapsed>=previewEnd){stop();pos=previewEnd;paint();return}
   if(loop){
    if(record&&elapsed>=span*(mode==='bounce'?2:1)){stop();pass=0;back=false;pos=lo;paint();return}
    const state=Learning.transport(elapsed,lo,hi,mode),changed=state.pass!==pass
@@ -527,7 +653,7 @@ function lock(state){
  busy=state
  for(const id of ['film','audio','play','record','demo','formDemo','load','save','listen','analyse'])$(id).disabled=state
  $('progress').hidden=!state
- if(!state){$('analyse').disabled=!clipURL||!Number.isFinite(v.duration);bankUI()}
+ if(!state){cueUI();$('analyse').disabled=!clipURL||!Number.isFinite(v.duration);bankUI()}
 }
 function seekVideo(t){
  if(Math.abs(v.currentTime-t)<.001&&v.readyState>=2)return Promise.resolve()
@@ -592,7 +718,7 @@ function tracksUI(){
  for(const s of sounds){
   const row=document.createElement('label'),check=document.createElement('input')
   check.type='checkbox';check.checked=s.on
-  check.onchange=()=>{stop();s.on=check.checked}
+  check.onchange=()=>{stop();s.on=check.checked;rebuildMix();paint()}
   row.append(check,' '+s.name+' · '+s.hits.length);$('tracks').append(row)
  }
 }
@@ -601,7 +727,7 @@ $('audio').onchange=async e=>{
  if(!files.length)return
  stop();lock(true);$('progress').value=0
  try{
-  const decoder=new OfflineAudioContext(1,1,16000),items=[],result=[]
+  const decoder=new OfflineAudioContext(1,1,16000),items=[],result=[],failed=[]
   for(const f of files){
    if(/\.zip$/i.test(f.name)){
     for(const entry of await zipEntries(f))if(!/\.mp4$/i.test(entry.name))items.push({name:entry.name,size:entry.size,bytes:()=>zipBytes(f,entry)})
@@ -609,15 +735,13 @@ $('audio').onchange=async e=>{
   }
   if(!items.length||items.length>12)throw Error(tr('Välj 1–12 spår.|Choose 1–12 tracks.'))
   for(const it of items){
+   try{
    if(it.size>120000000)throw Error('120 MB / '+it.name)
    msg(tr('Analyserar |Analysing ')+it.name)
    const pcm=await decoder.decodeAudioData(await it.bytes())
    const rate=pcm.sampleRate,len=pcm.length,buf=decoder.createBuffer(1,len,rate)
    const out=buf.getChannelData(0)
-   for(let j=0;j<pcm.numberOfChannels;j++){
-    const a=pcm.getChannelData(j)
-    for(let i=0;i<len;i++)out[i]+=a[i]/pcm.numberOfChannels
-   }
+   out.set(StudioMix.mono(pcm))
    const hits=M.hits(out,rate)
    const peaks=hits.map(t=>{
     let peak=0
@@ -627,14 +751,16 @@ $('audio').onchange=async e=>{
    const top=Math.max(.0001,...peaks)
    const energy=new Map(hits.map((t,i)=>[t,peaks[i]/top]))
    result.push({name:it.name.split('/').pop(),buf,hits,energy,on:true})
-   $('progress').value=result.length/items.length
+   }catch(err){failed.push(it.name.split('/').pop())}
+   $('progress').value=(result.length+failed.length)/items.length
    await new Promise(r=>setTimeout(r,0))
   }
+  if(!result.length)throw Error(tr('Inget läsbart ljud. Prova ZIP med WAV eller MP3.|No decodable tracks. Try WAV or MP3 in ZIP.'))
   msg('Letar efter återkommande avsnitt …|Finding recurring sections …')
   const rows=await Sections.detect(result.map(a=>a.buf.getChannelData(0)),async progress=>{
    $('progress').value=progress;await new Promise(r=>setTimeout(r,0))
   })
-  virtual=false;sounds=result
+  virtual=false;sounds=result;skipped=failed;rebuildMix()
   setForm(rows,JSON.stringify(result.map(s=>[s.name,s.buf.length,s.hits.length,s.hits.slice(0,5)])))
   tracksUI();autoFill()
   const patterns=[/snare|virvel|drum/i,/hat|guitar|perc/i,/kick|drum/i,/bass|bas/i,/vox|vocal|voice/i]
@@ -642,11 +768,11 @@ $('audio').onchange=async e=>{
   jump(0);msg(rows.length===1?'Ingen tydlig upprepning. Dela låten manuellt under Justera låtens delar.|No clear repetition. Split the track under Edit song sections.':rows.length+tr(' föreslagna delar · tryck på en bokstav för att jämföra.| suggested sections · tap a letter to compare.'))
  }catch(e){fail(e)}finally{lock(false)}
 }
-$('demo').onclick=()=>{virtual=false;setForm([],'');sounds=[];tracksUI();init(M.demo(),.75,false);buildTracks(slots);paint();msg('Demo · 8 s')}
+$('demo').onclick=()=>{virtual=false;setForm([],'');sounds=[];rebuildMix();tracksUI();init(M.demo(),.75,false);buildTracks(slots);paint();msg('Demo · 8 s')}
 const key='director.memory.22'
 $('save').onclick=()=>{
  try{
-  const state={frames,aspect,lo,hi,form:{identity,sections,enabled:$('remember').checked,variation:$('returnVar').value},fill:filling(),mode:$('transport').value,bpm:$('bpm').value,lanes:lanes.map(l=>[l.pick,l.repeat,l.slider.value,l.select.selectedIndex,l.select.value,l.learn,l.tolerance,l.variation,l.seed])}
+  const state={frames,aspect,lo,hi,form:{identity,sections,enabled:$('remember').checked,variation:$('returnVar').value,lead:+$('lead').value,prepare:$('prepare').checked,reprise:$('reprise').checked},fill:filling(),mode:$('transport').value,bpm:$('bpm').value,lanes:lanes.map(l=>[l.pick,l.repeat,l.slider.value,l.select.selectedIndex,l.select.value,l.learn,l.tolerance,l.variation,l.seed])}
   localStorage.setItem(key,JSON.stringify(state))
   msg('Rörelser sparade lokalt. Ljud och film sparas inte.|Poses saved locally. Audio and video excluded.')
  }catch{msg('Inte tillräckligt med lagring.|Storage unavailable.')}
@@ -658,6 +784,7 @@ $('load').onclick=()=>{
   if(a.form?.identity==='demo36'&&!sounds.length)formDemo()
   if(a.form?.identity===identity&&a.form.sections?.length&&a.form.sections.every((r,i,rows)=>types[r.type]&&r.start<songLength()&&(i?r.start>rows[i-1].start:r.start===0))){
    sections=copyRows(a.form.sections);$('remember').checked=a.form.enabled;$('returnVar').value=a.form.variation
+   $('lead').value=a.form.lead??1.5;$('prepare').checked=a.form.prepare??true;$('reprise').checked=!!a.form.reprise
   }
   $('bpm').value=a.bpm;init(a.frames,a.aspect,false)
   if(a.lo>=0&&a.hi<=duration&&a.hi-a.lo>=.199){
@@ -732,7 +859,8 @@ function warp(a,b){
  catch{$('view').value='bones';msg('Filmvyn kräver WebGL. Visar leder.|Video view requires WebGL. Showing joints.');return v}
 }
 init(M.demo(),.75,false);language()
-if(globalThis.location?.hash==='#sections')formDemo()
+if(['#sections','#anticipation'].includes(globalThis.location?.hash))formDemo()
+if(globalThis.location?.hash==='#anticipation')jump(5.8)
 if(typeof window!=='undefined'&&window.opener&&location.hash==='#take'&&location.origin!=='null'){
  const receive=e=>{
   if(e.source!==window.opener||e.origin!==location.origin||e.data?.type!=='memory-video-22'||!(e.data.file instanceof Blob))return

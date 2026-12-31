@@ -1,5 +1,9 @@
 # The Operative Loop
 
+### [Director 2.5 · Anticipation](memory.html#anticipation)
+
+Preview the first chorus of the silent example. Move the lead slider between 0 and 8 seconds, try Returns only, and compare the same transition with anticipation off. Load a song or ZIP for an audible performance. [Cue timing and audio troubleshooting](docs/DIRECTOR.md#25--anticipation).
+
 ### [Director 2.4 · Section Memory](memory.html#sections)
 
 Try the silent A–B–break–A–B demo. Jump to the next return, adjust variation, then load a song or ZIP to detect section candidates locally. [Edit boundaries, link phrases and learn how the detector works](docs/DIRECTOR.md#24--section-memory).
