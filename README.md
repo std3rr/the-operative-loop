@@ -1,5 +1,9 @@
 # The Operative Loop
 
+### [Director 2.3 · Gesture Learning](memory.html)
+
+Play the silent demo or load a frontal clip and your stems. Choose an arm, leg or head, compare similar gestures and vary them on each hit. Mark a range for Loop or Bounce. [Learning, playback and export](docs/DIRECTOR.md#23--gesture-learning).
+
 ### [Director 2.2 · Movement Memory](memory.html)
 
 Try the silent demo, tap an accent and repeat it on a second rhythm. Choose a film or open Movement Memory with A loaded in Director. Analyse locally and assign separate stems to each limb and the head. [Workflow and limitations](docs/DIRECTOR.md#22--movement-memory).

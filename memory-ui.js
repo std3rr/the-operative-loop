@@ -14,7 +14,7 @@ const lanes=names.map((n,j)=>{
  const [button,select,chart,slider,info]=row.children
  chart.setAttribute('aria-hidden','true')
  button.onclick=()=>{active=j;bankUI();paint()}
- select.onchange=()=>{sync();paint()}
+ select.onchange=()=>{active=j;sync();bankUI();paint()}
  slider.oninput=()=>{sync();paint()}
  chart.onclick=e=>{
   active=j
@@ -25,12 +25,105 @@ const lanes=names.map((n,j)=>{
    const target=raw?ev.time:lane.map.pairs.find(p=>p[1]===ev.time)?.[0]??ev.time
    if(Math.abs(target-at)<dist){lane.pick=k;t=target;dist=Math.abs(target-at)}
   })
-  bankUI();jump(t)
+  bankUI();sync();jump(t)
  }
  return {button,select,chart,slider,info,pick:0,repeat:false}
 })
 let frames,duration,aspect,bank,active=0,sounds=[],tracks=[],pos=0,raw=false,original=false,busy=false
 let raf=0,ctx,start,nodes=[],recorder,limit=0,clipURL,outURL,photo,shader
+let lo=0,hi=0,pass=0,back=false,sequence=0
+const range=()=>!limit&&$('transport').value!=='once'
+function bounds(){
+ $('bounds').value=lo.toFixed(2)+' – '+hi.toFixed(2)+' s'
+ $('span').style.marginLeft=lo*100/duration+'%'
+ $('span').style.width=(hi-lo)*100/duration+'%'
+}
+function trim(side){
+ stop();back=false;pass=0
+ if(side===0){lo=0;hi=duration}
+ if(side===1)lo=Math.max(0,Math.min(pos,hi-.2))
+ if(side===2)hi=Math.max(pos,lo+.2)
+ if(side&&$('transport').value==='once')$('transport').value='loop'
+ bounds();sync();paint()
+}
+$('markIn').onclick=()=>trim(1)
+$('markOut').onclick=()=>trim(2)
+$('whole').onclick=()=>trim(0)
+$('transport').onchange=()=>{stop();pass=0;back=false;sync();paint()}
+function train(j){
+ const l=lanes[j]
+ l.families=Learning.learn(frames,j,bank[j],l.tolerance)
+ if(!l.families.some(group=>group.some(x=>x.index===l.pick)))l.pick=l.families[0]?.[0].index??0
+ l.family=l.families.find(group=>group.some(x=>x.index===l.pick))||[]
+ if(l.family.length<2)l.learn=false
+}
+function familyUI(){
+ const l=lanes[active],families=l.families
+ l.family=families.find(g=>g.some(x=>x.index===l.pick))||[]
+ const group=l.family
+ if(group.length<2)l.learn=false
+ $('learnt').textContent=tr(names[active])+' · '+families.length+tr(' grupper| families')
+ $('family').replaceChildren(...families.map((g,i)=>new Option(tr('Grupp |Family ')+(i+1)+' · '+g.length+tr(' exempel| samples')+' · '+tr(labels[g[0].e.kind]))))
+ $('family').selectedIndex=families.indexOf(group)
+ $('members').replaceChildren()
+ for(const x of group){
+  const button=document.createElement('button')
+  button.textContent=x.e.time.toFixed(2)+' s'
+  button.setAttribute('aria-pressed',String(x.index===l.pick))
+  button.onclick=()=>{l.pick=x.index;bankUI();sync();jump(x.e.time)}
+  $('members').append(button)
+ }
+ $('strict').value=l.tolerance;$('strictValue').value=l.tolerance+'%'
+ $('variation').value=l.variation;$('varValue').value=l.variation+'%'
+ $('learn').disabled=$('shuffle').disabled=group.length<2
+ $('learn').classList.toggle('primary',l.learn)
+ $('learn').textContent=tr(l.learn?'✓ Varierar · stäng av|✓ Varying · stop':'Variera på anslag|Vary on hits')
+ $('learnHint').textContent=tr(group.length<2?'Behöver minst två exempel. Öka toleransen eller välj en annan grupp.|Needs two examples. Raise tolerance or choose another family.':!l.hits.length?'Inga anslag i intervallet. Välj ett annat spår.|No hits in range. Choose another track.':'0 % spelar gruppens medelrörelse. Ny tagning väljer en ny blandning.|0% plays the average movement. New take changes the blend.')
+ const b=$('paths').getContext('2d')
+ b.fillStyle='#07101a';b.fillRect(0,0,780,200)
+ if(!group.length)return
+ const ys=group.map(x=>x.path.map(p=>p[1])),flat=ys.flat()
+ const min=Math.min(...flat),scale=166/Math.max(.001,Math.max(...flat)-min)
+ b.fillStyle='#314556';b.fillRect(389,0,2,200)
+ const line=(y,width,color)=>{
+  b.lineWidth=width;b.strokeStyle=color;b.beginPath()
+  y.forEach((v,k)=>b.lineTo(15+750*k/16,17+(v-min)*scale));b.stroke()
+ }
+ ys.forEach((y,i)=>line(y,group[i].index===l.pick?8:3,colors[active]+(group[i].index===l.pick?'ff':'77')))
+ line(ys[0].map((_,k)=>ys.reduce((s,y)=>s+y[k],0)/ys.length),3,'#ffffff')
+}
+$('family').onchange=e=>{
+ const l=lanes[active];l.pick=l.families[e.target.selectedIndex][0].index
+ bankUI();sync();paint()
+}
+$('strict').oninput=e=>{lanes[active].tolerance=+e.target.value;train(active);bankUI();sync();paint()}
+$('variation').oninput=e=>{lanes[active].variation=+e.target.value;$('varValue').value=e.target.value+'%';paint()}
+function toggleLearn(shuffle){
+ const l=lanes[active]
+ l.learn=shuffle||!l.learn;l.repeat=false;raw=false
+ if(shuffle)l.seed++
+ if(l.learn&&!+l.slider.value)l.slider.value=100
+ bankUI();sync();paint()
+}
+$('learn').onclick=()=>toggleLearn(false)
+$('shuffle').onclick=()=>toggleLearn(true)
+function vary(p,base,l,j){
+ const hits=l.hits
+ if(!hits.length)return
+ let idx=hits.findIndex(t=>t>=pos)
+ if(idx<0)idx=hits.length-1
+ else if(idx&&pos-hits[idx-1]<hits[idx]-pos)idx--
+ const event=bank[j][l.pick]
+ const [tm,weight]=M.repeat(pos,event,hits)
+ if(!weight)return
+ let q
+ if(l.learn){
+  const phase=(tm-event.time)/Math.max(.001,tm<event.time?event.time-event.start:event.end-event.time)
+  q=Learning.synth(l.family,phase,idx,l.seed,l.variation/100,l.energy[idx]??.5,base,j)
+ }else q=M.pose(frames,back?lo+hi-pos:pos,lanes.map((_,k)=>k===j?tm:back?lo+hi-pos:pos))
+ for(const i of M.groups[j].slice(1))p[i]=base[i].map((x,k)=>x+(q[i][k]-x)*weight*l.slider.value/100)
+}
+
 const img=new Image()
 img.onload=()=>{photo=photoRig(img);if(frames)paint()};img.src='assets/images/dancer.webp'
 const slots=[1,2,0,0,3]
@@ -51,14 +144,17 @@ function buildTracks(choice){
 function sync(){
  lanes.forEach((lane,i)=>{
   const a=tracks[lane.select.selectedIndex],percent=+lane.slider.value
-  lane.hits=a.hits.filter(t=>t<duration)
+  lane.hits=a.hits.filter(t=>t<duration&&(!range()||t>=lo&&t<hi))
+  lane.energy=lane.hits.map(t=>a.energy?.get(t)??.5)
+  lane.reverse=M.clock(bank[i].map(e=>e.time),lane.hits.map(x=>lo+hi-x).reverse(),duration,percent/100)
   lane.map=M.clock(bank[i].map(e=>e.time),lane.hits,duration,percent/100)
-  lane.info.textContent=percent+'% · '+(lane.repeat?'↻ '+lane.hits.length:lane.map.pairs.length+'/'+bank[i].length)
+  lane.info.textContent=percent+'% · '+(lane.learn?'≈ '+lane.hits.length:lane.repeat?'↻ '+lane.hits.length:lane.map.pairs.length+'/'+bank[i].length)
  })
 }
 function bankUI(){
+ familyUI()
  lanes.forEach((l,j)=>{
-  l.button.textContent=(l.repeat?'↻ ':'')+tr(names[j])
+  l.button.textContent=(l.learn?'≈ ':l.repeat?'↻ ':'')+tr(names[j])
   l.button.classList.toggle('active',active===j)
   l.slider.setAttribute('aria-label',tr(names[j])+' · Sync');l.select.setAttribute('aria-label',tr(names[j]))
  })
@@ -81,13 +177,20 @@ function init(data,ratio,film){
  $('seek').max=duration;pos=0;raw=false
  $('view').options[2].disabled=!original
  $('view').value='photo'
- lanes.forEach(l=>{l.repeat=false;l.pick=0;l.slider.value=85})
+ lo=0;hi=duration;pass=0;back=false;$('transport').value='once';bounds()
+ lanes.forEach((l,j)=>{
+  Object.assign(l,{repeat:false,pick:0,variation:75,tolerance:50,learn:false,seed:1})
+  l.slider.value=85;train(j);l.pick=l.families[0]?.[0].index??0
+ })
+ if(!film)lanes[0].learn=lanes[0].family.length>1
  buildTracks();bankUI();paint()
 }
 function charts(){
- lanes.forEach(({chart,hits,map,repeat,slider},i)=>{
+ lanes.forEach(({chart,hits,map,repeat,learn,slider},i)=>{
+  repeat=repeat||learn
   const b=chart.getContext('2d'),x=t=>t*840/duration
   b.fillStyle='#061320';b.fillRect(0,0,840,70)
+  if(range()){b.fillStyle='#173e42';b.fillRect(x(lo),0,x(hi)-x(lo),70)}
   b.fillStyle='#c9d6e8'
   for(const t of hits)b.fillRect(x(t),5,2,60)
   b.fillStyle=colors[i]
@@ -97,6 +200,7 @@ function charts(){
    if(!repeat||raw||!+slider.value){b.beginPath();b.arc(x(raw?e.time:dest),43,7,0,7);b.fill()}
   }
   if(repeat&&!raw&&+slider.value)for(const t of hits)b.fillRect(x(t)-6,36,12,14)
+  if(back){b.fillStyle='#ffae73';b.fillRect(x(lo+hi-pos)-3,0,6,70)}
   b.fillStyle='#fff';b.fillRect(x(pos)-2,0,4,70)
  })
 }
@@ -113,19 +217,15 @@ function bones(p,ghost,scale,dx,dy){
  g.globalAlpha=1
 }
 function paint(){
- const base=M.sample(frames,pos)
- const clocks=lanes.map((l,i)=>raw||limit?pos:l.map(pos))
- const p=M.pose(frames,pos,clocks)
- if(!raw&&!limit)lanes.forEach((l,j)=>{
-  if(!l.repeat||!l.hits.length)return
-  const [tm,weight]=M.repeat(pos,bank[j][l.pick],l.hits)
-  const q=M.pose(frames,pos,lanes.map((_,k)=>k===j?tm:pos))
-  for(const i of M.groups[j].slice(1))p[i]=base[i].map((x,k)=>x+(q[i][k]-x)*l.slider.value/100)
- })
+ const body=back?lo+hi-pos:pos
+ const base=M.sample(frames,body)
+ const clocks=lanes.map(l=>raw||limit||l.repeat||l.learn?body:(back?l.reverse:l.map)(body))
+ const p=M.pose(frames,body,clocks)
+ if(!raw&&!limit)lanes.forEach((l,j)=>{if(l.repeat||l.learn)vary(p,base,l,j)})
  const view=$('view').value,w=canvas.width,h=canvas.height,sz=Math.min(w/aspect,h),x=(w-aspect*sz)/2,y=(h-sz)/2
  g.fillStyle='#08141f';g.fillRect(0,0,w,h)
  if(view==='video'&&original&&v.readyState>=2){
-  if(!v.seeking&&Math.abs(v.currentTime-pos)>(raf ? .12 : .025))v.currentTime=pos
+  if(!v.seeking&&Math.abs(v.currentTime-body)>(raf&&!back ? .12 : .025))v.currentTime=body
   const src=raw?v:warp(base,p)
   g.drawImage(src,x,y,sz*aspect,sz)
   if($('ghost').checked&&!raw)bones(base,true,sz,x,y)
@@ -142,27 +242,36 @@ function paint(){
   bones(p,false,sz,x,y)
  }
  charts();$('seek').value=pos
- $('time').value=pos.toFixed(2)+' / '+duration.toFixed(2)+' s'
+ $('time').value=(back?'← ':'')+body.toFixed(2)+' / '+duration.toFixed(2)+' s'
  $('before').textContent=raw?'A · Original':'B · Sync';$('before').setAttribute('aria-pressed',String(raw))
- $('mode').textContent=(limit?tr('Gest · original|Gesture · original'):tr(raw?'A · Original|A · Original':'B · Synkroniserad|B · Quantized'))+' · '+tr(sounds.length?'Egen mix|Your mix':'Tyst rutnät|Silent grid')
+ if($('mini').clientWidth){
+  $('mini').getContext('2d').drawImage(canvas,0,0,240,320)
+  $('miniAB').textContent=$('before').textContent
+  $('miniTime').value=body.toFixed(2)+' s'
+ }
+ $('mode').textContent=(back?tr('Ljud |Audio ')+pos.toFixed(2)+' s · ':'')+(limit?tr('Gest · original|Gesture · original'):tr(raw?'A · Original|A · Original':'B · Synkroniserad|B · Quantized'))+' · '+tr(sounds.length?'Egen mix|Your mix':'Tyst rutnät|Silent grid')
 }
 function stop(){
+ sequence++
  cancelAnimationFrame(raf);raf=0;v.pause();limit=0
  for(const n of nodes){try{n.stop()}catch{}n.disconnect()}nodes=[]
  if(recorder?.state==='recording')recorder.stop()
- $('play').textContent='▶';$('record').disabled=false
+ $('miniPlay').textContent=$('play').textContent='▶';$('record').disabled=false
 }
-function jump(t){stop();pos=Math.min(duration,Math.max(0,t));paint()}
+function jump(t){stop();pass=0;back=false;pos=Math.min(duration,Math.max(0,t));paint()}
 function videoPlay(){
  if(!original||$('view').value!=='video')return
- v.currentTime=pos;v.play().catch(()=>{})
+ v.currentTime=back?lo+hi-pos:pos;if(back)v.pause();else v.play().catch(()=>{})
 }
 async function run(record=false,until=0){
  if(busy)return
- stop();if(record||pos>=duration-.005)pos=0
- limit=until
+ stop();limit=until
+ const ticket=sequence,mode=until?'once':$('transport').value,loop=mode!=='once'
+ if(until){pass=0;back=false}
+ else if(record||pos>=(loop?hi:duration)-.005||loop&&pos<lo){pos=loop?lo:0;pass=0;back=false}
+ const span=hi-lo,offset=loop?pos-lo+pass*span:pos
  let dest
- if(sounds.length){ctx??=new AudioContext();await ctx.resume()}
+ if(sounds.length){ctx??=new AudioContext();await ctx.resume();if(ticket!==sequence)return}
  paint()
  if(record){
   if(!canvas.captureStream||!window.MediaRecorder)throw Error('MediaRecorder')
@@ -177,34 +286,49 @@ async function run(record=false,until=0){
   r.start();$('record').disabled=true
  }
  const now=()=>sounds.length?ctx.currentTime:performance.now()/1000
- const mix=sounds.filter(s=>s.on&&s.buf.duration>pos)
- start=now()-pos
- for(const s of mix){
-  const n=ctx.createBufferSource(),gain=ctx.createGain();n.buffer=s.buf;gain.gain.value=.85/mix.length
+ const mix=sounds.filter(s=>s.on&&s.buf.duration>(loop?lo:pos))
+ const ready=mix.map(s=>{
+  if(!loop||s.buf.duration>=hi)return s.buf
+  const pad=ctx.createBuffer(1,Math.ceil(hi*s.buf.sampleRate),s.buf.sampleRate)
+  pad.copyToChannel(s.buf.getChannelData(0),0);return pad
+ })
+ const origin=now()
+ start=origin-offset
+ for(const buf of ready){
+  const n=ctx.createBufferSource(),gain=ctx.createGain();n.buffer=buf;gain.gain.value=.85/mix.length
+  if(loop){n.loop=true;n.loopStart=lo;n.loopEnd=hi}
   n.connect(gain);gain.connect(ctx.destination);if(dest)gain.connect(dest)
-  n.start(0,pos);nodes.push(n)
+  n.start(origin,pos);nodes.push(n)
  }
  videoPlay()
  function tick(){
-  pos=now()-start
-  if(pos>=(limit||duration)){pos=limit||0;stop();paint();return}
+  const elapsed=Math.max(0,now()-start)
+  if(loop){
+   if(record&&elapsed>=span*(mode==='bounce'?2:1)){stop();pass=0;back=false;pos=lo;paint();return}
+   const state=Learning.transport(elapsed,lo,hi,mode),changed=state.pass!==pass
+   pos=state.audio;back=state.back;pass=state.pass
+   if(changed)videoPlay()
+  }else{
+   pos=elapsed
+   if(pos>=(limit||duration)){pos=limit||0;stop();paint();return}
+  }
   raf=requestAnimationFrame(tick);paint()
  }
  tick()
 }
 function fail(e){stop();msg(tr('Kunde inte köra · |Could not run · ')+e.message)}
-$('play').onclick=()=>raf?stop():run().catch(fail)
+$('miniPlay').onclick=$('play').onclick=()=>raf?stop():run().catch(fail)
 $('record').onclick=()=>run(true).catch(fail)
-$('reset').onclick=()=>jump(0)
-$('before').onclick=()=>{raw=!raw;paint()}
+$('reset').onclick=()=>jump(range()?lo:0)
+$('miniAB').onclick=$('before').onclick=()=>{raw=!raw;paint()}
 $('seek').oninput=e=>jump(+e.target.value)
 $('view').onchange=()=>{if(raf&&$('view').value==='video')videoPlay();else v.pause();paint()}
 $('ghost').oninput=paint
 $('bpm').oninput=()=>{buildTracks();paint()}
 $('lang').onclick=()=>{en=!en;language()}
-$('gesture').onchange=e=>{lanes[active].pick=e.target.selectedIndex;jump(bank[active][lanes[active].pick].time)}
+$('gesture').onchange=e=>{lanes[active].pick=e.target.selectedIndex;bankUI();sync();jump(bank[active][lanes[active].pick].time)}
 $('listen').onclick=()=>{const e=bank[active][lanes[active].pick];pos=e.start;run(false,e.end).catch(fail)}
-$('repeat').onclick=()=>{const l=lanes[active];l.repeat=!l.repeat;raw=false;sync();bankUI();paint()}
+$('repeat').onclick=()=>{const l=lanes[active];l.repeat=!l.repeat;l.learn=false;raw=false;sync();bankUI();paint()}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()})
 function lock(state){
  busy=state
@@ -301,7 +425,15 @@ $('audio').onchange=async e=>{
     const a=pcm.getChannelData(j)
     for(let i=0;i<len;i++)out[i]+=a[i]/pcm.numberOfChannels
    }
-   result.push({name:it.name.split('/').pop(),buf,hits:M.hits(out,rate),on:true})
+   const hits=M.hits(out,rate)
+   const peaks=hits.map(t=>{
+    let peak=0
+    for(let i=Math.round(t*rate);i<Math.min(len,(t+.08)*rate);i++)peak=Math.max(peak,Math.abs(out[i]))
+    return peak
+   })
+   const top=Math.max(.0001,...peaks)
+   const energy=new Map(hits.map((t,i)=>[t,peaks[i]/top]))
+   result.push({name:it.name.split('/').pop(),buf,hits,energy,on:true})
    $('progress').value=result.length/items.length
    await new Promise(r=>setTimeout(r,0))
   }
@@ -315,7 +447,7 @@ $('demo').onclick=()=>{sounds=[];tracksUI();init(M.demo(),.75,false);buildTracks
 const key='director.memory.22'
 $('save').onclick=()=>{
  try{
-  const state={frames,aspect,bpm:$('bpm').value,lanes:lanes.map(l=>[l.pick,l.repeat,l.slider.value,l.select.selectedIndex,l.select.value])}
+  const state={frames,aspect,lo,hi,mode:$('transport').value,bpm:$('bpm').value,lanes:lanes.map(l=>[l.pick,l.repeat,l.slider.value,l.select.selectedIndex,l.select.value,l.learn,l.tolerance,l.variation,l.seed])}
   localStorage.setItem(key,JSON.stringify(state))
   msg('Rörelser sparade lokalt. Ljud och film sparas inte.|Poses saved locally. Audio and video excluded.')
  }catch{msg('Inte tillräckligt med lagring.|Storage unavailable.')}
@@ -325,9 +457,12 @@ $('load').onclick=()=>{
   const a=JSON.parse(localStorage.getItem(key))
   if(!a?.frames?.length)throw Error()
   $('bpm').value=a.bpm;init(a.frames,a.aspect,false)
+  if(a.lo>=0&&a.hi<=duration&&a.hi-a.lo>=.199){
+   lo=a.lo;hi=a.hi;$('transport').value=a.mode;bounds()
+  }
   let missing=false
-  buildTracks(a.lanes.map(([k,r,s,index,name],i)=>{
-   const l=lanes[i];l.pick=Math.min(bank[i].length-1,k);l.repeat=r&&l.pick>=0;l.slider.value=s
+  buildTracks(a.lanes.map(([k,r,s,index,name,learn=false,tolerance=50,variation=75,seed=1],i)=>{
+   const l=lanes[i];l.pick=Math.min(bank[i].length-1,k);l.repeat=r&&l.pick>=0;l.slider.value=s;Object.assign(l,{learn,tolerance,variation,seed});train(i)
    if(index<4)return index
    const j=tracks.findIndex(x=>x.name===name)
    if(j<0)missing=true

@@ -1,12 +1,27 @@
 <!doctype html><html lang="sv"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Movement Memory · Director 2.2</title>
+<title>Gesture Learning · Director 2.3</title>
 <style>
 *{box-sizing:border-box}body{margin:auto;padding:16px 14px 80px;max-width:1120px;color:#eff8ff;background:#091018;font:15px/1.45 system-ui;color-scheme:dark}nav,.row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}a,b{color:#86eacb}a{text-decoration:none}h1{font-size:clamp(29px,5vw,53px);letter-spacing:-.05em;line-height:1;margin:24px 0 12px}h2{font-size:17px;margin:12px 0}p,small,output{color:#b4c6da;font-variant-numeric:tabular-nums}button,select,.btn{font:inherit;font-weight:550;color:inherit;padding:10px 12px;border:1px solid #354555;background:#1a2938;border-radius:11px;cursor:pointer;max-width:100%}button:disabled{opacity:.5}.primary{background:#83f0cc;color:#061a18;border-color:transparent}.btn{position:relative;overflow:hidden}.btn input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}.btn:focus-within{outline:2px solid white}main{display:grid;grid-template-columns:1fr 1.15fr;gap:16px;align-items:start}article,section,details{min-width:0;background:#101d29;padding:13px;border-radius:18px;border:1px solid #223343}article{position:sticky;top:8px}#stage{display:block;width:100%;height:min(53vh,540px);object-fit:contain;background:#061019;border-radius:12px}input[type=range]{width:100%;margin:12px 0;accent-color:#7ee9c7}#time{font-size:13px}#lanes>div{border-top:1px solid #324154;padding:12px 0;display:grid;grid-template-columns:1fr 1fr;gap:6px;min-width:0}#lanes>div>*{min-width:0}#lanes button{text-align:left;color:var(--ink)}#lanes canvas{width:100%;height:37px;display:block;cursor:pointer;grid-column:span 2}#lanes input{accent-color:var(--ink)}#lanes label{font-size:13px}#lanes select{font-size:14px;padding:8px 4px}#lanes .active{border-color:var(--ink);box-shadow:inset 4px 0 var(--ink)}#status{display:block;margin:10px 0;overflow-wrap:anywhere;min-height:22px;color:#ffc581}details{margin-top:12px}summary{cursor:pointer}#tracks{overflow-wrap:anywhere}#tracks label{display:block;padding:4px}#bar{justify-content:flex-start}#bpm{font:inherit;width:66px;padding:8px;border-radius:8px;border:1px solid #566}#notice{font-size:13px;margin:8px 0}#gesture{width:100%}progress{width:100%;accent-color:#85f3cb}#status:empty{display:none}
 @media(max-width:730px){main{grid-template-columns:1fr}article{position:static}#stage{height:36svh}body{padding:10px}article,section{padding:10px}button,.btn{padding:9px}#lanes select{font-size:16px}}
+
+#lesson{background:#0b1722;border-radius:14px;padding:12px;margin:12px 0;border:1px solid #335459}
+#family,#gesture{width:100%;margin-bottom:8px}#paths{display:block;width:100%;height:100px;border-radius:10px;background:#07101a}
+#members{display:flex;gap:6px;overflow-x:auto;padding:8px 0}#members button{flex:none;padding:8px;font-size:13px;font-variant-numeric:tabular-nums}
+#members [aria-pressed=true]{border-color:#82eed0;color:#82eed0}
+#loopPanel{margin:12px 0;padding:10px;border-radius:12px;background:#08151f}
+#loopPanel button,#loopPanel select{padding:9px;font-size:14px}
+#window{height:5px;margin:10px 0;border-radius:6px;background:#334253}#span{display:block;height:100%;background:#82eed0;border-radius:6px}
+#lesson input{margin:6px 0 12px}#lesson label{font-size:14px}
+#lesson h2{margin-top:0}#lesson .row{margin-bottom:6px}
+#lesson .pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#lesson .pair label{min-width:0}#mode{font-size:13px}
+#transport{font-size:14px}
+#pocket{display:none}
+@media(max-width:730px){#pocket{display:flex;align-items:center;gap:12px;margin:10px 0}#pocket canvas{width:39%;max-height:24svh;object-fit:contain;background:#08141f;border-radius:10px}#pocket button{display:block;margin:6px 0}#pocket div{min-width:0}#family{font-size:16px}}
 </style>
-<nav><a href="director.html">← Director</a><small>2.2　 /　 THE OPERATIVE STUDIO</small><button id="lang">EN</button></nav>
-<h1>Movement Memory<span style="color:#83f0cc">.</span></h1>
-<p data-t="Låt handen följa virveln och foten följa basen. Testa den tysta demon eller välj din film.|Let a hand follow the snare and a foot follow the bass. Try the silent demo or pick a video."></p>
+<nav><a href="director.html">← Director</a><small>2.3　 /　 THE OPERATIVE STUDIO</small><button id="lang">EN</button></nav>
+<h1>Gesture Learning<span style="color:#83f0cc">.</span></h1>
+<p data-t="Välj en kroppsdel och en grupp liknande gester. Låt studion variera dem på varje anslag. Testa den tysta demon med ▶.|Choose a body part and a family of similar gestures. Vary them on each hit. Try the silent demo with ▶."></p>
 <div class="row" id="bar">
 <label class="btn primary"><span data-t="① Välj film|① Choose video"></span><input id="film" type="file" accept="video/*,.mov"></label>
 <button id="analyse" disabled data-t="Hitta rörelser|Find gestures"></button>
@@ -20,6 +35,13 @@
 <video id="video" playsinline muted hidden></video>
 <input type="range" min="0" max="8" value="0" step=".001" id="seek" aria-label="Time">
 <div class="row"><button id="play" class="primary">▶</button><button id="reset">↺</button><output id="time"></output><button id="before" aria-pressed="false">A/B</button></div>
+<div id="loopPanel">
+<div class="row"><select id="transport" aria-label="Loop"><option value="once" data-t="En gång|Once"></option><option value="loop" data-t="↻ Loop|↻ Loop"></option><option value="bounce" data-t="↔ Studs|↔ Bounce"></option></select>
+<button id="markIn" data-t="Sätt in|Set in"></button><button id="markOut" data-t="Sätt ut|Set out"></button><button id="whole" data-t="Hela|Full"></button></div>
+<div id="window"><i id="span"></i></div>
+<div class="row"><output id="bounds"></output><small data-t="Musiken går framåt|Audio stays forward"></small></div>
+<small data-t="Dra tidsreglaget och sätt start och slut. Inspelning följer ett varv, vid studs även vägen tillbaka.|Scrub and set the in and out points. Recording captures one cycle including the return for bounce."></small>
+</div>
 <div class="row" style="margin-top:12px"><select id="view" aria-label="View"><option value="photo" data-t="Dansare|Dancer"></option><option value="bones" data-t="Leder|Joints"></option><option value="video" disabled data-t="Film · lokal förskjutning|Video · local warp"></option></select>
 <label><input id="ghost" type="checkbox" checked> <span data-t="Originalspår|Original trace"></span></label></div>
 <p id="mode"></p>
@@ -30,10 +52,24 @@
 <div class="row"><h2 data-t="Rörelsespår|Motion tracks"></h2><label>BPM <input type="number" id="bpm" min="40" max="220" value="120"></label></div>
 <small data-t="Välj kroppsdel och ljud. Vita streck är slag. Färgade punkter är gester. Dra reglaget för att flytta dem.|Choose a part and sound. White lines are hits. Coloured dots are gestures. Slide to move them."></small>
 <div id="lanes"></div>
+<div id="lesson">
+<h2 id="learnt"></h2>
+<div id="pocket"><canvas id="mini" width="240" height="320"></canvas><div><button id="miniPlay" class="primary" aria-label="Play / Pause">▶</button><button id="miniAB">A/B</button><output id="miniTime"></output></div></div>
+<select id="family" aria-label="Gesture family"></select>
+<canvas id="paths" width="780" height="200"></canvas>
+<small data-t="Höjd över tid · vitt är gruppens medel. Tryck på ett exempel nedan för att välja det.|Height over time · white shows the average. Tap a sample below to select it."></small>
+<div id="members"></div>
+<div class="pair">
+<label><span data-t="Grupptolerans|Tolerance"></span> <output id="strictValue"></output><input type="range" min="0" max="100" value="50" id="strict"></label>
+<label><span data-t="Variation|Variation"></span> <output id="varValue"></output><input type="range" min="0" max="100" value="75" id="variation"></label>
+</div>
+<div class="row"><button id="learn"></button><button id="shuffle" data-t="Ny tagning|New take"></button></div>
+<small id="learnHint"></small>
+</div>
 <h2 id="bank"></h2><select id="gesture" aria-label="Gesture"></select>
 <div class="row" style="margin:10px 0"><button id="listen" data-t="Prova gest|Audition"></button><button id="repeat" data-t="Upprepa på anslag|Repeat on hits"></button></div>
 <small data-t="Varje hittad gest sparas i banken. Spara hela tagningen lokalt för att minnas den efter omladdning.|Detected gestures go into the bank. Save one take locally to remember it after reload."></small>
 <div class="row" style="margin-top:10px"><button id="save" data-t="Spara minne|Save memory"></button><button id="load" data-t="Återkalla|Recall"></button></div>
 </section></main>
-<script src="archive.js"></script><script src="vision.js"></script><script src="body.js"></script><script src="dancer.js"></script><script src="retarget.js"></script><script src="dance-photo.js"></script><script src="choreography.js"></script><script src="memory.js"></script><script src="memory-ui.js"></script>
+<script src="archive.js"></script><script src="vision.js"></script><script src="body.js"></script><script src="dancer.js"></script><script src="retarget.js"></script><script src="dance-photo.js"></script><script src="choreography.js"></script><script src="memory.js"></script><script src="learning.js"></script><script src="memory-ui.js?v=230"></script>
 </html>

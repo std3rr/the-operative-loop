@@ -1,5 +1,19 @@
 # Counterpulse
 
+## 2.3 · Gesture Learning
+
+Open [Gesture Learning](../memory.html). The silent demo enables variation on the first arm. The body and instrument selectors, pose analysis, ZIP import and camera guidance from 2.2 below still apply.
+
+1. Record several examples of the same movement in a frontal clip, keeping wrists and feet visible. Choose the clip and Find gestures. Choose a part by tapping its name. For real footage, variation is opt-in.
+2. Select a family. Coloured lines show tip height relative to the local root over normalized time. White is the mean height, distinct from the generated joint angles. Pick a timestamp to inspect a source example and use Audition for its original window. Raise tolerance to accept less similar trajectories. Lower it to separate groups that combine unrelated actions.
+3. Choose a stem or grid and enable Vary on hits. At least two examples and an onset in the interval are needed. Variation at zero uses circular average angles. Raise it for seeded mixtures and small angle offsets influenced by onset level. New take changes the seed. The body part slider controls how much of that motion is applied. Repeat on hits switches back to one exact example. A/B compares with the original. The mobile preview beside the controls mirrors the stage.
+4. Scrub and set In and Out, at least 0.2 s apart. Loop replays this selection. Bounce alternates forward and reverse body motion while the same audio section repeats forward. During return, the orange cursor indicates body time and white indicates sound. Single-play uses the full clip. Full resets the selection. Record captures one forward pass or a full round trip for Bounce. Disable Original trace for a clean recording. Reverse video uses seeking and may drop frames. Dancer and Joints read pose samples directly.
+5. Save memory stores the examples, per-part tolerance, variation, selection, seed and playback region locally. Recall restores the dancer. Reopen matching stems to recover the same soundtrack. Raw media remains outside the preset.
+
+Each event supplies 17 samples centred on its detected accent. Compare normalized two-dimensional paths relative to the root and the angular difference at the accent. A candidate joins the nearest family only if it is close enough to every member. This greedy procedure depends on event order. It estimates similarity within a single take and does not infer a gesture name or intent. Visibility gaps, perspective changes and missed accents can split or merge families. Motion synthesis samples a common phase, blends segment directions and follows the current limb lengths before mixing back into the base pose. The video view still caps displacement.
+
+Run node --test tests/learning*.cjs and node --test tests/*.cjs. The synthetic timing test uses two related gestures and an inverted example. Check a second take manually in both A/B views, then test an asymmetric instrument pattern through both halves of a bounce.
+
 ## 2.2 · Movement Memory
 
 Open [Movement Memory](../memory.html) directly for a silent eight-second synthetic performance. Alternatively choose A in Director and open Movement Memory from its link. A same-origin handshake passes the selected file to the new tab. If popups are blocked, open the page directly and select the file there.

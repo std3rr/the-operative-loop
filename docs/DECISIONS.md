@@ -1,5 +1,11 @@
 # Decision log
 
+## Director 2.3 · Learning from examples and independent clocks
+
+Use phase-normalized trajectories and local segment angles for transparent, on-device grouping. Keep singletons visible and require two examples to vary. Seed the blend per hit to make scrubbing and repeated playback reproducible. Mix directions on a circle to handle angle wrap. Keep the existing memory key and load 2.2 presets with learning disabled.
+
+Transport has a forward audio position and a body position. Bounce reflects the latter on alternate passes. Learned gestures remain driven by forward hits so accents still address the intended syllable. The A view shows the unmodified body clock. Export is bounded to one cycle even when preview loops indefinitely.
+
 ## Director 2.2 · Local limb time
 
 Use five source clocks with separate onset assignments. At output time t, keep the current torso and attach each sampled limb relative to its current root. This gives independent timing in pose space. Use the existing photo rig to inspect motion independently of video quality. The optional local video warp is bounded to limit background damage. Prefer explicit stem selection to guessed instrument separation. Keep the saved memory local and exclude media.

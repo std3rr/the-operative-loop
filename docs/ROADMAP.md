@@ -1,5 +1,9 @@
 # From a distinction to a learning agent
 
+## Director 2.3 · Gesture Learning
+
+Grouped a single take into movement families per body part. The player can inspect and blend these examples, route them to onsets and repeat a marked section forward or in both directions. Next evaluate with repeated intentional gestures at several speeds, measure false groupings and allow corrections. Test reverse seeking on real iPhone footage before promising frame accuracy.
+
 ## Director 2.2 · Movement Memory
 
 The local gesture library now detects independent head, arm and leg accents, maps them to stem onsets or grids and recalls a single take. Test small gestures on a fixed-camera portrait clip and measure the rendered peaks separately from the time maps. Next investigate occlusion-aware limb masks, wrist and finger detail, and motion across clip boundaries.
