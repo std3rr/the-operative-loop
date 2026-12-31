@@ -1,5 +1,9 @@
 # The Operative Loop
 
+## Studio 3.12 · Multiple views
+
+Open More views in [Canvas](memory.html#canvas). Start with a front photo or select Front from a paused turn video. Scrub to a profile and a back view, or import separate photos. Apply each view before moving on. Use Align face to verify the mouth before a close-up.
+
 ## Studio 3.11 · Photo to 3D
 
 In [Canvas](memory.html#canvas), load a full-body photo, add a ZIP of stems and press Play. Image → 3D assigns the photo to the puppet. Drag to turn it. If alignment fails, use Fit joints and adjust the markers before applying.

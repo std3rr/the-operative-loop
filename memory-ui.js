@@ -426,6 +426,13 @@ function vary(p,base,l,j){
 
 const img=new Image()
 let figure=null,demoPhoto=null
+const resetAngles=Angles.init($,tr,()=>figure,f=>{
+ if(busy||exporting||photoJob)throw Error('busy')
+ const view=$('view').value
+ setFigure(f)
+ if(f.model&&sections[partIndex]?.scene!=='portrait')useAvatar()
+ else{$('view').value=view;paint()}
+},file=>{if(!busy&&!exporting)openFigure(file)})
 img.onload=()=>{
  demoPhoto=photoRig(img);if(!figure)photo=demoPhoto
  const rest=readBody(dancerData.joints).coords.map(([x,y])=>[x*360,y*480])
@@ -464,13 +471,15 @@ function useAvatar(){
  if(row){row.scene='doll';row.look='avatar';raw=false;sync()}
 
  $('figureStatus').textContent=tr(!figure?'3D · demodansare|3D · demo dancer':figure.manual?'3D · mall. Välj Passa in leder om punkterna hamnar fel.|3D · template. Use Fit joints to align the figure.':'3D · din silhuett. Dra i sidled för att vrida.|3D · your silhouette. Drag horizontally to turn.')
+ if(figure&&!figure.anchors)$('figureStatus').textContent+=tr(' · Fler vinklar → Passa in ansikte| · More views → Align face')
  paint()
 }
 $('figure3D').onclick=useAvatar
 function setFigure(f){
  hideFit()
+ if(f?.redrawFor)f.draw=f.redrawFor(f)
  $('figureFit').hidden=!f?.src
- figure=f;scenes.setFigure(f);photo=f?f.draw:demoPhoto
+ figure=f;resetAngles();scenes.setFigure(f);photo=f?f.draw:demoPhoto
  $('figureReset').hidden=!f
  if(f){
   $('view').value='photo'

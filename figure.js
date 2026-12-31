@@ -169,7 +169,7 @@ var Figure=(()=>{
   const image=parts?surface(w,h):src
   if(parts)image.getContext('2d').drawImage(src,x,y,w,h,0,0,w,h)
   const face={image,anchors:null,x,y,w,h,src,model}
-  if(parts){face.draw=compose(src,parts,face);face.rest=parts.rest}
+  if(parts){face.redrawFor=f=>compose(src,parts,f);face.draw=face.redrawFor(face);face.rest=parts.rest}
   progress('face',face)
   try{
    const result=await detect(image,false,signal,15000)

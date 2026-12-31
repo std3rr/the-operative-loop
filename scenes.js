@@ -360,7 +360,7 @@ const Scenes=(()=>{
    get('Start').hidden=row.scene!=='possess'
    get('Doll').hidden=row.scene!=='doll'
    get('Volume').hidden=row.look!=='avatar'
-   if(row.look==='avatar')get('Model').textContent=tr(!figure?'Demo · ladda en helkroppsbild för egen figur.|Demo · load a full-body image for your own character.':figure.manual?'Manuell 3D · justera med Passa in leder.|Manual 3D · adjust with Fit joints.':figure.model?'3D från silhuett · uppskattad rygg.|3D from silhouette · estimated back.':'Välj Passa in leder för en helkroppsbild.|Use Fit joints with a full-body image.')
+   if(row.look==='avatar')get('Model').textContent=tr(!figure?'Demo · ladda en helkroppsbild för egen figur.|Demo · load a full-body image for your own character.':figure.back?'3D · egen ryggbild|3D · custom back view':figure.manual?'Manuell 3D · justera med Passa in leder.|Manual 3D · adjust with Fit joints.':figure.model?'3D från silhuett · uppskattad rygg.|3D from silhouette · estimated back.':'Välj Passa in leder för en helkroppsbild.|Use Fit joints with a full-body image.')
    for(const [id,key,def] of [['Depth','depth',100],['Strength','strength',85],['Angle','yaw',0],['Twist','twist',0],['Reach','reach',24],['Lift','lift',0]]){
     get(id).value=row[key]??def
     get(id+'Val').value=get(id).value+(id==='Angle'||id==='Twist'?'°':'%')

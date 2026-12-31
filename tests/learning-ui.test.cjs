@@ -763,3 +763,21 @@ test('a failed pose scan can drive the 3D rig, adjust joints and retain the appe
  a.equal(row.depth,125)
  a.ok(!store['director.memory.22'].includes('a.jpg'))
 })
+test('turn clip calibration uses local frames, manually aligned mouth and removable rear view',async()=>{
+ const {env,n}=boot(true)
+ n.formDemo.onclick()
+ const src={width:538,height:768}
+ env.Figure={load:async()=>({src,image:src,issue:'timeout'})}
+ await n.film.onchange({target:{files:[{name:'a.jpg'}]}})
+ n.mapFace.onclick();n.angleApply.onclick()
+ a.match(n.angleInfo.textContent,/✓/)
+ Object.assign(n.turnClip,{videoWidth:1080,videoHeight:1920,seeking:false,readyState:2})
+ n.takeSide.onclick();n.angleApply.onclick()
+ a.match(n.angleInfo.textContent,/%/)
+ n.takeBack.onclick();n.angleApply.onclick()
+ a.equal(n.clearViews.hidden,false)
+ a.match(n.angleInfo.textContent,/Rygg|Back/)
+ n.clearViews.onclick()
+ a.equal(n.clearViews.hidden,true)
+ a.equal(n.view.value,'avatar')
+})

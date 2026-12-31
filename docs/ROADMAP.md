@@ -1,5 +1,9 @@
 # From a distinction to a learning agent
 
+## Studio 3.12 · Multiple views
+
+Shipped manual frame selection, rear texture, side depth and face calibration. Evaluate automatic view selection, silhouette quality at occlusions and independently measured depth per body part next.
+
 ## Studio 3.11 · Photo to 3D
 
 Shipped local single-view fitting and manual alignment. Next evaluate joint seams during large bends, optional rear-view textures and sustained playback on iPhone during ZIP decoding.

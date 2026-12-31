@@ -1,5 +1,9 @@
 # Decision log
 
+## Studio 3.12 · Multiple views
+
+Mirror both limb correspondence and ring position when projecting the reverse texture. Use thorax thickness relative to torso length for a global depth multiplier. The section depth slider remains a relative trim. Transform measured landmarks through the original image when the crop changes. Suppress animation on uncalibrated portraits instead of borrowing demo coordinates.
+
 ## Studio 3.11 · Photo to 3D
 
 Pose landmarks and silhouette samples fit ten textured volumes to the existing robot joints. Projected front colors approximate the unseen surfaces. The rear head uses estimated hair color. Expect seams at elbows, hands and in profile. A manual template bypasses unavailable pose models. WebGL failure falls back to the robot or joint view. Keep the image, landmarks and mesh in memory only. Test simultaneous audio import and pose failure as well as manual edits and score round trips.

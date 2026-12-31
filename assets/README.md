@@ -1,5 +1,9 @@
 # Media register
 
+## Studio 3.12 · Multiple views
+
+Turn video stays on device. Selected frames are limited to 768 pixels on the longest side. Rear texture, profile measurements and manual face points last for this session only. No private images are bundled.
+
 ## Studio 3.11 · Photo to 3D
 
 The demo reuses the registered dancer and mask. The browser builds geometry at runtime. Personal source images and generated textures are session-local and excluded from the repository and score.

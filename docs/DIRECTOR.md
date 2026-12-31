@@ -1,5 +1,9 @@
 # Counterpulse
 
+## Studio 3.12 · Multiple views
+
+Record a slow full turn under even light with the camera fixed, the whole body visible and arms slightly apart. Choose sharp frames manually. Profile uses shoulder-to-hip distance and chest thickness. Back uses joint markers with yellow at nose height on the back of the head. Align face places green markers at the pupils, yellow at the lip center and pink at the screen-right lip corner. Use a frontal expression. Replacing the front resets calibration.
+
 ## Studio 3.11 · Photo to 3D
 
 Choose an unobstructed front view with hands clear of the torso. Image → 3D can skip pending detection and use a template. Fit joints edits the source projection. Adjust body depth in the 3D puppet section. The existing motion lanes, expressions and camera drive the new appearance. Each newly detected song section without a method inherits the active 3D photo view. ZIP decoding leaves pending photo detection running. Use still now remains an explicit opt-out. Reopen the local photo when restoring a score.

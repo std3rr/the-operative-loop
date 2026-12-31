@@ -69,7 +69,7 @@ const Avatar=(()=>{
      }
     }
    }
-   parts.push({i,j,start:offset,count:indices.length-offset})
+   parts.push({i,j,first,rows,sides,start:offset,count:indices.length-offset})
   }
   section(13,14,-.14,1.21,.43,.64,26,32)
   for(const a of [0,3,6,9]){
@@ -79,6 +79,26 @@ const Avatar=(()=>{
   section(12,13,-.86,1.04,.33,1.04,32,40)
   return {parts,lengths,vertices:new Float32Array(vertices),indices:new Uint16Array(indices)}
  }
+ // The back view reverses both the limb order and the direction across a ring.
+ function rearUV(front,back){
+  const out=new Float32Array(front.vertices.length/4)
+  for(const {i,first,rows,sides} of front.parts){
+   const other=back.parts.find(p=>p.i===(i>=12?i:i%6<3?i+3:i-3))
+   if(other?.rows!==rows||other.sides!==sides)throw Error('Different topology')
+   for(let a=0;a<=rows;a++)for(let b=0;b<sides;b++){
+    const j=8*(other.first+a*sides+(sides-b)%sides)+6,k=2*(first+a*sides+b)
+    out[k]=back.vertices[j];out[k+1]=back.vertices[j+1]
+   }
+  }
+  return out
+ }
+ function profileDepth(model,pts){
+  const torso=dist(pts,0,1),chest=dist(pts,2,3)
+  if(torso<8||chest<4)throw Error('Invalid profile')
+  const {first,rows,sides}=model.parts[0]
+  const radius=model.vertices[8*(first+Math.round(.36*rows)*sides)+2]
+  return clamp(chest*.245/(2*torso*radius),.55,1.45)
+ }
  function frame(q,i,j,angle){
   const y=unit(sub(q[j],q[i])),r=angle*Math.PI/180
   const x=unit(cross(y,[Math.sin(r),0,Math.cos(r)]))
@@ -86,25 +106,26 @@ const Avatar=(()=>{
  }
  const vertex=`
  attribute vec3 position,normal;
- attribute vec2 coord;
+ attribute vec2 coord,backCoord;
  uniform mat3 basis;
  uniform vec3 root,camera;
  uniform float span,depth;
- varying vec2 uv;
+ varying vec2 uv,rear;
  varying vec3 n;
  varying float front;
  void main(){
   vec3 p=root+basis*(position*vec3(1.,span,depth));
   float d=2.1-p.z;
   gl_Position=vec4(vec2(4.08*p.x,-3.06*p.y)*camera.z-camera.xy*d,-p.z,d);
-  uv=coord;n=basis*normal;front=normal.z;
+  rear=backCoord;uv=coord;n=basis*normal;front=normal.z;
  }`
  const fragment=`
  precision highp float;
- uniform sampler2D skin,portrait;
+ uniform sampler2D skin,portrait,backSkin;
+ uniform float hasBack;
  uniform vec4 crop;
  uniform float skull,liveFace;
- varying vec2 uv;
+ varying vec2 uv,rear;
  varying vec3 n;
  varying float front;
  void main(){
@@ -119,6 +140,7 @@ const Avatar=(()=>{
   }else{
    col*=.77+.23*smoothstep(-.4,.4,front);
   }
+  if(hasBack>.5)col=mix(col,texture2D(backSkin,rear).rgb,1.-smoothstep(-.42,.09,front));
   vec3 N=normalize(n);
   float light=dot(N,normalize(vec3(-.4,-.55,.8)));
   float edge=pow(1.-abs(N.z),3.);
@@ -128,14 +150,18 @@ const Avatar=(()=>{
   const c=document.createElement('canvas');c.width=600;c.height=800
   const gl=c.getContext('webgl',{alpha:true,antialias:true})
   const prog=Actor.program(gl,vertex,fragment)
-  const u=Object.fromEntries(['basis','root','camera','span','depth','skin','portrait','crop','skull','liveFace'].map(k=>[k,gl.getUniformLocation(prog,k)]))
-  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer())
+  const u=Object.fromEntries(['basis','root','camera','span','depth','skin','portrait','backSkin','hasBack','crop','skull','liveFace'].map(k=>[k,gl.getUniformLocation(prog,k)]))
+  const main=gl.createBuffer(),back=gl.createBuffer()
+  gl.bindBuffer(gl.ARRAY_BUFFER,main)
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer())
   for(const [key,n,offset] of [['position',3,0],['normal',3,12],['coord',2,24]]){
    const id=gl.getAttribLocation(prog,key)
    gl.enableVertexAttribArray(id);gl.vertexAttribPointer(id,n,gl.FLOAT,false,32,offset)
   }
-  for(const [i,key] of ['skin','portrait'].entries()){
+  const rearAttr=gl.getAttribLocation(prog,'backCoord')
+  gl.bindBuffer(gl.ARRAY_BUFFER,back);gl.enableVertexAttribArray(rearAttr)
+  gl.vertexAttribPointer(rearAttr,2,gl.FLOAT,false,0,0)
+  for(const [i,key] of ['skin','portrait','backSkin'].entries()){
    gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,gl.createTexture())
    for(const axis of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,axis,gl.CLAMP_TO_EDGE)
    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR)
@@ -147,13 +173,21 @@ const Avatar=(()=>{
   return (f,q,yaw,twist,head,depth)=>{
    if(gl.isContextLost())throw Error('WebGL')
    const m=f.model
-   if(m!==current){
+   if(f!==current){
+    gl.bindBuffer(gl.ARRAY_BUFFER,back)
+    gl.bufferData(gl.ARRAY_BUFFER,f.back?.uv||new Float32Array(m.vertices.length/4),gl.STATIC_DRAW)
+    gl.uniform1f(u.hasBack,f.back?1:0)
+    if(f.back){
+     gl.activeTexture(gl.TEXTURE2)
+     gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,f.back.src)
+    }
+    gl.bindBuffer(gl.ARRAY_BUFFER,main)
     gl.bufferData(gl.ARRAY_BUFFER,m.vertices,gl.STATIC_DRAW)
     gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,m.indices,gl.STATIC_DRAW)
     gl.activeTexture(gl.TEXTURE0)
     gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,f.src)
     gl.uniform4f(u.crop,f.x/f.src.width,f.y/f.src.height,f.w/f.src.width,f.h/f.src.height)
-    current=m
+    current=f
    }
    gl.activeTexture(gl.TEXTURE1)
    if(head.image)gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,head.image)
@@ -161,7 +195,7 @@ const Avatar=(()=>{
    gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
    const z=head.zoom||1,k=z*Math.min(1,z-1)/(2.1-q[12][2])
    gl.uniform3f(u.camera,q[12][0]*4.08*k,-q[12][1]*3.06*k,z)
-   gl.uniform1f(u.depth,depth)
+   gl.uniform1f(u.depth,depth*(f.profile||1))
    for(const {i,j,start,count} of m.parts){
     const angle=yaw+(i>=6&&i<12?0:twist)+(i===12?(head.values?.[3]||0)*13:0)
     gl.uniform3fv(u.root,q[i]);gl.uniform1f(u.span,dist(q,i,j))
@@ -197,6 +231,12 @@ const Avatar=(()=>{
   const arms=half.slice(0,3),legs=half.slice(3)
   return centers([...arms,...mirror(arms),...legs,...mirror(legs),[.5,.25]].map(([x,y])=>[x*w,y*h]))
  }
+ function reframe(f,x,y,w,h){
+  if(!f.anchors)return null
+  const a=f.anchors.map((v,i)=>[1,3,5,7,9,13].includes(i)?(v*f.h+f.y-y)/h:
+   [0,2,4,6,8,12].includes(i)?(v*f.w+f.x-x)/w:v*f.w/w)
+  return [4,5,6,7,8,9].every(i=>a[i]>0&&a[i]<1)?a:null
+ }
  function fitImage(f,points){
   const {src}=f,w=src.width,h=src.height,rest=centers(points)
   const model=build(rest,null,w,h)
@@ -205,7 +245,7 @@ const Avatar=(()=>{
   const x=clamp(Math.round(nx-W*.5),0,w-W),y=clamp(Math.round(ny-H*.39),0,h-H)
   const image=document.createElement('canvas');image.width=W;image.height=H
   image.getContext('2d').drawImage(src,x,y,W,H,0,0,W,H)
-  return {...f,model,manual:true,rest,image,x,y,w:W,h:H,anchors:Actor.portrait}
+  return {...f,model,manual:true,rest,image,x,y,w:W,h:H,anchors:reframe(f,x,y,W,H)}
  }
  function editor(canvas,f){
   const {width:w,height:h}=f.src
@@ -242,6 +282,6 @@ const Avatar=(()=>{
   canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=()=>{selected=-1}
   return ()=>fitImage(f,p)
  }
- return {build,frame,draw,vertex,fragment,template,editor,fitImage}
+ return {build,rearUV,profileDepth,reframe,frame,draw,vertex,fragment,template,editor,fitImage}
 })()
 if(typeof module!=='undefined')module.exports=Avatar
