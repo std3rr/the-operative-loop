@@ -440,17 +440,53 @@ function setFigure(f){
  if(graphData)graph?.(graphData,partIndex)
  paint()
 }
-$('figureReset').onclick=()=>{setFigure(null);$('figureStatus').textContent=tr('Demodansaren är tillbaka.|Demo dancer restored.')}
-async function openFigure(file){
- stop();lock(true)
+let photoJob=null
+function finishFigure(job,f){
+ if(!job||job!==photoJob)return
+ photoJob=null;job.controller.abort()
+ $('figureActions').hidden=true
  const status=$('figureStatus')
- status.textContent=tr('Letar efter kropp och ansikte lokalt …|Finding body and face locally …')
+ if(!f){status.textContent=tr('Bildimport avbruten.|Image import cancelled.');return}
+ const prior=figure,view=$('view').value
  try{
-  const f=await Figure.load(file)
   setFigure(f)
-  status.textContent=file.name+' · '+tr(f.draw?(f.anchors?'Dansare + ansikte|Dancer + face':'Dansare · inget ansikte hittades|Dancer · face not found'):f.anchors?'Porträtt · ingen helkropp hittades|Portrait · no full body detected':'Stillbild · kontrollera nätet eller prova ett tydligare foto|Still image · check the network or try a clearer photo')+tr(' · Välj Dansare eller Porträtt. Bilden sparas inte.| · Select Dancer or Portrait. Image not saved.')
- }catch{status.textContent=tr('Kunde inte läsa bilden. Prova JPG eller PNG.|Cannot open image. Try JPEG or PNG.')}
- finally{lock(false)}
+  const kind=f.draw?(f.anchors?'Dansare + ansikte|Dancer + face':'Dansare utan ansiktsstyrning|Dancer without face controls'):f.anchors?'Porträtt · ingen helkropp hittades|Portrait · no full body detected':'Stillbild|Still image'
+  const warning=f.issue==='timeout'?' · Analysen tog för lång tid.| · Analysis timed out.':f.issue?' · Analysen blev ofullständig. Kontrollera nätet.| · Analysis incomplete. Check your connection.':''
+  status.textContent=job.name+' · '+tr(kind)+tr(warning)+tr(' · Välj Dansare eller Porträtt. Bilden sparas inte.| · Select Dancer or Portrait. Image not saved.')
+ }catch{
+  $('view').value=view
+  status.textContent=tr('Bilden kunde inte visas. Prova JPG eller PNG.|Cannot show image. Try JPEG or PNG.')
+  setFigure(prior)
+ }
+}
+$('figureCancel').onclick=()=>finishFigure(photoJob)
+$('figureUse').onclick=()=>{if(photoJob?.partial)finishFigure(photoJob,photoJob.partial)}
+$('figureReset').onclick=()=>{finishFigure(photoJob);setFigure(null);$('figureStatus').textContent=tr('Demodansaren är tillbaka.|Demo dancer restored.')}
+async function openFigure(file){
+ finishFigure(photoJob)
+ const job=photoJob={controller:new AbortController(),name:file.name}
+ const status=$('figureStatus')
+ $('figureActions').hidden=false;$('figureUse').hidden=true
+ status.textContent=tr('Öppnar bilden …|Opening image …')
+ function progress(stage,partial){
+  if(photoJob!==job)return
+  job.partial=partial
+  $('figureUse').hidden=false
+  $('figureUse').textContent=tr(partial.draw?'Använd kroppen nu|Use body now':'Visa stillbild nu|Use still now')
+  status.textContent=tr({
+   body:'1/3 · Söker kroppen …|1/3 · Finding the body …',
+   layers:'2/3 · Delar upp bilden …|2/3 · Separating layers …',
+   face:'3/3 · Söker ansiktet …|3/3 · Finding the face …'
+  }[stage])
+ }
+ try{
+  const f=await Figure.load(file,{signal:job.controller.signal,progress})
+  finishFigure(job,f)
+ }catch(error){
+  if(photoJob!==job)return
+  finishFigure(job)
+  status.textContent=tr(error.message==='timeout'?'Bilden tog för lång tid att öppna. Prova JPG eller PNG.|Opening timed out. Try JPEG or PNG.':'Kunde inte läsa bilden. Prova JPG eller PNG.|Cannot open image. Try JPEG or PNG.')
+ }
 }
 const slots=[1,2,0,0,3]
 let logic=[],resetLogic=true,estimate=null
@@ -973,6 +1009,7 @@ for(const k of ['cutPre','cutPost','cutMode','cutCap'])$(k).oninput=cutInfo
 let exporting=false
 async function exportMovie(quick=false){
  if(exporting||busy||elastic.running())return
+ finishFigure(photoJob)
  const cuts=quick||['one','all'].includes($('cutMode').value)
  const jobs=quick?Cuts.plan(sections,songLength(),$('cutPre').value,$('cutPost').value).filter(j=>j.index===partIndex):cuts?cutList():[]
  const here=pos,zip=!quick&&($('cutMode').value==='all'||jobs.length>1)
@@ -1057,6 +1094,7 @@ $('listen').onclick=()=>{const e=bank[active][lanes[active].pick];pos=e.start;ru
 $('repeat').onclick=()=>{const l=lanes[active];l.repeat=!l.repeat;l.learn=false;raw=false;sync();bankUI();paint()}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()})
 function lock(state){
+ if(state)finishFigure(photoJob)
  busy=state
  for(const id of ['film','figureReset','audio','play','flowPlay','miniPlay','audible','retryAudio','record','demo','formDemo','load','save','listen','analyse'])$(id).disabled=state
  $('progress').hidden=!state
@@ -1072,13 +1110,14 @@ function seekVideo(t){
  })
 }
 $('film').onchange=e=>{
- const file=e.target.files[0];if(!file||busy)return
+ const file=e.target.files[0];if(!file||busy||exporting||recorder?.state==='recording')return
  e.target.value=''
  const type=file.type||''
  if(type.startsWith('image/')||(!type.startsWith('video/')&&/\.(?:avif|bmp|gif|heic|heif|jpe?g|jfif|png|tiff?|webp)$/i.test(file.name)))return openFigure(file)
  return openMovie(file)
 }
 function openMovie(file){
+ finishFigure(photoJob)
  stop();original=false;$('view').value='photo';$('view').options[2].disabled=true
  if(clipURL)URL.revokeObjectURL(clipURL)
  $('analyse').disabled=true

@@ -1,5 +1,9 @@
 # From a distinction to a learning agent
 
+## Studio 3.10.1 · Interruptible image import
+
+Tested worker timeout, cancellation, stale completions and accepting a body during pending face analysis. Next verify actual Safari memory pressure, interrupted model downloads, rapid replacement and playback during import on device.
+
 ## Studio 3.10 · Anticipation
 
 Shipped per-expression anticipation, curve preview, and a shared still/video chooser. A 120 BPM test compares the meter at 400 and 500 ms during seeking and simulated section recording. Test the iOS picker with HEIC and MOV and compare fast accents against the exported frame cadence on device.

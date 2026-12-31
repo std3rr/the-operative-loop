@@ -21,3 +21,15 @@ test('the bundled segmentation produces ten independently rotated layers and rej
   a.equal(count,10)
  }finally{delete global.document;delete global.Retarget}
 })
+test('a stalled model is terminated, including when cancelled before the first frame',async()=>{
+ let closed=0
+ global.Worker=class{postMessage(){} terminate(){closed++}}
+ try{
+  const c=new AbortController()
+  await a.rejects(Figure.detect({},true,c.signal,5),/timeout/)
+  const pending=Figure.detect({},true,c.signal,500)
+  c.abort()
+  await a.rejects(pending,{name:'AbortError'})
+  a.equal(closed,2)
+ }finally{delete global.Worker}
+})

@@ -1,5 +1,9 @@
 # The Operative Loop
 
+## Studio 3.10.1 · Interruptible image import
+
+In [Canvas](memory.html#canvas), Choose image or video keeps playback available during image analysis. Use still now skips the remaining models. Use body now keeps the extracted dancer without waiting for face tracking. Cancel image import retains the previous figure.
+
 ## Studio 3.10 · Anticipation
 
 In [Canvas](memory.html#canvas), use Choose image or video for a local photo or a gesture reference film. A second selection can supply the other input. For music, use ZIP / audio. Under Face tracks, choose Stink Face, select a bass stem and tap 150 ms. Scrub across a gold onset marker to see the expression rise ahead of it. Add a different lead time for each mapped expression. Off restores level following with Attack and Release.

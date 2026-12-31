@@ -1,5 +1,9 @@
 # Decision log
 
+## Studio 3.10.1 · Interruptible image import
+
+A pending still must not lock the transport. Decode has a 10 s deadline. Pose and face run sequentially in disposable vision workers with 20 s and 15 s limits respectively. Partition the 768 px working image in short slices and check cancellation between them. Preserve the last accepted figure until commit, ignore superseded jobs and allow early acceptance. No automatic main-thread model retry on worker failure. This trades detail at high zoom for lower working memory.
+
 ## Studio 3.10 · Anticipation
 
 Positive lead uses a smoothstep ramp ending at the source onset and exponential release reaching 10% at the chosen release time. Evaluate the stronger of the upcoming ramp and preceding tail to avoid early saturation. Use binary search in the sorted hit list and song time for repeatable seeking. The mix uses the existing local onset detector. Zero or absent lead preserves the original RMS response. No audio or mouth timing is advanced. Individual peaks are subject to competing expression weights, onset detection accuracy and display or export frame sampling.

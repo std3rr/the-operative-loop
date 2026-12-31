@@ -1,5 +1,9 @@
 # Media register
 
+## Studio 3.10.1 · Interruptible image import
+
+Canvas now uses a local working copy at most 768 pixels on the longest side for still import. This supersedes the earlier 1152-pixel limit. No imported photos, masks or landmarks are packaged with the site.
+
 ## Studio 3.9 · Expression dynamics and personal dancers
 
 User photos are decoded in the browser and resized to at most 1152 pixels on the longest side. The existing vision loader downloads the model files when needed. The image stays local, is excluded from saved scores and appears in rendered exports when selected. No personal media or new model weights are bundled.

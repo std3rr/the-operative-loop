@@ -12,7 +12,7 @@ function boot(graph=false){
  }
  for(const [,id] of html.matchAll(/id="(\w+)"/g))nodes[id]=el()
  Object.assign(nodes.stage,{width:600,height:800});nodes.bpm.value=120
- const s={setTimeout,clearTimeout,document:{getElementById:id=>nodes[id],documentElement:{},createElement:el,querySelectorAll:()=>[],addEventListener(){}},
+ const s={AbortController,setTimeout,clearTimeout,document:{getElementById:id=>nodes[id],documentElement:{},createElement:el,querySelectorAll:()=>[],addEventListener(){}},
   Image:class {},Option:class{},localStorage:{getItem:k=>store[k],setItem:(k,v)=>store[k]=v},performance:{now:()=>seconds*1000},
   requestAnimationFrame:f=>{tick=f;return 1},cancelAnimationFrame(){tick=null}}
  if(graph){
@@ -706,4 +706,35 @@ test('the 120 BPM pulse reaches the same mood depth on seek and in the section e
  advance(.4);a.ok(Math.abs(read()-ramp)<.00001)
  advance(.1);a.equal(read(),.8)
  advance(9);await result
+})
+test('waiting for an image never locks play, and a late result cannot replace a cancelled photo',async()=>{
+ const {env,n}=boot(true)
+ n.formDemo.onclick()
+ let done,signal
+ env.Figure={load:(_,opts)=>{signal=opts.signal;return new Promise(resolve=>{done=resolve})}}
+ const job=n.film.onchange({target:{files:[{name:'a.jpg'}]}})
+ a.ok(!n.play.disabled&&!n.film.disabled)
+ a.equal(n.figureActions.hidden,false)
+ n.figureCancel.onclick()
+ a.ok(signal.aborted)
+ done({draw:()=>{},anchors:[.5]});await job
+ a.notEqual(n.figureReset.hidden,false)
+ a.equal(n.figureActions.hidden,true)
+})
+test('the body can be used without waiting for face tracking, including after a superseded import',async()=>{
+ const {env,n}=boot(true)
+ n.formDemo.onclick()
+ const pending=[]
+ env.Figure={load:(_,opts)=>new Promise(resolve=>pending.push({resolve,...opts}))}
+ const request=name=>n.film.onchange({target:{files:[{name}]}})
+ const old=request('old.jpg'),current=request('current.jpg')
+ a.ok(pending[0].signal.aborted)
+ pending[1].progress('face',{draw:()=>{},src:{width:10,height:10}})
+ n.figureUse.onclick()
+ a.ok(pending[1].signal.aborted)
+ for(const job of pending)job.resolve(null)
+ await Promise.all([old,current])
+ a.match(n.figureStatus.textContent,/current.jpg/)
+ a.equal(n.figureActions.hidden,true)
+ a.equal(n.figureReset.hidden,false)
 })

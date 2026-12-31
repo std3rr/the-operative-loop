@@ -1,5 +1,9 @@
 # Counterpulse
 
+## Studio 3.10.1 · Interruptible image import
+
+The image status line shows decoding, pose detection, layer preparation and face detection. A stall can be cancelled at any stage. The pose and face workers have separate time limits. If face tracking is unavailable, an extracted body remains usable. A still alone cannot animate the limbs. Select the same image again to retry. Wait for the chosen result before exporting because export cancels an unfinished import.
+
 ## Studio 3.10 · Anticipation
 
 Anticipation is stored per expression and section. Choose a stem, mix, pulse or logic source. Set 0–2000 ms in steps of 10 ms or use a quick choice. With a positive lead the selected depth is the target at each detected hit. The curve shows the selected layer before mixing, with a mint playhead, gold hit markers and a purple response. Release controls the return to neutral. With zero lead the previous level follower and its Attack setting resume. Constant mappings have no hit controls.
