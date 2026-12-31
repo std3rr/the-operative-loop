@@ -65,6 +65,20 @@
 #fxPanel .pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 #fxLive{width:93px;border-radius:9px}
 #exportBox{padding:10px;background:#10252c}
+.outputTools{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}
+.outputTools label{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0}
+.outputTools>.row{min-width:0}
+.outputTools>.row:last-child{margin-left:auto}
+#cutPanel{order:1;flex:1 1 100%;min-width:0}
+#exportBox small{display:block;margin-top:6px}
+#monitorBox meter{flex:1}
+@media(max-width:730px){
+ .outputTools{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+ .outputTools>.row:last-child{margin:0;order:2}
+ .outputTools>label,.outputTools>.row>label{width:100%;justify-content:space-between}
+ .outputTools select{font-size:16px}
+ .outputTools>.row:last-child>*{flex:1;text-align:center}
+}
 #exportBox a{display:inline-block;padding:10px}
 #exportBox [hidden]{display:none}
 #exportBox output{overflow-wrap:anywhere}
@@ -97,14 +111,9 @@
 <label class="btn"><span data-t="② ZIP / ljudspår|② ZIP / audio"></span><input id="audio" type="file" accept=".zip,audio/*" multiple></label>
 <button id="demo" data-t="Gestdemo|Gesture demo"></button><button class="primary" id="formDemo" data-t="Prova vers + refräng|Try verse + chorus"></button>
 </div>
-<p id="notice" data-t="Filmanalys hämtar en modell. Upp till 30 s film analyseras lokalt. Ljudet behåller hela sin längd. Filma hela kroppen framifrån med stilla kamera.|Analysis downloads a model. Up to 30 s of video is analysed locally. Audio retains its full length. Film your full body from the front with a fixed camera."></p>
-<progress id="progress" hidden></progress><output id="status" role="status"></output>
-<main><article>
-<canvas id="stage" width="600" height="800"></canvas>
-<video id="video" playsinline muted hidden></video>
-<input type="range" min="0" max="8" value="0" step=".001" id="seek" aria-label="Time">
-<div class="row"><button id="play" class="primary">▶</button><button id="reset">↺</button><output id="time"></output><button id="before" aria-pressed="false">A/B</button></div>
 <section id="exportBox">
+<div class="outputTools">
+<label><span data-t="Ljudutgång|Audio output"></span> <select id="route"><option value="media" data-t="Mediespelare|Media player"></option><option value="web">Web Audio</option></select></label>
 <div class="row"><label><span data-t="Omfång|Range"></span><select id="cutMode"><option value="full" data-t="Hela filmen|Whole film"></option><option value="one" data-t="Vald sektion|Selected section"></option><option value="all" data-t="Alla sektioner · ZIP|All sections · ZIP"></option></select></label></div>
 <div id="cutPanel" hidden>
 <div class="row"><label><span data-t="Före · rutor|Before · frames"></span><input id="cutPre" type="number" value="12" min="0" max="90"></label>
@@ -115,16 +124,24 @@
 <div class="row"><button id="record" class="primary" data-t="Exportera video|Export video"></button>
 <button id="finish" hidden data-t="Avsluta och spara|Finish and save"></button>
 <a id="download" class="btn primary" hidden data-t="Spara eller dela|Save or share"></a></div>
+</div>
 <progress id="exportProgress" hidden></progress><output id="exportStatus" role="status"></output>
 <small data-t="Export i realtid. Håll fliken öppen.|Real-time export. Keep this tab open."></small>
 </section>
 <audio id="nativeMix"  preload="auto" playsinline hidden></audio>
 <div id="monitorBox" hidden>
-<div class="row"><label><span data-t="Ljudutgång|Audio output"></span> <select id="route"><option value="media" data-t="Mediespelare|Media player"></option><option value="web">Web Audio</option></select></label>
+<div class="row">
 <meter id="meter" min="0" max="1" value="0" aria-label="Mix"></meter></div>
 <small id="signal"></small> · <small id="mixInfo"></small><div class="row"><button id="audible" data-t="▶ Spela från första ljudet|▶ Play from first sound"></button><button id="retryAudio" data-t="Byt spelare och spela|Switch player and play"></button></div>
 <small data-t="Ut mäts före högtalaren. Mediespelaren visar filnivån.|Out is measured before the speaker. Media player shows the file level."></small>
 </div>
+<p id="notice" data-t="Filmanalys hämtar en modell. Upp till 30 s film analyseras lokalt. Ljudet behåller hela sin längd. Filma hela kroppen framifrån med stilla kamera.|Analysis downloads a model. Up to 30 s of video is analysed locally. Audio retains its full length. Film your full body from the front with a fixed camera."></p>
+<progress id="progress" hidden></progress><output id="status" role="status"></output>
+<main><article>
+<canvas id="stage" width="600" height="800"></canvas>
+<video id="video" playsinline muted hidden></video>
+<input type="range" min="0" max="8" value="0" step=".001" id="seek" aria-label="Time">
+<div class="row"><button id="play" class="primary">▶</button><button id="reset">↺</button><output id="time"></output><button id="before" aria-pressed="false">A/B</button></div>
 <div id="formPanel" hidden>
 <div class="row"><label><input id="remember" type="checkbox" checked> <b data-t="Minns sektioner|Remember sections"></b></label><output id="currentPart"></output></div>
 <div id="canvas">
