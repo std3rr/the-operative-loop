@@ -1,5 +1,5 @@
 <!doctype html><html lang="sv"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Canvas · Director 3.2</title>
+<title>Canvas · Director 3.3</title>
 <style>
 *{box-sizing:border-box}body{margin:auto;padding:16px 14px 80px;max-width:1120px;color:#eff8ff;background:#091018;font:15px/1.45 system-ui;color-scheme:dark}nav,.row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}a,b{color:#86eacb}a{text-decoration:none}h1{font-size:clamp(29px,5vw,53px);letter-spacing:-.05em;line-height:1;margin:24px 0 12px}h2{font-size:17px;margin:12px 0}p,small,output{color:#b4c6da;font-variant-numeric:tabular-nums}button,select,.btn{font:inherit;font-weight:550;color:inherit;padding:10px 12px;border:1px solid #354555;background:#1a2938;border-radius:11px;cursor:pointer;max-width:100%}button:disabled{opacity:.5}.primary{background:#83f0cc;color:#061a18;border-color:transparent}.btn{position:relative;overflow:hidden}.btn input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}.btn:focus-within{outline:2px solid white}main{display:grid;grid-template-columns:1fr 1.15fr;gap:16px;align-items:start}article,section,details{min-width:0;background:#101d29;padding:13px;border-radius:18px;border:1px solid #223343}article{position:sticky;top:8px}#stage{display:block;width:100%;height:min(53vh,540px);object-fit:contain;background:#061019;border-radius:12px}input[type=range]{width:100%;margin:12px 0;accent-color:#7ee9c7}#time{font-size:13px}#lanes>div{border-top:1px solid #324154;padding:12px 0;display:grid;grid-template-columns:1fr 1fr;gap:6px;min-width:0}#lanes>div>*{min-width:0}#lanes button{text-align:left;color:var(--ink)}#lanes canvas{width:100%;height:37px;display:block;cursor:pointer;grid-column:span 2}#lanes input{accent-color:var(--ink)}#lanes label{font-size:13px}#lanes select{font-size:14px;padding:8px 4px}#lanes .active{border-color:var(--ink);box-shadow:inset 4px 0 var(--ink)}#status{display:block;margin:10px 0;overflow-wrap:anywhere;min-height:22px;color:#ffc581}details{margin-top:12px}summary{cursor:pointer}#tracks{overflow-wrap:anywhere}#tracks label{display:block;padding:4px}#bar{justify-content:flex-start}#bpm{font:inherit;width:66px;padding:8px;border-radius:8px;border:1px solid #566}#notice{font-size:13px;margin:8px 0}#gesture{width:100%}progress{width:100%;accent-color:#85f3cb}#status:empty{display:none}
 @media(max-width:730px){main{grid-template-columns:1fr}article{position:static}#stage{height:36svh}body{padding:10px}article,section{padding:10px}button,.btn{padding:9px}#lanes select{font-size:16px}}
@@ -65,14 +65,19 @@
 #exportBox [hidden]{display:none}
 #exportBox output{overflow-wrap:anywhere}
 #exportBox progress{width:100%}
+#sceneBox input[type=range]{width:100%;margin:5px 0 12px}
+#sceneMouth,#sceneDoll{margin-top:10px;padding-top:10px;border-top:1px solid #335459}
+#sceneBox label output{color:#8ce5ce;float:right}
+#sceneBox #sceneStart{margin:8px 0}
+#sceneBox small{margin:5px 0 10px}
 </style>
-<nav><a href="director.html">← Director</a><small>3.2　 /　 THE OPERATIVE STUDIO</small><button id="lang">EN</button></nav><div style="margin:10px 0 16px;display:flex;align-items:center;gap:14px"><span style="font:650 12px system-ui;letter-spacing:2px;color:#90ebcf">STUDIO</span>
+<nav><a href="director.html">← Director</a><small>3.3　 /　 THE OPERATIVE STUDIO</small><button id="lang">EN</button></nav><div style="margin:10px 0 16px;display:flex;align-items:center;gap:14px"><span style="font:650 12px system-ui;letter-spacing:2px;color:#90ebcf">STUDIO</span>
 <select data-studio-nav aria-label="Studio" style="flex:1;min-width:0;width:100%;height:46px;color:#e3fcf4;background:#122831;border:1px solid #396359;border-radius:12px;padding:0 12px;font:600 16px system-ui">
 <option value="studio.html">Studio · Visual Instruments</option>
 <option value="director.html">Director</option>
 <option value="director.html#perform">Director · Performer / ZIP</option>
 <option value="director.html#batch">Director · Batch</option>
-<option value="memory.html#canvas">Canvas · 3.2</option>
+<option value="memory.html#canvas">Canvas · 3.3</option>
 <option value="memory.html#sections">Canvas · Section Memory</option>
 <option value="memory.html#anticipation">Canvas · Anticipation</option>
 <option value="memory.html">Movement Memory</option>
@@ -112,7 +117,7 @@
 <div id="formPanel" hidden>
 <div class="row"><label><input id="remember" type="checkbox" checked> <b data-t="Minns sektioner|Remember sections"></b></label><output id="currentPart"></output></div>
 <div id="canvas">
-<div class="row"><b>Canvas · 3.2</b><button id="exportFocus" data-t="Exportera video|Export video"></button></div>
+<div class="row"><b>Canvas · 3.3</b><button id="exportFocus" data-t="Exportera video|Export video"></button></div>
 <div class="row"><button id="flowPlay" class="primary">▶</button><button id="flowMinus" aria-label="Zoom out">−</button><output id="flowScale">100%</output><button id="flowPlus" aria-label="Zoom in">+</button><button id="flowFit" data-t="Alla|Fit"></button><button id="flowHere" data-t="Fokus|Focus"></button></div>
 <div id="flowPort"><div id="flowMap"></div></div>
 <small data-t="Dra för att flytta · nyp för zoom · dubbeltryck på bakgrunden för fokus|Drag to pan · pinch to zoom · double-tap the background to focus"></small>
@@ -130,11 +135,19 @@
 <div id="sceneHead"><canvas id="sceneLive" width="156" height="208"></canvas><div>
 <b id="sceneTitle"></b>
 <select id="sceneType" aria-label="Scen / Scene">
-<option value="" data-t="Följ global vy|Use global view"></option><option value="photo" data-t="Dansare|Dancer"></option><option value="face" data-t="Ansikte · ljudstyrt|Face · audio driven"></option><option value="bones" data-t="Leder|Joints"></option><option value="clip" data-t="Video · helbild|Video · full frame"></option><option value="close" data-t="Video · närbild|Video · close-up"></option></select>
+<option value="" data-t="Följ global vy|Use global view"></option><option value="photo" data-t="Dansare|Dancer"></option><option value="possess" data-t="Possession · egen video|Possession · own video"></option><option value="portrait" data-t="Porträtt · dansaren|Portrait · dancer"></option><option value="doll" data-t="3D-docka|3D puppet"></option><option value="face" data-t="Ansikte · tecknat|Face · drawn"></option><option value="bones" data-t="Leder|Joints"></option><option value="clip" data-t="Video · helbild|Video · full frame"></option><option value="close" data-t="Video · närbild|Video · close-up"></option></select>
 </div></div>
-<div id="sceneMouth" hidden><label><span data-t="Ljud till munnen|Mouth input"></span><select id="sceneVoice"></select></label></div>
+<div id="sceneDoll" hidden>
+<small data-t="Dra i sidled på dockan för att vrida den. Armar och ben följer rörelseträdet.|Drag sideways on the puppet to turn it. The movement tree drives its limbs."></small><label><span data-t="Rotation|Rotation"></span> <output id="sceneAngleVal"></output><input type="range" min="-180" max="180" id="sceneAngle"></label><label><span data-t="Vrid överkropp|Torso twist"></span> <output id="sceneTwistVal"></output><input type="range" min="-70" max="70" id="sceneTwist"></label><label><span data-t="Sträck fram armar|Reach forward"></span> <output id="sceneReachVal"></output><input type="range" min="-85" max="95" id="sceneReach"></label><label><span data-t="Böj knän|Knee bend"></span> <output id="sceneLiftVal"></output><input type="range" min="0" max="95" id="sceneLift"></label>
+<label><span data-t="Snurr|Spin"></span><select id="sceneSpin"><option value="0">0°/s</option><option value="45">45°/s</option><option value="-45">−45°/s</option><option value="90">90°/s</option><option value="-90">−90°/s</option></select></label>
+<label><span data-t="Ljud till vridning|Twist input"></span><select id="sceneTurn"></select></label>
+<label><span data-t="Ljud till knälyft|Knee input"></span><select id="sceneKick"></select></label>
+</div>
+<div id="sceneMouth" hidden><button id="scenePreset" data-t="Fördela spår automatiskt|Auto-assign tracks"></button><small data-t="Utgår från spårnamn. Saknade instrument får pulser och saknad röst får mixen.|Uses track names. Missing instruments use grid pulses and missing vocals use the mix."></small><label><span data-t="Uttryck|Expression"></span> <output id="sceneStrengthVal"></output><input type="range" id="sceneStrength" min="0" max="140" step="1"></label>
+<small data-t="Tryck på en ansiktsdel i trädet för att koppla ett spår. Munnen reagerar på både klang och nivå.|Tap a face node to route a track. The mouth responds to both tone and level."></small><label><span data-t="Ljud till munnen|Mouth input"></span><select id="sceneVoice"></select></label></div>
 <div id="sceneVideo" hidden>
-<label class="btn"><span data-t="＋ Lägg till filmer|＋ Add videos"></span><input type="file" id="sceneAdd" accept="video/*,.mov" multiple></label>
+<button id="sceneStart" data-t="Starta spårning · hämta modell|Start tracking · download model"></button>
+<label class="btn"><span data-t="Välj filmer · lokal spårning i Possession|Choose clips · local tracking in Possession"></span><input type="file" id="sceneAdd" accept="video/*,.mov" multiple></label>
 <select id="sceneClip" aria-label="Film / Video"></select>
 <div class="row"><label><span data-t="Start i filmen (s)|Clip start (s)"></span> <input type="number" step=".1" min="0" value="0" id="sceneOffset"></label>
 <label><input type="checkbox" id="sceneHold"> <span data-t="Frys sista bilden|Hold last frame"></span></label></div>
@@ -142,7 +155,7 @@
 <small data-t="Tryck i bilden för att välja centrum.|Tap the image to set the center."></small>
 <label>Zoom<input id="sceneZoom" type="range" min="1" max="5" step=".05" value="2"></label>
 <label><input type="checkbox" id="sceneFollow"> <span data-t="Följ ansiktet · hämtar modell|Follow face · downloads model"></span></label></div>
-<small data-t="Filmen loopar utan eget ljud. Rörelsereglagen gäller dansaren.|Video loops muted. Movement controls apply to the dancer."></small>
+<small data-t="Filmen loopar utan eget ljud. Possession hämtar en modell vid första filmvalet.|Video loops muted. Possession downloads a model on first clip selection."></small>
 </div><small id="sceneNote" role="status"></small></div>
 <div id="flowProps"><b id="flowLabel"></b>
 <select id="flowMethod" aria-label="Metod / Method"></select><select id="flowTrack" aria-label="Spår / Track" hidden></select><small id="flowHint"></small></div>
@@ -207,5 +220,5 @@
 <small data-t="Varje hittad gest sparas i banken. Spara hela tagningen lokalt för att minnas den efter omladdning.|Detected gestures go into the bank. Save one take locally to remember it after reload."></small>
 <div class="row" style="margin-top:10px"><button id="save" data-t="Spara minne|Save memory"></button><button id="load" data-t="Återkalla|Recall"></button></div>
 </section></main>
-<script src="video-save.js"></script><script src="transitions.js"></script><script src="archive.js"></script><script src="vision.js"></script><script src="body.js"></script><script src="dancer.js"></script><script src="retarget.js"></script><script src="dance-photo.js"></script><script src="choreography.js"></script><script src="memory.js"></script><script src="monitor.js?v=301"></script><script src="anticipation.js"></script><script src="sections.js"></script><script src="song.js"></script><script src="learning.js"></script><script src="scenes.js?v=320"></script><script src="flow.js?v=320"></script><script src="memory-ui.js?v=320"></script>
+<script src="video-save.js"></script><script src="transitions.js"></script><script src="archive.js"></script><script src="vision.js"></script><script src="body.js"></script><script src="dancer.js"></script><script src="retarget.js"></script><script src="dance-photo.js"></script><script src="choreography.js"></script><script src="memory.js"></script><script src="monitor.js?v=301"></script><script src="anticipation.js"></script><script src="sections.js"></script><script src="song.js"></script><script src="learning.js"></script><script src="rigs.js?v=330"></script><script src="tracking.js"></script><script src="canvas-actor.js"></script><script src="canvas-doll.js"></script><script src="scenes.js?v=330"></script><script src="flow.js?v=330"></script><script src="memory-ui.js?v=330"></script>
 </html>

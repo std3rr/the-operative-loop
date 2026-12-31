@@ -1,5 +1,25 @@
 # Counterpulse
 
+## 3.3 · Embodied Canvas
+
+[Open Canvas](../memory.html#canvas). The silent demo uses the existing fictional dancer for both the full figure and the close-up. The portrait uses a 234 × 312 crop from the same texture with hand-placed facial anchors. This sets an upper limit on visible detail.
+
+### Play a face
+
+1. Load a song or ZIP before assigning scenes. Select a song node, then Possession in the scene menu. Use Choose clips under the scene to select a local film with a visible face. The separate movement-analysis input above the stage serves a different purpose.
+2. The first selection loads the existing MediaPipe model. Wait for Face found. Use Start tracking after a failed download. The video stays on the device. The detector follows one face. If it loses landmarks the original frame remains visible. Clips play muted and follow the song timeline.
+3. Auto-assign tracks reads file names for vocal, hi-hat, kick, bass and snare. Unmatched vocal uses the mix and missing instruments use grid pulses. This action replaces the five routes for the current occurrence only. To change one route, tap a brow, pupils, mouth or head in the graph and select another track. Both pupils share one control. The brow labels use screen coordinates.
+4. Adjust Expression to compare with the original. The motion choice maps arm and head gestures. The shader deforms existing pixels and shades a mouth opening. It cannot reconstruct unseen teeth or tongue. Accurate phoneme recognition is outside this version.
+5. The drawn face, portrait and video share a short spectral analysis window at the song playhead. Four resonators near 300, 850, 2400 and 5000 Hz control openness and width. A bass-heavy pulse rounds the mouth, brighter midrange energy spreads it. A solo vocal is preferable for singing. Grid pulses drive aperture alone. No speech model is loaded.
+
+### Turn a puppet
+
+Choose 3D puppet. Drag sideways on the stage or its thumbnail, or use Rotation and Spin. The body tree keeps ordinary limb routing. Twist, arm reach and knee bend give the projected pose depth. Select independent Twist input and Knee input sources. Depth is synthesized from the controls. It is not a measurement of the original performer's 3D pose.
+
+Preview and export use the same stage. Save remembers routing and scene controls. Reopen local files after a reload. WebGL is required for portrait deformation and the 3D mesh. The visual fallback shows the source or joint rig.
+
+Run `node --test tests/embodied.test.cjs tests/learning-ui.test.cjs`. Verify a real portrait video on iPhone, face loss and reacquisition, a 90 degree turn, then a full export. Automated tests simulate detector output and recording.
+
 ## 3.2 · Transitions
 
 [Open Canvas](../memory.html#canvas). The silent example morphs into the face at 8 seconds. At 120 BPM the next Zoom starts on the second quarter-note pulse of the break, at 16.5 seconds. For your own project, load the song or ZIP first. Each occurrence can have its own scene and incoming transition.

@@ -278,7 +278,7 @@ $('again').onclick=()=>{
 }
 function formDemo(){
  failedImport=false;stop();virtual=true;sounds=[];rebuildMix();tracksUI()
- setForm(['verse','chorus','break','verse','chorus'].map((type,i)=>({start:[0,8,16,20,28][i],type,id:[0,1,2,0,1][i],...(globalThis.location?.hash==='#canvas'?{scene:['','face','bones','','face'][i],fx:{type:['cut','morph','zoom','cut','morph'][i],beats:2,track:0,beat:i===2?2:1}}:{})})),'demo36')
+ setForm(['verse','chorus','break','verse','chorus'].map((type,i)=>({start:[0,8,16,20,28][i],type,id:[0,1,2,0,1][i],...(globalThis.location?.hash==='#canvas'?{scene:['','portrait','doll','photo','face'][i],...(i===2?{spin:45,kickTrack:0,turnTrack:1}:{}),...(i===1?{faceTracks:{0:0,1:2,2:0,3:3,4:1}}:{}),fx:{type:['cut','morph','zoom','cut','morph'][i],beats:2,track:0,beat:i===2?2:1}}:{})})),'demo36')
  init(M.demo(),.75,false);lanes[0].learn=false;buildTracks(slots);bankUI();paint()
  msg('Tyst demo · välj en låtdel och byt scen under grafen. Ladda ZIP för ljud.|Silent demo · pick a section and change the scene below the graph. Load ZIP for sound.')
 }

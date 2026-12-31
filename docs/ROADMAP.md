@@ -1,5 +1,9 @@
 # From a distinction to a learning agent
 
+## Studio 3.3 · Embodied Canvas
+
+The face tree reaches live video and the dancer portrait. The depth-tested 3D puppet combines pose timing with controlled rotations and instrument routing. Evaluate native mobile tracking cost and compare the local spectral mouth with a trained viseme model on an isolated vocal. Score timing and shape separately.
+
 ## Studio 3.2 · Transitions
 
 Incoming visual transitions are editable graph nodes with independent grid or stem cues. Each scene displays its own controls. Export is available directly above the graph. The next device check is a two-video morph triggered by a drum stem, followed by MP4 playback from the iPhone share sheet. Compare rendered cut times against the displayed trigger times.

@@ -138,7 +138,7 @@ const rigFragment=`
 precision highp float;
 uniform sampler2D skin,hairTex;
 uniform vec4 brows,eyes,lips,oval,irisInfo;
-uniform vec3 expressionScore;
+uniform vec3 expressionScore,voiceShape;
 uniform vec2 eyeScore;
 uniform vec2 res,filmSize;
 uniform float filmTime;
@@ -164,6 +164,9 @@ vec3 perform(vec2 st){
  mat2 toLocal=mat2(axis.x,down.x,axis.y,down.y);
  float w=oval.z,h=oval.w;
  vec2 loc=toLocal*(p-center);
+ // Additional Canvas controls default to zero in the original Possession renderer.
+ float nod=voiceShape.z*spot(loc,oval.zw)*.09;
+ p+=w*down*nod;
  vec2 b1=toLocal*(p-brows.xy*scale);
  vec2 b2=toLocal*(p-brows.zw*scale);
  float left=spot(b1-vec2(0.,-.061*w*face.x),w*vec2(.33,.155));
@@ -174,6 +177,9 @@ vec3 perform(vec2 st){
  vec2 mouth=toLocal*(p-lips.xy*scale);
  float lip=spot(mouth,vec2(lips.z*.67,max(lips.w,.16*w)));
  q-=body.x*lip*(mouth.y*down*.58+mouth.x*axis*.32);
+ float aperture=voiceShape.x;
+ float spread=voiceShape.y;
+ q-=lip*(mouth.y*down*.58*aperture+mouth.x*axis*.37*spread);
  vec2 eyeL=toLocal*(p-eyes.xy*scale),eyeR=toLocal*(p-eyes.zw*scale);
  vec2 eyeSize=w*vec2(.32,.23);
  q-=.48*(eyeScore.x*(p-eyes.xy*scale)*spot(eyeL,eyeSize)+eyeScore.y*(p-eyes.zw*scale)*spot(eyeR,eyeSize));
@@ -182,6 +188,14 @@ vec3 perform(vec2 st){
  float corner=spot(vec2(abs(mouth.x)-.48*lips.z,mouth.y+.055*w),w*vec2(.245,.235));
  q+=expressionScore.z*corner*w*(.113*down-.046*sign(mouth.x)*axis);
  vec3 c=texture2D(skin,q/scale).rgb;
+ if(aperture>.001){
+  float rx=lips.z*(.33+.10*spread);
+  float ry=lips.z*.16*aperture;
+  vec2 opening=(mouth-vec2(0.,ry*.28))/max(vec2(rx,ry),vec2(.0001));
+  float cavity=1.-smoothstep(.76,1.12,length(opening));
+  vec3 inside=mix(vec3(.085,.028,.027),vec3(.29,.094,.084),smoothstep(.26,.9,opening.y));
+  c=mix(c,inside,cavity*smoothstep(.03,.24,aperture)*.88);
+ }
  float zone=1.-smoothstep(.72,1.,length(loc/oval.zw));
  float sockets=spot(toLocal*(p-eyes.xy*scale),w*vec2(.33,.16))+spot(toLocal*(p-eyes.zw*scale),w*vec2(.33,.16));
  float luma=dot(c,vec3(.3,.59,.11));

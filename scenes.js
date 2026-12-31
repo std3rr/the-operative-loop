@@ -10,10 +10,17 @@ const Scenes=(()=>{
   const height=Math.min(h,w/ratio)/zoom,width=height*ratio
   return {x:clamp(x*w-width/2,0,w-width),y:clamp(y*h-height/2,0,h-height),w:width,h:height}
  }
- const labels={photo:'Dansare|Dancer',face:'Ansikte|Face',bones:'Leder|Joints',clip:'Video',close:'Närbild|Close-up'}
+ const labels={portrait:'Porträtt|Portrait',possess:'Possession',doll:'3D-docka|3D puppet',photo:'Dansare|Dancer',face:'Ansikte|Face',bones:'Leder|Joints',clip:'Video',close:'Närbild|Close-up'}
  const label=(row,tr)=>tr(labels[row.scene]||'Standard|Default')
- const usesFile=row=>['clip','close'].includes(row?.scene)
+ const facial=row=>['face','portrait','possess'].includes(row?.scene)
+ const usesFile=row=>['clip','close','possess'].includes(row?.scene)
  const features=['Mun|Mouth','Pupiller|Pupils','Vänster bryn|Left brow','Huvud|Head','Höger bryn|Right brow']
+ function preset(tracks){
+  const find=(pattern,fallback)=>{const index=tracks.findIndex(s=>pattern.test(s.name));return index<0?fallback:index}
+  const kick=find(/kick|bastrumma/i,find(/drum|trumm/i,0)),snare=find(/snare|virvel|clap/i,1)
+  const voice=find(/vocals?|vox|voice|sång|röst/i,-1)
+  return {0:voice,1:find(/hat|cymbal|perc/i,2),2:kick,3:find(/bass|^bas[. _-]/i,3),4:snare}
+ }
  function level(track,t,monitor,grid){
   const samples=track?.buf
   if(samples){
@@ -28,7 +35,7 @@ const Scenes=(()=>{
   while(i>=0&&hits[i]>t)i--
   return i<0?0:Math.exp((hits[i]-t)*8)
  }
- function face(g,w,h,p,values,t){
+ function face(g,w,h,p,values,t,shape){
   const [energy,eyes,left,head,right]=values
   const tilt=clamp(head==null?(p[12][0]-p[13][0])*4:head*.45,-.48,.48)
   const oval=(x,y,a,b,c)=>{g.beginPath();g.ellipse(x,y,a,b,0,0,2*Math.PI);g.fillStyle=c;g.fill()}
@@ -43,8 +50,8 @@ const Scenes=(()=>{
    oval(x+tilt*24,-33,16+eyes*9,blink*(19+eyes*9),'#091721')
    g.fillStyle='#ffbe85';g.fillRect(x-48,-108+clamp(brow,-32,20),96,12)
   }
-  oval(0,109,66+energy*9,10+energy*55,'#ffb57d')
-  oval(0,109,56+energy*9,3+energy*49,'#07141c')
+  oval(0,109,66+shape.wide*21,10+shape.open*55,'#ffb57d')
+  oval(0,109,56+shape.wide*21,3+shape.open*49,'#07141c')
   g.restore()
  }
  function create($,tr,active,update,paint){
@@ -53,15 +60,59 @@ const Scenes=(()=>{
   let current=null,pending,tracker,loading=false,last=0,focus=null
   const get=id=>$('scene'+id)
   const note=s=>get('Note').textContent=tr(s)
+  let portrait,portraitLoading=false,render,failure=false,loadError=false
+  function still(){
+   if(!portraitLoading){
+    portraitLoading=true
+    const img=new Image()
+    img.onload=()=>{
+     portrait=document.createElement('canvas');portrait.width=234;portrait.height=312
+     portrait.getContext('2d').drawImage(img,405,74,234,312,0,0,234,312)
+     paint()
+    }
+    img.src='assets/images/dancer.webp'
+   }
+   return portrait
+  }
+  async function start(){
+   if(loading||tracker)return
+   loadError=false;loading=true;get('Start').disabled=true
+   note('Hämtar ansiktsmodell …|Loading face model …')
+   try{tracker=await openVision(false);note('Modell klar. Söker ansikte …|Ready. Looking for a face …')}
+   catch{loadError=true;note('Kunde inte hämta modellen. Kontrollera nätet och försök igen.|Model unavailable. Check your connection and retry.')}
+   finally{loading=false;get('Start').disabled=false;paint()}
+  }
+  get('Start').onclick=()=>{if(!tracker)return start();for(const a of players.values())a.scan=null;paint()}
+  for(const [id,key] of [['Strength','strength'],['Angle','yaw'],['Twist','twist'],['Reach','reach'],['Lift','lift']]){
+   get(id).oninput=e=>{const row=active();if(!row)return;row[key]=+e.target.value;get(id+'Val').value=row[key]+(id==='Angle'||id==='Twist'?'°':'%');paint()}
+  }
+  for(const [id,key] of [['Turn','turnTrack'],['Kick','kickTrack'],['Spin','spin']])get(id).onchange=e=>change({[key]:+e.target.value})
   function show(row,tracks){
    if(!row)return
    if(!files.has(row.file))get('Thumb').getContext('2d').clearRect(0,0,240,get('Thumb').height)
    const video=usesFile(row)
    get('Type').value=row.scene||''
+   if($('stage').style)$('stage').style.touchAction=row.scene==='doll'?'pan-y':''
+   if(get('Live').style)get('Live').style.touchAction=row.scene==='doll'?'pan-y':''
    get('Video').hidden=!video
-   get('Mouth').hidden=true
+   get('Mouth').hidden=!facial(row)
+   get('Preset').onclick=()=>{
+    const faceTracks=preset(tracks)
+    change({faceTracks,voice:faceTracks[0]},row)
+   }
+   get('Start').hidden=row.scene!=='possess'
+   get('Doll').hidden=row.scene!=='doll'
+   for(const [id,key,def] of [['Strength','strength',85],['Angle','yaw',0],['Twist','twist',0],['Reach','reach',24],['Lift','lift',0]]){
+    get(id).value=row[key]??def
+    get(id+'Val').value=get(id).value+(id==='Angle'||id==='Twist'?'°':'%')
+   }
+   get('Spin').value=String(row.spin??0)
+   for(const [id,key] of [['Turn','turnTrack'],['Kick','kickTrack']]){
+    get(id).replaceChildren(new Option(tr('Av|Off'),'-2'),new Option(tr('Hela mixen|Full mix'),'-1'),...tracks.map((s,i)=>new Option(s.name,i)))
+    get(id).value=String(row[key]??-2)
+   }
    get('Voice').replaceChildren(new Option(tr('Hela mixen|Full mix'),'-1'),...tracks.map((s,i)=>new Option(s.name,i)))
-   get('Voice').value=String(row.voice??-1)
+   get('Voice').value=String(row.faceTracks?.[0]??row.voice??-1)
    get('Clip').replaceChildren(new Option(tr('Välj film|Select clip'),''),...[...files].map(([id,f])=>new Option(f.name,id)))
    get('Clip').value=files.has(row.file)?row.file:''
    get('Offset').value=row.offset||0
@@ -71,19 +122,37 @@ const Scenes=(()=>{
    get('Follow').checked=!!row.follow&&!!tracker
    get('Note').textContent=video&&!files.has(row.file)?(row.filename?tr('Välj igen · |Relink · ')+row.filename:tr('Lägg till en film.|Add a clip.')):''
   }
+  for(const canvas of [$('stage'),get('Live')]){
+   let hold=null
+   canvas.onpointerdown=e=>{
+    const row=active()
+    if(row?.scene!=='doll'||!e.isPrimary)return
+    hold={row,start:e.clientX,angle:row.yaw||0}
+    canvas.setPointerCapture(e.pointerId)
+   }
+   canvas.onpointermove=e=>{
+    if(!hold||hold.row!==active()||!e.isPrimary)return
+    const yaw=hold.angle+360*(e.clientX-hold.start)/canvas.clientWidth
+    get('Angle').value=Math.round(((yaw+180)%360+360)%360-180)
+    get('Angle').oninput({target:get('Angle')})
+   }
+   canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=()=>{hold=null}
+  }
   function change(fields,row=active()){
    if(!row)return
    Object.assign(row,fields);focus=null;update()
   }
   function assign(id,row){
    const f=files.get(id)
-   change({scene:row.scene==='close'?'close':'clip',file:id,filename:f?.name,offset:0,x:.5,y:.5},row)
+   change({scene:usesFile(row)?row.scene:'clip',file:id,filename:f?.name,offset:0,x:.5,y:.5},row)
+   if(f&&row.scene==='possess')start()
   }
   get('Type').onchange=e=>{
    const scene=e.target.value,row=active()
    if(usesFile({scene})&&!row.file&&files.size){
     row.scene=scene;assign(files.keys().next().value,row)
    }else change({scene})
+   if(scene==='possess'&&files.has(row.file))start()
   }
   get('Add').onclick=()=>{pending=active()}
   get('Add').onchange=e=>{
@@ -97,7 +166,7 @@ const Scenes=(()=>{
   get('Offset').onchange=e=>change({offset:Math.max(0,+e.target.value||0)})
   get('Hold').onchange=e=>change({hold:e.target.checked})
   get('Zoom').oninput=e=>{active().zoom=+e.target.value;paint()}
-  get('Voice').onchange=e=>change({voice:+e.target.value})
+  get('Voice').onchange=e=>change({voice:+e.target.value,faceTracks:{...active().faceTracks,0:+e.target.value}})
   get('Follow').onchange=async e=>{
    const row=active()
    if(!e.target.checked)return change({follow:false},row)
@@ -142,13 +211,40 @@ const Scenes=(()=>{
    }
    if(a)a.visible=true
    if(!background&&current!==(a||null)){current=a||null;focus=null}
-   if(row?.scene==='face'){
+   if(row?.scene==='doll'){
+    const drive=id=>id==null||id===-2?0:level(tracks[id],pos,monitor,tracks[0])
+    const twist=clamp((row.twist||0)+drive(row.turnTrack)*64,-85,85)
+    const lift=clamp((row.lift||0)/100+drive(row.kickTrack),0,1)
+    const yaw=(row.yaw||0)+(pos-inPoint)*(row.spin||0)
+    if(Doll.draw(g,w,h,p,yaw,twist,(row.reach??24)/100,lift))return true
+    if(!background)note('3D kräver WebGL. Visar leder.|3D needs WebGL. Showing joints.')
+    return false
+   }
+   function animate(src,anchors,W,H){
     const values=features.map((_,j)=>{
      const track=row.faceTracks?.[j]??(j===0?row.voice??-1:j===1?-1:-2)
      return track===-2?null:level(tracks[track],pos,monitor,tracks[0])
     })
-    face(g,w,h,p,values,pos);return true
+    const i=row.faceTracks?.[0]??row.voice??-1
+    const buf=tracks[i]?.buf
+    const shape=Actor.mouth(i===-1?monitor?.samples:buf?.getChannelData(0),i===-1?monitor?.rate:buf?.sampleRate,pos,values[0])
+    const amount=(row.strength??85)/100
+    if(row.scene==='face'||!src){
+     face(g,w,h,p,values.map(x=>x==null?x:x*amount),pos,{open:shape.open*amount,wide:shape.wide*amount});return
+    }
+    for(const [j,k] of [[2,2],[4,5]])if(values[j]==null)values[j]=clamp(.24+(p[13][1]-p[k][1])*2,0,1)
+    if(values[3]==null)values[3]=clamp((p[12][1]-.19)*9,-1,1)
+    let image=src
+    if(anchors&&amount&&!failure){
+     try{render??=Actor.renderer();image=render(src,W,H,anchors,values,shape,amount)}
+     catch{failure=true}
+    }
+    if(failure&&!background)note('WebGL saknas. Visar originalbilden.|WebGL unavailable. Showing original.')
+    const k=Math.min(w/W,h/H)
+    g.drawImage(image,(w-W*k)/2,(h-H*k)/2,W*k,H*k)
    }
+   if(row?.scene==='face'){animate();return true}
+   if(row?.scene==='portrait'){animate(still(),Actor.portrait,234,312);return true}
    if(!a)return false
    const v=a.v
    if(a.failed){note('Filmen kan inte spelas. Prova MP4.|Cannot play this clip. Try MP4.');return false}
@@ -159,6 +255,27 @@ const Scenes=(()=>{
    if((!playing||hold)&&!v.paused)v.pause()
    const W=v.videoWidth,H=v.videoHeight
    if(!W||!H)return false
+   if(row.scene==='possess'){
+    // Keep full-resolution film out of the texture upload and face model on phones.
+    let src=v
+    if(Math.max(W,H)>960){
+     const down=a.surface??=document.createElement('canvas'),scale=960/Math.max(W,H)
+     if(down.width!==Math.round(W*scale)||down.height!==Math.round(H*scale)){
+      down.width=Math.round(W*scale);down.height=Math.round(H*scale)
+     }
+     down.getContext('2d').drawImage(v,0,0,down.width,down.height);src=down
+    }
+    if(v.seeking&&Math.abs((a.scan??t)-t)>.2)a.face=null
+    if(tracker&&!v.seeking&&(a.scan==null||Math.abs(a.scan-v.currentTime)>.064)){
+     a.scan=v.currentTime
+     try{a.face=readFace(tracker.detect(src,false).points,W/H)}catch{a.face=null}
+    }
+    if(!background&&!loading&&!loadError){
+     const label=!tracker?'Starta spårning för att styra ansiktet.|Start tracking to drive the face.':a.face?'Ansikte hittat · spårning aktiv|Face found · tracking active':'Söker ansikte · visar originalet|Looking for face · showing original'
+     if(get('Note').textContent!==tr(label))note(label)
+    }
+    animate(src,a.face,W,H);return true
+   }
    if(row.scene==='close'){
     if(!background&&row.follow&&tracker&&performance.now()-last>100){
      last=performance.now()
@@ -185,6 +302,6 @@ const Scenes=(()=>{
   }
   return {show,draw,pause}
  }
- return {time,crop,create,label,usesFile,features,level}
+ return {time,crop,create,label,usesFile,features,level,facial,preset}
 })()
 if(typeof module!=='undefined')module.exports=Scenes

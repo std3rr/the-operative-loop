@@ -65,7 +65,7 @@ const Flow=(()=>{
   function draw(focus){
    if(!model||index<0)return
    const {rows,names,tracks,tr,labels,colors,routes}=model,row=rows[index],cx=(edgeIndex>0?edgeIndex-.5:index)*216+168
-   const transition=edgeIndex>0,face=row.scene==='face',video=Scenes.usesFile(row)
+   const transition=edgeIndex>0,face=Scenes.facial(row),video=!face&&Scenes.usesFile(row)
    const special=face||video
    const fxName=r=>tr(Transitions.names[r.fx?.type]||Transitions.names.cut)
    const modes={'':part<0?tr('Globala val|Global settings'):tr('Ärv sektion|Inherit section'),sync:tr('Synka|Sync'),still:tr('Original|Original'),repeat:tr('Repetera|Repeat'),learn:tr('Variera|Vary')}
@@ -148,7 +148,7 @@ const Flow=(()=>{
    if(focus)center()
   }
   method.onchange=()=>edit(index,part,'method',method.value)
-  instrument.onchange=()=>edit(index,part,model.rows[index].scene==='face'?'faceTrack':'track',+instrument.value)
+  instrument.onchange=()=>edit(index,part,Scenes.facial(model.rows[index])?'faceTrack':'track',+instrument.value)
   window.addEventListener('resize',()=>{if(model)center()})
   return (data,i)=>{
    if(model?.rows!==data.rows||edgeIndex>=data.rows.length)edgeIndex=-1

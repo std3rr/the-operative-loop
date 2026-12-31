@@ -1,5 +1,11 @@
 # Decision log
 
+## Studio 3.3 · Reusing Possession
+
+Use the original readFace anchor layout, face detector and fragment shader. Additional voice uniforms default to zero in the standalone editor. Scale video frames to a maximum 960-pixel edge before face processing. Preserve the unmodified source if tracking fails. Keep facial controls local to each occurrence. Derive mouth shape from a fixed PCM window so scrubbing does not require replaying an audio worklet.
+
+Build the puppet from articulated 3D solids under perspective projection and depth testing. Keep segment lengths fixed when rotating. Separate camera-facing gesture data from authored depth, twist and spin. The browser does not need to fetch a character model. Existing demo assets are reused without new media files.
+
 ## Studio 3.2 · Transitions and scene properties
 
 Store the incoming edge on each occurrence. Compute one visual schedule whenever tracks, cues or sections change. Keep the musical timeline and movement clocks running independently of a delayed cut. Both layers share the pose for that musical instant. Each clip has a separate muted player and local in point, including when a file repeats. The live stage, previews and recording use the same composite. Reuse two offscreen surfaces during blends.

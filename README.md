@@ -1,5 +1,9 @@
 # The Operative Loop
 
+### [Studio 3.3 · Embodied Canvas](memory.html#canvas)
+
+The dancer becomes a close-up portrait at 8 seconds, then a rotating 3D puppet at 16.5 seconds in the silent demo. Choose Possession for an uploaded video. Assign stems to facial features and try a separate kick track for the puppet's knee. [Setup and limitations](docs/DIRECTOR.md#33--embodied-canvas).
+
 ### [Studio 3.2 · Transitions](memory.html#canvas)
 
 Tap an orange node between two scenes. Pick Cut, Morph or Zoom. Use a section boundary, a grid pulse or an imported instrument hit as the cue. Preview the transition and export the stage with its soundtrack. The example is silent and shows the first morph at 8 seconds. [Controls, timing and video export](docs/DIRECTOR.md#32--transitions).

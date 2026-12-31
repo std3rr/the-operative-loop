@@ -4,7 +4,7 @@ function boot(graph=false){
  const read=name=>fs.readFileSync(__dirname+'/../'+name,'utf8')
  const nodes={},html=read('memory.html'),store={}
  let tick,seconds=0
- const ctx=new Proxy({},{get:()=>()=>{}})
+ const ctx=new Proxy({},{get:(_,key)=>key==='createRadialGradient'?()=>({addColorStop(){}}):()=>{}})
  function el(){
   return {style:{setProperty(){}},classList:{toggle(){}},setAttribute(){},children:[],options:[{},{},{}],selectedIndex:-1,
    append(...a){this.children.push(...a)},replaceChildren(...a){this.options=a;this.children=a},
@@ -310,4 +310,49 @@ test('export from graph starts at zero and offers nonempty finalized MP4',async(
  advance(2);n.finish.onclick()
  a.ok(stopped);a.equal(blob.size,4)
  a.equal(n.download.download,'Canvas.mp4');a.equal(n.download.hidden,false)
+})
+test('Possession keeps the face tree, separate sources, live shader and original fallback on loss',async()=>{
+ const {env,n,store,advance}=boot(true)
+ let found=true,draws=0,loads=0
+ const original=env.document.createElement
+ env.URL={createObjectURL:()=> 'blob:local',revokeObjectURL(){}}
+ env.document.createElement=tag=>tag==='video'?{load(){},removeAttribute(){},currentTime:0,paused:true,duration:7,readyState:4,videoWidth:540,videoHeight:720,pause(){this.paused=true},play(){this.paused=false;return Promise.resolve()}}:original()
+ const points=Array.from({length:478},()=>({x:.5,y:.5}))
+ points[234].x=.3;points[454].x=.7;points[10].y=.2;points[152].y=.7
+ env.openVision=async()=>{loads++;return {detect:()=>({points:found?points:null})}}
+ env.captureFace=()=>draws++
+ vm.runInNewContext('Actor.renderer=()=>src=>{captureFace();return src}',env)
+ n.formDemo.onclick()
+ n.sceneType.onchange({target:{value:'possess'}})
+ n.sceneAdd.onclick()
+ n.sceneAdd.onchange({target:{files:[{name:'a.mp4',size:1,lastModified:1}]}})
+ await new Promise(resolve=>setImmediate(resolve))
+ a.equal(loads,1);a.ok(draws>0)
+ a.equal(n.sceneVideo.hidden,false);a.equal(n.sceneType.value,'possess')
+ for(const [j,k] of [[7,2],[8,1],[9,0],[11,3]]){
+  n.flowMap.children[j].onclick()
+  n.flowTrack.value=String(k);n.flowTrack.onchange()
+ }
+ a.equal(n.sceneVoice.value,'2')
+ n.save.onclick()
+ const scene=JSON.parse(store['director.memory.22']).form.sections[0]
+ a.deepEqual(scene.faceTracks,{0:2,1:1,2:0,4:3})
+ await n.play.onclick()
+ const previous=draws
+ found=false;advance(.25)
+ a.equal(previous,draws);a.match(n.sceneNote.textContent,/original/)
+ found=true;advance(.25);a.ok(draws>previous)
+ n.play.onclick()
+})
+test('3D puppet keeps limb controls, yaw and two sound bindings through recall',()=>{
+ const {n}=boot(true)
+ n.formDemo.onclick()
+ n.sceneType.onchange({target:{value:'doll'}})
+ a.equal(n.sceneDoll.hidden,false)
+ a.match(n.flowMap.children[7].textContent,/arm/)
+ n.sceneAngle.oninput({target:{value:'72'}})
+ n.sceneKick.onchange({target:{value:'3'}});n.sceneTurn.onchange({target:{value:'0'}})
+ n.save.onclick();n.formDemo.onclick();n.load.onclick()
+ a.equal(n.sceneType.value,'doll')
+ a.equal(n.sceneAngle.value,72);a.equal(n.sceneKick.value,'3');a.equal(n.sceneTurn.value,'0')
 })
