@@ -1,5 +1,9 @@
 # Neural Engine · 3.15
 
+## 3.15.1 · Mobile connection forms
+
+Choose Custom under Presets to reveal the Jobs controls. A form origin error occurs before the Hugging Face permission check. Reopen the connection page to obtain a fresh form. The page uses a same-origin referrer policy. If the browser supplies a null or missing Origin, only this connection form may use same-origin Fetch Metadata plus a 15-minute proof bound to the authenticated viewer and site. Other origins are rejected. Job operations still require the exact origin and the Studio action header.
+
 ## Connect a personal Hugging Face account
 
 Open Neural Engine in the signed-in Studio, then Connect Hugging Face. Connect before choosing an image, because the form navigates back to Canvas. Use a dedicated [fine-grained token](https://huggingface.co/settings/tokens/new?tokenType=fineGrained&displayName=Operative-Studio&ownUserPermissions=job.read&ownUserPermissions=job.write) with only personal Jobs read and manage access. Check the selection before creating it. Never paste credentials into chat, a GitHub issue or a project file. The isolated form submits to the Studio Worker. It checks identity and the jobs list without starting compute.

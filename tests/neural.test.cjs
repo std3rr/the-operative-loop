@@ -57,3 +57,26 @@ test('HF connection, explicit paid action, private input, result and shutdown st
  a.equal((await (await call('finish','{}',jobCookie)).json()).ended,true)
  a.equal((await (await call('cancel','{}',jobCookie)).json()).phase,'CANCELED')
 })
+test('connection forms keep the same-origin signal and validate private-browser submissions',async()=>{
+ const {neuralAPI:api}=await import('../neural-api.mjs')
+ const page=await api(req('connect'),env)
+ a.equal(page.headers.get('Referrer-Policy'),'same-origin')
+ const proof=(await page.text()).match(/name="proof" value="([^"]+)"/)[1]
+ let calls=0
+ const send=async url=>{
+  calls++
+  return Response.json(url.endsWith('whoami-v2')?{name:'artist',auth:{accessToken:{role:'fineGrained',fineGrained:{scoped:[{entity:{type:'user',name:'artist'},permissions:['job.write']}]}}}}:[])
+ }
+ const post=(origin,site,p=proof,user='owner',op='connect')=>{
+  const r=req(op,new URLSearchParams({proof:p,token}).toString(),'',user)
+  if(origin)r.headers.set('Origin',origin);else r.headers.delete('Origin')
+  r.headers.set('Sec-Fetch-Site',site)
+  return api(r,env,send)
+ }
+ for(const args of [['null','cross-site'],['https://evil.invalid','same-origin'],['null','same-origin','bad'],[null,'same-origin',proof,'other'],['null','same-origin',proof,'owner','start']]){
+  a.equal((await post(...args)).status,403)
+ }
+ a.equal(calls,0)
+ for(const origin of ['null',null])a.equal((await post(origin,'same-origin')).status,303)
+ a.equal(calls,4)
+})

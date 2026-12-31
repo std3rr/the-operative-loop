@@ -4,26 +4,49 @@ const neuralHost='https://huggingface.co/api'
 const neuralSetup='https://huggingface.co/settings/tokens/new?tokenType=fineGrained&displayName=Operative-Studio&ownUserPermissions=job.read&ownUserPermissions=job.write'
 const neuralImage='registry.hf.space/3daigc-lhm@sha256:28e82c4c3eded577c5ffdb55924138a2f33786c564292bdfcf75ad4fa61d8bc5'
 const neuralCookie='__Secure-studio-hf'
-const neuralForm=(message='')=>`<!doctype html><html lang="sv"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Neural Engine · Hugging Face</title>
+const neuralForm=(message,proof)=>`<!doctype html><html lang="sv"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Neural Engine · Hugging Face</title>
 <style>body{background:#07141e;color:#eef8fc;max-width:31rem;margin:6vh auto;padding:20px;font:16px/1.5 system-ui}a,small{color:#8ef0d2}h1{line-height:1.15}input,button{box-sizing:border-box;width:100%;margin:12px 0;padding:14px;border:1px solid #396276;border-radius:12px;font:inherit;color:white;background:#102634}button{background:#9df5d9;color:#102637;font-weight:650}strong{color:#ffcb8c}</style>
-<small>THE OPERATIVE STUDIO · 3.15</small><h1>Anslut Hugging Face</h1>
+<small>THE OPERATIVE STUDIO · 3.15.1</small><h1>Anslut Hugging Face</h1>
 <p>1. <a target="_blank" rel="noreferrer" href="${neuralSetup}">Skapa en Fine-grained-token</a> på ditt personliga konto.</p>
-<p>2. Under <b>Jobs</b>, välj att läsa samt starta och hantera egna jobb. Kontrollera att endast Jobs är valt. Inga repo- eller organisationsrättigheter behövs för anslutningstestet.</p>
+<p>2. Välj <b>Custom</b> under Presets. Under <b>Jobs</b>, välj att starta och hantera egna jobb och läsåtkomst om den visas separat. Kontrollera att endast Jobs är valt. Inga repo- eller organisationsrättigheter behövs för anslutningstestet.</p>
 <strong>${message}</strong>
-<form method="post" action="/api/neural/connect" autocomplete="off"><label>3. Hugging Face-token<input type="password" name="token" autocomplete="off" placeholder="hf_…" required maxlength="200"></label><button>Kontrollera och anslut · 0 USD</button></form>
+<form method="post" action="/api/neural/connect" autocomplete="off"><input type="hidden" name="proof" value="${proof}"><label>3. Hugging Face-token<input type="password" name="token" autocomplete="off" placeholder="hf_…" required maxlength="200"></label><button>Kontrollera och anslut · 0 USD</button></form>
 <p>Studions server kontrollerar kontot. Webbläsaren får en krypterad HttpOnly-cookie i en timme. Nyckeln i Hugging Face fortsätter att gälla tills du återkallar den. Inget GPU-jobb startar här.</p>
 <a href="/memory.html?v=3150#canvas">Till studion</a></html>`
 export async function neuralAPI(request,env,send=fetch,runner=''){
  const url=new URL(request.url),op=url.pathname.slice('/api/neural/'.length),user=request.headers.get('oai-authenticated-user-id')
- const headers={'Cache-Control':'private, no-store','Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"}
+ const headers={'Cache-Control':'private, no-store','Referrer-Policy':'same-origin','X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"}
  const reply=(status,data)=>Response.json(data,{status,headers})
- const form=(msg='')=>new Response(neuralForm(msg),{headers:{...headers,'Content-Type':'text/html;charset=UTF-8'}})
  if(!user)return reply(401,{error:'login'})
  if(!env.NEURAL_SESSION_KEY)return reply(503,{error:'config'})
- if(request.method==='GET'&&op==='connect')return form()
- if(request.method!=='POST'||request.headers.get('Origin')!==url.origin||
-   (op!=='connect'&&request.headers.get('X-Studio-Action')!=='neural'))return reply(403,{error:'origin'})
  const enc=new TextEncoder(),key=await crypto.subtle.importKey('raw',await crypto.subtle.digest('SHA-256',enc.encode(env.NEURAL_SESSION_KEY)),'AES-GCM',false,['encrypt','decrypt'])
+ // Native form navigations can lose Origin under a restrictive referrer policy.
+ // Only the connect form may recover, using a short-lived, viewer-bound proof.
+ const aad=enc.encode(JSON.stringify(['connect',user,url.origin]))
+ async function form(msg='',status=200){
+  const iv=crypto.getRandomValues(new Uint8Array(12))
+  const sealed=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:aad},key,enc.encode(String(Date.now()+900000)))
+  const proof=btoa(String.fromCharCode(...iv,...new Uint8Array(sealed)))
+  return new Response(neuralForm(msg,proof),{status,headers:{...headers,'Content-Type':'text/html;charset=UTF-8'}})
+ }
+ if(request.method==='GET'&&op==='connect')return form()
+ const origin=request.headers.get('Origin'),site=request.headers.get('Sec-Fetch-Site')
+ if(request.method!=='POST'||(op!=='connect'&&(origin!==url.origin||request.headers.get('X-Studio-Action')!=='neural')))return reply(403,{error:'origin'})
+ let input
+ if(op==='connect'){
+  const blocked=()=>form('Formuläret kunde inte verifieras. Öppna anslutningssidan på nytt i Safari. Behåll samma nyckel.',403)
+  if(site&&site!=='same-origin'||origin&&origin!=='null'&&origin!==url.origin)return blocked()
+  if(+request.headers.get('content-length')>1024)return form('Kontrollera nyckeln.')
+  input=new URLSearchParams(await request.text())
+  if(origin!==url.origin){
+   if(site!=='same-origin')return blocked()
+   try{
+    const b=Uint8Array.from(atob(input.get('proof')||''),c=>c.charCodeAt(0))
+    const expiry=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12),additionalData:aad},key,b.slice(12))
+    if(!(Number(new TextDecoder().decode(expiry))>Date.now()))return blocked()
+   }catch{return blocked()}
+  }
+ }
  async function save(s){
   const iv=crypto.getRandomValues(new Uint8Array(12))
   const sealed=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:enc.encode(user)},key,enc.encode(JSON.stringify(s)))
@@ -45,8 +68,7 @@ export async function neuralAPI(request,env,send=fetch,runner=''){
  try{
   if(op==='connect'){
    if(s?.id)return form('Avsluta aktivt jobb först.')
-   if(+request.headers.get('content-length')>1024)return form('Kontrollera nyckeln.')
-   const token=new URLSearchParams(await request.text()).get('token')?.trim()
+   const token=input.get('token')?.trim()
    if(!/^hf_[a-zA-Z0-9]{12,190}$/.test(token||''))return form('Kontrollera nyckeln.')
    s={token,until:Date.now()+3600000}
    const r=await call(neuralHost+'/whoami-v2')
