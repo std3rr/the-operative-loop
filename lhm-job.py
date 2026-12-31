@@ -7,6 +7,25 @@ state = 'READY'
 video = b''
 stop = threading.Event()
 
+def studio_phase(stage):
+    global state
+    state = stage
+    print('Studio phase', stage, flush=True)
+
+def classify(stage, error):
+    if isinstance(error, MemoryError) or 'OutOfMemory' in type(error).__name__ or 'out of memory' in str(error).lower():
+        return 'ERROR_'+stage+'_OOM'
+    if stage == 'POSE' and isinstance(error, AssertionError) and 'input image is illegal' in str(error):
+        return 'ERROR_POSE_BODY'
+    return 'ERROR_'+stage
+
+def matte(encoded, np, cv2):
+    alpha = np.frombuffer(base64.b64decode(encoded, validate=True), dtype=np.uint8).reshape(256,256)
+    def isolate(image):
+        h,w = image.shape[:2]
+        return np.dstack((image, cv2.resize(alpha, (w,h))))
+    return isolate
+
 def entrypoint(code):
     # Reuse the official Space inference function without launching Gradio or a ZeroGPU queue.
     if hashlib.sha256(code).hexdigest() != CODE_SHA:
@@ -15,6 +34,28 @@ def entrypoint(code):
     demo = next(n for n in tree.body if getattr(n, 'name', '') == 'demo_lhm')
     core = next(n for n in demo.body if getattr(n, 'name', '') == 'core_fn')
     core.decorator_list.clear()
+    # Adapt only this hash-checked function. Preserve the upstream source locations.
+    stages = {'shape_pose':'POSE', 'output_np':'MASK', 'image, _, _':'PREPROCESS',
+              'motion_seq':'MOTION', 'gs_model_list, query_points, transform_mat_neutral_pose':'RECONSTRUCT',
+              'batch_size':'ANIMATE', 'mask':'COMPOSE', 'images_to_video':'ENCODE'}
+    body = []
+    for stmt in core.body:
+        target = ''
+        if isinstance(stmt, ast.Assign):
+            target = ast.unparse(stmt.targets[0]).strip('()')
+        elif isinstance(stmt, ast.Expr) and isinstance(stmt.value, ast.Call):
+            target = ast.unparse(stmt.value.func)
+        if target == 'batch_size':
+            stmt.value = ast.Constant(6)
+        if target in stages:
+            body.append(ast.parse("studio_phase(%r)" % stages.pop(target)).body[0])
+        body.append(stmt)
+    if stages:
+        raise ValueError('missing render checkpoints')
+    core.body = body
+    for node in ast.walk(core):
+        if isinstance(node, ast.Name) and node.id == 'image_path':
+            node.id = 'image_raw'
     demo.body = [core, ast.Return(ast.Name('core_fn', ast.Load()))]
     # The Space's optional ZeroGPU cleanup and runtime package management do not run in Jobs.
     tree.body = [n for n in tree.body if not isinstance(n, (ast.Expr, ast.If))
@@ -44,6 +85,9 @@ def render(payload):
         sys.modules.setdefault('torchvision.transforms.functional_tensor', tf)
         ns={'__name__':'studio_lhm','__file__':str(ROOT/'app.py')}
         exec(fn, ns)
+        ns['studio_phase']=studio_phase
+        if payload.get('mask'):
+            ns['remove']=matte(payload['mask'],np,ns['cv2'])
         state='WEIGHTS'
         ns['launch_pretrained']()
         from PIL import Image
@@ -68,6 +112,7 @@ def render(payload):
                 state='RENDER'
                 with torch.no_grad():
                     _,out=inference(*models)(np.asarray(im.convert('RGB')), 'studio_origin.mp4', work)
+                state='VIDEO'
                 return pathlib.Path(out).read_bytes()
             # launch_gradio_app initializes the detectors, model and config before calling demo_lhm.
             result=[]
@@ -80,9 +125,13 @@ def render(payload):
                 raise ValueError('video')
         state='DONE'
     except Exception as e:
-        print('Studio failed at',state,type(e).__name__,flush=True)
-        state='ERROR_'+state
-        stop.wait(25)
+        import traceback
+        frames = traceback.extract_tb(e.__traceback__)
+        # No exception text, locals, input, paths or source snippets in our diagnostics.
+        lines = [str(f.lineno) for f in frames if f.filename == 'app.py']
+        print('Studio failed at',state,type(e).__name__,'app.py lines',','.join(lines),flush=True)
+        state=classify(state,e)
+        stop.wait(15)
         stop.set()
 
 class Handler(http.server.BaseHTTPRequestHandler):
@@ -117,3 +166,6 @@ if __name__=='__main__':
         end=time.monotonic()+120
         while not stop.is_set() and (state!='READY' or time.monotonic()<end):
             server.handle_request()
+
+    if state.startswith('ERROR_'):
+        sys.exit(1)

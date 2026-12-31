@@ -80,3 +80,16 @@ test('connection forms keep the same-origin signal and validate private-browser 
  for(const origin of ['null',null])a.equal((await post(origin,'same-origin')).status,303)
  a.equal(calls,4)
 })
+test('a late HF terminal state preserves the render failure and the job link',async()=>{
+ const nodes={},queue=[],responses=[{name:'tester',id:'abc'},{phase:'ERROR_ANIMATE_OOM'},{phase:'ERROR',ended:true}]
+ const get=k=>nodes[k]??={}
+ require('node:vm').runInNewContext(require('node:fs').readFileSync('jobs-ui.js','utf8')+';Neural(get,s=>s.split("|")[0])',
+ {get,clearTimeout(){},setTimeout:f=>queue.push(f),fetch:async()=>({ok:true,json:async()=>responses.shift()})})
+ await get('hfCheck').onclick()
+ await new Promise(resolve=>setImmediate(resolve))
+ await queue.shift()()
+ a.match(get('hfState').textContent,/ERROR_ANIMATE_OOM/)
+ a.match(get('hfJobs').href,/tester\/abc$/)
+ a.equal(get('hfStart').disabled,true)
+ a.equal(queue.length,0)
+})

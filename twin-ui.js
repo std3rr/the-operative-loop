@@ -114,7 +114,19 @@ const TwinUI=($,tr,figure,sample,stopStudio)=>{
   const entries=Twin.entries(frames,f.model.lengths,null)
   const poses=JSON.parse(await entries[1][1].text())
   if(revision!==token)return null
-  return JSON.stringify({photo,poses})
+  // The same subject matte as the local puppet, at most 64 KiB before base64.
+  let mask
+  const m=f.mask
+  if(m?.bytes?.length===m?.width*m?.height&&m.width&&m.height){
+   let raw='',count=0
+   for(let y=0;y<256;y++)for(let x=0;x<256;x++){
+    const a=m.bytes[Math.floor((y+.5)*m.height/256)*m.width+Math.floor((x+.5)*m.width/256)]
+    if(a>=128)count++
+    raw+=String.fromCharCode(a)
+   }
+   if(count>655&&count<62260)mask=btoa(raw)
+  }
+  return JSON.stringify({photo,poses,mask})
  },loadMovie)
  box.ontoggle=()=>{if(box.open)render();else pause()}
  $('jumpTwin').onclick=()=>{box.open=true;$('hfPanel').open=true;render();box.scrollIntoView?.({block:'start'})}

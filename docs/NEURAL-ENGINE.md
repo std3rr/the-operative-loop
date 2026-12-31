@@ -1,5 +1,13 @@
 # Neural Engine · 3.15
 
+## 3.15.2 · Render diagnostics
+
+The old ERROR_RENDER covered everything after model loading, including opening the MP4. Check the existing job log for “Studio failed at” before spending more. Do not share photos, credentials or full logs. A completed legacy job could still have failed internally.
+
+New jobs isolate pose detection, masking, cropping, motion loading, reconstruction, animation, composition, encoding and MP4 checks. ERROR_POSE_BODY indicates that the detector could not confirm one full body. An OOM suffix indicates memory exhaustion. The adapter reports exception class and upstream line numbers, waits 15 seconds for polling, then exits unsuccessfully. The UI retains a received error and job link in the current page. If the tab sleeps or the process is killed, use HF Jobs. There is no automatic paid retry.
+
+The adapter uses the actual input path for the face crop, uses a 256 × 256 subject matte when available and renders up to six frames per GPU batch. A mocked 13-frame run checks 6 + 6 + 1 and stage order. This does not verify the live GPU result or identify the failure in a legacy run.
+
 ## 3.15.1 · Mobile connection forms
 
 Choose Custom under Presets to reveal the Jobs controls. A form origin error occurs before the Hugging Face permission check. Reopen the connection page to obtain a fresh form. The page uses a same-origin referrer policy. If the browser supplies a null or missing Origin, only this connection form may use same-origin Fetch Metadata plus a 15-minute proof bound to the authenticated viewer and site. Other origins are rejected. Job operations still require the exact origin and the Studio action header.
@@ -13,7 +21,7 @@ The session lasts one hour. Its encrypted HttpOnly cookie is scoped to the signe
 ## Run one comparison
 
 1. Load a front photo, select Image → 3D and inspect the six-second dance in A. Optionally take a shorter sample from a 3D scene.
-2. Check the selected motion and save the local kit if necessary. Only start after reviewing the charge and transfer notice. The browser sends the working JPEG and up to 180 SMPL-X poses. No ZIP music is submitted.
+2. Check the selected motion and save the local kit if necessary. Only start after reviewing the charge and transfer notice. The browser sends the working JPEG, optional subject matte and up to 180 SMPL-X poses. No ZIP music is submitted.
 3. Stay on the page. The job starts an authenticated HF Jobs port, then accepts a single input. If the private proxy rejects the token, cancel immediately. Inspect the HF Jobs console before retrying. Never make the port public.
 4. Save the returned MP4 from B before leaving. The worker requests shutdown after the file reaches the browser. Closing the tab does not cancel paid work. Use Cancel or [the HF Jobs console](https://huggingface.co/jobs). A reload can lose pending input or output. Keep your local kit.
 

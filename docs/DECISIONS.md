@@ -1,5 +1,9 @@
 # Decision log
 
+## Studio 3.15.2 · Render failures
+
+Keep the first observed private job failure visible after HF finalizes the job. Reuse the local matte to avoid a second segmentation model download where possible. Keep the upstream mask path for clients without a matte. Smaller animation batches trade extra calls for lower peak GPU demand while preserving the motion timeline.
+
 ## Studio 3.15 · Neural Engine
 
 Separate the isolated HF connection form from Canvas. Seal the session to the authenticated user. Require a second explicit action for GPU billing. Use an authenticated port and a per-job capability, a fixed runtime image and an acknowledged result transfer. Keep the offline kit as an independent route.

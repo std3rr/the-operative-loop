@@ -15,6 +15,20 @@ const Neural=($,tr,prepare,showResult)=>{
   photo:'Välj helkroppsbild och Bild → 3D först.|Load a full-body photo and choose Image → 3D first.'
  }
  const labels={SCHEDULING:'I kö|Queued',STARTING:'Startar GPU|Starting GPU',READY:'Väntar på underlag|Awaiting input',ACCEPTED:'Bild mottagen|Photo received',SETUP:'Förbereder modeller|Preparing models',WEIGHTS:'Laddar modellvikter|Downloading weights',MODEL:'Bygger kroppen|Reconstructing',RENDER:'Renderar rörelse|Rendering motion',ERROR:'Jobb misslyckades|Job failed',CANCELED:'Avbrutet|Canceled',COMPLETED:'Avslutat|Finished',DELETED:'Borttaget|Removed'}
+ let lastJob='',failure=''
+ Object.assign(labels,{
+  POSE:'Letar efter en helkropp|Detecting a full body',MASK:'Frilägger personen|Isolating person',
+  PREPROCESS:'Beskär fotot|Cropping photo',MOTION:'Läser rörelser|Reading poses',
+  RECONSTRUCT:'Bygger 3D-modellen|Reconstructing 3D',ANIMATE:'Animerar kroppen|Animating body',
+  COMPOSE:'Sätter ihop bildrutorna|Compositing frames',ENCODE:'Kodar MP4|Encoding MP4',VIDEO:'Kontrollerar filmen|Checking video'
+ })
+ function diagnostic(code){
+  const step=code.split('_')[1]
+  const hint=code.endsWith('_OOM')?'GPU-minnet tog slut. Kontrollera jobbloggen före nytt försök.|GPU memory exhausted. Check the job log before retrying.'
+   :code==='ERROR_POSE_BODY'?'Använd en bild av en enda person med både huvud och fötter i bild.|Use one person with head and feet visible.'
+   :'Öppna HF Jobs och leta efter Studio failed. Starta inte om automatiskt.|Open HF Jobs and look for Studio failed. Avoid automatic retries.'
+  return [0,1].map(i=>code+' · '+(labels[step]?.split('|')[i]||step)+' · '+hint.split('|')[i]).join('|')
+ }
  async function api(op,body){
   const r=await fetch('/api/neural/'+op,{method:'POST',headers:{'X-Studio-Action':'neural',...(id?{'X-Job-Id':id}:{})},body,cache:'no-store',redirect:'error'})
   if(!r.ok)throw Error((await r.json()).error)
@@ -27,10 +41,11 @@ const Neural=($,tr,prepare,showResult)=>{
   $('hfDisconnect').hidden=!owner||!!id
   $('hfCancel').hidden=!id
   $('hfCheck').disabled=loading||pending
-  $('hfJobs').href=id?'https://huggingface.co/jobs/'+owner+'/'+id:'https://huggingface.co/jobs'
+  if(id)lastJob=id
+  $('hfJobs').href=lastJob?'https://huggingface.co/jobs/'+owner+'/'+lastJob:'https://huggingface.co/jobs'
  }
  function fail(e){
-  log(errors[e.message]||'Kontrollera HF Jobs innan du försöker igen. Ett jobb kan fortfarande kosta pengar.|Check HF Jobs before retrying. A job may still be billing.')
+  log(failure||errors[e.message]||'Kontrollera HF Jobs innan du försöker igen. Ett jobb kan fortfarande kosta pengar.|Check HF Jobs before retrying. A job may still be billing.')
  }
  function clear(){
   run++;clearTimeout(timer);payload=null;id=null;loading=false;pending=false;$('hfConsent').checked=false;ui()
@@ -43,7 +58,8 @@ const Neural=($,tr,prepare,showResult)=>{
   try{
    const {phase,ended}=await api('status')
    if(n!==run)return
-   log(labels[phase]||phase)
+   if(phase.startsWith('ERROR_'))failure=diagnostic(phase)
+   log(failure||labels[phase]||phase)
    if(ended){clear();return}
    if(phase==='READY'){
     if(!payload){log('Underlaget saknas efter omladdning. Avbryt och starta om.|Input lost after reload. Cancel and restart.');return}
@@ -69,17 +85,18 @@ const Neural=($,tr,prepare,showResult)=>{
   clearTimeout(timer)
   try{
    const s=await api('session')
+   if(owner!==s.name||s.id&&s.id!==lastJob){failure='';lastJob=''}
    owner=s.name||'';id=s.id||null
-   log(owner?'Ansluten · kontrollera valt prov innan start.|Connected · check selected motion before starting.':'Anslut innan du laddar bilden. Inget skickas förrän du startar.|Connect before loading your image. Nothing is sent until you start.')
+   log(failure||(owner?'Ansluten · kontrollera valt prov innan start.|Connected · check selected motion before starting.':'Anslut innan du laddar bilden. Inget skickas förrän du startar.|Connect before loading your image. Nothing is sent until you start.'))
    ui();if(id)poll()
   }catch(e){fail(e)}
  }
  $('hfCheck').onclick=session
  $('hfConsent').onchange=ui
- $('hfDisconnect').onclick=async()=>{try{await api('disconnect');owner='';clear();log('Frånkopplad.|Disconnected.')}catch(e){fail(e)}}
+ $('hfDisconnect').onclick=async()=>{try{await api('disconnect');owner='';lastJob='';failure='';clear();log('Frånkopplad.|Disconnected.')}catch(e){fail(e)}}
  $('hfStart').onclick=async()=>{
   if(pending||id||!owner||!$('hfConsent').checked)return
-  pending=true;ui();log('Förbereder test …|Preparing test …')
+  failure='';pending=true;ui();log('Förbereder test …|Preparing test …')
   try{
    payload=await prepare()
    if(!payload)throw Error('photo')
