@@ -1,5 +1,11 @@
 # Neural Engine · 3.15
 
+## 3.15.3 · Blackwell MP4 renderer
+
+A legacy run finished the Gaussian forward pass and raised ValueError before the first animation batch completed. The old log omits the traceback. The [Space requirements](https://huggingface.co/spaces/3DAIGC/LHM/blob/8f600e1a23e3803b26358065dc939353a7a4d8f8/requirements.txt) select a Blackwell rasterizer that returns RGB and radii. The [renderer](https://huggingface.co/spaces/3DAIGC/LHM/blob/8f600e1a23e3803b26358065dc939353a7a4d8f8/LHM/models/rendering/gs_renderer.py#L894) unpacks four values. Replaying those two Python expressions reproduced the unpacking error without GPU compute.
+
+For opaque MP4 only, preserve RGB already composited on white by supplying unit coverage and an unused zero depth plane. Neither is a measured channel. Never use these planes for cutouts, geometry or depth effects. Native four-output builds keep their actual channels. Run `python tests/test_lhm.py` from the repository root. The next paid validation should check for the 3.15.3 adapter marker and a completed animation batch, then verify MP4 playback and timing. No automatic retries.
+
 ## 3.15.2 · Render diagnostics
 
 The old ERROR_RENDER covered everything after model loading, including opening the MP4. Check the existing job log for “Studio failed at” before spending more. Do not share photos, credentials or full logs. A completed legacy job could still have failed internally.

@@ -2,7 +2,7 @@
 
 ## Studio 3.15 · Neural Engine
 
-Implemented Jobs submission, status, cancellation and result import. Pending first authenticated GPU run and iPhone review. Measure startup cost, proxy compatibility, output timing and motion fidelity before selecting cheaper hardware.
+Implemented Jobs submission, status, cancellation and result import. The first authenticated GPU run reached Gaussian reconstruction. Verify the 3.15.3 raster adapter on GPU and review the returned MP4 on iPhone. Measure startup cost, proxy compatibility, output timing and motion fidelity before selecting cheaper hardware.
 
 ## Studio 3.14 · Digital Twin
 

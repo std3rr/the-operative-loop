@@ -26,6 +26,22 @@ def matte(encoded, np, cv2):
         return np.dstack((image, cv2.resize(alpha, (w,h))))
     return isolate
 
+def adapt_mp4(renderer):
+    # Scoped to this job's RGB-on-white export. Never expose surrogate depth or alpha as data.
+    class VideoRaster(renderer.GaussianRasterizer):
+        def forward(self, *args, **kwargs):
+            result = super().forward(*args, **kwargs)
+            if len(result) == 4:
+                return result
+            if len(result) != 2:
+                raise ValueError('unsupported raster output')
+            rgb, radii = result
+            # Stock CUDA already composited RGB against the requested white background.
+            # LHM stacks depth then discards it. Unit coverage preserves antialiased RGB.
+            plane = (1, *rgb.shape[-2:])
+            return rgb, radii, rgb.new_zeros(plane), rgb.new_ones(plane)
+    renderer.GaussianRasterizer = VideoRaster
+
 def entrypoint(code):
     # Reuse the official Space inference function without launching Gradio or a ZeroGPU queue.
     if hashlib.sha256(code).hexdigest() != CODE_SHA:
@@ -103,6 +119,9 @@ def render(payload):
         folder.mkdir(parents=True,exist_ok=False)
         for i, frame in enumerate(frames,1):
             (folder/f'{i:05}.json').write_text(json.dumps(frame,allow_nan=False))
+        from LHM.models.rendering import gs_renderer
+        adapt_mp4(gs_renderer)
+        print('Studio 3.15.3 MP4 raster adapter ready', flush=True)
         inference=ns['demo_lhm']
         with tempfile.TemporaryDirectory() as path:
             from types import SimpleNamespace
