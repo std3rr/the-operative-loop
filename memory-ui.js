@@ -466,7 +466,57 @@ function bankUI(){
  $('repeat').textContent=tr(lane.repeat?'Sluta upprepa|Stop repeating':'Upprepa på anslag|Repeat on hits')
  $('repeat').classList.toggle('primary',lane.repeat)
 }
+// One video surface and one transport keep playing through layout changes.
+const landscape=globalThis.matchMedia?.('(orientation:landscape) and (max-height:600px)')
+let pinChoice=null,pinned=false
+try{const saved=localStorage.getItem('canvas.pin');if(saved==='yes'||saved==='no')pinChoice=saved==='yes'}catch{}
+function pinLayout(){
+ pinned=pinChoice??!!landscape?.matches
+ document.documentElement.classList?.toggle('pinned',pinned)
+ for(const button of [$('pin'),$('pinGraph')]){
+  button.textContent=tr(pinned?'Lossa video|Unpin video':'Fäst video|Pin video')
+  button.setAttribute('aria-pressed',String(pinned))
+ }
+}
+$('pin').onclick=$('pinGraph').onclick=e=>{
+ pinChoice=!pinned
+ try{localStorage.setItem('canvas.pin',pinChoice?'yes':'no')}catch{}
+ pinLayout()
+ const focus=(e?.currentTarget===$('pinGraph')||pinned&&songMode())?'canvas':pinned?'lanes':'player'
+ $(focus)?.scrollIntoView?.({block:'start'})
+ if(typeof window!=='undefined'&&window.dispatchEvent)window.dispatchEvent(new Event('resize'))
+}
+landscape?.addEventListener?.('change',pinLayout)
+let klingJobs=[]
+function showInstructions(jobs){
+ klingJobs=jobs
+ $('klingClip').replaceChildren(...jobs.map((j,i)=>new Option(j.file,i)))
+ $('klingClip').value='0'
+ $('klingClip').hidden=jobs.length===1
+ $('sendKling').hidden=false
+ selectPrompt()
+}
+function selectPrompt(){
+ const j=klingJobs[+$('klingClip').value]
+ if(!j)return
+ $('klingPrompt').value=j.prompt
+ $('klingTiming').textContent=j.file+(j.from==null?'':' · '+j.from.toFixed(3)+'–'+j.to.toFixed(3)+' s · '+tr('Trimma |Trim ')+Math.round(j.trimIn*1000)+' / '+Math.round(j.trimOut*1000)+' ms')
+ $('klingStatus').textContent=''
+}
+$('klingClip').onchange=selectPrompt
+$('klingPrompt').oninput=()=>{klingJobs[+$('klingClip').value].prompt=$('klingPrompt').value;$('klingStatus').textContent=''}
+$('klingCopy').onclick=async()=>{
+ const input=$('klingPrompt')
+ try{
+  await navigator.clipboard.writeText(input.value)
+  $('klingStatus').textContent=tr('Kopierad|Copied')
+ }catch{
+  input.focus();input.select()
+  $('klingStatus').textContent=tr('Välj Kopiera i textmenyn.|Choose Copy in the text menu.')
+ }
+}
 function language(){
+ pinLayout();selectPrompt()
  document.documentElement.lang=en?'en':'sv'
  $('lang').textContent=en?'SV':'EN'
  document.querySelectorAll('[data-t]').forEach(x=>x.textContent=tr(x.dataset.t))
@@ -617,7 +667,7 @@ function paint(){
  if(row)$('sceneLive').getContext('2d').drawImage(canvas,0,0,156,208)
  charts(current);$('seek').value=pos
  $('time').value=song?pos.toFixed(2)+' / '+songLength().toFixed(2)+' s':(back?'← ':'')+body.toFixed(2)+' / '+duration.toFixed(2)+' s'
- $('before').textContent=raw?'A · Original':'B · Sync';$('before').setAttribute('aria-pressed',String(raw))
+ $('pinAB').textContent=$('before').textContent=raw?'A · Original':'B · Sync';$('before').setAttribute('aria-pressed',String(raw))
  if($('mini').clientWidth){
   $('mini').getContext('2d').drawImage(canvas,0,0,240,320)
   $('miniAB').textContent=$('before').textContent
@@ -711,7 +761,10 @@ async function run(record=false,until=0,previewEnd=0,job=null){
     a.href=outURL=URL.createObjectURL(blob);a.download='Canvas.'+(type.includes('mp4')?'mp4':'webm');a.hidden=false
     $('exportStatus').textContent=tr('Klar · |Ready · ')+a.download+' · '+(blob.size/1e6).toFixed(1)+' MB'
     offerRecording(a,blob,tr)
+    const scene=sections.length&&sections.every(Scenes.facial)?'face':sections.length===1?sections[0].scene:'film'
+    showInstructions([{file:a.download,prompt:Cuts.prompt({scene})}])
    }
+   $('sendKling').hidden=true
    r.start();$('exportFocus').textContent=tr('Visa export|View export');$('record').disabled=$('record').hidden=true
    $('finish').hidden=$('exportProgress').hidden=false
    $('exportProgress').max=job?job.to-job.from:lengthNow();$('exportProgress').value=0
@@ -780,11 +833,21 @@ function cutInfo(){
  const mode=$('cutMode').value
  $('cutPanel').hidden=mode!=='one'&&mode!=='all'
  if($('cutPanel').hidden)return
+ const [pre,post]=['cutPre','cutPost'].map(k=>{
+  const ms=Cuts.ms($(k).value)
+  const label=ms+' ms · '+(ms/1000).toFixed(3).replace('.',en?'.':',')+' s'
+  $(k+'Val').value=label
+  $(k).setAttribute('aria-valuetext',label)
+  return ms
+ })
+ for(const opt of $('cutCap').options)opt.disabled=!Cuts.fits(pre,post,+opt.value)
+ if(!Cuts.fits(pre,post,+$('cutCap').value))$('cutCap').value='0'
+ $('capHint').textContent=pre+post>7000?tr('Kortare klipp kräver minst 1 s för själva scenen. Minska extratiden om en längd är grå.|Splitting reserves at least 1 s for the scene. Reduce handles to enable shorter limits.'):''
  const jobs=cutList(),j=jobs[0]
  $('cutInfo').textContent=!j||!songMode()?tr('Öppna en låt med sektioner.|Open a sectioned song.'):
  (mode==='one'?title(sections[j.index])+' · ':'')+jobs.length+tr(' klipp · | clips · ')+
- jobs.reduce((n,x)=>n+x.to-x.from,0).toFixed(2)+' s · '+tr('före / efter |before / after ')+
- ['cutPre','cutPost'].map(k=>(Math.min(90,Math.max(0,Math.round(+$(k).value||0)))/30).toFixed(2)).join(' / ')+' s'
+ jobs.reduce((n,x)=>n+x.to-x.from,0).toFixed(3)+' s'
+
 }
 for(const k of ['cutPre','cutPost','cutMode','cutCap'])$(k).oninput=cutInfo
 let exporting=false
@@ -817,14 +880,17 @@ async function exportMovie(){
    if(!result)throw Error(tr('Export avbruten.|Export cancelled.'))
    const file='Canvas-'+String(job.index+1).padStart(2,'0')+'-'+String(job.part).padStart(2,'0')+(result.type.includes('mp4')?'.mp4':'.webm')
    job.file=file;job.trimIn=job.start-job.from;job.trimOut=job.to-job.end
+   job.prompt=Cuts.prompt(job)
    entries.push([file,result])
   }
   const link=$('download')
+  if(zip)entries.push(['Kling.txt',new Blob([jobs.map(j=>j.file+'\n'+j.prompt).join('\n\n')])])
   if(zip)entries.push(['edit.json',new Blob([JSON.stringify({targetFPS:30,seconds:jobs},null,2)])])
   const blob=zip?await Batch.zip(entries):entries[0][1]
   link.clearPreview?.();if(outURL)URL.revokeObjectURL(outURL)
   link.href=outURL=URL.createObjectURL(blob);link.download=zip?'Canvas.zip':entries[0][0];link.hidden=false
   if(!zip)offerRecording(link,blob,tr)
+  showInstructions(jobs)
   $('exportStatus').textContent=tr('Klar · |Ready · ')+link.download+' · '+(blob.size/1e6).toFixed(1)+' MB'
   jump(here)
  }finally{
@@ -835,7 +901,8 @@ async function exportMovie(){
 }
 $('record').onclick=()=>exportMovie().catch(e=>{fail(e);$('exportStatus').textContent=e.message})
 $('reset').onclick=()=>jump(range()?lo:0)
-$('miniAB').onclick=$('before').onclick=()=>{raw=!raw;paint()}
+$('pinReset').onclick=()=>$('reset').onclick()
+$('pinAB').onclick=$('miniAB').onclick=$('before').onclick=()=>{raw=!raw;paint()}
 $('seek').oninput=e=>jump(+e.target.value)
 $('view').onchange=()=>{if(raf&&$('view').value==='video')videoPlay();else v.pause();paint()}
 $('ghost').oninput=paint

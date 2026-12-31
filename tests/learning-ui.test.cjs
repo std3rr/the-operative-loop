@@ -366,8 +366,8 @@ test('node lengths, saved moves and selected render continue the chosen scene in
  n.save.onclick()
  const sec=JSON.parse(store['director.memory.22']).form.sections[1]
  a.equal(sec.move,'lock');a.equal(sec.look,'photo')
- n.cutMode.value='one';n.cutPre.value=15;n.cutPost.value=30;n.cutMode.oninput()
- a.match(n.cutInfo.textContent,/9.50 s/)
+ n.cutMode.value='one';n.cutPre.value=500;n.cutPost.value=1000;n.cutMode.oninput()
+ a.match(n.cutInfo.textContent,/9[.]500 s/)
  n.stage.captureStream=()=>({getTracks:()=>[]})
  env.URL={createObjectURL:()=> 'blob:export'}
  env.Blob=Blob;env.offerRecording=()=>{}
@@ -411,7 +411,7 @@ test('a separate ZIP vocal reaches the face via the worker and keeps the selecte
 })
 test('section batch packs five movies and an edit list',async()=>{
  const {env,n,advance}=boot(true)
- n.formDemo.onclick();n.cutMode.value='all';n.cutPre.value=12;n.cutPost.value=12
+ n.formDemo.onclick();n.cutMode.value='all';n.cutPre.value=400;n.cutPost.value=400
  n.stage.captureStream=()=>({getTracks:()=>[]})
  let archive
  Object.assign(env,{Blob,TextEncoder,URL:{createObjectURL:b=>{archive=b;return 'blob:zip'}}})
@@ -424,6 +424,18 @@ test('section batch packs five movies and an edit list',async()=>{
  for(let j=0;j<5;j++){await new Promise(r=>setImmediate(r));advance(10)}
  await result
  a.equal(n.download.download,'Canvas.zip')
+ a.equal(n.sendKling.hidden,false);a.match(n.klingPrompt.value,/motion clip/)
  const content=await archive.text()
- a.ok(content.includes('edit.json')&&content.includes('Canvas-05-01.mp4')&&content.includes('"trimIn"'))
+ a.ok(content.includes('Kling.txt')&&content.includes('edit.json')&&content.includes('Canvas-05-01.mp4')&&content.includes('"trimIn"'))
+})
+test('pin toggles both controls and 5 s handles explain an incompatible cap',()=>{
+ const {env,n,store}=boot(true)
+ let pinned
+ env.document.documentElement.classList={toggle:(name,state)=>{if(name==='pinned')pinned=state}}
+ n.pin.onclick();a.equal(pinned,true)
+ n.pinGraph.onclick();a.equal(pinned,false)
+ n.formDemo.onclick();n.cutMode.value='all';n.cutCap.value='8'
+ n.cutPre.value='5000';n.cutPost.value='5000';n.cutPre.oninput()
+ a.match(n.cutPreVal.value,/5000 ms/);a.equal(n.cutCap.value,'0')
+ a.ok(n.capHint.textContent)
 })

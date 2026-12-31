@@ -1,5 +1,9 @@
 # Decision log
 
+## Studio 3.4.2 · Keep the player mounted
+
+CSS repositions the same drawing surface and transport. A saved pin choice overrides the short landscape default. Milliseconds convert to song seconds once in the clip planner. Prioritize requested handles over an incompatible split limit. Keep the final upload and credit decision in Kling.
+
 ## Studio 3.4 · A shared mouth timeline and clean section cuts
 
 The chosen mono stem runs through a local HeadAudio processor in a worker. Cache one byte per 16 ms hop on the track. Time lookup includes two hops of lead for classifier smoothing and an adjustable offset. Interpolate adjacent classes into aperture and spread. All three renderers read this trace independently of display frame rate and mix volume. The upstream model uses synthetic English speech. Swedish singing and separated stems require listening tests.

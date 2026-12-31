@@ -11,7 +11,7 @@ test('local HeadAudio model, silence, sound and repeatable seeking',()=>{
 })
 test('section handles and even duration-limited subdivisions',()=>{
  const rows=[{start:0},{start:8},{start:27}]
- const jobs=Cuts.plan(rows,32,12,15,10)
+ const jobs=Cuts.plan(rows,32,400,500,10)
  a.equal(jobs.length,5);a.equal(jobs[0].from,0);a.equal(jobs[1].from,7.6);a.equal(jobs.at(-1).to,32)
  a.ok(jobs.every(x=>x.to-x.from<=10&&x.to>x.from))
  a.equal(jobs[1].end,jobs[2].start);a.equal(jobs[2].index,1)
@@ -23,4 +23,12 @@ test('presets keep their source pose immutable',()=>{
   a.notDeepEqual(q.p,p);a.ok(q.p.flat().every(Number.isFinite))
  }
  a.equal(p[0][0],.4)
+})
+test('millisecond handles preserve exact trims up to five seconds each',()=>{
+ const rows=[{start:0},{start:7},{start:15}]
+ const j=Cuts.plan(rows,24,5001,1234)[1]
+ a.equal(j.from,2);a.equal(j.to,16.234)
+ a.equal(Cuts.plan(rows,24,5000,5000,8).length,3)
+ a.match(Cuts.prompt({...j,scene:'possess'}),/mouth/)
+ a.match(Cuts.prompt({...j,scene:'doll'}),/full-body/)
 })

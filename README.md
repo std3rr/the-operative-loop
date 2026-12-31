@@ -1,5 +1,9 @@
 # The Operative Loop
 
+### [Studio 3.4.2 · Mobile playback](memory.html?v=342#canvas)
+
+Pin the preview, rotate into split view and set independent export handles up to five seconds. Each take includes a motion prompt for manual use in Kling.
+
 ### [Studio 3.4 · Lip Sync](memory.html?v=340#canvas)
 
 Import a ZIP with an isolated vocal. Choose Portrait for the demo dancer or Possession for your own video. Watch the mouth label while seeking. Section cards show duration and a miniature. Export one scene or a ZIP with overlapping handles for editing. Choose 3D puppet to try six beat-driven gestures and the front-facing photo dancer. [Instructions and limitations](docs/DIRECTOR.md#34--lip-sync).

@@ -1,5 +1,9 @@
 # From a distinction to a learning agent
 
+## Studio 3.4.2 · Mobile editing
+
+Shipped a pinned player, time-based handles and a manual Kling handoff. Verify both orientations during playback and inspect exported boundaries on iPhone.
+
 ## Studio 3.4 · Lip Sync
 
 Shipped local vocal classification, per-section timing, thumbnail nodes, overlapping clip exports and six puppet moves with a front-facing photo option. Automated tests cover worker inference, stem routing, seek, scene isolation, packaging and recall. Next, compare Swedish singing against hand-marked closures on iPhone, then measure encoded handles in an editor and test a front-facing reference in Kling. Recognition quality and acceptance by external services remain open questions.
