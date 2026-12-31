@@ -33,10 +33,14 @@ test('HF connection, explicit paid action, private input, result and shutdown st
  scope='job.write'
  const login=await call('connect','token='+token)
  a.equal(login.status,303)
+ a.equal(login.headers.get('location'),'/api/neural/connected')
  const sealed=login.headers.get('set-cookie')
  a.match(sealed,/HttpOnly; Secure; SameSite=Strict/)
  a.ok(!sealed.includes(token))
  const cookie=sealed.split(';')[0],ok='confirm-rtx-6000-600'
+ const receipt=await (await api(req('connected',null,cookie),env,send)).text()
+ a.match(receipt,/Stäng den här fliken/)
+ a.ok(!receipt.includes(token)&&!receipt.includes('memory.html'))
  a.equal((await call('start',ok,cookie,'another')).status,401)
  a.equal((await call('start',ok,cookie.replace(/=./,'=!'))).status,401)
  a.equal((await call('start','{}',cookie)).status,400)
@@ -92,4 +96,20 @@ test('a late HF terminal state preserves the render failure and the job link',as
  a.match(get('hfJobs').href,/tester\/abc$/)
  a.equal(get('hfStart').disabled,true)
  a.equal(queue.length,0)
+})
+test('connect leaves the studio tab intact and refreshes only the session on return',async()=>{
+ const fs=require('node:fs'),vm=require('node:vm'),nodes={},events={},calls=[]
+ const link=fs.readFileSync('memory.html','utf8').match(/<a [^>]+id="hfConnect"[^>]*>/)[0]
+ a.match(link,/target="_blank"/)
+ a.match(link,/rel="noopener/)
+ const get=k=>nodes[k]??={}
+ vm.runInNewContext(fs.readFileSync('jobs-ui.js','utf8')+';Neural(get,s=>s.split("|")[0])',
+ {get,clearTimeout,document:{hidden:false,addEventListener:(k,f)=>events[k]=f},
+ fetch:async url=>{calls.push(url);return {ok:true,json:async()=>({name:'artist'})}}})
+ get('hfPanel').open=true
+ get('hfConnect').onclick()
+ await events.visibilitychange()
+ a.deepEqual(calls,['/api/neural/session'])
+ a.equal(get('hfName').textContent,'@artist')
+ a.equal(get('hfStart').disabled,true)
 })

@@ -39,9 +39,13 @@ const TwinUI=($,tr,figure,sample,stopStudio)=>{
   if(index!==i){index=i;render()}
   raf=requestAnimationFrame(tick)
  }
+ const blocked=()=>message('Vänta tills pågående arbete är klart eller avsluta inspelningen.|Wait for processing to finish or stop recording.')
  $('twinPlay').onclick=()=>{
   if(raf)return pause()
-  if(!stopStudio())return
+  if(!stopStudio())return blocked()
+  play()
+ }
+ function play(){
   if(index===frames.length-1)seek(0)
   start=performance.now()-index*1000/30
   if(ready){
@@ -63,7 +67,12 @@ const TwinUI=($,tr,figure,sample,stopStudio)=>{
   resetVideo();invalidate();frames=data;seek(0)
   message(tr('Rörelse klar · |Motion ready · ')+(data.length/30).toFixed(2)+' s')
  }
- $('twinDemo').onclick=()=>replace(Twin.demo())
+ $('twinDemo').onclick=()=>{
+  if(!stopStudio())return blocked()
+  replace(Twin.demo())
+  message('Testdans · 6 s · Tyst förhandsvisning i A|Test dance · 6 s · Silent preview in A')
+  play()
+ }
  $('twinCapture').onclick=()=>{
   if(!stopStudio())return
   try{

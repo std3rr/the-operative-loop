@@ -6,13 +6,13 @@ const neuralImage='registry.hf.space/3daigc-lhm@sha256:28e82c4c3eded577c5ffdb559
 const neuralCookie='__Secure-studio-hf'
 const neuralForm=(message,proof)=>`<!doctype html><html lang="sv"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Neural Engine · Hugging Face</title>
 <style>body{background:#07141e;color:#eef8fc;max-width:31rem;margin:6vh auto;padding:20px;font:16px/1.5 system-ui}a,small{color:#8ef0d2}h1{line-height:1.15}input,button{box-sizing:border-box;width:100%;margin:12px 0;padding:14px;border:1px solid #396276;border-radius:12px;font:inherit;color:white;background:#102634}button{background:#9df5d9;color:#102637;font-weight:650}strong{color:#ffcb8c}</style>
-<small>THE OPERATIVE STUDIO · 3.15.1</small><h1>Anslut Hugging Face</h1>
+<small>THE OPERATIVE STUDIO · 3.15.4</small><h1>Anslut Hugging Face</h1>
 <p>1. <a target="_blank" rel="noreferrer" href="${neuralSetup}">Skapa en Fine-grained-token</a> på ditt personliga konto.</p>
 <p>2. Välj <b>Custom</b> under Presets. Under <b>Jobs</b>, välj att starta och hantera egna jobb och läsåtkomst om den visas separat. Kontrollera att endast Jobs är valt. Inga repo- eller organisationsrättigheter behövs för anslutningstestet.</p>
 <strong>${message}</strong>
 <form method="post" action="/api/neural/connect" autocomplete="off"><input type="hidden" name="proof" value="${proof}"><label>3. Hugging Face-token<input type="password" name="token" autocomplete="off" placeholder="hf_…" required maxlength="200"></label><button>Kontrollera och anslut · 0 USD</button></form>
 <p>Studions server kontrollerar kontot. Webbläsaren får en krypterad HttpOnly-cookie i en timme. Nyckeln i Hugging Face fortsätter att gälla tills du återkallar den. Inget GPU-jobb startar här.</p>
-<a href="/memory.html?v=3150#canvas">Till studion</a></html>`
+<p>För att avbryta, stäng denna flik och återgå till studion.</p></html>`
 export async function neuralAPI(request,env,send=fetch,runner=''){
  const url=new URL(request.url),op=url.pathname.slice('/api/neural/'.length),user=request.headers.get('oai-authenticated-user-id')
  const headers={'Cache-Control':'private, no-store','Referrer-Policy':'same-origin','X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"}
@@ -29,9 +29,10 @@ export async function neuralAPI(request,env,send=fetch,runner=''){
   const proof=btoa(String.fromCharCode(...iv,...new Uint8Array(sealed)))
   return new Response(neuralForm(msg,proof),{status,headers:{...headers,'Content-Type':'text/html;charset=UTF-8'}})
  }
+ const receipt=request.method==='GET'&&op==='connected'
  if(request.method==='GET'&&op==='connect')return form()
  const origin=request.headers.get('Origin'),site=request.headers.get('Sec-Fetch-Site')
- if(request.method!=='POST'||(op!=='connect'&&(origin!==url.origin||request.headers.get('X-Studio-Action')!=='neural')))return reply(403,{error:'origin'})
+ if(!receipt&&(request.method!=='POST'||(op!=='connect'&&(origin!==url.origin||request.headers.get('X-Studio-Action')!=='neural'))))return reply(403,{error:'origin'})
  let input
  if(op==='connect'){
   const blocked=()=>form('Formuläret kunde inte verifieras. Öppna anslutningssidan på nytt i Safari. Behåll samma nyckel.',403)
@@ -60,6 +61,14 @@ export async function neuralAPI(request,env,send=fetch,runner=''){
   s=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12),additionalData:enc.encode(user)},key,b.slice(12))))
   if(s.until<=Date.now())s=null
  }catch{s=null}
+ if(receipt){
+  if(!s)return form('Anslutningen saknas. Kontrollera att båda flikarna är i samma webbläsare.')
+  return new Response(`<!doctype html><html lang="sv"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hugging Face · Ansluten</title>
+<style>body{background:#07141e;color:#eef8fc;max-width:31rem;margin:10vh auto;padding:24px;font:17px/1.5 system-ui}h1{color:#9df5d9;line-height:1.2}p[lang]{color:#b4cad8}</style>
+<main><small>THE OPERATIVE STUDIO</small><h1>Hugging Face är anslutet</h1>
+<p>Stäng den här fliken och gå tillbaka till fliken med din dans. Om kontot inte syns, tryck på <b>Kontrollera · 0 USD</b>. Inget GPU-jobb har startats.</p>
+<p lang="en">Connected. Close this tab and return to your original Studio tab. Tap Check if your account is missing. No GPU job started.</p></main></html>`,{headers:{...headers,'Content-Type':'text/html;charset=UTF-8'}})
+ }
  const call=(target,method='GET',body,extra={})=>send(target,{method,headers:{Authorization:'Bearer '+s.token,...body?{'Content-Type':'application/json'}:{},...extra},redirect:'error',body,signal:AbortSignal.timeout(25000)})
  const active=()=>neuralHost+'/jobs/'+s.name+'?label=app%3Doperative315&stage=RUNNING&stage=SCHEDULING'
  const job=()=>neuralHost+'/jobs/'+s.name+'/'+s.id
@@ -83,7 +92,7 @@ export async function neuralAPI(request,env,send=fetch,runner=''){
    const check=await call(active())
    if(!check.ok)return form('Kontrollera läsbehörigheten för egna Jobs.')
    await save(s)
-   return new Response(null,{status:303,headers:{...headers,Location:'/memory.html?v=3150&engine=1#canvas'}})
+   return new Response(null,{status:303,headers:{...headers,Location:'/api/neural/connected'}})
   }
   if(op==='session')return reply(200,s?{name:s.name,until:s.until,id:s.id}:{})
   if(!s)return reply(401,{error:'session'})

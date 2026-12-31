@@ -80,16 +80,30 @@ const Neural=($,tr,prepare,showResult)=>{
   }catch(e){if(n===run){fail(e);if(!errors[e.message])timer=setTimeout(poll,8000)}}
   finally{if(n===run){loading=false;ui()}}
  }
+ let checking=false,connecting=false
  async function session(){
-  if(loading||pending)return
+  if(loading||pending||checking)return
+  checking=true
   clearTimeout(timer)
   try{
    const s=await api('session')
-   if(owner!==s.name||s.id&&s.id!==lastJob){failure='';lastJob=''}
+   if(owner!==s.name||s.id&&s.id!==lastJob){failure='';lastJob='';$('hfConsent').checked=false}
+   if(s.name)connecting=false
    owner=s.name||'';id=s.id||null
-   log(failure||(owner?'Ansluten · kontrollera valt prov innan start.|Connected · check selected motion before starting.':'Anslut innan du laddar bilden. Inget skickas förrän du startar.|Connect before loading your image. Nothing is sent until you start.'))
+   log(failure||(owner?'Ansluten · kontrollera valt prov innan start.|Connected · check selected motion before starting.':'Anslut i en ny flik och återvänd hit. Vid behov, tryck Kontrollera.|Connect in a new tab and return here. Tap Check if needed.'))
    ui();if(id)poll()
-  }catch(e){fail(e)}
+  }catch(e){fail(e)}finally{checking=false}
+ }
+ $('hfConnect').onclick=()=>{
+  connecting=true
+  log('Behåll denna flik. Kom tillbaka efter anslutningen.|Keep this tab open. Return after connecting.')
+ }
+ function returned(){
+  if(connecting&&!document.hidden&&!id)return session()
+ }
+ if(typeof document!=='undefined'){
+  document.addEventListener('visibilitychange',returned)
+  if(typeof window!=='undefined')window.addEventListener('focus',returned)
  }
  $('hfCheck').onclick=session
  $('hfConsent').onchange=ui

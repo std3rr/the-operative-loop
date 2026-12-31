@@ -1,5 +1,11 @@
 # Neural Engine · 3.15
 
+## 3.15.4 · Keep the working tab open
+
+Play test dance immediately starts a silent six-second preview in A. Press again to restart. Use Pause and the frame controls to inspect it. The main playhead stays in place. Selecting the demo replaces the comparison sample. To use your own motion again, take it from the timeline before starting a job.
+
+Connection opens in a separate tab with no opener. After the server confirms the session, close that tab. On return the original Studio tab checks the account without reloading. Use Check if the browser did not signal the switch. No image, motion or song is persisted by this change. Reloading, closing or browser eviction of the working tab can still lose unsaved media.
+
 ## 3.15.3 · Blackwell MP4 renderer
 
 A legacy run finished the Gaussian forward pass and raised ValueError before the first animation batch completed. The old log omits the traceback. The [Space requirements](https://huggingface.co/spaces/3DAIGC/LHM/blob/8f600e1a23e3803b26358065dc939353a7a4d8f8/requirements.txt) select a Blackwell rasterizer that returns RGB and radii. The [renderer](https://huggingface.co/spaces/3DAIGC/LHM/blob/8f600e1a23e3803b26358065dc939353a7a4d8f8/LHM/models/rendering/gs_renderer.py#L894) unpacks four values. Replaying those two Python expressions reproduced the unpacking error without GPU compute.
@@ -20,7 +26,7 @@ Choose Custom under Presets to reveal the Jobs controls. A form origin error occ
 
 ## Connect a personal Hugging Face account
 
-Open Neural Engine in the signed-in Studio, then Connect Hugging Face. Connect before choosing an image, because the form navigates back to Canvas. Use a dedicated [fine-grained token](https://huggingface.co/settings/tokens/new?tokenType=fineGrained&displayName=Operative-Studio&ownUserPermissions=job.read&ownUserPermissions=job.write) with only personal Jobs read and manage access. Check the selection before creating it. Never paste credentials into chat, a GitHub issue or a project file. The isolated form submits to the Studio Worker. It checks identity and the jobs list without starting compute.
+Open Neural Engine in the signed-in Studio, then Connect in new tab. Leave the original tab open. Use a dedicated [fine-grained token](https://huggingface.co/settings/tokens/new?tokenType=fineGrained&displayName=Operative-Studio&ownUserPermissions=job.read&ownUserPermissions=job.write) with only personal Jobs read and manage access. Check the selection before creating it. Never paste credentials into chat, a GitHub issue or a project file. The isolated form submits to the Studio Worker. It checks identity and the jobs list without starting compute.
 
 The session lasts one hour. Its encrypted HttpOnly cookie is scoped to the signed-in viewer and the neural API. The underlying HF credential outlives the session. Disconnect to clear this browser session and revoke the token on HF when finished. Do not share devices with a session open. No repository write, organization or Inference Provider permission is requested.
 
