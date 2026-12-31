@@ -553,3 +553,51 @@ test('eight pads and reusable logic sources persist in motion memory',()=>{
  a.equal(lane[1].selectedIndex,4)
  a.equal(lane[5].value,'10111110')
 })
+test('body head opens face routing without replacing the body or its head gesture',()=>{
+ const {n,store}=boot(true)
+ n.formDemo.onclick()
+ n.sceneType.onchange({target:{value:'photo'}})
+ const nodes=()=>n.flowMap.children
+ nodes()[11].onclick()
+ a.match(nodes()[7].textContent,/Mun/)
+ nodes()[9].onclick()
+ n.flowTrack.value='1';n.flowTrack.onchange()
+ n.sceneHeadZoom.oninput({target:{value:'4.5'}})
+ n.save.onclick()
+ const scene=JSON.parse(store['director.memory.22']).form.sections[0]
+ a.equal(scene.faceTracks[2],1);a.equal(scene.scene,'photo');a.equal(scene.headZoom,4.5)
+ nodes()[6].onclick()
+ a.match(nodes()[7].textContent,/arm/)
+})
+test('ZIP downbeat anchors pulses, override and recall; puppet reads the vocal stream',async()=>{
+ const {env,n}=boot(true),Batch=require('../batch'),Mix=require('../monitor')
+ const samples=new Float32Array(16*16000)
+ for(let i=0;i<24;i++){
+  const t=3200+i*10000
+  samples.fill(i%4===0?.85:.34,t,t+480)
+ }
+ const zip=await Batch.zip([['kick.wav',Mix.wav({rate:16000,samples:samples})],['lead-vocals.wav',Mix.wav({rate:16000,samples})]])
+ zip.name='take.zip'
+ Object.assign(env,{Blob,TextDecoder,URL:{createObjectURL:()=> 'blob:test',revokeObjectURL(){}}})
+ const buffer=out=>({length:out.length,duration:out.length/16000,sampleRate:16000,numberOfChannels:1,getChannelData:()=>out})
+ env.OfflineAudioContext=class{
+  async decodeAudioData(bytes){return buffer(Float32Array.from(new Int16Array(bytes,44),x=>x/32768))}
+  createBuffer(_,len){return buffer(new Float32Array(len))}
+ }
+
+ env.Worker=class{postMessage(){this.onmessage({data:{stream:new Uint8Array(1000).fill(3)}})}terminate(){}}
+ n.formDemo.onclick()
+ await n.audio.onchange({target:{files:[zip]}})
+ a.equal(n.gridLock.checked,true,n.status.textContent)
+ a.ok(Math.abs(+n.bpm.value-96)<.05)
+ a.ok(Math.abs(+n.gridStart.value-.2)<.01)
+ n.sceneType.onchange({target:{value:'doll'}})
+ n.seek.oninput({target:{value:2.7}})
+ a.equal(n.sceneViseme.textContent,'HeadAudio · O')
+ n.gridHere.onclick()
+ n.save.onclick()
+ n.gridAuto.onclick()
+ a.ok(Math.abs(+n.gridStart.value-.2)<.01)
+ n.load.onclick()
+ a.equal(+n.gridStart.value,2.7)
+})

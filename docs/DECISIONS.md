@@ -1,5 +1,11 @@
 # Decision log
 
+## Studio 3.7 · Pulse and expression
+
+Scan 60–200 BPM for weighted circular concentration of onset phase. Favor percussion, score four possible downbeats using onset energy and backbeat evidence, and flag ambiguous accents. This estimates a repeating phase under a constant 4/4 assumption. Weak or sparse input leaves the grid manual. Corrections persist with the score.
+
+Assign each onset to its nearest quarter note before gating motion. Preserve its time, leave audio untouched and keep phase through section cuts. Apply XOR and other gates before the pad mask. A missing grid preserves legacy onset counting. The body branch reuses the current vocal, visemes and face mappings while retaining independent limb routes. The photo rig composites the existing portrait in bone space before drawing arms. The puppet moves its own geometry and camera. No extra inference model or uploaded media is required for rendering.
+
 ## Studio 3.6 · Rhythm logic
 
 Merge two sorted onset streams before applying the eight-step loop. Pair each onset at most once with the next available onset within the inclusive 0–150 ms window. Keep the earlier time and stronger energy for a pair. XOR excludes pairs, AND keeps only pairs, OR emits pairs once and keeps singles. A minus B keeps only unmatched A. Logic tracks can reference previous tracks and have no audio buffer. Recall requires the same source tracks.

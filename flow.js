@@ -75,7 +75,54 @@ const Flow=(()=>{
   if(mask(pattern))return i>=0&&pattern[i%8]==='1'
   return i>=0&&i%(periods[pattern]||1)===(pattern==='even'?1:0)
  }
- function filterHits(hits,pattern,rows=[]){
+ // Constant-tempo 4/4 estimate. Score phase coherence on the actual onset times.
+ function detect(stems){
+  const events=[]
+  for(const s of stems){
+   const kick=/kick|bastrumma/i.test(s.name),snare=/snare|virvel|clap/i.test(s.name)
+   const weight=kick?3:snare?1.6:/drum|trumm|perc/i.test(s.name)?2:/vocal|vox|sång|voice/i.test(s.name)?.16:.65
+   for(const t of s.hits){
+    const energy=s.energy?.get(t)??1
+    events.push({t,w:weight*(.25+.75*energy),accent:weight*energy*(snare?-.8:1)})
+   }
+  }
+  if(events.length<8)return null
+  events.sort((a,b)=>a.t-b.t)
+  const span=events.at(-1).t-events[0].t
+  if(span<3)return null
+  const tau=Math.PI*2,sample=events.length>1800?Array.from({length:1800},(_,i)=>events[Math.floor((i+.5)*events.length/1800)]):events
+  const total=sample.reduce((s,e)=>s+e.w,0)
+  let best=0,bpm,phase,confidence
+  function score(b){
+   const f=tau*b/60
+   let x=0,y=0
+   for(const e of sample){x+=e.w*Math.cos(f*e.t);y+=e.w*Math.sin(f*e.t)}
+   const c=Math.hypot(x,y)/total
+   const value=c*Math.pow(100/b,.29)*Math.min(1,b/78)
+   if(value>best){best=value;bpm=b;phase=Math.atan2(y,x)/tau;confidence=c}
+  }
+  const stride=Math.min(.25,20/span)
+  for(let b=60;b<=200;b+=stride)score(b)
+  if(confidence<.23||!bpm||confidence<2.1/Math.sqrt(sample.length))return null
+  const coarse=bpm
+  for(let j=-20;j<=20;j++)score(coarse+j*stride/20)
+  const period=60/bpm,offset=(phase<-.025?phase+1:phase)*period
+  const accents=[0,0,0,0]
+  for(const {t,accent} of events){
+   const u=(t-offset)/period,n=Math.round(u),i=(n%4+4)%4
+   if(Math.abs(u-n)<.2){accents[i]+=accent}
+  }
+  const max=Math.max(...accents),first=accents.findIndex(v=>v>=max-.025*Math.abs(max))
+  const origin=Math.max(0,offset+first*period)
+  const sorted=accents.slice().sort((a,b)=>b-a)
+  return {bpm:+bpm.toFixed(3),origin:+origin.toFixed(3),uncertain:confidence<.44||sorted[0]-sorted[1]<.12*Math.abs(max)}
+ }
+ function slot(t,grid){
+  const n=Math.floor((t-grid.origin)*grid.bpm/60+.5+1e-8)
+  return n+Math.max(0,Math.ceil(-n/24))*24
+ }
+ function filterHits(hits,pattern,rows=[],grid){
+  if(grid&&pattern&&pattern!=='all')return hits.filter(t=>accepts(slot(t,grid),pattern))
   if(!pattern||pattern==='all')return hits
   let next=1,i=0
   return hits.filter(t=>{
@@ -92,7 +139,7 @@ const Flow=(()=>{
   const p=periods[pattern]||1,x=Math.max(0,t-(pattern==='even'?1:0))
   return Math.floor(x/p)+Math.min(1,x%p)
  }
- function onHit(hits,start,t,pattern){
+ function onHit(hits,start,t,pattern,grid){
   if(!pattern||pattern==='all')return true
   function lower(time,include){
    let a=0,b=hits.length
@@ -103,6 +150,7 @@ const Flow=(()=>{
    }
    return a
   }
+  if(grid){const i=lower(t,true)-1;return i>=0&&hits[i]>=start&&accepts(slot(hits[i],grid),pattern)}
   return accepts(lower(t,true)-lower(start,false)-1,pattern)
  }
  function route(row,i,l,count,n){
@@ -113,7 +161,7 @@ const Flow=(()=>{
  }
  function mount($,pick,edit,preview){
   const box=$('flowPort'),layer=$('flowMap'),method=$('flowMethod'),instrument=$('flowTrack')
-  let edgeIndex=-1,previousScene
+  let edgeIndex=-1,previousScene,inside=false
   let v={x:0,y:0,k:1},model,index=-1,part=-1,open=true,width,height,lastTap=0
   const pointers=new Map()
   function apply(){layer.style.transform='translate('+v.x+'px,'+v.y+'px) scale('+v.k+')';$('flowScale').textContent=Math.round(100*v.k)+'%'}
@@ -166,7 +214,7 @@ const Flow=(()=>{
   function draw(focus){
    if(!model||index<0)return
    const {rows,names,tracks,tr,labels,colors,routes}=model,row=rows[index],cx=(edgeIndex>0?edgeIndex-.5:index)*216+168
-   const transition=edgeIndex>0,face=Scenes.facial(row),video=!face&&Scenes.usesFile(row)
+   const transition=edgeIndex>0,face=inside||Scenes.facial(row),video=!face&&Scenes.usesFile(row)
    const special=face||video
    const fxName=r=>tr(Transitions.names[r.fx?.type]||Transitions.names.cut)
    const modes={'':part<0?tr('Globala val|Global settings'):tr('Ärv sektion|Inherit section'),sync:tr('Synka|Sync'),still:tr('Original|Original'),repeat:tr('Repetera|Repeat'),learn:tr('Variera|Vary')}
@@ -185,7 +233,7 @@ const Flow=(()=>{
    svg.append(edge);layer.append(svg)
    rows.forEach((s,i)=>{
     const duration=(rows[i+1]?.start??model.length)-s.start
-    const b=node(i*216+168,8,122,labels[i]+'\n'+duration.toFixed(2)+' s',colors[i],()=>{edgeIndex=-1;part=-1;pick(i);draw(true)},i===index&&edgeIndex<0)
+    const b=node(i*216+168,8,122,labels[i]+'\n'+duration.toFixed(2)+' s',colors[i],()=>{inside=false;edgeIndex=-1;part=-1;pick(i);draw(true)},i===index&&edgeIndex<0)
     b.title=Scenes.label(s,tr)+' · '+s.start.toFixed(2)+'–'+(s.start+duration).toFixed(2)+' s'
     b.className='sceneNode';b.append(thumb(s))
    })
@@ -204,10 +252,11 @@ const Flow=(()=>{
     node(cx-82,176,150,fx.track>=0?(tracks[fx.track]?.name||'').slice(0,14)+'\n'+tr('Anslag |Hit ')+(fx.beat||1):tr('Sektionsstart|Section start'),'#ffbd82',field('fxTrack'),false)
     node(cx+82,176,150,timing.type==='cut'?tr('Direkt|Instant'):(fx.beats||1)+tr(' slag| beats'),'#ffbd82',field('fxLength'),false)
    }else{
-   node(cx,86,174,(open?'▾ ':'▸ ')+(special?Scenes.label(row,tr):row.method?modes[row.method]:tr('Kroppsdelar|Body parts')),'#89ead0',()=>{if(part<0)open=!open;else open=true;part=-1;draw(true)},part<0)
+   if(inside)node(cx,86,174,tr('‹ Kropp · Huvud|‹ Body · Head'),'#89ead0',()=>{inside=false;part=4;draw(true)},false)
+   else node(cx,86,174,(open?'▾ ':'▸ ')+(special?Scenes.label(row,tr):row.method?modes[row.method]:tr('Kroppsdelar|Body parts')),'#89ead0',()=>{if(part<0)open=!open;else open=true;part=-1;draw(true)},part<0)
    if(open&&!special)names.forEach((name,j)=>{
     const r=routes[index][j]
-    node(cx+(j<2?j*164-82:(j-3)*108),j<2?176:258,j<2?150:104,name+'\n'+modes[r.method]+' · '+(r.track+1),'#7389af',()=>{part=j;draw(false);$('flowProps').scrollIntoView?.({block:'nearest'})},part===j)
+    node(cx+(j<2?j*164-82:(j-3)*108),j<2?176:258,j<2?150:104,(j===4&&Scenes.bodyHead(row)?name+' ▸':name)+'\n'+modes[r.method]+' · '+(r.track+1),'#7389af',()=>{if(j===4&&Scenes.bodyHead(row)){inside=true;part=0;draw(true);return}part=j;draw(false);$('flowProps').scrollIntoView?.({block:'nearest'})},part===j)
    })
    const props=face?Scenes.features:video?['Film|Clip','Start','Loop','Utsnitt|Framing',...(row.scene==='close'?['Spåra|Track']:[])]:names
    if(open&&special)props.forEach((name,j)=>{
@@ -223,7 +272,7 @@ const Flow=(()=>{
      }
     },part===j)
    })
-   $('flowLabel').textContent=labels[index]+(part<0?'':' → '+tr(props[part]))
+   $('flowLabel').textContent=labels[index]+(inside?tr(' → Huvud| → Head'):'')+(part<0?'':' → '+tr(props[part]))
    method.hidden=special
    const picker=$('flowCadence')
    $('flowCadenceWrap').hidden=video||face&&(part<=0||(row.faceTracks?.[part]??(part===1?-1:-2))===-2)
@@ -253,7 +302,7 @@ const Flow=(()=>{
    rows.forEach((target,i)=>{
     if(!i)return
     node((i-.5)*216+168,8,72,fxName(target)+'\n'+model.plan[i].at.toFixed(2),'#ffbd82',()=>{
-     part=-1;open=true;pick(i);edgeIndex=i;draw(true)
+     inside=false;part=-1;open=true;pick(i);edgeIndex=i;draw(true)
      $('fxLive').getContext('2d').drawImage($('stage'),0,0,192,256)
      $('fxPanel').scrollIntoView?.({block:'nearest'})
     },edgeIndex===i)
@@ -261,21 +310,21 @@ const Flow=(()=>{
    })
    if(focus)center()
   }
-  $('flowCadence').onchange=()=>edit(index,part,Scenes.facial(model.rows[index])?'faceCadence':'cadence',$('flowCadence').value)
+  $('flowCadence').onchange=()=>edit(index,part,inside||Scenes.facial(model.rows[index])?'faceCadence':'cadence',$('flowCadence').value)
   method.onchange=()=>edit(index,part,'method',method.value)
-  instrument.onchange=()=>edit(index,part,Scenes.facial(model.rows[index])?'faceTrack':'track',+instrument.value)
+  instrument.onchange=()=>edit(index,part,inside||Scenes.facial(model.rows[index])?'faceTrack':'track',+instrument.value)
   window.addEventListener('resize',()=>{if(model)center()})
   return (data,i)=>{
    if(model?.rows!==data.rows||edgeIndex>=data.rows.length)edgeIndex=-1
    if(edgeIndex>0&&model?.rows===data.rows&&model.labels.length!==data.labels.length)edgeIndex=-1
    const focus=index!==i||model?.rows!==data.rows||previousScene!==data.rows[i]?.scene
-   if(focus)open=true
+   if(focus){open=true;inside=false}
    previousScene=data.rows[i]?.scene
    model=data;index=i
    if(focus)part=-1
    draw(focus)
   }
  }
- return {steps,combine,thumbnail,zoom,route,mount,patterns,cadence,filterHits,beat,options,onHit}
+ return {detect,slot,steps,combine,thumbnail,zoom,route,mount,patterns,cadence,filterHits,beat,options,onHit}
 })()
 if(typeof module!=='undefined')module.exports=Flow

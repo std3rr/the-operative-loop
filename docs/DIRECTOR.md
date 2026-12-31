@@ -1,5 +1,11 @@
 # Counterpulse
 
+## Studio 3.7 · Pulse and expression
+
+On ZIP or audio import, the grid reports a BPM estimate and the downbeat in seconds. Check the first and fifth indicators against two consecutive bars. If a pickup or a break confuses the estimate, pause on a clear downbeat and choose Set 1 here. Correct BPM separately if the grid drifts. Restore estimate resets both. Turn off sync to count each instrument's own hits per section.
+
+Open Head on Dancer or 3D puppet to route mouth, pupils, brows and head expression without changing the body method. The photographic dancer reuses the portrait shader in local head coordinates. The 3D puppet uses the same mouth width, aperture and expression values on its own geometry. Head zoom (1–7×) follows the moving joint. Select a vocal for HeadAudio, adjust timing by up to 200 ms, and keep the original mix audible. Missing model data falls back to spectral mouth estimates. Zoom and motion are part of the rendered frame.
+
 ## Studio 3.6 · Rhythm logic
 
 Try a kick and snare with XOR. Start at 50 ms and compare the resulting hit count with AND. Add the derived track and select it on a limb in Repeat. Tap 1, 4 and 7 on an empty pattern to move on those events in each cycle of eight. Each new section resets the count. The 120 BPM default drives the pulse grid. Audio stems supply detected onsets independently of the manual grid.

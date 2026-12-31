@@ -13,6 +13,7 @@ const Scenes=(()=>{
  }
  const labels={portrait:'Porträtt|Portrait',possess:'Possession',doll:'3D-docka|3D puppet',photo:'Dansare|Dancer',face:'Ansikte|Face',bones:'Leder|Joints',clip:'Video',close:'Närbild|Close-up'}
  const label=(row,tr)=>tr(labels[row.scene]||'Standard|Default')
+ const bodyHead=row=>!!row&&['','photo','doll'].includes(row.scene||'')
  const facial=row=>['face','portrait','possess'].includes(row?.scene)
  const usesFile=row=>['clip','close','possess'].includes(row?.scene)
  const features=['Mun|Mouth','Pupiller|Pupils','Vänster bryn|Left brow','Huvud|Head','Höger bryn|Right brow']
@@ -88,6 +89,10 @@ const Scenes=(()=>{
    get(id).oninput=e=>{const row=active();if(!row)return;row[key]=+e.target.value;get(id+'Val').value=row[key]+(id==='Angle'||id==='Twist'?'°':'%');paint()}
   }
   for(const [id,key] of [['Turn','turnTrack'],['Kick','kickTrack'],['Spin','spin']])get(id).onchange=e=>change({[key]:+e.target.value})
+  get('HeadZoom').oninput=e=>{
+   const row=active();if(!row)return
+   row.headZoom=+e.target.value;get('HeadValue').value=row.headZoom+'×';paint()
+  }
   function show(row,tracks){
    if(!row)return
    if(!files.has(row.file))get('Thumb').getContext('2d').clearRect(0,0,240,get('Thumb').height)
@@ -96,7 +101,10 @@ const Scenes=(()=>{
    if($('stage').style)$('stage').style.touchAction=row.scene==='doll'?'pan-y':''
    if(get('Live').style)get('Live').style.touchAction=row.scene==='doll'?'pan-y':''
    get('Video').hidden=!video
-   get('Mouth').hidden=!facial(row)
+   get('CloseHead').hidden=!bodyHead(row)
+   get('HeadValue').value=(row.headZoom||1)+'×'
+   get('HeadZoom').value=row.headZoom||1
+   get('Mouth').hidden=!facial(row)&&!bodyHead(row)
    get('Lip').checked=row.lip!==false
    get('Delay').value=row.delay||0
    get('DelayVal').value=(row.delay||0)+' ms'
@@ -104,7 +112,7 @@ const Scenes=(()=>{
    Flow.options(get('Cadence'),tr,row.moveCadence,'Ärv sektion|Inherit section')
    get('Move').value=row.move||'base';get('Look').value=row.look||'rig'
    const input=tracks[row.faceTracks?.[0]??row.voice??-1]
-   if(facial(row)&&row.lip!==false&&input?.buf&&!input.analysis)LipSync.start(input).then(paint)
+   if((facial(row)||bodyHead(row))&&row.lip!==false&&input?.buf&&!input.analysis)LipSync.start(input).then(paint)
    get('Preset').onclick=()=>{
     const faceTracks=preset(tracks)
     change({faceTracks,voice:faceTracks[0]},row)
@@ -226,9 +234,11 @@ const Scenes=(()=>{
    if(a)a.visible=true
    if(!background&&current!==(a||null)){current=a||null;focus=null}
    if(row?.scene==='doll'){
+    const head=animate(null,null,0,0,true)
     const pattern=row.moveCadence||row.cadence
-    const drive=id=>id==null||id===-2||!Flow.onHit((tracks[id]||tracks[0]).hits,row.start,pos,pattern)?0:level(tracks[id],pos,monitor,tracks[0])
-    const phase=Flow.beat((pos-inPoint)/(tracks[0]?.hits?.[1]||.5),pattern)
+    const drive=id=>id==null||id===-2||!Flow.onHit((tracks[id]||tracks[0]).hits,row.start,pos,pattern,tracks[0].grid)?0:level(tracks[id],pos,monitor,tracks[0])
+    const clock=tracks[0]?.grid,t=clock?(pos-clock.origin)*clock.bpm/60:0
+    const phase=Flow.beat(clock?t+Math.max(0,Math.ceil(-t/24))*24:(pos-inPoint)/(tracks[0]?.hits?.[1]||.5),pattern)
     const m=Doll.motion(p,row.move,phase)
     const twist=clamp((row.twist||0)+drive(row.turnTrack)*64+m.twist,-85,85)
     const lift=clamp((row.lift||0)/100+drive(row.kickTrack)+m.lift,0,1)
@@ -237,16 +247,16 @@ const Scenes=(()=>{
     if(photo&&row.look==='photo'){
      const angle=55*Math.sin(yaw*Math.PI/180)
      const coords=Doll.pose(m.p,angle,clamp(twist,-35,35),reach,lift).map(([x,y,z])=>[x*2.1/(2.1-z),y*2.1/(2.1-z)+.084])
-     photo(g,w,h,Retarget.unpack(coords.flat()));return true
+     photo(g,w,h,Retarget.unpack(coords.flat()),null,head);return true
     }
-    if(Doll.draw(g,w,h,m.p,yaw,twist,reach,lift))return true
+    if(Doll.draw(g,w,h,m.p,yaw,twist,reach,lift,head))return true
     if(!background)note('3D kräver WebGL. Visar leder.|3D needs WebGL. Showing joints.')
     return false
    }
-   function animate(src,anchors,W,H){
+   function animate(src,anchors,W,H,body=false){
     const values=features.map((_,j)=>{
      const track=row.faceTracks?.[j]??(j===0?row.voice??-1:j===1?-1:-2)
-     if(j>0&&track!==-2&&!Flow.onHit((tracks[track]||tracks[0]).hits,row.start,pos,row.faceCadence?.[j]))return 0
+     if(j>0&&track!==-2&&!Flow.onHit((tracks[track]||tracks[0]).hits,row.start,pos,row.faceCadence?.[j],tracks[0].grid))return 0
      return track===-2?null:level(tracks[track],pos,monitor,tracks[0])
     })
     const i=row.faceTracks?.[0]??row.voice??-1
@@ -256,6 +266,16 @@ const Scenes=(()=>{
      tr(row.lip===false||!buf?'Klang och nivå|Spectrum and level':tracks[i].failedLip?'Modellfel · klang och nivå|Model error · spectral fallback':'Analyserar röst …|Analysing voice …')
     const shape=lips||Actor.mouth(i===-1?monitor?.samples:buf?.getChannelData(0),i===-1?monitor?.rate:buf?.sampleRate,pos,values[0])
     const amount=(row.strength??85)/100
+    if(body){
+     const head={zoom:row.headZoom||1,open:shape.open*amount,wide:shape.wide*amount,values:values.map(x=>(x||0)*amount)}
+     if(row.scene==='doll'&&row.look!=='photo')return head
+     src=still()
+     if(src&&amount&&!failure){
+      try{render??=Actor.renderer();head.image=render(src,234,312,Actor.portrait,values.map(x=>x||0),shape,amount)}
+      catch{failure=true}
+     }
+     return head
+    }
     if(row.scene==='face'||!src){
      face(g,w,h,p,values.map(x=>x==null?x:x*amount),pos,{open:shape.open*amount,wide:shape.wide*amount});return
     }
@@ -270,6 +290,7 @@ const Scenes=(()=>{
     const k=Math.min(w/W,h/H)
     g.drawImage(image,(w-W*k)/2,(h-H*k)/2,W*k,H*k)
    }
+   if(bodyHead(row)&&photo&&row.scene!=='doll'&&(row.scene==='photo'||$('view').value==='photo'))return animate(null,null,0,0,true)
    if(row?.scene==='face'){animate();return true}
    if(row?.scene==='portrait'){animate(still(),Actor.portrait,234,312);return true}
    if(!a)return false
@@ -352,6 +373,6 @@ const Scenes=(()=>{
   }
   return {show,draw,pause,ready,prepare,restore,available:r=>files.has(r.file)}
  }
- return {time,crop,create,label,usesFile,features,level,facial,preset}
+ return {time,crop,create,label,usesFile,features,level,facial,preset,bodyHead}
 })()
 if(typeof module!=='undefined')module.exports=Scenes

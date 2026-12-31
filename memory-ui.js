@@ -174,7 +174,7 @@ function routeSong(){
   if(!cache.has(key)){
    if(track===lane.select.selectedIndex&&cadence===lane.cadence)cache.set(key,lane)
    else{
-    const a=tracks[track],hits=Flow.filterHits(a.hits.filter(t=>t<songLength()),cadence,sections)
+    const a=tracks[track],hits=Flow.filterHits(a.hits.filter(t=>t<songLength()),cadence,sections,tracks[0].grid)
     const args=[$('transport').value==='bounce',bank[i].map(e=>e.time),hits,+lane.slider.value/100]
     const plan=usingForm()?Sections.arrange(Song,clips,...args):Song.plan(lo,hi,songLength(),...args)
     cache.set(key,{...lane,plan,hits,cadence,energy:hits.map(t=>a.energy?.get(t)??.5)})
@@ -188,7 +188,7 @@ function routeSong(){
  graph?.(graphData,partIndex)
 }
 function setForm(rows,id){
- logic=[];resetLogic=true
+ logic=[];resetLogic=true;useEstimate(null)
  proposals=copyRows(rows);sections=copyRows(rows);identity=id
  $('remember').checked=sections.length>1;$('returnVar').value=35
  $('partNote').textContent=''
@@ -426,7 +426,35 @@ function vary(p,base,l,j){
 const img=new Image()
 img.onload=()=>{photo=photoRig(img);if(frames)paint()};img.src='assets/images/dancer.webp'
 const slots=[1,2,0,0,3]
-let logic=[],resetLogic=true
+let logic=[],resetLogic=true,estimate=null
+function grid(){
+ return $('gridLock').checked?{bpm:Math.max(40,Math.min(220,+$('bpm').value||120)),origin:Math.max(0,+$('gridStart').value||0)}:null
+}
+const strip=Array.from({length:8},(_,i)=>{const s=document.createElement('span');s.textContent=String(i+1);return s})
+$('pulseStrip').replaceChildren(...strip)
+function showGrid(){
+ const clock=tracks[0]?.grid
+ $('pulseStrip').hidden=!clock
+ if(clock){
+  const n=Math.floor((pos-clock.origin)*clock.bpm/60+1e-6)
+  strip.forEach((s,i)=>s.classList.toggle('now',i===(n%8+8)%8))
+ }
+}
+function useEstimate(value){
+ estimate=value
+ $('gridAuto').disabled=!value
+ $('gridLock').checked=!!value
+ $('gridStart').value=value?.origin??0
+ $('bpm').value=value?.bpm??120
+}
+function gridInfo(){
+ $('gridNote').textContent=estimate?tr('Uppskattning · |Estimate · ')+estimate.bpm+' BPM · '+estimate.origin+' s'+(estimate.uncertain?tr(' · Kontrollera ettan| · Check downbeat'):''):
+ tr('Ingen säker puls. Ställ BPM och ettan manuellt.|No reliable pulse. Set BPM and downbeat manually.')
+}
+$('gridHere').onclick=()=>{$('gridStart').value=+pos.toFixed(3);$('gridLock').checked=true;buildTracks();paint()}
+$('gridAuto').onclick=()=>{useEstimate(estimate);buildTracks();paint()}
+$('gridLock').onchange=()=>{buildTracks();paint()}
+$('gridStart').onchange=()=>{$('gridLock').checked=true;buildTracks();paint()}
 function logicInput(){
  return {a:$('logicA').selectedIndex,b:$('logicB').selectedIndex,op:$('logicOp').value||'XOR',ms:+($('logicWindow').value??50)}
 }
@@ -459,17 +487,19 @@ function logicUI(){
  previewLogic()
 }
 function buildTracks(choice){
+ const clock=grid();gridInfo()
  const step=60/Math.min(220,Math.max(40,+$('bpm').value||120))
  tracks=['Puls · 1/4|Pulse · 1/4','Mellanslag|Offbeat','Puls · 1/8|Pulse · 1/8','Puls · 1/2|Pulse · 1/2'].map((name,i)=>{
   const hits=[]
-  for(let t=i===1?step/2:0;t<lengthNow();t+=step*[1,1,.5,2][i])hits.push(t)
+  const period=step*[1,1,.5,2][i],anchor=(clock?.origin||0)+(i===1?step/2:0)
+  for(let k=Math.ceil(-anchor/period-1e-8);k*period+anchor<lengthNow();k++)hits.push(Math.max(0,k*period+anchor))
   return {name:tr(name),hits}
  }).concat(sounds)
  for(const d of logic){
   const out=mixLogic(d)
   if(out)tracks.push(out)
  }
- logicUI()
+ tracks[0].grid=clock;logicUI()
  lanes.forEach((lane,i)=>{
   const ix=choice?.[i]??lane.select.selectedIndex
   lane.select.replaceChildren(...tracks.map(a=>new Option(a.name)))
@@ -481,7 +511,7 @@ function sync(){
  graphData=null;updateSong();renderForm()
  lanes.forEach((lane,i)=>{
   const a=tracks[lane.select.selectedIndex],percent=+lane.slider.value
-  lane.hits=Flow.filterHits(a.hits.filter(t=>t<lengthNow()&&(!range()||t>=lo&&t<hi)),lane.cadence,filling()?sections:[])
+  lane.hits=Flow.filterHits(a.hits.filter(t=>t<lengthNow()&&(!range()||t>=lo&&t<hi)),lane.cadence,filling()?sections:[],tracks[0].grid)
   lane.energy=lane.hits.map(t=>a.energy?.get(t)??.5)
   if(filling()){
    const args=[$('transport').value==='bounce',bank[i].map(e=>e.time),lane.hits,percent/100]
@@ -681,7 +711,7 @@ function paint(){
   p=Anticipation.prepare(p,opening,follow,cue.progress)
  }
  const prepared=$('prepare').checked&&+$('lead').value>0&&cueSet().some(w=>w.end===song?.section?.start)
- meter()
+ meter();showGrid()
  // For pose views ease into the next sample window. The source film still cuts.
  const cut=!forced&&song?.section?.start
  if(!raw&&!prepared&&cut>0&&pos-cut<.16&&$('view').value!=='video'){
@@ -704,7 +734,7 @@ function paint(){
   g.fillStyle='#08141f';g.fillRect(0,0,w,h)
   const drawn=scenes.draw(g,w,h,row,next,pos,!!raf,p,monitor,tracks,background,inPoint,photo)
   if(!background&&view!=='video'&&original&&!v.paused)v.pause()
-  if(drawn){
+  if(drawn===true){
    // The scene owns this frame, including recording and both previews.
   }else if(view==='video'&&original&&v.readyState>=2){
    if(!v.seeking&&Math.abs(v.currentTime-body)>(raf&&!back ? .12 : .025))v.currentTime=body
@@ -713,8 +743,8 @@ function paint(){
    if($('ghost').checked&&!raw)bones(g,base,true,sz,x,y)
   }else if((view==='photo'||Scenes.usesFile(row))&&photo){
    const rig=p.map(([a,b])=>[a-frames[0][1][14][0],b-frames[0][1][14][1]+.084])
-   photo(g,w,h,Retarget.unpack(rig.flat()))
-   if($('ghost').checked&&!raw){
+   photo(g,w,h,Retarget.unpack(rig.flat()),null,drawn)
+   if($('ghost').checked&&!raw&&!(drawn?.zoom>1)){
     const rest=readBody(dancerData.joints).coords.map(([a,b])=>[a*720,b*960])
     const ref=base.map(([a,b])=>[a-frames[0][1][14][0],b-frames[0][1][14][1]+.084])
     bones(g,Retarget.fit(rest,Retarget.unpack(ref.flat())),true,h/1200,60,167*h/1200)
@@ -927,7 +957,7 @@ async function exportMovie(quick=false){
  try{
   const rows=cuts?[...new Set(jobs.map(x=>sections[x.index]))]:songMode()?sections:[]
   for(const row of rows)if(Scenes.usesFile(row)&&!scenes.available(row))throw Error(tr('Välj videon för |Select video for ')+title(row))
-  const waiting=rows.filter(r=>Scenes.facial(r)&&r.lip!==false).map(r=>LipSync.start(tracks[r.faceTracks?.[0]??r.voice??-1])).filter(Boolean)
+  const waiting=rows.filter(r=>(Scenes.facial(r)||Scenes.bodyHead(r))&&r.lip!==false).map(r=>LipSync.start(tracks[r.faceTracks?.[0]??r.voice??-1])).filter(Boolean)
   if(sounds.length)await resumeWeb()
   if(waiting.length){$('exportStatus').textContent=tr('Förbereder läppsynk …|Preparing lip sync …');await Promise.all(waiting)}
   if(token!==sequence)return
@@ -1117,6 +1147,7 @@ $('audio').onchange=async e=>{
    LipSync.start(result[voice]).then(paint)
   }
   setForm(rows,JSON.stringify(result.map(s=>[s.name,s.buf.length,s.hits.length,s.hits.slice(0,5)])))
+  useEstimate(Flow.detect(result))
   tracksUI();autoFill()
   const patterns=[/snare|virvel|drum/i,/hat|guitar|perc/i,/kick|drum/i,/bass|bas/i,/vox|vocal|voice/i]
   buildTracks(patterns.map((re,j)=>{const k=sounds.findIndex(a=>re.test(a.name));return 4+(k<0?j%sounds.length:k)}))
@@ -1127,7 +1158,7 @@ $('demo').onclick=()=>{failedImport=false;virtual=false;setForm([],'');sounds=[]
 const key='director.memory.22'
 $('save').onclick=()=>{
  try{
-  const state={logic,frames,aspect,lo,hi,form:{identity,sections,enabled:$('remember').checked,variation:$('returnVar').value,lead:+$('lead').value,prepare:$('prepare').checked,reprise:$('reprise').checked},fill:filling(),mode:$('transport').value,bpm:$('bpm').value,lanes:lanes.map(l=>[l.pick,l.repeat,l.slider.value,l.select.selectedIndex,l.select.value,l.learn,l.tolerance,l.variation,l.seed,l.cadence])}
+  const state={grid:grid(),logic,frames,aspect,lo,hi,form:{identity,sections,enabled:$('remember').checked,variation:$('returnVar').value,lead:+$('lead').value,prepare:$('prepare').checked,reprise:$('reprise').checked},fill:filling(),mode:$('transport').value,bpm:$('bpm').value,lanes:lanes.map(l=>[l.pick,l.repeat,l.slider.value,l.select.selectedIndex,l.select.value,l.learn,l.tolerance,l.variation,l.seed,l.cadence])}
   localStorage.setItem(key,JSON.stringify(state))
   msg('Rörelser sparade lokalt. Ljud och film sparas inte.|Poses saved locally. Audio and video excluded.')
  }catch{msg('Inte tillräckligt med lagring.|Storage unavailable.')}
@@ -1142,6 +1173,7 @@ $('load').onclick=()=>{
    $('lead').value=a.form.lead??1.5;$('prepare').checked=a.form.prepare??true;$('reprise').checked=!!a.form.reprise
   }
   logic=a.form?.identity===identity&&Array.isArray(a.logic)?a.logic:[]
+  $('gridLock').checked=!!a.grid;$('gridStart').value=a.grid?.origin??0
   $('bpm').value=a.bpm;init(a.frames,a.aspect,false)
   if(a.lo>=0&&a.hi<=duration&&a.hi-a.lo>=.199){
    lo=a.lo;hi=a.hi;$('transport').value=a.mode;bounds()

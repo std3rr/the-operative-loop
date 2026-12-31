@@ -32,7 +32,7 @@ const Doll=(()=>{
  }
  const vertex=`
  attribute vec3 v;
- uniform vec3 center;
+ uniform vec3 center,camera;
  uniform mat3 basis;
  varying vec3 normal;
  varying vec3 point;
@@ -40,7 +40,7 @@ const Doll=(()=>{
   point=center+basis*v;
   normal=normalize(basis*(v/vec3(dot(basis[0],basis[0]),dot(basis[1],basis[1]),dot(basis[2],basis[2]))));
   float d=2.1-point.z;
-  gl_Position=vec4(point.x*4.08,-point.y*3.06,-point.z,d);
+  gl_Position=vec4(vec2(point.x*4.08,-point.y*3.06)*camera.z-camera.xy*d,-point.z,d);
  }`
  const fragment=`
  precision highp float;
@@ -78,7 +78,10 @@ const Doll=(()=>{
    gl.uniformMatrix3fv(basis,false,[...mul(x,r[0]),...mul(y,r[1]),...mul(z,r[2])])
    gl.uniform3fv(center,at);gl.uniform3fv(tint,color);gl.drawElements(gl.TRIANGLES,idx.length,gl.UNSIGNED_SHORT,0)
   }
-  return (q,yaw,twist)=>{
+  const camera=loc('camera')
+  return (q,yaw,twist,head)=>{
+   const zoom=head?.zoom||1,k=zoom*Math.min(1,zoom-1)/(2.1-q[12][2])
+   gl.uniform3f(camera,q[12][0]*4.08*k,-q[12][1]*3.06*k,zoom)
    gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
    const upper=rad(yaw+twist),base=rad(yaw)
    const beam=(i,j,r,col)=>{const d=sub(q[j],q[i]);solid(mul(add(q[i],q[j]),.5),[r,Math.hypot(...d)*.52,r],col,d)}
@@ -94,23 +97,27 @@ const Doll=(()=>{
    solid(add(q[14],mul(d,.76)),[.111,.108,.073],shell,d,upper)
    solid(add(add(q[14],mul(d,.78)),turn([0,0,.071],upper)),[.019,.019,.008],mint,d,upper)
    beam(13,12,.035,onyx)
-   solid(q[12],[.071,.088,.074],ice,undefined,upper)
-   solid(add(q[12],turn([0,0,.046],upper)),[.069,.042,.042],onyx,undefined,upper)
+   const [,eyes,left,nod,right]=head?.values||[0,0,0,0,0]
+   const face=upper+.22*nod
+   solid(q[12],[.071,.088,.074],ice,undefined,face)
+   solid(add(q[12],turn([0,0,.046],face)),[.069,.042,.042],onyx,undefined,face)
+   solid(add(q[12],turn([0,.024,.081],face)),[.019+.006*(head?.wide||0),.002+.012*(head?.open||0),.005],mint,undefined,face)
    for(const s of [-1,1]){
-    solid(add(q[12],turn([s*.026,-.004,.085],upper)),[.009,.013,.005],mint,undefined,upper)
-    solid(add(q[12],turn([s*.071,0,0],upper)),[.014,.042,.042],shell,undefined,upper)
+    solid(add(q[12],turn([s*.026,-.023-.009*(s<0?left:right),.081],face)),[.014,.0025,.005],shell,undefined,face)
+    solid(add(q[12],turn([s*.026,-.004,.085],face)),[.009+eyes*.004,.013+eyes*.004,.005],mint,undefined,face)
+    solid(add(q[12],turn([s*.071,0,0],face)),[.014,.042,.042],shell,undefined,face)
    }
    return c
   }
  }
  let render
- function draw(g,w,h,p,angle,twist,reach,lift){
+ function draw(g,w,h,p,angle,twist,reach,lift,head){
   const q=pose(p,angle,twist,reach,lift)
   const bg=g.createRadialGradient(w/2,h*.33,3,w/2,h*.4,h*.75)
   bg.addColorStop(0,'#274753');bg.addColorStop(1,'#040c17')
   g.fillStyle=bg;g.fillRect(0,0,w,h)
   g.fillStyle='#061320';g.beginPath();g.ellipse(w*.5,h*.88,w*.26,h*.032,0,0,Math.PI*2);g.fill()
-  try{render??=renderer();g.drawImage(render(q,angle,twist),0,0,w,h);return true}
+  try{render??=renderer();g.drawImage(render(q,angle,twist,head),0,0,w,h);return true}
   catch{render=()=>{throw Error('WebGL')};return false}
  }
  function motion(src,move,beat){

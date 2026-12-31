@@ -60,3 +60,15 @@ test('onset logic matches once, includes tolerance boundary and keeps onsets awa
  a.deepEqual(gate('A−B'),[.2,.6])
  a.deepEqual(Flow.combine(x,y,'AND',0).hits,[1])
 })
+test('constant tempo, pickups, accent phase and global masks spanning sections',()=>{
+ for(const bpm of [87,113.5,128,154]){
+  const d=60/bpm,hits=Array.from({length:96},(_,i)=>.18+i*d+Math.sin(i)*.005)
+  const kick={name:'kick',hits,energy:new Map(hits.map((t,i)=>[t,i%4===2?1:.42]))}
+  const grid=Flow.detect([kick,{name:'snare',hits:hits.filter((t,i)=>i%2)}])
+  a.ok(Math.abs(grid.bpm-bpm)<.08,JSON.stringify(grid))
+  a.ok(Math.abs(grid.origin-(.18+2*d))<.015,JSON.stringify(grid))
+  a.deepEqual(Flow.filterHits(hits.slice(0,15),'10000000',[{start:0},{start:5*d}],grid),[hits[2],hits[10]])
+  a.equal(Flow.onHit(hits,0,hits[2],'10000000',grid),true)
+ }
+ a.equal(Flow.detect([{name:'silent',hits:[]}]),null)
+})

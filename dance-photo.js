@@ -18,9 +18,21 @@ function photoRig(image,make=(w,h)=>Object.assign(document.createElement('canvas
   outline.forEach(([u,v],k)=>k?c.lineTo(u,v):c.moveTo(u,v))
   c.closePath();c.clip();c.drawImage(full,0,0)
   const angle=q=>Math.atan2(q[j][1]-q[i][1],q[j][0]-q[i][0])
-  pieces.push((ctx,q)=>{
+  pieces.push((ctx,q,head)=>{
    ctx.save();ctx.translate(...q[i]);ctx.rotate(angle(q)-angle(rest))
-   ctx.drawImage(part,x-rest[i][0],y-rest[i][1]);ctx.restore()
+   ctx.drawImage(part,x-rest[i][0],y-rest[i][1])
+   if(i===13&&head){
+    // Use the same source coordinates as the portrait shader, before bone rotation.
+    ctx.translate(-rest[i][0],-rest[i][1]);ctx.scale(720/1086,720/1086)
+    if(head.image){
+     ctx.beginPath();ctx.ellipse(530,178,54,67,-.05,0,Math.PI*2);ctx.clip()
+     ctx.drawImage(head.image,405,74,234,312)
+    }else if(head.open>.04){
+     ctx.fillStyle='#341719';ctx.beginPath()
+     ctx.ellipse(532,207,14+4*head.wide,7*head.open,-.05,0,Math.PI*2);ctx.fill()
+    }
+   }
+   ctx.restore()
   })
  }
  piece(7,8,[[155,553],[258,585],[191,875],[90,875]])
@@ -33,15 +45,18 @@ function photoRig(image,make=(w,h)=>Object.assign(document.createElement('canvas
  piece(3,4,[[413,198],[480,225],[513,346],[469,384],[433,356],[411,244]])
  piece(1,2,[[37,350],[119,374],[195,304],[222,347],[143,399],[112,462],[30,438]])
  piece(4,5,[[457,363],[487,315],[558,388],[623,361],[649,456],[573,470]])
- return (ctx,w,h,p,id)=>{
+ return (ctx,w,h,p,id,head)=>{
   const q=Retarget.fit(rest,p),scale=Math.min(w/900,h/1200)
   ctx.save();ctx.setTransform(1,0,0,1,0,0)
   const bg=ctx.createRadialGradient(w*.5,h*.43,0,w*.5,h*.43,Math.max(w,h)*.69)
   bg.addColorStop(0,'#305256');bg.addColorStop(1,'#03141c')
   ctx.fillStyle=bg;ctx.fillRect(0,0,w,h)
-  ctx.translate(w/2,h/2);ctx.scale(scale,scale);ctx.translate(-360,-433)
+  ctx.translate(w/2,h/2);const z=head?.zoom||1
+  ctx.scale(scale*z,scale*z)
+  const follow=Math.min(1,z-1)
+  ctx.translate(-360-(q[12][0]-360)*follow,-433-(q[12][1]-433)*follow)
   ctx.fillStyle='#06131675';ctx.beginPath();ctx.ellipse(q[14][0],891,214,21,0,0,Math.PI*2);ctx.fill()
-  for(const draw of pieces)draw(ctx,q)
+  for(const draw of pieces)draw(ctx,q,head)
   ctx.restore()
   if(id!=null)bodyScenes[id]=bodyProjection({next:q.map(([x,y])=>[(x+90)/1200,(y+167)/1200]),visible:q.map(()=>true)},w,h,.75)
  }

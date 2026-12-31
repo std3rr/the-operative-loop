@@ -159,6 +159,11 @@
 #lanes .steps,.steps{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:3px;padding:4px 0 7px;grid-column:1/-1}
 #canvas .steps button,#lanes .steps button,.steps button{font:600 14px system-ui;min-width:0;height:42px;text-align:center;padding:0;border-radius:7px;color:#a8bed1;background:#162736;border:1px solid #345066;touch-action:manipulation}
 #canvas .steps button.on,#lanes .steps button.on,.steps button.on{background:#83f0cc;color:#061a18;border-color:#83f0cc}
+#gridBox{border-top:1px solid #335459;padding:12px 0}
+#pulseStrip span{padding:6px 0;text-align:center;border-radius:6px;background:#1a2939;color:#aac0d5}
+#pulseStrip span:nth-child(4n+1){box-shadow:inset 0 0 0 1px #65d8c1}
+#pulseStrip span.now{background:#83f0cc;color:#061a18}
+#gridNote{display:block;color:#ffcb84;margin:8px 0}
 #logicBox{margin:12px 0;background:#101e2b;border:1px solid #355168;border-radius:14px;padding:12px}
 #logicBox select,#logicBox button{width:100%;margin:4px 0}
 #logicBox summary{color:#83f0cc;cursor:pointer}
@@ -301,6 +306,8 @@
 <label><span data-t="Ljud till vridning|Twist input"></span><select id="sceneTurn"></select></label>
 <label><span data-t="Ljud till knälyft|Knee input"></span><select id="sceneKick"></select></label>
 </div>
+<div id="sceneCloseHead" hidden><label><span data-t="Följ huvudet · zoom|Follow head · zoom"></span> <output id="sceneHeadValue"></output><input type="range" min="1" max="7" step=".1" value="1" id="sceneHeadZoom"></label>
+<small data-t="Öppna Huvud i trädet för att koppla mun, pupiller och bryn.|Open Head in the tree to route mouth, pupils and brows."></small></div>
 <div id="sceneMouth" hidden>
 <div class="row"><label><input id="sceneLip" type="checkbox" checked> HeadAudio</label><output id="sceneViseme" aria-live="off"></output></div>
 <label><span data-t="Tidigare munrörelse|Mouth advance"></span> <output id="sceneDelayVal"></output><input type="range" min="-200" max="200" step="10" id="sceneDelay" value="0"></label>
@@ -319,7 +326,7 @@
 <small data-t="Filmen loopar utan eget ljud. Possession hämtar en modell vid första filmvalet.|Video loops muted. Possession downloads a model on first clip selection."></small>
 </div><small id="sceneNote" role="status"></small></div>
 <div id="flowProps"><b id="flowLabel"></b>
-<select id="flowMethod" aria-label="Metod / Method"></select><select id="flowTrack" aria-label="Spår / Track" hidden></select><div id="flowCadenceWrap"><span data-t="Anslag|Hits"></span><select id="flowCadence"></select><span id="flowDots" class="steps"></span><small data-t="Tryck på siffrorna för en egen loop om 8 anslag från sektionsstart. Mixen spelar alla slag.|Tap numbers to loop 8 hits from section start. The mix keeps all hits."></small></div><small id="flowHint"></small><a href="#logicBox" data-t="Kombinera spår · XOR / AND / OR ↓|Combine tracks · XOR / AND / OR ↓"></a></div>
+<select id="flowMethod" aria-label="Metod / Method"></select><select id="flowTrack" aria-label="Spår / Track" hidden></select><div id="flowCadenceWrap"><span data-t="Anslag|Hits"></span><select id="flowCadence"></select><span id="flowDots" class="steps"></span><small data-t="Tryck på siffrorna för en egen loop om 8 anslag eller välj taktsynk under Rörelsespår. Mixen spelar alla slag.|Tap numbers to loop 8 hits or sync to beats under Motion tracks. The mix keeps all hits."></small></div><small id="flowHint"></small><a href="#logicBox" data-t="Kombinera spår · XOR / AND / OR ↓|Combine tracks · XOR / AND / OR ↓"></a></div>
 </div>
 <div id="formBar"></div>
 <div id="anticipate"><b>Anticipation</b>
@@ -359,8 +366,14 @@
 <details><summary data-t="Mix och anslag|Mix and onsets"></summary><div id="tracks"></div></details>
 </article>
 <section>
-<div class="row"><h2 data-t="Rörelsespår|Motion tracks"></h2><label><span data-t="Manuellt BPM|Manual BPM"></span> <input type="number" id="bpm" min="40" max="220" value="120"></label></div>
-<small data-t="120 BPM är startvärdet för pulsrutnätet. ZIP-spår följer uppmätta anslag. Tryck på siffrorna för att skapa en egen loop om åtta anslag.|120 BPM is the default pulse grid. ZIP tracks follow detected hits. Tap numbers to loop eight hits."></small>
+<div class="row"><h2 data-t="Rörelsespår|Motion tracks"></h2><label><span data-t="Tempo · BPM|Tempo · BPM"></span> <input type="number" id="bpm" step="0.001" min="40" max="220" value="120"></label></div>
+<div id="gridBox">
+<label><input type="checkbox" id="gridLock"> <span data-t="Synka åtta steg till två takter · 4/4|Sync eight steps to two bars · 4/4"></span></label>
+<div class="steps" id="pulseStrip" aria-hidden="true"></div>
+<div class="row"><label><span data-t="Ettan (s)|Downbeat (s)"></span> <input type="number" id="gridStart" value="0" min="0" step="0.001" style="width:7em"></label>
+<button id="gridHere" data-t="Sätt 1 här|Set 1 here"></button><button id="gridAuto" data-t="Återställ analys|Restore estimate"></button></div>
+<small id="gridNote"></small>
+<small data-t="Med synk följer siffrorna låtens puls. Pausa vid en tydlig etta och välj Sätt 1 här för att rätta fasen. Utan synk räknas spårets egna anslag.|Sync follows the song pulse. Pause on a downbeat and set 1 here to correct phase. With sync off, count each track’s hits."></small></div>
 <a href="#canvas" data-t="↑ Till canvasen|↑ Back to Canvas"></a><details id="logicBox" open><summary data-t="Skapa logikspår|Create logic track"></summary>
 <label>A<select id="logicA"></select></label>
 <select id="logicOp" aria-label="Operator"><option value="XOR" data-t="XOR · bara ett av spåren|XOR · exactly one"></option><option value="AND" data-t="AND · båda samtidigt|AND · both together"></option><option value="OR" data-t="OR · ett eller båda|OR · either or both"></option><option value="A−B" data-t="A utan B|A without B"></option></select>
@@ -390,5 +403,5 @@
 <small data-t="Varje hittad gest sparas i banken. Spara hela tagningen lokalt för att minnas den efter omladdning.|Detected gestures go into the bank. Save one take locally to remember it after reload."></small>
 <div class="row" style="margin-top:10px"><button id="save" data-t="Spara minne|Save memory"></button><button id="load" data-t="Återkalla|Recall"></button></div>
 </section></main>
-<script src="video-save.js"></script><script src="transitions.js"></script><script src="archive.js"></script><script src="vision.js"></script><script src="body.js"></script><script src="dancer.js"></script><script src="retarget.js"></script><script src="dance-photo.js"></script><script src="choreography.js"></script><script src="memory.js"></script><script src="monitor.js?v=301"></script><script src="anticipation.js"></script><script src="sections.js"></script><script src="song.js"></script><script src="learning.js"></script><script src="rigs.js?v=340"></script><script src="tracking.js"></script><script src="canvas-actor.js"></script><script src="canvas-doll.js?v=340"></script><script src="lip-sync.js?v=340"></script><script src="batch.js"></script><script src="section-export.js?v=342"></script><script src="scenes.js?v=360"></script><script src="flow.js?v=360"></script><script src="elastic.js?v=351"></script><script src="elastic-mp4.js?v=350"></script><script src="elastic-ui.js?v=351"></script><script src="memory-ui.js?v=360"></script>
+<script src="video-save.js"></script><script src="transitions.js"></script><script src="archive.js"></script><script src="vision.js"></script><script src="body.js"></script><script src="dancer.js"></script><script src="retarget.js"></script><script src="dance-photo.js?v=370"></script><script src="choreography.js"></script><script src="memory.js"></script><script src="monitor.js?v=301"></script><script src="anticipation.js"></script><script src="sections.js"></script><script src="song.js"></script><script src="learning.js"></script><script src="rigs.js?v=340"></script><script src="tracking.js"></script><script src="canvas-actor.js"></script><script src="canvas-doll.js?v=370"></script><script src="lip-sync.js?v=340"></script><script src="batch.js"></script><script src="section-export.js?v=342"></script><script src="scenes.js?v=370"></script><script src="flow.js?v=370"></script><script src="elastic.js?v=351"></script><script src="elastic-mp4.js?v=350"></script><script src="elastic-ui.js?v=351"></script><script src="memory-ui.js?v=370"></script>
 </html>

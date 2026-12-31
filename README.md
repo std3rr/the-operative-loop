@@ -1,5 +1,11 @@
 # The Operative Loop
 
+## Studio 3.7 · Pulse and expression
+
+Import an audio ZIP in [Canvas](memory.html#canvas). Motion tracks estimates BPM and a downbeat for steady 4/4. The eight pads span two bars, including silent beats. Choose Pulse 1/4 to trigger every selected beat or pick an instrument to gate its detected attacks. Pause and use Set 1 here to correct the estimate.
+
+Select Dancer or 3D puppet, then open Head in the body tree. Pick Mouth and an isolated vocal. Use the head zoom and expression sliders while playing. Return via the Body heading to adjust the original head movement. Reopen the same tracks before recalling a saved project.
+
 ## Studio 3.6 · Rhythm logic
 
 Tap the eight numbered pads to loop a custom sequence. Under Motion tracks, combine two sources with XOR, AND, OR or A without B. Add the result and select it for any limb. The audio mix is unchanged.

@@ -1,5 +1,9 @@
 # From a distinction to a learning agent
 
+## Studio 3.7 · Pulse and expression
+
+Shipped constant-tempo 4/4 estimation and correction, a shared two-bar pad clock, nested face routing and head-follow zoom. Tests include 87–154 BPM onset fixtures and a 96 BPM ZIP import with pickup, override and recall. Next evaluate annotated songs with tempo drift, weak accents and changing meter, and compare the close-up on a physical phone during export.
+
 ## Studio 3.6 · Rhythm logic
 
 Shipped eight-step motion loops, reusable logic tracks and a manual coincidence window. Automatic BPM and downbeat estimation remain separate future work.
