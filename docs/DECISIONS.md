@@ -1,5 +1,9 @@
 # Decision log
 
+## Studio 3.6 · Rhythm logic
+
+Merge two sorted onset streams before applying the eight-step loop. Pair each onset at most once with the next available onset within the inclusive 0–150 ms window. Keep the earlier time and stronger energy for a pair. XOR excludes pairs, AND keeps only pairs, OR emits pairs once and keeps singles. A minus B keeps only unmatched A. Logic tracks can reference previous tracks and have no audio buffer. Recall requires the same source tracks.
+
 ## Studio 3.5.2 · Alternate hits
 
 Index triggers by time within the section instead of advancing a counter on each render. This keeps phase stable across seeking and repeated frames. A limb can override section defaults. Filter the motion triggers independently of audio playback and transition effects. Older scores default to all hits.

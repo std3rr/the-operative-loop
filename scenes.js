@@ -100,6 +100,7 @@ const Scenes=(()=>{
    get('Lip').checked=row.lip!==false
    get('Delay').value=row.delay||0
    get('DelayVal').value=(row.delay||0)+' ms'
+   Flow.steps(get('Steps'),row.moveCadence||row.cadence,tr,value=>change({moveCadence:value}))
    Flow.options(get('Cadence'),tr,row.moveCadence,'Ärv sektion|Inherit section')
    get('Move').value=row.move||'base';get('Look').value=row.look||'rig'
    const input=tracks[row.faceTracks?.[0]??row.voice??-1]

@@ -1,5 +1,9 @@
 # The Operative Loop
 
+## Studio 3.6 · Rhythm logic
+
+Tap the eight numbered pads to loop a custom sequence. Under Motion tracks, combine two sources with XOR, AND, OR or A without B. Add the result and select it for any limb. The audio mix is unchanged.
+
 ## Studio 3.5.2 · Alternate hits
 
 Select a section or a limb in Canvas and choose Anslag (Hits). Try the same drum on both arms with alternating starts on 1 and 2. Each section starts counting again. Playback and export use the same selection.

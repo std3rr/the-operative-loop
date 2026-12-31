@@ -14,6 +14,8 @@ const lanes=names.map((n,j)=>{
  const [button,select,chart,slider,info]=row.children
  const rhythm=document.createElement('select')
  rhythm.className='hitChoice';row.append(rhythm)
+ const dots=document.createElement('div')
+ dots.className='steps';row.append(dots)
  rhythm.onchange=()=>{active=j;lanes[j].cadence=rhythm.value;sync();bankUI();paint()}
  chart.setAttribute('aria-hidden','true')
  button.onclick=()=>{active=j;bankUI();paint()}
@@ -34,7 +36,7 @@ const lanes=names.map((n,j)=>{
   })
   bankUI();sync();jump(t)
  }
- return {button,select,chart,slider,info,rhythm,cadence:'all',pick:0,repeat:false}
+ return {button,select,chart,slider,info,rhythm,dots,cadence:'all',pick:0,repeat:false}
 })
 let frames,duration,aspect,bank,active=0,sounds=[],tracks=[],pos=0,raw=false,original=false,busy=false
 let raf=0,ctx,start,nodes=[],recorder,limit=0,clipURL,outURL,photo,shader
@@ -186,6 +188,7 @@ function routeSong(){
  graph?.(graphData,partIndex)
 }
 function setForm(rows,id){
+ logic=[];resetLogic=true
  proposals=copyRows(rows);sections=copyRows(rows);identity=id
  $('remember').checked=sections.length>1;$('returnVar').value=35
  $('partNote').textContent=''
@@ -423,6 +426,38 @@ function vary(p,base,l,j){
 const img=new Image()
 img.onload=()=>{photo=photoRig(img);if(frames)paint()};img.src='assets/images/dancer.webp'
 const slots=[1,2,0,0,3]
+let logic=[],resetLogic=true
+function logicInput(){
+ return {a:$('logicA').selectedIndex,b:$('logicB').selectedIndex,op:$('logicOp').value||'XOR',ms:+($('logicWindow').value??50)}
+}
+function mixLogic({a,b,op,ms}){
+ const x=tracks[a],y=tracks[b]
+ if(!x||!y)return null
+ const title=(s,i)=>s.logic?'#'+(i+1):s.name
+ return {...Flow.combine(x,y,op,ms),logic:true,name:title(x,a)+' '+op+' '+title(y,b)+' · '+ms+' ms'}
+}
+function previewLogic(){
+ const d=logicInput(),out=mixLogic(d)
+ $('logicMs').textContent=d.ms+' ms'
+ $('logicPreview').textContent=out?tracks[d.a].hits.length+' '+d.op+' '+tracks[d.b].hits.length+' → '+out.hits.length+tr(' anslag| hits'):''
+}
+function logicUI(){
+ for(const [id,re,fallback] of [['logicA',/kick|bastrumma/i,0],['logicB',/snare|virvel/i,1]]){
+  const el=$(id),last=el.selectedIndex,found=tracks.findIndex(x=>re.test(x.name))
+  el.replaceChildren(...tracks.map((x,i)=>new Option((i+1)+' · '+x.name,String(i))))
+  el.selectedIndex=!resetLogic&&tracks[last]?last:found>=0?found:fallback
+  el.onchange=previewLogic
+ }
+ resetLogic=false
+ $('logicOp').onchange=$('logicWindow').oninput=previewLogic
+ $('logicAdd').onclick=()=>{
+  const d=logicInput()
+  if(!mixLogic(d))return
+  logic.push(d);buildTracks();bankUI();paint()
+  $('logicPreview').textContent=tr('Tillagt · |Added · ')+tracks.length+' · '+tracks.at(-1).name+' ('+tracks.at(-1).hits.length+')'
+ }
+ previewLogic()
+}
 function buildTracks(choice){
  const step=60/Math.min(220,Math.max(40,+$('bpm').value||120))
  tracks=['Puls · 1/4|Pulse · 1/4','Mellanslag|Offbeat','Puls · 1/8|Pulse · 1/8','Puls · 1/2|Pulse · 1/2'].map((name,i)=>{
@@ -430,6 +465,11 @@ function buildTracks(choice){
   for(let t=i===1?step/2:0;t<lengthNow();t+=step*[1,1,.5,2][i])hits.push(t)
   return {name:tr(name),hits}
  }).concat(sounds)
+ for(const d of logic){
+  const out=mixLogic(d)
+  if(out)tracks.push(out)
+ }
+ logicUI()
  lanes.forEach((lane,i)=>{
   const ix=choice?.[i]??lane.select.selectedIndex
   lane.select.replaceChildren(...tracks.map(a=>new Option(a.name)))
@@ -458,6 +498,7 @@ function sync(){
 function bankUI(){
  familyUI()
  lanes.forEach((l,j)=>{
+  Flow.steps(l.dots,l.cadence,tr,value=>{l.rhythm.value=value;l.cadence=value;active=j;sync();bankUI();paint()})
   Flow.options(l.rhythm,tr,l.cadence)
   l.rhythm.setAttribute('aria-label',tr(names[j])+tr(' · Anslag| · Hits'))
   l.button.textContent=(l.learn?'≈ ':l.repeat?'↻ ':'')+tr(names[j])
@@ -1086,7 +1127,7 @@ $('demo').onclick=()=>{failedImport=false;virtual=false;setForm([],'');sounds=[]
 const key='director.memory.22'
 $('save').onclick=()=>{
  try{
-  const state={frames,aspect,lo,hi,form:{identity,sections,enabled:$('remember').checked,variation:$('returnVar').value,lead:+$('lead').value,prepare:$('prepare').checked,reprise:$('reprise').checked},fill:filling(),mode:$('transport').value,bpm:$('bpm').value,lanes:lanes.map(l=>[l.pick,l.repeat,l.slider.value,l.select.selectedIndex,l.select.value,l.learn,l.tolerance,l.variation,l.seed,l.cadence])}
+  const state={logic,frames,aspect,lo,hi,form:{identity,sections,enabled:$('remember').checked,variation:$('returnVar').value,lead:+$('lead').value,prepare:$('prepare').checked,reprise:$('reprise').checked},fill:filling(),mode:$('transport').value,bpm:$('bpm').value,lanes:lanes.map(l=>[l.pick,l.repeat,l.slider.value,l.select.selectedIndex,l.select.value,l.learn,l.tolerance,l.variation,l.seed,l.cadence])}
   localStorage.setItem(key,JSON.stringify(state))
   msg('Rörelser sparade lokalt. Ljud och film sparas inte.|Poses saved locally. Audio and video excluded.')
  }catch{msg('Inte tillräckligt med lagring.|Storage unavailable.')}
@@ -1100,6 +1141,7 @@ $('load').onclick=()=>{
    sections=copyRows(a.form.sections);$('remember').checked=a.form.enabled;$('returnVar').value=a.form.variation
    $('lead').value=a.form.lead??1.5;$('prepare').checked=a.form.prepare??true;$('reprise').checked=!!a.form.reprise
   }
+  logic=a.form?.identity===identity&&Array.isArray(a.logic)?a.logic:[]
   $('bpm').value=a.bpm;init(a.frames,a.aspect,false)
   if(a.lo>=0&&a.hi<=duration&&a.hi-a.lo>=.199){
    lo=a.lo;hi=a.hi;$('transport').value=a.mode;bounds()
@@ -1108,7 +1150,7 @@ $('load').onclick=()=>{
   let missing=false
   buildTracks(a.lanes.map(([k,r,s,index,name,learn=false,tolerance=50,variation=75,seed=1,cadence='all'],i)=>{
    const l=lanes[i];l.pick=Math.min(bank[i].length-1,k);l.repeat=r&&l.pick>=0;l.slider.value=s;Object.assign(l,{learn,tolerance,variation,seed,cadence});train(i)
-   if(index<4)return index
+   if(index<4||tracks[index]?.logic)return index
    const j=tracks.findIndex(x=>x.name===name)
    if(j<0)missing=true
    return j

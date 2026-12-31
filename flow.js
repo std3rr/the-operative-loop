@@ -40,11 +40,39 @@ const Flow=(()=>{
  const patterns={all:'Alla anslag|All hits',odd:'Varannan · 1, 3, 5 …|Every other · 1, 3, 5 …',even:'Varannan · 2, 4, 6 …|Every other · 2, 4, 6 …',third:'Var tredje · 1, 4, 7 …|Every third · 1, 4, 7 …',fourth:'Var fjärde · 1, 5, 9 …|Every fourth · 1, 5, 9 …'}
  const periods={all:1,odd:2,even:2,third:3,fourth:4}
  const cadence=(row,i,base='all')=>row.links?.[i]?.cadence||row.cadence||base||'all'
+ const mask=p=>/^[01]{8}$/.test(p)
+ function steps(el,p,tr,change){
+  el.replaceChildren(...Array.from({length:8},(_,i)=>{
+   const b=document.createElement('button'),on=accepts(i,p)
+   b.type='button';b.textContent=String(i+1);b.className=on?'on':'off'
+   b.setAttribute('aria-pressed',String(on))
+   b.setAttribute('aria-label',tr('Anslag |Hit ')+(i+1))
+   b.onclick=()=>change(Array.from({length:8},(_,j)=>Number(accepts(j,p)!==(i===j))).join(''))
+   return b
+  }))
+ }
+ // Pair sorted onsets once. A shared event occurs at the first attack.
+ function combine(a,b,op,ms){
+  let i=0,j=0
+  const hits=[],energy=new Map(),window=ms/1000+1e-9
+  while(i<a.hits.length||j<b.hits.length){
+   const x=a.hits[i]??Infinity,y=b.hits[j]??Infinity
+   const both=Math.abs(x-y)<=window,t=Math.min(x,y)
+   if(both||x<y)i++
+   if(both||y<x)j++
+   if(op==='AND'&&!both||op==='XOR'&&both||op==='A−B'&&(both||y<x))continue
+   hits.push(t)
+   energy.set(t,Math.max(both||x<y?a.energy?.get(x)??1:0,both||y<x?b.energy?.get(y)??1:0))
+  }
+  return {hits,energy}
+ }
  function options(el,tr,selected,inherit){
   el.replaceChildren(...(inherit?[new Option(tr(inherit),'')]:[]),...Object.entries(patterns).map(([v,label])=>new Option(tr(label),v)))
+  if(mask(selected))el.append(new Option(tr('Eget · |Custom · ')+selected,selected))
   el.value=selected||(inherit?'':'all')
  }
  function accepts(i,pattern){
+  if(mask(pattern))return i>=0&&pattern[i%8]==='1'
   return i>=0&&i%(periods[pattern]||1)===(pattern==='even'?1:0)
  }
  function filterHits(hits,pattern,rows=[]){
@@ -57,6 +85,10 @@ const Flow=(()=>{
  }
  function beat(t,pattern){
   if(!pattern||pattern==='all')return t
+  if(mask(pattern)){
+   const n=Math.floor(Math.max(0,t)),count=x=>x.split('1').length-1
+   return Math.floor(n/8)*count(pattern)+count(pattern.slice(0,n%8))+(accepts(n,pattern)?Math.max(0,t-n):0)
+  }
   const p=periods[pattern]||1,x=Math.max(0,t-(pattern==='even'?1:0))
   return Math.floor(x/p)+Math.min(1,x%p)
  }
@@ -199,13 +231,7 @@ const Flow=(()=>{
     const picked=face?row.faceCadence?.[part]:part<0?row.cadence:row.links?.[part]?.cadence
     options(picker,tr,picked,face?null:part<0?'Ärv rörelsespår|Inherit motion tracks':'Ärv sektion|Inherit section')
     const effective=face?picked||'all':part<0?picked:routes[index][part].cadence
-    const dots=$('flowDots')
-    dots.hidden=!effective
-    dots.replaceChildren(...Array.from({length:8},(_,i)=>{
-     const dot=document.createElement('span')
-     dot.className=accepts(i,effective)?'on':'off';dot.textContent=String(i+1)
-     return dot
-    }))
+    steps($('flowDots'),effective,tr,value=>edit(index,part,face?'faceCadence':'cadence',value))
    }
    if(special){
     instrument.hidden=video||part<0
@@ -221,7 +247,7 @@ const Flow=(()=>{
    instrument.hidden=part<0
    instrument.replaceChildren(new Option(tr('Ärv spår|Inherit track'),'-1'),...tracks.map((s,i)=>new Option((i+1)+' · '+s.name,i)))
    instrument.value=String(link.track??-1)
-   $('flowHint').textContent=part<0?tr('Välj en kroppsdel för att styra den separat.|Pick a body part to route it separately.'):tracks[routes[index][part].track].name+' · '+modes[routes[index][part].method]+' · '+tr(patterns[routes[index][part].cadence]||patterns.all)
+   $('flowHint').textContent=part<0?tr('Välj en kroppsdel för att styra den separat.|Pick a body part to route it separately.'):tracks[routes[index][part].track].name+' · '+modes[routes[index][part].method]+' · '+tr(patterns[routes[index][part].cadence]||routes[index][part].cadence||patterns.all)
    }
    }
    rows.forEach((target,i)=>{
@@ -250,6 +276,6 @@ const Flow=(()=>{
    draw(focus)
   }
  }
- return {thumbnail,zoom,route,mount,patterns,cadence,filterHits,beat,options,onHit}
+ return {steps,combine,thumbnail,zoom,route,mount,patterns,cadence,filterHits,beat,options,onHit}
 })()
 if(typeof module!=='undefined')module.exports=Flow

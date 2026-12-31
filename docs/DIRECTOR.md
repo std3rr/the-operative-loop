@@ -1,5 +1,9 @@
 # Counterpulse
 
+## Studio 3.6 · Rhythm logic
+
+Try a kick and snare with XOR. Start at 50 ms and compare the resulting hit count with AND. Add the derived track and select it on a limb in Repeat. Tap 1, 4 and 7 on an empty pattern to move on those events in each cycle of eight. Each new section resets the count. The 120 BPM default drives the pulse grid. Audio stems supply detected onsets independently of the manual grid.
+
 ## Studio 3.5.2 · Alternate hits
 
 Choose every hit, odd hits (1, 3, 5), even hits (2, 4, 6), every third (1, 4, 7) or every fourth (1, 5, 9). The eight indicators preview the pattern. For a clear test, select Repeat and drive both arms from the same drum with opposite phases. Sync can still show the original movement between selected accents. Use the 3D preset selector for puppet motion. Audio and lip sync continue uninterrupted.

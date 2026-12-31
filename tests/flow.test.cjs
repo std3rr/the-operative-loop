@@ -43,3 +43,20 @@ test('a stem and its complementary track alternate at exact attacks and can be s
  a.equal(Flow.onHit(hits,1,.999,'odd'),false)
  a.equal(Flow.onHit([],1,2,'even'),false)
 })
+test('custom loops restart at section boundaries and hold the puppet between active steps',()=>{
+ const hits=Array.from({length:16},(_,i)=>i)
+ a.deepEqual(Flow.filterHits(hits,'10010001',[{start:0},{start:10}]),[0,3,7,8,10,13])
+ a.equal(Flow.beat(9.5,'10010001'),4)
+ a.equal(Flow.beat(8.5,'10010001'),3.5)
+ a.equal(Flow.onHit(hits,10,12,'10010001'),false)
+ a.deepEqual(Flow.filterHits(hits,'00000000'),[])
+})
+test('onset logic matches once, includes tolerance boundary and keeps onsets away from the grid',()=>{
+ const x={hits:[.1,.2,.6,1]},y={hits:[.15,.42,1]}
+ const gate=op=>Flow.combine(x,y,op,50).hits
+ a.deepEqual(gate('AND'),[.1,1])
+ a.deepEqual(gate('OR'),[.1,.2,.42,.6,1])
+ a.deepEqual(gate('XOR'),[.2,.42,.6])
+ a.deepEqual(gate('A−B'),[.2,.6])
+ a.deepEqual(Flow.combine(x,y,'AND',0).hits,[1])
+})
