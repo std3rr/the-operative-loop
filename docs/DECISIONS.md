@@ -1,5 +1,9 @@
 # Decision log
 
+## Studio 3.5.2 · Alternate hits
+
+Index triggers by time within the section instead of advancing a counter on each render. This keeps phase stable across seeking and repeated frames. A limb can override section defaults. Filter the motion triggers independently of audio playback and transition effects. Older scores default to all hits.
+
 ## Studio 3.5.1 · Keep the original duration
 
 Retain the source range including handles and map the full returned duration onto it. Uniform mode uses the same inverse renderer as adaptive mode. Default to 1.5 times duration for the shortcut and keep adaptive timing selectable. Recall maps locally and confirm scene replacement because filenames and durations cannot prove which performance was rendered. No implicit uploads or credit spending.

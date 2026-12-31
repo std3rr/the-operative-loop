@@ -100,6 +100,7 @@ const Scenes=(()=>{
    get('Lip').checked=row.lip!==false
    get('Delay').value=row.delay||0
    get('DelayVal').value=(row.delay||0)+' ms'
+   Flow.options(get('Cadence'),tr,row.moveCadence,'Ärv sektion|Inherit section')
    get('Move').value=row.move||'base';get('Look').value=row.look||'rig'
    const input=tracks[row.faceTracks?.[0]??row.voice??-1]
    if(facial(row)&&row.lip!==false&&input?.buf&&!input.analysis)LipSync.start(input).then(paint)
@@ -175,6 +176,7 @@ const Scenes=(()=>{
   get('Zoom').oninput=e=>{active().zoom=+e.target.value;paint()}
   get('Lip').onchange=e=>change({lip:e.target.checked})
   get('Delay').oninput=e=>change({delay:+e.target.value})
+  get('Cadence').onchange=e=>change({moveCadence:e.target.value})
   get('Move').onchange=e=>change({move:e.target.value})
   get('Look').onchange=e=>change({look:e.target.value})
   get('Voice').onchange=e=>change({voice:+e.target.value,faceTracks:{...active().faceTracks,0:+e.target.value}})
@@ -223,8 +225,10 @@ const Scenes=(()=>{
    if(a)a.visible=true
    if(!background&&current!==(a||null)){current=a||null;focus=null}
    if(row?.scene==='doll'){
-    const drive=id=>id==null||id===-2?0:level(tracks[id],pos,monitor,tracks[0])
-    const m=Doll.motion(p,row.move,(pos-inPoint)/(tracks[0]?.hits?.[1]||.5))
+    const pattern=row.moveCadence||row.cadence
+    const drive=id=>id==null||id===-2||!Flow.onHit((tracks[id]||tracks[0]).hits,row.start,pos,pattern)?0:level(tracks[id],pos,monitor,tracks[0])
+    const phase=Flow.beat((pos-inPoint)/(tracks[0]?.hits?.[1]||.5),pattern)
+    const m=Doll.motion(p,row.move,phase)
     const twist=clamp((row.twist||0)+drive(row.turnTrack)*64+m.twist,-85,85)
     const lift=clamp((row.lift||0)/100+drive(row.kickTrack)+m.lift,0,1)
     const yaw=m.yaw+(row.yaw||0)+(pos-inPoint)*(row.spin||0)
@@ -241,6 +245,7 @@ const Scenes=(()=>{
    function animate(src,anchors,W,H){
     const values=features.map((_,j)=>{
      const track=row.faceTracks?.[j]??(j===0?row.voice??-1:j===1?-1:-2)
+     if(j>0&&track!==-2&&!Flow.onHit((tracks[track]||tracks[0]).hits,row.start,pos,row.faceCadence?.[j]))return 0
      return track===-2?null:level(tracks[track],pos,monitor,tracks[0])
     })
     const i=row.faceTracks?.[0]??row.voice??-1

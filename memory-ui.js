@@ -12,6 +12,9 @@ const lanes=names.map((n,j)=>{
  row.innerHTML='<button></button><select></select><canvas width="840" height="70"></canvas><input type="range" min="0" max="100" value="85"><label></label>'
  $('lanes').append(row)
  const [button,select,chart,slider,info]=row.children
+ const rhythm=document.createElement('select')
+ rhythm.className='hitChoice';row.append(rhythm)
+ rhythm.onchange=()=>{active=j;lanes[j].cadence=rhythm.value;sync();bankUI();paint()}
  chart.setAttribute('aria-hidden','true')
  button.onclick=()=>{active=j;bankUI();paint()}
  select.onchange=()=>{active=j;sync();bankUI();paint()}
@@ -31,7 +34,7 @@ const lanes=names.map((n,j)=>{
   })
   bankUI();sync();jump(t)
  }
- return {button,select,chart,slider,info,pick:0,repeat:false}
+ return {button,select,chart,slider,info,rhythm,cadence:'all',pick:0,repeat:false}
 })
 let frames,duration,aspect,bank,active=0,sounds=[],tracks=[],pos=0,raw=false,original=false,busy=false
 let raf=0,ctx,start,nodes=[],recorder,limit=0,clipURL,outURL,photo,shader
@@ -145,7 +148,8 @@ function editFlow(i,j,key,value){
   row.faceTracks??={};row.faceTracks[j]=value
   if(j===0)row.voice=value
  }
- else if(j<0)row.method=value
+ else if(key==='faceCadence'){row.faceCadence??={};row.faceCadence[j]=value}
+ else if(j<0)row[key]=value
  else{
   row.links??={};row.links[j]??={};row.links[j][key]=value
  }
@@ -162,16 +166,16 @@ function routeSong(){
  routed=[];graphData=null
  if(!clips.length)return
  const cache=new Map()
- const routes=sections.map(row=>lanes.map((l,i)=>Flow.route(row,i,l,bank[i].length,tracks.length)))
- routed=routes.map(row=>row.map(({track,method},i)=>{
-  const lane=lanes[i],key=i+'/'+track
+ const routes=sections.map(row=>lanes.map((l,i)=>({...Flow.route(row,i,l,bank[i].length,tracks.length),cadence:Flow.cadence(row,i,l.cadence)})))
+ routed=routes.map(row=>row.map(({track,method,cadence},i)=>{
+  const lane=lanes[i],key=i+'/'+track+'/'+cadence
   if(!cache.has(key)){
-   if(track===lane.select.selectedIndex)cache.set(key,lane)
+   if(track===lane.select.selectedIndex&&cadence===lane.cadence)cache.set(key,lane)
    else{
-    const a=tracks[track],hits=a.hits.filter(t=>t<songLength())
+    const a=tracks[track],hits=Flow.filterHits(a.hits.filter(t=>t<songLength()),cadence,sections)
     const args=[$('transport').value==='bounce',bank[i].map(e=>e.time),hits,+lane.slider.value/100]
     const plan=usingForm()?Sections.arrange(Song,clips,...args):Song.plan(lo,hi,songLength(),...args)
-    cache.set(key,{...lane,plan,hits,energy:hits.map(t=>a.energy?.get(t)??.5)})
+    cache.set(key,{...lane,plan,hits,cadence,energy:hits.map(t=>a.energy?.get(t)??.5)})
    }
   }
   return {...cache.get(key),repeat:method==='repeat',learn:method==='learn',original:method==='still',
@@ -437,7 +441,7 @@ function sync(){
  graphData=null;updateSong();renderForm()
  lanes.forEach((lane,i)=>{
   const a=tracks[lane.select.selectedIndex],percent=+lane.slider.value
-  lane.hits=a.hits.filter(t=>t<lengthNow()&&(!range()||t>=lo&&t<hi))
+  lane.hits=Flow.filterHits(a.hits.filter(t=>t<lengthNow()&&(!range()||t>=lo&&t<hi)),lane.cadence,filling()?sections:[])
   lane.energy=lane.hits.map(t=>a.energy?.get(t)??.5)
   if(filling()){
    const args=[$('transport').value==='bounce',bank[i].map(e=>e.time),lane.hits,percent/100]
@@ -454,6 +458,8 @@ function sync(){
 function bankUI(){
  familyUI()
  lanes.forEach((l,j)=>{
+  Flow.options(l.rhythm,tr,l.cadence)
+  l.rhythm.setAttribute('aria-label',tr(names[j])+tr(' · Anslag| · Hits'))
   l.button.textContent=(l.learn?'≈ ':l.repeat?'↻ ':'')+tr(names[j])
   l.button.classList.toggle('active',active===j)
   l.slider.setAttribute('aria-label',tr(names[j])+' · Sync');l.select.setAttribute('aria-label',tr(names[j]))
@@ -546,7 +552,7 @@ function init(data,ratio,film){
  $('view').value='photo'
  lo=0;hi=duration;pass=0;back=false;$('transport').value='once';autoFill();bounds()
  lanes.forEach((l,j)=>{
-  Object.assign(l,{repeat:false,pick:0,variation:75,tolerance:50,learn:false,seed:1})
+  Object.assign(l,{repeat:false,pick:0,cadence:'all',variation:75,tolerance:50,learn:false,seed:1})
   l.slider.value=85;train(j);l.pick=l.families[0]?.[0].index??0
  })
  if(!film&&!virtual&&!sounds.length)lanes[0].learn=lanes[0].family.length>1
@@ -1080,7 +1086,7 @@ $('demo').onclick=()=>{failedImport=false;virtual=false;setForm([],'');sounds=[]
 const key='director.memory.22'
 $('save').onclick=()=>{
  try{
-  const state={frames,aspect,lo,hi,form:{identity,sections,enabled:$('remember').checked,variation:$('returnVar').value,lead:+$('lead').value,prepare:$('prepare').checked,reprise:$('reprise').checked},fill:filling(),mode:$('transport').value,bpm:$('bpm').value,lanes:lanes.map(l=>[l.pick,l.repeat,l.slider.value,l.select.selectedIndex,l.select.value,l.learn,l.tolerance,l.variation,l.seed])}
+  const state={frames,aspect,lo,hi,form:{identity,sections,enabled:$('remember').checked,variation:$('returnVar').value,lead:+$('lead').value,prepare:$('prepare').checked,reprise:$('reprise').checked},fill:filling(),mode:$('transport').value,bpm:$('bpm').value,lanes:lanes.map(l=>[l.pick,l.repeat,l.slider.value,l.select.selectedIndex,l.select.value,l.learn,l.tolerance,l.variation,l.seed,l.cadence])}
   localStorage.setItem(key,JSON.stringify(state))
   msg('Rörelser sparade lokalt. Ljud och film sparas inte.|Poses saved locally. Audio and video excluded.')
  }catch{msg('Inte tillräckligt med lagring.|Storage unavailable.')}
@@ -1100,8 +1106,8 @@ $('load').onclick=()=>{
   }
   $('fillSong').checked=!!songLength()&&(a.fill??false)
   let missing=false
-  buildTracks(a.lanes.map(([k,r,s,index,name,learn=false,tolerance=50,variation=75,seed=1],i)=>{
-   const l=lanes[i];l.pick=Math.min(bank[i].length-1,k);l.repeat=r&&l.pick>=0;l.slider.value=s;Object.assign(l,{learn,tolerance,variation,seed});train(i)
+  buildTracks(a.lanes.map(([k,r,s,index,name,learn=false,tolerance=50,variation=75,seed=1,cadence='all'],i)=>{
+   const l=lanes[i];l.pick=Math.min(bank[i].length-1,k);l.repeat=r&&l.pick>=0;l.slider.value=s;Object.assign(l,{learn,tolerance,variation,seed,cadence});train(i)
    if(index<4)return index
    const j=tracks.findIndex(x=>x.name===name)
    if(j<0)missing=true

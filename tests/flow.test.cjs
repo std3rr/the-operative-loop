@@ -14,3 +14,32 @@ test('section overrides inherit per limb, fallback to quantization without sampl
  a.equal(Flow.route(row,0,l,2,4).method,'learn')
  a.equal(Flow.route({},0,l,2,4).method,'sync')
 })
+test('alternating hits follow onset order, reset at section boundaries and preserve the track',()=>{
+ const t=[0,.36,.95,1,1.3,1.56,1.9],rows=[{start:0},{start:1}]
+ a.deepEqual(Flow.filterHits(t,'odd',rows),[0,.95,1,1.56])
+ a.deepEqual(Flow.filterHits(t,'even',rows),[.36,1.3,1.9])
+ a.deepEqual(Flow.filterHits(t,'even',[]),[.36,1,1.56])
+ a.deepEqual(Flow.filterHits(t,'third',rows),[0,1,1.9])
+ a.deepEqual(Flow.filterHits(t,'fourth',[]),[0,1.3])
+ a.equal(t.length,7)
+ a.equal(Flow.cadence({cadence:'odd',links:{2:{cadence:'all'}}},2,'even'),'all')
+ a.equal(Flow.cadence({cadence:'odd'},1,'even'),'odd')
+ a.equal(Flow.cadence({},1,'even'),'even')
+})
+test('selected beats advance the puppet, skipped beats hold phase and replay deterministically',()=>{
+ a.equal(Flow.beat(1.7,'odd'),1)
+ a.equal(Flow.beat(2.5,'odd'),1.5)
+ a.equal(Flow.beat(.5,'even'),0)
+ a.equal(Flow.beat(1.5,'even'),.5)
+ a.equal(Flow.beat(4.5,'fourth'),1.5)
+ a.equal(Flow.beat(1.7,'odd'),1)
+})
+test('a stem and its complementary track alternate at exact attacks and can be scrubbed',()=>{
+ const hits=[0,.35,1,1.3,1.91]
+ for(const [t,i] of [[1.91,2],[1,0],[1.3,1],[1.19,0],[1.33,1]]){
+  a.equal(Flow.onHit(hits,1,t,'odd'),i%2===0)
+  a.equal(Flow.onHit(hits,1,t,'even'),i%2===1)
+ }
+ a.equal(Flow.onHit(hits,1,.999,'odd'),false)
+ a.equal(Flow.onHit([],1,2,'even'),false)
+})

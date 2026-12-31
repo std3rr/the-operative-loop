@@ -1,5 +1,9 @@
 # Counterpulse
 
+## Studio 3.5.2 · Alternate hits
+
+Choose every hit, odd hits (1, 3, 5), even hits (2, 4, 6), every third (1, 4, 7) or every fourth (1, 5, 9). The eight indicators preview the pattern. For a clear test, select Repeat and drive both arms from the same drum with opposite phases. Sync can still show the original movement between selected accents. Use the 3D preset selector for puppet motion. Audio and lip sync continue uninterrupted.
+
 ## 3.5.1 · Kling
 
 1. In [Canvas](../memory.html?v=351#canvas) select a section and press Kling. The shortcut takes that section plus the current handles, regardless of the standard export range. It leaves the original scene in place while preparing a silent MP4. Keep the tab visible during recording and encoding.

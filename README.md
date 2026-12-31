@@ -1,5 +1,9 @@
 # The Operative Loop
 
+## Studio 3.5.2 · Alternate hits
+
+Select a section or a limb in Canvas and choose Anslag (Hits). Try the same drum on both arms with alternating starts on 1 and 2. Each section starts counting again. Playback and export use the same selection.
+
 ### [Canvas 3.5.1 · Kling](memory.html?v=351#canvas)
 
 Choose a section and press Kling. Save the prepared reference and generate in Kling. Import the result to restore its timing, then use it in Canvas with the original mix. [Instructions](docs/DIRECTOR.md#351--kling).

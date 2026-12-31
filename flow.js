@@ -36,6 +36,43 @@ const Flow=(()=>{
   const k=Math.max(.08,Math.min(3,v.k*f))
   return {x:u-(x-v.x)*k/v.k,y:w-(y-v.y)*k/v.k,k}
  }
+ // Count actual onsets from one. Playback position never advances a counter.
+ const patterns={all:'Alla anslag|All hits',odd:'Varannan · 1, 3, 5 …|Every other · 1, 3, 5 …',even:'Varannan · 2, 4, 6 …|Every other · 2, 4, 6 …',third:'Var tredje · 1, 4, 7 …|Every third · 1, 4, 7 …',fourth:'Var fjärde · 1, 5, 9 …|Every fourth · 1, 5, 9 …'}
+ const periods={all:1,odd:2,even:2,third:3,fourth:4}
+ const cadence=(row,i,base='all')=>row.links?.[i]?.cadence||row.cadence||base||'all'
+ function options(el,tr,selected,inherit){
+  el.replaceChildren(...(inherit?[new Option(tr(inherit),'')]:[]),...Object.entries(patterns).map(([v,label])=>new Option(tr(label),v)))
+  el.value=selected||(inherit?'':'all')
+ }
+ function accepts(i,pattern){
+  return i>=0&&i%(periods[pattern]||1)===(pattern==='even'?1:0)
+ }
+ function filterHits(hits,pattern,rows=[]){
+  if(!pattern||pattern==='all')return hits
+  let next=1,i=0
+  return hits.filter(t=>{
+   while(next<rows.length&&t>=rows[next].start){next++;i=0}
+   return accepts(i++,pattern)
+  })
+ }
+ function beat(t,pattern){
+  if(!pattern||pattern==='all')return t
+  const p=periods[pattern]||1,x=Math.max(0,t-(pattern==='even'?1:0))
+  return Math.floor(x/p)+Math.min(1,x%p)
+ }
+ function onHit(hits,start,t,pattern){
+  if(!pattern||pattern==='all')return true
+  function lower(time,include){
+   let a=0,b=hits.length
+   while(a<b){
+    const m=(a+b)>>1
+    if(hits[m]<time||include&&hits[m]===time)a=m+1
+    else b=m
+   }
+   return a
+  }
+  return accepts(lower(t,true)-lower(start,false)-1,pattern)
+ }
  function route(row,i,l,count,n){
   const link=row.links?.[i]||{}
   let method=link.method||row.method||(l.learn?'learn':l.repeat?'repeat':'sync')
@@ -138,7 +175,7 @@ const Flow=(()=>{
    node(cx,86,174,(open?'▾ ':'▸ ')+(special?Scenes.label(row,tr):row.method?modes[row.method]:tr('Kroppsdelar|Body parts')),'#89ead0',()=>{if(part<0)open=!open;else open=true;part=-1;draw(true)},part<0)
    if(open&&!special)names.forEach((name,j)=>{
     const r=routes[index][j]
-    node(cx+(j<2?j*164-82:(j-3)*108),j<2?176:258,j<2?150:104,name+'\n'+modes[r.method]+' · '+(r.track+1),'#7389af',()=>{part=j;draw(false)},part===j)
+    node(cx+(j<2?j*164-82:(j-3)*108),j<2?176:258,j<2?150:104,name+'\n'+modes[r.method]+' · '+(r.track+1),'#7389af',()=>{part=j;draw(false);$('flowProps').scrollIntoView?.({block:'nearest'})},part===j)
    })
    const props=face?Scenes.features:video?['Film|Clip','Start','Loop','Utsnitt|Framing',...(row.scene==='close'?['Spåra|Track']:[])]:names
    if(open&&special)props.forEach((name,j)=>{
@@ -156,6 +193,20 @@ const Flow=(()=>{
    })
    $('flowLabel').textContent=labels[index]+(part<0?'':' → '+tr(props[part]))
    method.hidden=special
+   const picker=$('flowCadence')
+   $('flowCadenceWrap').hidden=video||face&&(part<=0||(row.faceTracks?.[part]??(part===1?-1:-2))===-2)
+   if(!$('flowCadenceWrap').hidden){
+    const picked=face?row.faceCadence?.[part]:part<0?row.cadence:row.links?.[part]?.cadence
+    options(picker,tr,picked,face?null:part<0?'Ärv rörelsespår|Inherit motion tracks':'Ärv sektion|Inherit section')
+    const effective=face?picked||'all':part<0?picked:routes[index][part].cadence
+    const dots=$('flowDots')
+    dots.hidden=!effective
+    dots.replaceChildren(...Array.from({length:8},(_,i)=>{
+     const dot=document.createElement('span')
+     dot.className=accepts(i,effective)?'on':'off';dot.textContent=String(i+1)
+     return dot
+    }))
+   }
    if(special){
     instrument.hidden=video||part<0
     if(face&&part>=0){
@@ -170,7 +221,7 @@ const Flow=(()=>{
    instrument.hidden=part<0
    instrument.replaceChildren(new Option(tr('Ärv spår|Inherit track'),'-1'),...tracks.map((s,i)=>new Option((i+1)+' · '+s.name,i)))
    instrument.value=String(link.track??-1)
-   $('flowHint').textContent=part<0?tr('Välj en kroppsdel för att styra den separat.|Pick a body part to route it separately.'):tracks[routes[index][part].track].name+' · '+modes[routes[index][part].method]
+   $('flowHint').textContent=part<0?tr('Välj en kroppsdel för att styra den separat.|Pick a body part to route it separately.'):tracks[routes[index][part].track].name+' · '+modes[routes[index][part].method]+' · '+tr(patterns[routes[index][part].cadence]||patterns.all)
    }
    }
    rows.forEach((target,i)=>{
@@ -184,6 +235,7 @@ const Flow=(()=>{
    })
    if(focus)center()
   }
+  $('flowCadence').onchange=()=>edit(index,part,Scenes.facial(model.rows[index])?'faceCadence':'cadence',$('flowCadence').value)
   method.onchange=()=>edit(index,part,'method',method.value)
   instrument.onchange=()=>edit(index,part,Scenes.facial(model.rows[index])?'faceTrack':'track',+instrument.value)
   window.addEventListener('resize',()=>{if(model)center()})
@@ -198,6 +250,6 @@ const Flow=(()=>{
    draw(focus)
   }
  }
- return {thumbnail,zoom,route,mount}
+ return {thumbnail,zoom,route,mount,patterns,cadence,filterHits,beat,options,onHit}
 })()
 if(typeof module!=='undefined')module.exports=Flow

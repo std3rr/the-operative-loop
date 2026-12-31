@@ -1,5 +1,9 @@
 # From a distinction to a learning agent
 
+## Studio 3.5.2 · Alternate hits
+
+Shipped per-track and per-section hit selection with limb overrides and a separate 3D preset rhythm. Check opposite phases on a short section, seek backwards, then compare the exported motion with playback.
+
 ## Studio 3.5.1 · Kling
 
 Implemented one-button section preparation, uniform or adaptive retiming, local map history and return to the source section. Generation remains an explicit action in Kling. Verify on iPhone with a saved result after reloading Canvas and reloading the same song.
