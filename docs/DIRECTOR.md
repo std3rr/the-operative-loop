@@ -22,9 +22,9 @@ The body eases towards the upcoming phrase entry. Midway it lowers the hips and 
 
 ### ZIP monitoring
 
-The demo contains no soundtrack. Import a supported audio file or ZIP. The full audio length is selected on import, even for short tracks. Unreadable entries are listed beside the mix when other entries succeed. The local mix includes enabled stems only and limits the peak to 0.86 with at most fourfold gain. Near-total cancellation falls back to the strongest channel or stem. Check enabled stems under Mix and onsets. Find sound moves to the first detected signal. A nonzero meter shows samples in the mix, not physical speaker output.
+The demo contains no soundtrack. Import a supported audio file or ZIP. The full audio length is selected on import, even for short tracks. Unreadable entries are listed beside the mix when other entries succeed. The local mix includes enabled stems only and limits the peak to 0.86 with at most fourfold gain. Near-total cancellation falls back to the strongest channel or stem. Check enabled stems under Mix and onsets. Play from first sound starts playback just before the first clear signal. Normal Play preserves leading silence.
 
-On iPhone, regular song playback defaults to a local WAV in the media player. Use Switch player and play to compare against Web Audio. Clip loops and recording use Web Audio. The WAV and decoded buffers require local memory. Reload a smaller ZIP when troubleshooting resource limits. No media or credentials are sent to an audio service.
+As of 3.0.1, Canvas and Director prefer Web Audio. Out samples the live signal before the audio device. File level reads the source. Neither confirms the physical speaker output. Use Switch player and play to audition the same position through the local WAV player. Clip loops and recording use Web Audio. The WAV and decoded buffers require local memory. Reload a smaller ZIP when troubleshooting resource limits. No media or credentials are sent to an audio service.
 
 Run node --test tests/anticipation.test.cjs tests/monitor.test.cjs tests/learning-ui.test.cjs. Tests include timing limits, returns, pose endpoints, preset recall and a ZIP with a silent stem and an unreadable entry. The UI tests simulate decoding and playback. A real device test is still needed.
 

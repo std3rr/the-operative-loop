@@ -104,12 +104,33 @@ $('precall').onclick=()=>{
 }
 const patch=document.createElement('canvas')
 const media=$('directorMix')
-let playingMedia=false,token=0
+let playingMedia=false,token=0,web=true,tap=null,cue=0
+const audioEngine=()=>globalThis.AudioContext||globalThis.webkitAudioContext
+async function resume(){
+ if(!ctx||ctx.state==='closed')ctx=new (audioEngine())()
+ let timer
+ try{
+  await Promise.race([ctx.resume(),new Promise((_,reject)=>timer=setTimeout(()=>reject(Error('AudioContext')),1700))])
+  if(ctx.state&&ctx.state!=='running')throw Error('AudioContext')
+ }finally{clearTimeout(timer)}
+}
+function startWeb(at,speed,dest){
+ node=ctx.createBufferSource();node.buffer=buf
+ if(node.playbackRate)node.playbackRate.value=speed
+ tap=StudioMix.tap(ctx)
+ if(tap){node.connect(tap.node);tap.node.connect(ctx.destination)}
+ else node.connect(ctx.destination)
+ if(dest)node.connect(dest)
+ node.start(0,at)
+}
+function release(){
+ node?.stop();node?.disconnect();node=null;tap?.node.disconnect();tap=null
+}
 function stop(){
  token++
  if(playingMedia)media.pause()
  playingMedia=false
- cancelAnimationFrame(frame);frame=0;node?.stop();node?.disconnect();node=null
+ cancelAnimationFrame(frame);frame=0;release()
  if(rec?.state==='recording')rec.stop()
  $('pgo').textContent='▶';$('pexport').disabled=false
 }
@@ -117,14 +138,20 @@ async function run(record=false){
  if(frame||playingMedia){stop();if(!record)return}
  pause()
  if(pos>=end()-.02||record)pos=0
- const native=!!buf&&!record,ticket=token
+ StudioMix.playback()
+ let native=!!buf&&!record&&(!web||!audioEngine())
+ const ticket=++token
+ if(!native){
+  try{await resume()}catch(e){
+   if(record||!buf)throw e
+   native=true;web=false
+  }
+ }
+ if(ticket!==token)return
  if(native){
   playingMedia=true
-  media.playbackRate=1;media.currentTime=pos
+  media.muted=false;media.playbackRate=1;media.currentTime=pos
   try{await media.play()}catch(e){if(ticket===token)throw e;return}
- }else{
-  ctx??=new AudioContext()
-  await ctx.resume()
  }
  if(ticket!==token)return
  let dest
@@ -143,17 +170,23 @@ async function run(record=false){
   r.start();$('pexport').disabled=true
  }
  if(buf&&!native){
-  node=ctx.createBufferSource();node.buffer=buf;node.connect(ctx.destination);if(dest)node.connect(dest);node.start(0,pos)
+  startWeb(pos,1,dest)
  }
  start=native?0:ctx.currentTime-pos;$('pgo').textContent='⏸'
  function tickP(){
   pos=native?media.currentTime:ctx.currentTime-start
   if(pos>=end()||native&&media.ended){stop();pos=0;paintP();return}
+  if(buf){
+   const peak=tap?.level()
+   $('vlevel').value=native?tr('Mediespelare|Media player'):'Web Audio · '+tr('Ut |Out ')+(peak>.0001?Math.round(20*Math.log10(peak))+' dBFS':'—')
+  }
   paintP();frame=requestAnimationFrame(tickP)
  }
  tickP()
 }
 $('pgo').onclick=()=>run().catch(fail)
+$('vcue').onclick=()=>{stop();pos=cue;return run().catch(fail)}
+$('vswitch').onclick=()=>{stop();web=!web;return run().catch(fail)}
 $('pexport').onclick=()=>run(true).catch(fail)
 function fail(e){stop();$('pmsg').value=e.message}
 $('pzero').onclick=()=>{stop();pos=0;paintP()}
@@ -175,7 +208,7 @@ $('puse').onclick=()=>{
 }
 v.onseeked=()=>{if(movie&&!frame)paintP()}
 c.onclick=e=>{if(movie){const r=c.getBoundingClientRect();face={x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height};paintP()}}
-$('perform').ontoggle=()=>{if(!$('perform').open)stop();else{pause();paintP()}}
+$('perform').ontoggle=()=>{if(!$('perform').open){if(!running)stop()}else{pause();paintP()}}
 $('play').addEventListener('click',()=>{if(!directorAudio)stop()})
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()})
 if(location.hash==='#perform')$('perform').open=true
@@ -185,7 +218,7 @@ let file,entries=[],urls=[],rev=0
 function reset(clear=false){
  stop();pause();parts=[];$("kaudio").replaceChildren();rev++;urls.forEach(u=>URL.revokeObjectURL(u));urls=[];V('save').hidden=true;V('rows').replaceChildren();V('note').value=''
  if(clear){
-  directorAudio=null;media.removeAttribute('src');soloUI()
+  $('vmonitor').hidden=true;directorAudio=null;media.removeAttribute('src');soloUI()
   if(mixURL)URL.revokeObjectURL(mixURL)
   mixURL=null;buf=null;trace=null;pos=0;paintP()
  }
@@ -213,20 +246,33 @@ async function preview(){
   if(id!==rev)return
   const mix=stems.length&&StudioMix.mix(stems)
   if(!mix.peak)throw Error(tr('Tyst eller oläsbart ljud. Prova ZIP · Mix eller WAV.|Silent or unreadable audio. Try ZIP · Mix or WAV.'))
+  cue=StudioMix.cue(mix)
+  $('vmonitor').hidden=false;$('vlevel').value=''
   media.src=mixURL=URL.createObjectURL(StudioMix.wav(mix))
   buf=context.createBuffer(1,mix.samples.length,32000);buf.copyToChannel(mix.samples,0)
   trace=analyse(mix.samples);paintP()
   directorAudio={
-   start(at,speed){
+   async start(at,speed){
     stop();priorMute=source.muted;source.muted=true
-    media.currentTime=at%buf.duration;media.playbackRate=speed
+    StudioMix.playback()
+    const ticket=token,offset=at%buf.duration
+    if(web&&audioEngine()){
+     try{
+      await resume()
+      if(ticket!==token||!running)return
+      startWeb(offset,+$('speed').value||speed);return
+     }catch{
+      if(ticket!==token||!running)return
+      release();web=false
+     }
+    }
+    media.muted=false;media.currentTime=offset;media.playbackRate=speed
     media.play().catch(e=>{if(running&&e.name!=='AbortError'){pause();$('note').value=e.message}})
    },
    pause(){
-    if(!playingMedia)media.pause()
-    if(priorMute!==undefined){source.muted=priorMute;priorMute=undefined}
+    if(priorMute!==undefined){token++;release();media.pause();source.muted=priorMute;priorMute=undefined}
    },
-   speed(x){if(!playingMedia)media.playbackRate=x}
+   speed(x){if(node?.playbackRate)node.playbackRate.value=x;else if(!playingMedia)media.playbackRate=x}
   }
   soloUI()
   V('note').value=stems.length+'/'+list.length+tr(' spår · ▶ hela låten i Performer| tracks · ▶ full song in Performer')

@@ -1,5 +1,9 @@
 # Decision log
 
+## Studio 3.0.1 · ZIP playback
+
+Prefer the decoded buffer in Web Audio on both phones and desktops. Keep a second local WAV path for a direct comparison. Use the context clock for Performer and Canvas and keep the A/B transport on the video clock. Measure output just before the destination. Never advance the song automatically to avoid silence. Expose that jump as an explicit action.
+
 ## Studio 3.0 · Occurrence routing and monitor ownership
 
 Store the section method and per-limb overrides on the timeline occurrence. Family identity still controls phrase memory. Resolve inherited choices when rebuilding the song and reuse each limb/track plan across sections. The graph is a structured editor for those routes. Arbitrary signal wiring is outside this version.

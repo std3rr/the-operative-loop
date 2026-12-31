@@ -131,7 +131,7 @@ test('Performer recalls a marked accent and keeps source time separate',()=>{
  a.match(n.pclock.value,/0.50.*0.39/)
  n.pzero.onclick();a.match(n.pclock.value,/0.00/)
 })
-test('Director imports a whole ZIP before Play, even with a silent voice',async()=>{
+for(const web of [false,true])test('Director imports ZIP before Play with silent voice · '+(web?'Web Audio':'media'),async()=>{
  const {nodes:n,sandbox:s}=boot()
  const data=[new Float32Array(32000),new Float32Array(32000).fill(.25)]
  const zip=await require('../batch').zip(data.map((samples,i)=>[i?'bass.wav':'voice.wav',require('../monitor').wav({samples,rate:32000})]))
@@ -139,9 +139,25 @@ test('Director imports a whole ZIP before Play, even with a silent voice',async(
  createBuffer(_,length,sampleRate){const out=new Float32Array(length);return {length,sampleRate,duration:length/sampleRate,numberOfChannels:1,getChannelData:()=>out,copyToChannel:x=>out.set(x)}}
  async decodeAudioData(bytes){const b=this.createBuffer(1,32000,32000);b.copyToChannel(Float32Array.from(new Int16Array(bytes,44),x=>x/32768));return b}
  }})
+ const starts=[]
+ if(web)s.AudioContext=class{
+  currentTime=0
+  state='running'
+  resume(){}
+  createBufferSource(){return {connect(){},disconnect(){},stop(){},start(){starts.push(this.buffer.getChannelData(0)[0])}}}
+ }
  n.vtrack.add=()=>{};n.vinput.files=[new File([zip],'mix.zip')]
  await n.vinput.onchange()
  a.match(n.vnote.value,/2\/2/)
- await n.pgo.onclick();a.ok(n.directorMix.played);n.pgo.onclick()
- n.directorMix.played=false;n.source.currentTime=n.result.currentTime=0;n.speed.value=1;n.play.onclick();a.ok(n.directorMix.played)
+ await n.pgo.onclick()
+ if(web)a.ok(starts[0]>.2)
+ else a.ok(n.directorMix.played)
+ n.pgo.onclick()
+ n.directorMix.played=false;n.source.currentTime=n.result.currentTime=0;n.speed.value=1;n.play.onclick()
+ await new Promise(resolve=>setImmediate(resolve))
+ if(web)a.ok(starts[1]>.2)
+ else a.ok(n.directorMix.played)
+ n.play.onclick()
+ await n.vswitch.onclick()
+ if(web)a.ok(n.directorMix.played)
 })

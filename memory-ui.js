@@ -39,8 +39,8 @@ let lo=0,hi=0,pass=0,back=false,sequence=0
 let virtual=false,sections=[],proposals=[],clips=[],partIndex=-1,identity='',buttons=[]
 const media=$('nativeMix')
 let monitor=null,monitorURL='',liveMix=null,skipped=[]
-const ios=/iP(hone|ad|od)/.test(globalThis.navigator?.userAgent||'')||(/Macintosh/.test(globalThis.navigator?.userAgent||'')&&globalThis.navigator?.maxTouchPoints>1)
-$('route').value=ios?'media':'web'
+let output=null,webActive=false,failedImport=false
+$('route').value='web'
 function clearMonitor(){
  media.pause();liveMix=null;monitor=null
  if(monitorURL){
@@ -55,6 +55,7 @@ function loadMedia(){
 function rebuildMix(){
  clearMonitor()
  $('monitorBox').hidden=!sounds.length
+
  if(!sounds.length)return
  monitor=StudioMix.mix(sounds)
  if($('route').value==='media'&&monitor.peak)loadMedia()
@@ -63,17 +64,21 @@ function rebuildMix(){
 function meter(){
  if(!monitor)return
  const x=monitor.levels[Math.floor(pos*20)]||0
- $('meter').value=Math.sqrt(x)
+ const live=webActive&&output
+ const signal=live?output.level():x
+ $('meter').value=Math.sqrt(signal)
+ $('signal').textContent=live?'Web Audio · '+tr('Ut |Out ')+(signal<.0001?'—':Math.round(20*Math.log10(signal))+' dBFS'):tr('Filnivå|File level')
  const n=sounds.filter(s=>s.on).length
  const state=!n?tr('Alla spår avstängda|All stems muted'):!monitor.peak?tr('Tyst mix|Silent mix'):x<.0005?tr('Tyst här|Quiet here'):Math.round(20*Math.log10(x))+' dBFS'
  $('mixInfo').textContent=n+'/'+sounds.length+tr(' spår · | tracks · ')+state+(monitor.cancelled?tr(' · Fasfel, ett spår spelas| · Phase cancellation, playing one track'):'')+(skipped.length?tr(' · Hoppade över | · Skipped ')+skipped.join(', '):'')
 }
 $('audible').onclick=()=>{
  if(!monitor)return
- const first=monitor.levels.findIndex(x=>x>.002)
- if(first<0){msg('Ingen tydlig signal. Kontrollera valda spår.|No clear signal. Check enabled stems.');return}
- if(first/20>duration&&!filling()){$('fillSong').checked=true;$('fillSong').onchange()}
- jump(Math.max(0,first/20-.1))
+ const first=StudioMix.cue(monitor)
+ if(first===null){msg('Ingen tydlig signal. Kontrollera valda spår.|No clear signal. Check enabled stems.');return}
+ if(!filling()){$('fillSong').checked=true;$('fillSong').onchange()}
+ jump(first)
+ return run().catch(fail)
 }
 $('route').onchange=()=>{
  stop()
@@ -85,9 +90,7 @@ $('retryAudio').onclick=()=>{
  $('route').onchange()
  run().catch(fail)
 }
-function playbackSession(){
- try{if(globalThis.navigator?.audioSession)navigator.audioSession.type='playback'}catch{}
-}
+
 async function resumeWeb(){
  if(!ctx||ctx.state==='closed')ctx=new (globalThis.AudioContext||globalThis.webkitAudioContext)()
  let timer
@@ -257,7 +260,7 @@ $('again').onclick=()=>{
  jump(next.start)
 }
 function formDemo(){
- stop();virtual=true;sounds=[];rebuildMix();tracksUI()
+ failedImport=false;stop();virtual=true;sounds=[];rebuildMix();tracksUI()
  setForm(['verse','chorus','break','verse','chorus'].map((type,i)=>({start:[0,8,16,20,28][i],type,id:[0,1,2,0,1][i]})),'demo36')
  init(M.demo(),.75,false);lanes[0].learn=false;buildTracks(slots);bankUI();paint()
  msg('Tyst demo · förinställda delar. Ladda ljud för automatisk analys.|Silent demo · preset sections. Load audio for automatic detection.')
@@ -574,6 +577,7 @@ function paint(){
 }
 function stop(){
  sequence++
+ webActive=false;output?.node.disconnect();output=null
  media.pause()
  cancelAnimationFrame(raf);raf=0;v.pause();limit=0
  for(const n of nodes){try{n.stop()}catch{}n.disconnect()}nodes=[]
@@ -590,6 +594,7 @@ function videoPlay(){
 }
 async function run(record=false,until=0,previewEnd=0){
  if(busy)return
+ if(failedImport&&!sounds.length){msg('ZIP saknar läsbart ljud. Välj en ny fil eller öppna demon igen.|No readable audio. Select another file or reopen the demo.');return}
  stop();limit=until
  const ticket=sequence,mode=until?'once':$('transport').value,loop=!filling()&&mode!=='once'
  if(until){pass=0;back=false}
@@ -598,7 +603,7 @@ async function run(record=false,until=0,previewEnd=0){
  let dest
  let native=false
  if(sounds.length){
-  playbackSession()
+  StudioMix.playback()
   if(!monitor?.peak)throw Error(tr('Tyst mix. Välj ett hörbart spår under Mix och anslag.|Silent mix. Enable a track under Mix and onsets.'))
   const canMedia=!loop&&!record&&pos<songLength()&&typeof media.play==='function'
   native=canMedia&&$('route').value==='media'
@@ -644,7 +649,10 @@ async function run(record=false,until=0,previewEnd=0){
   }
   const n=ctx.createBufferSource(),gain=ctx.createGain();n.buffer=liveMix;gain.gain.value=1
   if(loop){n.loop=true;n.loopStart=lo;n.loopEnd=hi}
-  n.connect(gain);gain.connect(ctx.destination);if(dest)gain.connect(dest)
+  n.connect(gain);output=StudioMix.tap(ctx);webActive=true
+  if(output){gain.connect(output.node);output.node.connect(ctx.destination)}
+  else gain.connect(ctx.destination)
+  if(dest)gain.connect(dest)
   const origin=now();start=origin-offset
   n.start(origin,pos);nodes.push(n)
  }else start=native?0:now()-offset
@@ -694,7 +702,7 @@ $('repeat').onclick=()=>{const l=lanes[active];l.repeat=!l.repeat;l.learn=false;
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()})
 function lock(state){
  busy=state
- for(const id of ['film','audio','play','record','demo','formDemo','load','save','listen','analyse'])$(id).disabled=state
+ for(const id of ['film','audio','play','flowPlay','miniPlay','audible','retryAudio','record','demo','formDemo','load','save','listen','analyse'])$(id).disabled=state
  $('progress').hidden=!state
  if(!state){cueUI();$('analyse').disabled=!clipURL||!Number.isFinite(v.duration);bankUI()}
 }
@@ -803,15 +811,15 @@ $('audio').onchange=async e=>{
   const rows=await Sections.detect(result.map(a=>a.buf.getChannelData(0)),async progress=>{
    $('progress').value=progress;await new Promise(r=>setTimeout(r,0))
   })
-  virtual=false;sounds=result;skipped=failed;rebuildMix()
+  failedImport=false;virtual=false;sounds=result;skipped=failed;rebuildMix()
   setForm(rows,JSON.stringify(result.map(s=>[s.name,s.buf.length,s.hits.length,s.hits.slice(0,5)])))
   tracksUI();autoFill()
   const patterns=[/snare|virvel|drum/i,/hat|guitar|perc/i,/kick|drum/i,/bass|bas/i,/vox|vocal|voice/i]
   buildTracks(patterns.map((re,j)=>{const k=sounds.findIndex(a=>re.test(a.name));return 4+(k<0?j%sounds.length:k)}))
   jump(0);msg(rows.length===1?'Ingen tydlig upprepning. Dela låten manuellt under Justera låtens delar.|No clear repetition. Split the track under Edit song sections.':rows.length+tr(' föreslagna delar · tryck på en bokstav för att jämföra.| suggested sections · tap a letter to compare.'))
- }catch(e){fail(e)}finally{lock(false)}
+ }catch(e){failedImport=true;fail(e)}finally{lock(false)}
 }
-$('demo').onclick=()=>{virtual=false;setForm([],'');sounds=[];rebuildMix();tracksUI();init(M.demo(),.75,false);buildTracks(slots);paint();msg('Demo · 8 s')}
+$('demo').onclick=()=>{failedImport=false;virtual=false;setForm([],'');sounds=[];rebuildMix();tracksUI();init(M.demo(),.75,false);buildTracks(slots);paint();msg('Demo · 8 s')}
 const key='director.memory.22'
 $('save').onclick=()=>{
  try{

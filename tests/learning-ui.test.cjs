@@ -158,6 +158,9 @@ test('native playback uses audible WAV mix from ZIP even with a failed entry',as
  n.nativeMix.currentTime=1.02;advance(1.02)
  a.ok(n.meter.value>.3);a.equal(n.seek.value,1.02)
  n.nativeMix.ended=true;advance(1);a.equal(n.seek.value,0)
+ n.nativeMix.ended=false
+ await n.audible.onclick()
+ a.equal(n.nativeMix.currentTime,.9);a.equal(started,2)
 })
 test('chorus preview respects the lead, returns only and saved values',async()=>{
  const {n,advance}=boot()

@@ -19,3 +19,14 @@ test('rendered PCM includes leading silence, audible samples and correct WAV siz
  a.equal(v.byteLength,52);a.equal(v.getUint32(24,true),16000)
  a.equal(v.getInt16(44,true),0);a.ok(v.getInt16(46,true)>10000)
 })
+test('locates an audible passage past quiet count-in and never invents sound',()=>{
+ const levels=new Float32Array(400)
+ levels[1]=.003
+ levels[205]=.6
+ a.equal(Mix.cue({levels,peak:.6}),10.15)
+ a.equal(Mix.cue({levels:new Float32Array(40),peak:0}),null)
+})
+test('actual audio graph output is measured separately from file peaks',()=>{
+ const tap=Mix.tap({createAnalyser(){return {getFloatTimeDomainData(b){b.fill(0);b[0]=-.25}}}})
+ a.equal(tap.level(),.25)
+})

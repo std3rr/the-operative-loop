@@ -53,6 +53,27 @@ const StudioMix=(()=>{
   for(let i=0;i<samples.length;i++)view.setInt16(44+2*i,Math.round(32767*samples[i]),true)
   return new Blob([bytes],{type:'audio/wav'})
  }
- return {mono,mix,wav}
+ // Locate a cue for explicit audition without removing any timeline silence.
+ function cue(m){
+  if(!m?.peak)return null
+  const i=m.levels.findIndex(v=>v>=Math.min(m.peak,Math.max(.002,m.peak*.04)))
+  return i<0?null:Math.max(0,(i-2)/20)
+ }
+ function tap(context){
+  if(!context.createAnalyser)return null
+  const node=context.createAnalyser()
+  node.fftSize=2048
+  const data=new Float32Array(node.fftSize)
+  return {node,level(){
+   node.getFloatTimeDomainData(data)
+   let peak=0
+   for(const v of data)peak=Math.max(peak,Math.abs(v))
+   return peak
+  }}
+ }
+ function playback(){
+  try{if(globalThis.navigator?.audioSession)navigator.audioSession.type='playback'}catch{}
+ }
+ return {mono,mix,wav,cue,tap,playback}
 })()
 if(typeof module!=='undefined')module.exports=StudioMix
