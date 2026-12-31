@@ -1,5 +1,9 @@
 # From a distinction to a learning agent
 
+## Studio 3.5.1 · Kling
+
+Implemented one-button section preparation, uniform or adaptive retiming, local map history and return to the source section. Generation remains an explicit action in Kling. Verify on iPhone with a saved result after reloading Canvas and reloading the same song.
+
 ## Studio 3.5 · Elastic Time
 
 Shipped adaptive motion-reference timing and local inverse rendering. Both paths use the same transferable timing map. Next compare a straight 1.5× slowdown and adaptive stretching through the same provider. Measure missed accents separately from timing error. Check iPhone encoding, sustained memory use and motion caused by camera movement.

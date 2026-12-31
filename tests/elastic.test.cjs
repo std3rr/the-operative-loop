@@ -46,3 +46,10 @@ test('silent AVC writer stores all access units and rejects reordering',async()=
  a.equal(bytes.readUInt32BE(bytes.indexOf('stsz')+12),3)
  a.throws(()=>mux(720,960,.1,Uint8Array.of(1),[frames[0],frames[2],frames[1]]))
 })
+test('Kling constant mode undoes a shortened return, even when it lost a frame',()=>{
+ const m=E.uniform(166/30,1.5,30)
+ a.equal(m.duration,8.3)
+ a.ok(Math.abs(E.sample(m,83/30,true,248/30)-124/30)<1e-8)
+ a.equal(E.uniform(24,1.5,30).duration,30)
+ a.throws(()=>E.uniform(31,1.5,30))
+})

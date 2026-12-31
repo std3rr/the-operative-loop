@@ -1,5 +1,9 @@
 # Decision log
 
+## Studio 3.5.1 · Keep the original duration
+
+Retain the source range including handles and map the full returned duration onto it. Uniform mode uses the same inverse renderer as adaptive mode. Default to 1.5 times duration for the shortcut and keep adaptive timing selectable. Recall maps locally and confirm scene replacement because filenames and durations cannot prove which performance was rendered. No implicit uploads or credit spending.
+
 ## Studio 3.5 · An invertible clock per motion take
 
 Use global and local luminance changes above a noise floor to score consecutive low-resolution frames. Adapt thresholds to the clip, spread peaks over adjacent poses and scale only the added time to fit the limit. The resulting strictly increasing piecewise linear map converts source time to reference time. Reference rendering samples its inverse. Returning footage samples the forward map with a duration ratio. Each render reads from the original clip for that pass, without accumulating playback-rate error.

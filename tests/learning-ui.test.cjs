@@ -470,3 +470,47 @@ test('Elastic Time takes an export, persists its map and applies an inverse rend
  n.flowMap.children[2].onclick();n.elUse.onclick()
  a.equal(n.sceneType.value,'clip');a.equal(n.sceneOffset.value,.4)
 })
+test('one Kling tap captures the selected section and recalls it after moving to another section',async()=>{
+ const {env,n,store,advance}=boot(true)
+ const original=env.document.createElement
+ let sec=4.8
+ env.document.createElement=tag=>tag==='video'?{
+  duration:sec,videoWidth:540,videoHeight:720,paused:true,readyState:4,
+  pause(){},load(){},removeAttribute(){},currentTime:0,seeking:false
+ }:original()
+ env.URL={createObjectURL:()=> 'blob:local',revokeObjectURL(){}}
+ Object.assign(env,{Blob,File,VideoFrame:class{},VideoEncoder:class{},offerRecording(){},confirm:()=>true})
+ n.formDemo.onclick()
+ n.flowMap.children[3].onclick()
+ n.cutPre.value=400;n.cutPost.value=400;n.elMode.value='uniform'
+ n.stage.captureStream=()=>({getTracks:()=>[]})
+ env.MediaRecorder=env.window.MediaRecorder=class{
+  mimeType='video/mp4'
+  start(){this.state='recording'}
+  stop(){this.state='inactive';this.ondataavailable({data:new Blob(['mock'])});this.onstop()}
+ }
+ vm.runInNewContext(`ElasticMP4.encode=async (canvas,seconds,draw)=>{
+  await draw(.25,.5)
+  return new Blob(['mock'],{type:'video/mp4'})
+ }`,env)
+ const done=n.klingQuick.onclick()
+ await new Promise(resolve=>setImmediate(resolve))
+ advance(5);await done
+ a.ok(store['canvas.elastic.1'],n.elMessage.textContent+' '+n.exportStatus.textContent)
+ const m=JSON.parse(store['canvas.elastic.1'])
+ a.equal(m.start,16);a.ok(Math.abs(m.duration-7.2)<.0001)
+ a.equal(n.elOut.hidden,false);a.equal(n.elasticLab.open,true)
+ n.flowMap.children[1].onclick();sec=7.17
+ await n.elReturn.onchange({target:{files:[{}]}})
+ a.equal(n.elUse.hidden,false)
+ n.elUse.onclick()
+ a.equal(n.seek.value,16);a.equal(n.sceneType.value,'clip')
+ a.ok(Math.abs(n.sceneOffset.value-.4)<.0001)
+ const other={...m,name:'another-take'}
+ await n.elJSON.onchange({target:{files:[{text:async()=>JSON.stringify(other)}]}})
+ a.equal(n.elHistoryRow.hidden,false)
+ a.equal(n.elHistory.options.length,2)
+ n.elHistory.value='1';n.elHistory.onchange()
+ a.equal(JSON.parse(store['canvas.elastic.1']).name,m.name)
+ a.equal(n.elRestore.hidden,true)
+})

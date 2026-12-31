@@ -2,7 +2,26 @@ const ElasticUI=(()=>{
  function mount($,tr,stopStudio,apply){
   const u=k=>$('el'+k),key='canvas.elastic.1'
   let active=false,abort=false,source,sourceJob,latest,latestJob,map,returned,restored
-  let scores,duration
+  let scores,duration,history=[]
+  const historyKey=key+'.recent'
+  const isUniform=()=>u('Mode').value==='uniform'
+  function caption(m){
+   return (m.start!=null?m.start.toFixed(2)+' s · ':'')+m.name+' · '+(m.mode==='uniform'?(m.duration/m.source).toFixed(2)+'×':'Elastic')+' · '+m.duration.toFixed(2)+' s'
+  }
+  function list(){
+   u('History').replaceChildren(...history.map((m,i)=>new Option(caption(m),i)))
+   u('HistoryRow').hidden=history.length<2
+   u('History').value=String(history.findIndex(m=>m.name===map?.name))
+  }
+  u('History').onchange=()=>{
+   if(active)return
+   const m=history[+u('History').value]
+   if(!m)return
+   acceptMap(m,false)
+   returned=null;u('Restore').hidden=true
+   try{localStorage.setItem(key,JSON.stringify(m))}catch{}
+   say('Läs in filmen som hör till det valda klippet.|Import the video for the selected take.')
+  }
   const say=s=>u('Message').textContent=tr(s)
   const errors={
    AVC:'H.264-kodning via WebCodecs saknas eller avbröts. Prova en aktuell webbläsare med H.264-stöd.|WebCodecs H.264 encoding unavailable or interrupted. Try a current browser with H.264 support.',
@@ -22,7 +41,7 @@ const ElasticUI=(()=>{
    active=true;abort=false;u('Progress').value=0
    u('Progress').hidden=u('Cancel').hidden=false
    $('elasticLab').setAttribute('aria-busy','true')
-   const keys=['Source','Last','Power','Limit','Make','JSON','Return','Restore','Use']
+   const keys=['History','Mode','Source','Last','Power','Limit','Make','JSON','Return','Restore','Use']
    const controls=keys.map(k=>[u(k),u(k).disabled])
    for(const [b] of controls)b.disabled=true
    try{await fn()}catch(e){say(errors[e.message]||errors.read)}
@@ -53,10 +72,11 @@ const ElasticUI=(()=>{
     (m.limited?tr(' · begränsad av tidsgränsen| · capped by duration limit'):'')
   }
   function refresh(){
+   u('PowerBox').hidden=isUniform()
    u('PowerVal').value=Number(u('Power').value||2.5).toFixed(1)+'×'
    if(!map)return
    plot(map)
-   u('Which').textContent=tr('Aktiv karta · |Active map · ')+map.name+' · '+map.duration.toFixed(3)+' s'
+   u('Which').textContent=tr('Aktivt klipp · |Active clip · ')+caption(map)
    u('Out').textContent=restored?tr('Spara återställd film|Save restored video'):tr('Spara Kling-klipp|Save Kling clip')
   }
   function acceptMap(m,save){
@@ -67,7 +87,13 @@ const ElasticUI=(()=>{
    const json=JSON.stringify(m)
    map=m;restored=null;u('Use').hidden=true
    link('Out');link('Map',new Blob([json],{type:'application/json'}),m.name+'.json')
-   if(save)try{localStorage.setItem(key,json)}catch{}
+   if(save||!history.some(h=>h.name===m.name))history=[m,...history.filter(h=>h.name!==m.name)].slice(0,12)
+   list()
+   if(save)try{
+    localStorage.setItem(key,json)
+    localStorage.setItem(historyKey,JSON.stringify(history))
+   }catch{u('Advanced').open=true;u('Map').textContent=tr('Lagring saknas – spara kartan|Storage unavailable – save map')}
+
    refresh()
   }
   function choose(file,job){
@@ -87,9 +113,10 @@ const ElasticUI=(()=>{
   }
   u('Last').onclick=()=>choose(latest,latestJob)
   input('Source',file=>choose(file))
-  u('Power').oninput=u('Limit').onchange=()=>{
+  u('Mode').onchange=u('Power').oninput=u('Limit').onchange=()=>{
+   u('PowerBox').hidden=isUniform()
    u('PowerVal').value=Number(u('Power').value).toFixed(1)+'×'
-   if(scores&&duration<=+u('Limit').value){
+   if(scores&&!isUniform()&&duration<=+u('Limit').value){
     plot(Elastic.plan(scores,duration,+u('Power').value,+u('Limit').value))
     say('Prognos. Skapa ett nytt klipp för att byta tidskarta.|Estimate. Make a new clip to replace the timing map.')
    }
@@ -153,27 +180,38 @@ const ElasticUI=(()=>{
    check();return blob
   }
   function supported(){if(typeof VideoEncoder==='undefined'||typeof VideoFrame==='undefined')throw Error('AVC')}
-  u('Make').onclick=()=>work(async()=>{
+  function available(){
+   try{supported();return true}catch{say(errors.AVC);return false}
+  }
+  u('Make').onclick=()=>make(false)
+  function make(quick){return work(async()=>{
    supported()
-   say('Mäter rörelsen bild för bild …|Measuring motion frame by frame …')
+   const uniform=isUniform()
+   say(uniform?'Förbereder jämn hastighet …|Preparing uniform speed …':'Mäter rörelsen bild för bild …|Measuring motion frame by frame …')
    await video(source,async(v,seek)=>{
-    const cap=+u('Limit').value
-    if(v.duration<3||v.duration>cap)throw Error('duration')
-    duration=v.duration
-    scores??=await analyse(v,seek)
-    const m=Elastic.plan(scores,duration,+u('Power').value,cap)
+    const cap=quick?30:+u('Limit').value
+    duration=quick?sourceJob.to-sourceJob.from:v.duration
+    if(duration<3||duration>cap)throw Error('duration')
+    if(Math.abs(v.duration/duration-1)>.15)throw Error('mismatch')
+    if(!uniform)scores??=await analyse(v,seek)
+    const m=uniform?Elastic.uniform(duration,1.5,cap):Elastic.plan(scores,duration,+u('Power').value,cap)
     const stem=(sourceJob?.file||source.name).split('.').slice(0,-1).join('.').slice(0,65)||'Canvas'
-    m.name=stem+'-ET-'+Date.now().toString(36)
+    m.name=stem+(uniform?'-U-':'-ET-')+Date.now().toString(36)
     if(sourceJob?.start!=null)for(const k of ['start','end','trimIn','trimOut'])m[k]=sourceJob[k]
     plot(m);say('Skapar långsammare rörelsereferens …|Encoding motion reference …')
     const blob=await render(v,seek,m,false)
     acceptMap(m,true);link('Out',blob,m.name+'.mp4')
     returned=null;u('Restore').hidden=true
-    say('Spara filmen och kartan. Skicka bara filmen till Kling. Ladda sedan in resultatet i steg 2.|Save both files. Send only the video to Kling. Import the result in step 2.')
+    if(quick)$('elasticLab').scrollIntoView?.({block:'start'})
+    say(tr('Spara Kling-klippet och öppna Kling. Välj sedan Läs in från Kling. |Save the motion clip and open Kling. Then choose Import from Kling. ')+m.source.toFixed(3)+' s → '+m.duration.toFixed(3)+' s')
    })
-  })
+  })}
+  function prepare(blob,job){
+   choose(blob,job)
+   return make(true)
+  }
   function restore(){
-   if(!map||!returned)return say(errors.map)
+   if(!map||!returned){u('Advanced').open=true;return say(errors.map)}
    if(active)return
    if(restored){restored=null;u('Use').hidden=true;link('Out')}
    return work(async()=>{
@@ -184,7 +222,7 @@ const ElasticUI=(()=>{
      const blob=await render(v,seek,map,true)
      restored=new File([blob],map.name+'-Sync.mp4',{type:blob.type})
      link('Out',blob,restored.name);refresh();u('Use').hidden=false
-     say('Återställd · |Restored · '+map.source.toFixed(3)+' s')
+     say(tr('Återställd · |Restored · ')+v.duration.toFixed(3)+' s → '+map.source.toFixed(3)+' s'+(map.mode==='uniform'?' · '+(v.duration/map.source).toFixed(3)+'×':''))
     })
    })
   }
@@ -192,7 +230,9 @@ const ElasticUI=(()=>{
    if(active)return
    try{
     if(file.size>100000)throw Error()
-    acceptMap(JSON.parse(await file.text()),true)
+    const parsed=JSON.parse(await file.text())
+    if(active)return
+    acceptMap(parsed,true)
     say('Tidskarta inläst. Välj rätt Kling-film.|Timing map loaded. Choose the matching Kling video.')
    }catch{map=null;restored=null;u('Use').hidden=true;u('Plot').hidden=true;u('Stats').textContent=u('Which').textContent='';link('Map');link('Out');say(errors.map)}
   })
@@ -202,8 +242,11 @@ const ElasticUI=(()=>{
    try{if(restored&&apply(restored,map))say('Filmen är kopplad till sektionen.|Video attached to section.')}
    catch(e){say(errors[e.message]||errors.section)}
   }
+  try{
+   history=JSON.parse(localStorage.getItem(historyKey)||'[]').slice(0,12).map(m=>Elastic.read(m))
+  }catch{history=[]}
   try{const json=localStorage.getItem(key);if(json)acceptMap(JSON.parse(json),false)}catch{}
-  return {offer,refresh,running:()=>active}
+  return {offer,refresh,prepare,available,running:()=>active}
  }
  return {mount}
 })()

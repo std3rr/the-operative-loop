@@ -39,6 +39,12 @@ const Elastic=(()=>{
   }
   return {version:'elastic-1',source,duration:clock[n],clock,limited:total>0&&scale<.99999}
  }
+ function uniform(source,factor=1.5,cap=30){
+  if(!Number.isFinite(source)||source<=0||source>cap||![10,30].includes(cap)||!Number.isFinite(factor)||factor<1||factor>3)throw Error('duration')
+  const n=Math.max(1,Math.round(source*30)),duration=Math.min(cap,source*factor)
+  const clock=Array.from({length:n+1},(_,i)=>duration*(i/n))
+  return {version:'elastic-1',source,duration,clock,mode:'uniform',limited:source*factor>cap}
+ }
  function read(m){
   if(m?.version!=='elastic-1'||!Array.isArray(m.clock)||m.clock.length>901||
    !Number.isFinite(m.source)||m.source<=0||!Number.isFinite(m.duration)||m.duration>30||
@@ -59,6 +65,6 @@ const Elastic=(()=>{
  function sample(m,t,restore,inputDuration){
   return restore?forward(m,t)/m.duration*inputDuration:inverse(m,t)/m.source*inputDuration
  }
- return {energy,plan,read,forward,inverse,sample}
+ return {energy,uniform,plan,read,forward,inverse,sample}
 })()
 if(typeof module!=='undefined')module.exports=Elastic

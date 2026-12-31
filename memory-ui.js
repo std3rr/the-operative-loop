@@ -491,12 +491,14 @@ const elastic=ElasticUI.mount($,tr,()=>{
  if(busy||exporting||recorder?.state==='recording')return false
  stop();return true
 },(file,map)=>{
- const row=sections[partIndex]
- if(!songMode()||!row)throw Error('section')
+ const index=map.start==null?partIndex:sections.findIndex(r=>Math.abs(r.start-map.start)<.015)
+ const row=sections[index]
+ if(!songMode()||!row)throw Error(map.start==null?'section':'length')
  const offset=map.trimIn||0
- if(map.end!=null&&Math.abs((clips[partIndex].end-row.start)-(map.end-map.start))>.15)throw Error('length')
- if(!confirm(tr('Byt till återställd film i vald sektion? |Replace the selected scene with the restored clip? ')+title(row)))return false
- stop();scenes.restore(file,row,offset);jump(row.start);return true
+ if(map.end!=null&&Math.abs((clips[index].end-row.start)-(map.end-map.start))>.15)throw Error('length')
+ if(!confirm(tr('Använd den återställda filmen här? |Use the restored clip here? ')+title(row)+' · '+row.start.toFixed(2)+' s'))return false
+ stop();scenes.restore(file,row,offset);jump(row.start)
+ $('canvas').scrollIntoView?.({block:'start'});return true
 })
 let klingJobs=[],klingBlobs=[]
 
@@ -865,10 +867,12 @@ function cutInfo(){
 }
 for(const k of ['cutPre','cutPost','cutMode','cutCap'])$(k).oninput=cutInfo
 let exporting=false
-async function exportMovie(){
+async function exportMovie(quick=false){
  if(exporting||busy||elastic.running())return
- const cuts=['one','all'].includes($('cutMode').value)
- const jobs=cuts?cutList():[],here=pos,zip=$('cutMode').value==='all'||jobs.length>1
+ const cuts=quick||['one','all'].includes($('cutMode').value)
+ const jobs=quick?Cuts.plan(sections,songLength(),$('cutPre').value,$('cutPost').value).filter(j=>j.index===partIndex):cuts?cutList():[]
+ const here=pos,zip=!quick&&($('cutMode').value==='all'||jobs.length>1)
+ if(quick&&jobs.length&&(jobs[0].to-jobs[0].from>30||jobs[0].to-jobs[0].from<3))throw Error(tr('Välj en sektion på 3–30 s inklusive extratid.|Select a 3–30 s section including handles.'))
  if(cuts&&(!songMode()||!jobs.length))throw Error(tr('Välj en låt med sektioner.|Choose a sectioned song.'))
  stop();exporting=true
  const token=sequence
@@ -897,6 +901,11 @@ async function exportMovie(){
    job.prompt=Cuts.prompt(job)
    entries.push([file,result])
   }
+  if(quick){
+   showInstructions(jobs,[entries[0][1]])
+   jump(here)
+   return {blob:entries[0][1],job:jobs[0]}
+  }
   const link=$('download')
   if(zip)entries.push(['Kling.txt',new Blob([jobs.map(j=>j.file+'\n'+j.prompt).join('\n\n')])])
   if(zip)entries.push(['edit.json',new Blob([JSON.stringify({targetFPS:30,seconds:jobs},null,2)])])
@@ -912,6 +921,23 @@ async function exportMovie(){
   if(recorder?.state!=='recording')$('record').disabled=false
   $('finish').textContent=tr('Avsluta och spara|Finish and save')
  }
+}
+$('klingQuick').onclick=$('klingHere').onclick=async()=>{
+ if(busy||exporting||elastic.running()||recorder?.state==='recording')return
+ $('elasticLab').open=true
+ $('exportBox').scrollIntoView?.({block:'start'})
+ $('klingQuick').disabled=$('klingHere').disabled=true
+ try{
+  if(!elastic.available())return
+  $('elMessage').textContent=''
+  const take=await exportMovie(true)
+  if(take){
+   $('exportStatus').textContent=''
+   $('elasticLab').scrollIntoView?.({block:'start'})
+   await elastic.prepare(take.blob,take.job)
+  }
+ }catch(e){fail(e);$('exportStatus').textContent=e.message}
+ finally{$('klingQuick').disabled=$('klingHere').disabled=false}
 }
 $('record').onclick=()=>exportMovie().catch(e=>{fail(e);$('exportStatus').textContent=e.message})
 $('reset').onclick=()=>jump(range()?lo:0)

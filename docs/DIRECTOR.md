@@ -1,10 +1,21 @@
 # Counterpulse
 
+## 3.5.1 · Kling
+
+1. In [Canvas](../memory.html?v=351#canvas) select a section and press Kling. The shortcut takes that section plus the current handles, regardless of the standard export range. It leaves the original scene in place while preparing a silent MP4. Keep the tab visible during recording and encoding.
+2. Uniform timing is the default. It targets 1.5 times the duration and limits the reference to 30 seconds. For variable speed select Elastic Time in the Kling panel before preparation. Source takes including handles must be 3–30 seconds. Shorten longer sections or use the existing split export and prepare each clip separately.
+3. Save the prepared clip. Open Kling and choose Motion Control. Supply a subject image and this clip, keep its full duration and start the generation there. Canvas cannot submit a paid request through a chat session. For long clips check the provider's limit for the chosen orientation.
+4. Use Import from Kling to select the full returned video. Select the corresponding prepared take first when working on several clips. The browser remembers timing metadata for up to twelve takes. It does not store their videos. Back up the JSON from settings before switching device or browser.
+5. The return renderer uses actual duration, including small encoder length differences. For example, 248 returned frames for 166 source frames at the same rate imply a factor of 248/166. The reference length check rejects a discrepancy above 15 percent. Equal lengths alone cannot identify a take.
+6. Save the timed clip or choose Use in Canvas. Check the section shown in the confirmation. The section start and length must still match. The restored clip skips its leading handle and the original mix remains on the song timeline. Independently prepared files without section metadata apply to the currently selected section.
+
+The standard video export remains separate. The older Elastic Time notes below describe the adaptive path now under settings.
+
 ## 3.5 · Elastic Time
 
 1. Open [Canvas](../memory.html?v=350#canvas) over HTTPS. Expand Elastic Time under Export. Use a local 3–30 second video or choose Use export. For a batch, select the take in the Kling panel first. Choose a cap at least as long as your source, leaving room for expansion. Start with 2.5× and 10 s for a short clip.
 2. Make Kling clip scans at 30 samples per second. The chart follows source time. Higher bars mean more time given to the motion and orange marks stretch above 1.5×. The duration limit scales down extra time. Change the slider to see a forecast, then render again. Keep the tab visible throughout.
-3. Save both MP4 and JSON. Only the most recent map is cached on this browser, subject to storage availability. Send the silent reference to your motion service with your subject image. Keep the entire performance intact without cuts or new lead-ins. The site does not submit a generation.
+3. Save both MP4 and JSON. Recent maps are cached on this browser, subject to storage availability. Send the silent reference to your motion service with your subject image. Keep the entire performance intact without cuts or new lead-ins. The site does not submit a generation.
 4. Verify the active map name or open the matching JSON. Opening the returned clip starts restoration. The restore button can repeat the operation after changing the map. The full returned duration maps to the full reference duration. A difference over 15% prompts a check. This guard cannot detect a different take of similar length, inserted frames or a service changing the choreography.
 5. Save the restored MP4, or select a Canvas section and confirm replacement with the restored video. The original mix stays on the Canvas clock. Takes prepared directly from an export retain the leading trim and section boundaries. Join split takes in an editor before replacing a whole section. Files imported independently lack section trim metadata.
 

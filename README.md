@@ -1,5 +1,9 @@
 # The Operative Loop
 
+### [Canvas 3.5.1 · Kling](memory.html?v=351#canvas)
+
+Choose a section and press Kling. Save the prepared reference and generate in Kling. Import the result to restore its timing, then use it in Canvas with the original mix. [Instructions](docs/DIRECTOR.md#351--kling).
+
 ### [Studio 3.5 · Elastic Time](memory.html?v=350#canvas)
 
 Open Elastic Time under Export. Import a motion clip or use a freshly exported take, then make a silent MP4 and save its matching JSON clock. Import the generated performance in the same panel to recover the source timing. [Workflow, tests and limits](docs/DIRECTOR.md#35--elastic-time).
