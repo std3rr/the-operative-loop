@@ -781,3 +781,18 @@ test('turn clip calibration uses local frames, manually aligned mouth and remova
  a.equal(n.clearViews.hidden,true)
  a.equal(n.view.value,'avatar')
 })
+test('Digital Twin takes 180 frames without moving the studio cursor, and supports frame stepping',()=>{
+ const {n}=boot(true)
+ n.formDemo.onclick()
+ n.figure3D.onclick()
+ const t=n.seek.value
+ n.jumpTwin.onclick()
+ n.twinCapture.onclick()
+ a.match(n.twinTime.textContent,/1 \/ 180/)
+ a.match(n.twinStatus.textContent,/6\.00/)
+ a.equal(n.seek.value,t)
+ n.twinNext.onclick()
+ a.match(n.twinTime.textContent,/0\.033/)
+ n.twinPrev.onclick()
+ a.equal(n.twinSeek.value,0)
+})

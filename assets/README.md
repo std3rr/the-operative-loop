@@ -1,5 +1,9 @@
 # Media register
 
+## Studio 3.14 · Digital Twin
+
+The test dance uses procedural gesture commands. The private download contains the user photo and body data. No user photos, neural weights, tokens, rendered user clips or GPU credentials belong in this repository. A local demo fallback is labeled as a control rig.
+
 ## Studio 3.13 · Turn to 3D
 
 The local turn scanner reuses MediaPipe Pose Landmarker Lite and Face Landmarker through vision.js. Model downloads require network access. The clip, selected frames, masks, point clouds and generated textures are processed in the browser and excluded from the score and repository. No third-party generation service is used.

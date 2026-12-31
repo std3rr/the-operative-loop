@@ -1,5 +1,9 @@
 # Decision log
 
+## Studio 3.14 · Digital Twin
+
+The local preview and LHM inputs share one sequence of pose commands. Export SMPL-X joint rotations directly from directions to avoid tracking the control video a second time. Rest axes are idealized. Fingers and expressions stay neutral. A numerical round trip tests the coordinate conversion only. Record neural output quality only after actual inference.
+
 ## Studio 3.13 · Turn to 3D
 
 One local pose worker processes independent frames sequentially. Release each bitmap and terminate the worker before loading facial landmarks. Rank candidates using time, projected shoulder width, visibility and orientation. Fit cross sections to segmented clothing and hair, adjust head and torso depth from side spans, and refine front relief from face landmark depth. Back geometry and UVs use reversed limb correspondence. Extend confident interior colors into uncertain areas with a multi-source flood fill. This approximates hidden surfaces. It cannot infer exact patterns under occlusion, reconstruct hair strands or simulate cloth. Test with node --test tests/turn.test.cjs and verify real mobile capture separately.

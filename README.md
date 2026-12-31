@@ -1,5 +1,9 @@
 # The Operative Loop
 
+## Studio 3.14 · Digital Twin
+
+Open [Digital Twin in Canvas](memory.html?v=3140#canvas). Choose Digital Twin and Play for a silent six-second test. A renders the local dancer or control rig. B only displays a clip you import. For a private GPU handoff, load a full-body photo, use Image → 3D and create a kit. See [the comparison protocol](docs/DIGITAL-TWIN.md).
+
 ## Studio 3.13 · Turn to 3D
 
 Open [Canvas](memory.html?v=3130#canvas), choose Turn video → 3D, select a clip, then Auto build. Start and end facing forward, turn once over 10–15 seconds with arms slightly apart and keep head and feet visible. Use a fixed camera and even light. Press Play to animate the result. Add ZIP audio for music.

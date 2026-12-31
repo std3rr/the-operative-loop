@@ -466,6 +466,18 @@ const Scenes=(()=>{
    return a
   }
   function pause(){for(const a of players.values())a.v.pause();current=null;focus=null}
+  function movement(row,pos,p,monitor,tracks,inPoint){
+    const pattern=row.moveCadence||row.cadence
+    const drive=id=>id==null||id===-2||!Flow.onHit((tracks[id]||tracks[0]).hits,row.start,pos,pattern,tracks[0].grid)?0:level(tracks[id],pos,monitor,tracks[0])
+    const clock=tracks[0]?.grid,t=clock?(pos-clock.origin)*clock.bpm/60:0
+    const phase=Flow.beat(clock?t+Math.max(0,Math.ceil(-t/24))*24:(pos-inPoint)/(tracks[0]?.hits?.[1]||.5),pattern)
+    const m=Doll.motion(p,row.move,phase)
+    const twist=clamp((row.twist||0)+drive(row.turnTrack)*64+m.twist,-85,85)
+    const lift=clamp((row.lift||0)/100+drive(row.kickTrack)+m.lift,0,1)
+    const yaw=m.yaw+(row.yaw||0)+(pos-inPoint)*(row.spin||0)
+    const reach=clamp((row.reach??24)/100+m.reach,-1,1)
+    return {m,yaw,twist,reach,lift}
+  }
   function draw(g,w,h,row,next,pos,playing,p,monitor,tracks,background=false,inPoint=row?.start,photo){
    if(!background&&row===active())for(const light of faceLights)light(pos)
    for(const k of players.keys())if((k!==row&&k!==next)||!usesFile(k)||!k.file)release(k)
@@ -483,15 +495,7 @@ const Scenes=(()=>{
    }
    if(row?.scene==='doll'){
     const head=animate(null,null,0,0,true)
-    const pattern=row.moveCadence||row.cadence
-    const drive=id=>id==null||id===-2||!Flow.onHit((tracks[id]||tracks[0]).hits,row.start,pos,pattern,tracks[0].grid)?0:level(tracks[id],pos,monitor,tracks[0])
-    const clock=tracks[0]?.grid,t=clock?(pos-clock.origin)*clock.bpm/60:0
-    const phase=Flow.beat(clock?t+Math.max(0,Math.ceil(-t/24))*24:(pos-inPoint)/(tracks[0]?.hits?.[1]||.5),pattern)
-    const m=Doll.motion(p,row.move,phase)
-    const twist=clamp((row.twist||0)+drive(row.turnTrack)*64+m.twist,-85,85)
-    const lift=clamp((row.lift||0)/100+drive(row.kickTrack)+m.lift,0,1)
-    const yaw=m.yaw+(row.yaw||0)+(pos-inPoint)*(row.spin||0)
-    const reach=clamp((row.reach??24)/100+m.reach,-1,1)
+    const {m,yaw,twist,reach,lift}=movement(row,pos,p,monitor,tracks,inPoint)
     if(photo&&row.look==='photo'){
      const angle=55*Math.sin(yaw*Math.PI/180)
      const coords=Doll.pose(m.p,angle,clamp(twist,-35,35),reach,lift).map(([x,y,z])=>[x*2.1/(2.1-z),y*2.1/(2.1-z)+.084])
@@ -629,7 +633,7 @@ const Scenes=(()=>{
    files.set(id,file)
    change({scene:'clip',file:id,elasticFile:id,filename:file.name,offset,hold:true},row)
   }
-  return {setDemo:f=>{demoModel=f},setFigure:f=>{figure=f},show,draw,pause,ready,prepare,restore,available:r=>files.has(r.file)}
+  return {movement,setDemo:f=>{demoModel=f},setFigure:f=>{figure=f},show,draw,pause,ready,prepare,restore,available:r=>files.has(r.file)}
  }
  return {time,crop,create,label,usesFile,features,level,facial,preset,bodyHead,expression,mixMood}
 })()

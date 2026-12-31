@@ -1,5 +1,9 @@
 # Counterpulse
 
+## Studio 3.14 · Digital Twin
+
+Take from timeline freezes up to six seconds from the playhead at 30 fps. It follows body motion and the selected 3D method up to a non-3D scene, excluding transition compositing, head zoom and facial effects. Load score.json before the returned video. Step through wrist reversals and foot strikes using the shared playhead.
+
 ## Studio 3.13 · Turn to 3D
 
 Automatic reconstruction samples 17 frames across a front-to-front turn. After scanning, use the time buttons to review front, profile and rear choices. If a view is wrong, choose a manual frame and calibrate it. Replacing the front rebuilds the figure. Use Align face if the mouth drifts or face detection fails. A rear view may be estimated. Keep the original media to rebuild after reload.

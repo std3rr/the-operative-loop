@@ -426,6 +426,19 @@ function vary(p,base,l,j){
 
 const img=new Image()
 let figure=null,demoPhoto=null
+const twinChanged=TwinUI($,tr,()=>figure,()=>{
+ const prior={pos,back,pass,partIndex},data=[]
+ try{
+  const until=Math.min(lengthNow(),pos+6)
+  for(let i=0;i<180&&prior.pos+i/30<until-.000001;i++){
+   pos=prior.pos+i/30
+   const frame=paint('twin')
+   if(!frame)break
+   data.push(frame)
+  }
+  return data
+ }finally{({pos,back,pass,partIndex}=prior);paint()}
+},()=>{if(busy||exporting||recorder?.state==='recording')return false;stop();return true})
 const resetAngles=Angles.init($,tr,()=>figure,(f,auto=false)=>{
  if(busy||exporting||photoJob)throw Error('busy')
  const view=$('view').value
@@ -479,7 +492,7 @@ function setFigure(f){
  hideFit()
  if(f?.redrawFor)f.draw=f.redrawFor(f)
  $('figureFit').hidden=!f?.src
- figure=f;resetAngles();scenes.setFigure(f);photo=f?f.draw:demoPhoto
+ figure=f;twinChanged();resetAngles();scenes.setFigure(f);photo=f?f.draw:demoPhoto
  $('figureReset').hidden=!f
  if(f){
   $('view').value='photo'
@@ -809,10 +822,12 @@ function sectionTime(){
  const u=((pos-a)%(2*span)+2*span)%(2*span)
  return Math.min(b-.00001,a+Math.min(u,2*span-u))
 }
-function paint(){
+function paint(request){
+ const sampling=request==='twin'
  const song=songMode()?lanes[0].plan.at(sectionTime()):null
  if(song){
-  showPart(forced?.index??activeSection(pos))
+  if(sampling)partIndex=activeSection(pos)
+  else showPart(forced?.index??activeSection(pos))
   back=song.back;pass=song.index
   const total=lanes[0].plan.parts.length
   $('passLabel').value='Pass '+(pass+1)+' / '+total
@@ -832,7 +847,7 @@ function paint(){
   p=Anticipation.prepare(p,opening,follow,cue.progress)
  }
  const prepared=$('prepare').checked&&+$('lead').value>0&&cueSet().some(w=>w.end===song?.section?.start)
- meter();showGrid()
+ if(!sampling){meter();showGrid()}
  // For pose views ease into the next sample window. The source film still cuts.
  const cut=!forced&&song?.section?.start
  if(!raw&&!prepared&&cut>0&&pos-cut<.16&&$('view').value!=='video'){
@@ -844,6 +859,12 @@ function paint(){
  const fx=forced?{index:forced.index,mix:1}:song&&fxPlan.length?Transitions.at(fxPlan,pos):null
  const row=fx?sections[fx.index]:null
  const index=fx?.index
+ if(sampling){
+  const r=row?.scene?row:$('view').value==='avatar'?{start:0,scene:'doll'}:null
+  if(r?.scene!=='doll')return null
+  const {m,yaw,twist,reach,lift}=scenes.movement(r,pos,p,monitor,tracks,fx?fxPlan[index].at:0)
+  return [m.p,yaw,twist,reach,lift]
+ }
  if(fx&&fx.mix<1){
   const before=buffer(0),after=buffer(1)
   picture(before.getContext('2d'),sections[index-1],row,true,fxPlan[index-1].at)

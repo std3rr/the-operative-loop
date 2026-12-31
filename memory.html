@@ -173,6 +173,16 @@
 #figureActions[hidden],#figureUse[hidden]{display:none}
 #angles [hidden]{display:none}#angles{padding:10px 12px;border:1px solid #264353;border-radius:12px;margin:10px 0;background:#0b1c29}#angles summary{cursor:pointer;color:#87f4d0}#angles video,#angleCanvas,#fitCanvas{display:block;touch-action:none;width:auto;height:auto;max-height:58svh;max-width:100%;margin:12px auto;border-radius:12px}
 #fitPanel{padding:10px;background:#102433;border-radius:12px}
+#twin{border:1px solid #335360;background:#0d202c;padding:12px;border-radius:14px;margin:12px 0}
+#twin summary{color:#8bf9cf;font-weight:650;cursor:pointer}
+#twin [hidden]{display:none}
+#twins{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px auto;max-width:680px}
+#twins>div{min-width:0;color:#9abad0}
+#twins canvas,#twins video,#twinEmpty{display:block;width:100%;aspect-ratio:3/4;object-fit:contain;background:#05131f;border-radius:10px;margin-top:6px}
+#twinEmpty{display:grid;place-items:center;text-align:center;padding:8px;box-sizing:border-box;border:1px dashed #427086}
+#twinTime{font-variant-numeric:tabular-nums;color:#9cebd4}
+#twinSeek{width:100%}
+#twin .row{margin:8px 0}
 #figure3D{color:#93f6db;border-color:#50ac9c}
 #figureStatus{display:block;margin:6px 0;overflow-wrap:anywhere}
 #faceRack{border:1px solid #48516d;border-radius:14px;padding:12px;background:#101c2a;margin:16px 0;scroll-margin-top:38svh}
@@ -208,6 +218,7 @@
 <p data-t="Välj en låtdel i grafen. Byt scen under grafen eller tryck på en kroppsdel för att styra rörelsen. Demon är tyst. Välj ZIP för att höra din låt.|Pick a song section. Change the scene below the graph or tap a body part to adjust movement. The demo is silent. Load a ZIP to hear your song."></p>
 <div class="row" id="bar">
 <label class="btn primary"><span data-t="① Välj bild eller film|① Choose image or video"></span><input id="film" type="file" accept="image/*,video/*,.mov,.heic,.heif"></label>
+<button id="jumpTwin">Digital Twin</button>
 <button id="jumpTurn" data-t="Snurrfilm → 3D|Turn video → 3D"></button>
 <button id="figure3D" data-t="Bild → 3D|Image → 3D"></button>
 <button id="figureFit" hidden data-t="Passa in leder|Fit joints"></button>
@@ -221,6 +232,19 @@
 <button type="button" class="primary" id="figureUse" hidden></button>
 <button type="button" id="figureCancel" data-t="Avbryt bildimport|Cancel image import"></button>
 </div>
+<details id="twin">
+<summary>3.14 · Digital Twin</summary>
+<p data-t="Jämför ett tyst kroppsprov med en separat rendering. Testdansen är 6 s. För egen koreografi, ställ tidsmarkören i en 3D-scen och hämta upp till 6 s.|Compare a silent body test with a separate render. The test dance runs for 6 s. For your choreography, place the playhead in a 3D scene and take up to 6 s."></p>
+<div class="row"><button id="twinDemo" data-t="Testdans|Test dance"></button><button id="twinCapture" data-t="Hämta från tidslinjen|Take from timeline"></button></div>
+<div id="twins"><div><b id="twinLabel">A</b><canvas width="360" height="480" id="twinA"></canvas></div>
+<div><b data-t="B · Importerad film|B · Imported clip"></b><div id="twinEmpty" data-t="Ladda resultatet från LHM här nedanför.|Load the LHM output below."></div><video hidden id="twinB" muted playsinline preload="auto"></video></div></div>
+<input type="range" min="0" max="179" value="0" step="1" id="twinSeek" aria-label="Frame">
+<div class="row"><button id="twinPrev">−1</button><button class="primary" id="twinPlay" data-t="Spela|Play"></button><button id="twinNext">+1</button><output id="twinTime"></output></div>
+<div class="row"><button id="twinExport" data-t="Skapa LHM-paket|Create LHM kit"></button><a class="btn" hidden id="twinSave" download="Digital-Twin.zip">Digital-Twin.zip</a></div>
+<small data-t="Paketet innehåller ditt foto och rörelser. Inget skickas. LHM körs separat. Vid ny session, öppna samma bild och score.json före filmen.|The kit includes your photo and motion. Nothing is sent. Run LHM separately. In a new session load the same photo and score.json before the clip."></small>
+<div class="row"><label class="btn">score.json<input type="file" id="twinRead" accept=".json"></label><label class="btn"><span data-t="Ladda resultat|Load result"></span><input type="file" id="twinResult" accept="video/*"></label><button id="twinClear" data-t="Ta bort film|Remove clip"></button></div>
+<output id="twinStatus" role="status"></output>
+</details>
 <details id="angles">
 <summary data-t="3.13 · Snurrfilm → 3D och ansikte|3.13 · Turn video → 3D and face"></summary>
 <p data-t="Filma hela kroppen i 10–15 s med fast kamera. Börja och sluta framifrån. Vrid dig ett jämnt varv med armarna en bit ut. Välj Snurrfilm och sedan Bygg automatiskt. Filmen stannar här. Analysmodeller hämtas online.|Film your whole body for 10–15 s with a fixed camera. Start and end facing forward. Turn once at steady speed with arms apart. Choose Turn video then Auto build. Video stays on device. Analysis models download online."></p>
@@ -483,5 +507,5 @@
 <small data-t="Varje hittad gest sparas i banken. Spara hela tagningen lokalt för att minnas den efter omladdning.|Detected gestures go into the bank. Save one take locally to remember it after reload."></small>
 <div class="row" style="margin-top:10px"><button id="save" data-t="Spara minne|Save memory"></button><button id="load" data-t="Återkalla|Recall"></button></div>
 </section></main>
-<script src="video-save.js"></script><script src="transitions.js"></script><script src="archive.js"></script><script src="vision.js?v=3130"></script><script src="body.js"></script><script src="dancer.js"></script><script src="retarget.js"></script><script src="avatar.js?v=3130"></script><script src="figure.js?v=3130"></script><script src="dance-photo.js?v=3130"></script><script src="choreography.js"></script><script src="memory.js"></script><script src="monitor.js?v=301"></script><script src="anticipation.js"></script><script src="sections.js"></script><script src="song.js"></script><script src="learning.js"></script><script src="rigs.js?v=3130"></script><script src="tracking.js"></script><script src="canvas-actor.js?v=3130"></script><script src="canvas-doll.js?v=3130"></script><script src="lip-sync.js?v=340"></script><script src="batch.js"></script><script src="section-export.js?v=342"></script><script src="scenes.js?v=3130"></script><script src="flow.js?v=3130"></script><script src="elastic.js?v=351"></script><script src="elastic-mp4.js?v=350"></script><script src="elastic-ui.js?v=351"></script><script src="turn.js?v=3130"></script><script src="angles.js?v=3130"></script><script src="memory-ui.js?v=3130"></script>
+<script src="video-save.js"></script><script src="transitions.js"></script><script src="archive.js"></script><script src="vision.js?v=3140"></script><script src="body.js"></script><script src="dancer.js"></script><script src="retarget.js"></script><script src="avatar.js?v=3140"></script><script src="figure.js?v=3140"></script><script src="dance-photo.js?v=3140"></script><script src="choreography.js"></script><script src="memory.js"></script><script src="monitor.js?v=301"></script><script src="anticipation.js"></script><script src="sections.js"></script><script src="song.js"></script><script src="learning.js"></script><script src="rigs.js?v=3140"></script><script src="tracking.js"></script><script src="canvas-actor.js?v=3140"></script><script src="canvas-doll.js?v=3140"></script><script src="lip-sync.js?v=340"></script><script src="batch.js"></script><script src="section-export.js?v=342"></script><script src="scenes.js?v=3140"></script><script src="flow.js?v=3140"></script><script src="elastic.js?v=351"></script><script src="elastic-mp4.js?v=350"></script><script src="elastic-ui.js?v=351"></script><script src="turn.js?v=3140"></script><script src="angles.js?v=3140"></script><script src="twin.js?v=3140"></script><script src="twin-ui.js?v=3140"></script><script src="memory-ui.js?v=3140"></script>
 </html>

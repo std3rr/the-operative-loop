@@ -1,5 +1,9 @@
 # From a distinction to a learning agent
 
+## Studio 3.14 · Digital Twin
+
+Shipped local rehearsal, experimental LHM pose export and synchronized clip review. Pending GPU validation of camera centering, anatomical left and right, wrist reversals, foot contact and seam quality. Benchmark a private job against the local RTX 5090 before enabling any paid queue.
+
 ## Studio 3.13 · Turn to 3D
 
 Shipped automatic turn fitting. Validate on real iPhone captures with different lighting, loose clothing, long hair and turns at uneven speeds. Compare facial alignment and silhouette seams against the manual workflow. Explore independent limb depth and confidence-weighted side textures.
