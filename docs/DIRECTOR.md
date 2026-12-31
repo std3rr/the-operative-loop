@@ -1,5 +1,18 @@
 # Counterpulse
 
+## 3.1 · Scenes
+
+Open [Canvas](../memory.html#canvas) and choose a song occurrence. The scene selector is beside a live preview under the graph. The selected view and clip belong to this occurrence, including when two choruses share a phrase. Import the song before configuring the scenes because importing a new song replaces its section list.
+
+- **Global** follows the stage view, including the original movement analysis film. Dancer and Joints use the current motion routes.
+- **Face** animates a drawn character. Head angle and eyebrows follow the head and arms. Mouth opening follows the selected stem, pulse or mix amplitude. It does not infer phonemes.
+- **Video** shows the whole frame. Add several clips at once. The first is assigned immediately. Pick another section and choose a clip from the shared list. Each occurrence starts at its own in point in seconds. By default the remaining clip loops. Hold last frame freezes it instead.
+- **Close-up** crops a clip to the stage aspect ratio. Tap the thumbnail to set the center, then drag Zoom. Follow face downloads the existing landmark model on request. Tracking runs locally. Re-enable tracking after reloading the page. A close-up is a camera operation and leaves the original facial expression intact.
+
+Video scenes play the footage as filmed. They do not retarget limb motion. Use the main film input and Find gestures for motion analysis. Scene videos are muted. Music drives the clock and the recorder captures the stage. Slow decoding can delay the first frame or a loop. A missing clip falls back to the dancer or joints. Save stores scene settings and local file references. Choose the same files again after reopening. Media bytes stay out of presets.
+
+Run `node --test tests/scenes.test.cjs tests/learning-ui.test.cjs`. Verify two portrait clips on iPhone, a seek into a repeated chorus, recording and a cut across an audible beat.
+
 ## 3.0 · Canvas
 
 [Open Canvas](../memory.html#canvas). The same Studio menu appears in Director, Canvas, Studio, Dance and Transfer. Switching between Canvas, Section Memory, Anticipation and Gesture Learning on the same page keeps the session. To move from Director to Canvas with files, use Canvas 3.0 and allow the new tab. Video and soundtrack travel via a same-origin message. Select Find gestures for the new video. Other page changes can discard unsaved work.

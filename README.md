@@ -1,5 +1,9 @@
 # The Operative Loop
 
+### [Studio 3.1 · Scenes](memory.html#canvas)
+
+Watch the silent example cut from a dancer to a face at 8 seconds, then to joints at 16 seconds. Pick a song node and use Scene below the graph to choose a different view or add local videos. Load a song or ZIP for sound. [Scene controls and limitations](docs/DIRECTOR.md#31--scenes).
+
 ### [Studio 3.0 · Canvas](memory.html#canvas)
 
 Pick the last chorus, tap the right arm, choose Repeat and set its pulse. Compare the first chorus. Load your own stems for sound. The example uses a silent 36-second timeline. The Studio menu connects the editors. [Canvas controls and Director monitoring](docs/DIRECTOR.md#30--canvas).

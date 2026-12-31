@@ -200,3 +200,57 @@ test('Canvas edits only the chosen chorus and restores its arm channel',()=>{
  n.flowPlus.onclick();a.ok(parseInt(n.flowScale.textContent)>100)
  n.flowFit.onclick();a.ok(parseInt(n.flowScale.textContent)<50)
 })
+test('each scene cuts on the song clock and preserves independent face settings',async()=>{
+ const {n,advance,store}=boot(true)
+ n.formDemo.onclick()
+ n.sceneType.onchange({target:{value:'photo'}})
+ n.flowMap.children[2].onclick()
+ n.sceneType.onchange({target:{value:'face'}})
+ n.sceneVoice.onchange({target:{value:'2'}})
+ n.flowMap.children[1].onclick()
+ await n.play.onclick()
+ advance(7.98);a.equal(n.sceneType.value,'photo')
+ advance(.03);a.equal(n.sceneType.value,'face')
+ a.equal(n.sceneVoice.value,'2')
+ a.equal(n.play.textContent,'⏸')
+ advance(8);a.equal(n.sceneType.value,'')
+ n.play.onclick()
+ n.save.onclick()
+ const rows=JSON.parse(store['director.memory.22']).form.sections
+ a.equal(rows[1].scene,'face')
+ a.equal(rows[4].scene,undefined)
+ n.formDemo.onclick();n.load.onclick()
+ n.flowMap.children[2].onclick()
+ a.equal(n.sceneVoice.value,'2')
+})
+test('two local clips share no audio and second clip takes over at eight seconds',async()=>{
+ const {env,n,advance,store}=boot(true)
+ const videos=[],released=[],original=env.document.createElement
+ env.URL={createObjectURL:f=>'blob:'+f.name,revokeObjectURL:u=>released.push(u)}
+ env.document.createElement=tag=>{
+  if(tag!=='video')return original()
+  const v={load(){},removeAttribute(){},currentTime:0,paused:true,duration:5,readyState:4,videoWidth:720,videoHeight:1280,
+   pause(){this.paused=true},play(){this.paused=false;return Promise.resolve()}}
+  videos.push(v);return v
+ }
+ n.formDemo.onclick()
+ n.sceneAdd.onclick()
+ n.sceneAdd.onchange({target:{files:[{name:'a.mp4',size:1,lastModified:1},{name:'b.mp4',size:2,lastModified:1}]}})
+ a.equal(videos[0].muted,true)
+ n.flowMap.children[2].onclick()
+ n.sceneType.onchange({target:{value:'close'}})
+ n.sceneClip.onchange({target:{value:JSON.stringify(['b.mp4',2,1])}})
+ n.sceneOffset.onchange({target:{value:1}})
+ n.flowMap.children[1].onclick()
+ await n.play.onclick()
+ const v=videos.at(-1)
+ a.equal(v.src,'blob:a.mp4');a.equal(v.paused,false)
+ advance(8.25)
+ a.equal(v.paused,true);a.ok(released.includes(v.src))
+ const b=videos.findLast(x=>x.src==='blob:b.mp4')
+ a.equal(b.muted,true);a.equal(b.currentTime,1.25)
+ a.equal(n.sceneType.value,'close')
+ n.play.onclick();a.ok(b.paused)
+ n.save.onclick()
+ a.ok(!store['director.memory.22'].includes('blob:'))
+})

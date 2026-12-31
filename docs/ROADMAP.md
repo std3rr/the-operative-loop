@@ -1,5 +1,9 @@
 # From a distinction to a learning agent
 
+## Studio 3.1 · Scenes
+
+A song occurrence now selects a dancer, joint view, audio-driven face or local video with optional close-up tracking. The play and pause icons use matching SVG paths. Next, measure clip startup and cut timing on mobile Safari and explore applying a separate movement analysis to each source.
+
 ## Studio 3.0 · Canvas
 
 The first graph connects song sections, movement methods, five body regions and audio tracks. The same routes drive playback and recording. Next experiments include copying a branch across returns, zoom-dependent detail and direct editing of connections. Verify Safari pinch, page scrolling, media playback after ZIP import and long-song memory use on a physical phone before expanding the graph.

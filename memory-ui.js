@@ -134,6 +134,9 @@ const title=r=>letter(r.id)+' · '+tr(types[r.type])
 const usingForm=()=>filling()&&$('remember').checked&&sections.length>1
 const copyRows=a=>JSON.parse(JSON.stringify(a))
 let routed=[],graphData
+const scenes=Scenes.create($,tr,()=>sections[partIndex],()=>{
+ raw=false;sync();paint()
+},paint)
 function editFlow(i,j,key,value){
  const row=sections[i]
  if(j<0)row.method=value
@@ -177,6 +180,8 @@ function activeSection(t){
 function showPart(index){
  if(index<0||index===partIndex||!clips[index])return
  partIndex=index
+ $('sceneTitle').textContent=tr('Scen · |Scene · ')+title(sections[index])+' · '+sections[index].start.toFixed(1)+' s'
+ scenes.show(sections[index],tracks)
  if(graphData)graph?.(graphData,index)
  const c=clips[index]
  buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)))
@@ -261,9 +266,9 @@ $('again').onclick=()=>{
 }
 function formDemo(){
  failedImport=false;stop();virtual=true;sounds=[];rebuildMix();tracksUI()
- setForm(['verse','chorus','break','verse','chorus'].map((type,i)=>({start:[0,8,16,20,28][i],type,id:[0,1,2,0,1][i]})),'demo36')
+ setForm(['verse','chorus','break','verse','chorus'].map((type,i)=>({start:[0,8,16,20,28][i],type,id:[0,1,2,0,1][i],...(globalThis.location?.hash==='#canvas'?{scene:['','face','bones','','face'][i]}:{})})),'demo36')
  init(M.demo(),.75,false);lanes[0].learn=false;buildTracks(slots);bankUI();paint()
- msg('Tyst demo · förinställda delar. Ladda ljud för automatisk analys.|Silent demo · preset sections. Load audio for automatic detection.')
+ msg('Tyst demo · välj en låtdel och byt scen under grafen. Ladda ZIP för ljud.|Silent demo · pick a section and change the scene below the graph. Load ZIP for sound.')
 }
 $('formDemo').onclick=formDemo
 
@@ -546,14 +551,19 @@ function paint(){
   for(let i=0;i<p.length;i++)p[i]=p[i].map((x,j)=>prior[i][j]+w*(x-prior[i][j]))
  }
  if(song&&!raw)current.forEach((l,j)=>{if(l.original)for(const id of M.groups[j].slice(1))p[id]=base[id].slice()})
- const view=$('view').value,w=canvas.width,h=canvas.height,sz=Math.min(w/aspect,h),x=(w-aspect*sz)/2,y=(h-sz)/2
+ const row=song?sections[partIndex]:null
+ const view=row?.scene||$('view').value,w=canvas.width,h=canvas.height,sz=Math.min(w/aspect,h),x=(w-aspect*sz)/2,y=(h-sz)/2
  g.fillStyle='#08141f';g.fillRect(0,0,w,h)
- if(view==='video'&&original&&v.readyState>=2){
+ const drawn=scenes.draw(g,w,h,row,row&&sections[partIndex+1],pos,!!raf,p,monitor,tracks)
+ if(view!=='video'&&original&&!v.paused)v.pause()
+ if(drawn){
+  // The scene owns this frame, including recording and both previews.
+ }else if(view==='video'&&original&&v.readyState>=2){
   if(!v.seeking&&Math.abs(v.currentTime-body)>(raf&&!back ? .12 : .025))v.currentTime=body
   const src=raw?v:warp(base,p)
   g.drawImage(src,x,y,sz*aspect,sz)
   if($('ghost').checked&&!raw)bones(base,true,sz,x,y)
- }else if(view==='photo'&&photo){
+ }else if((view==='photo'||Scenes.usesFile(row))&&photo){
   const rig=p.map(([a,b])=>[a-frames[0][1][14][0],b-frames[0][1][14][1]+.084])
   photo(g,w,h,Retarget.unpack(rig.flat()))
   if($('ghost').checked&&!raw){
@@ -565,6 +575,7 @@ function paint(){
   if($('ghost').checked&&!raw)bones(base,true,sz,x,y)
   bones(p,false,sz,x,y)
  }
+ if(row)$('sceneLive').getContext('2d').drawImage(canvas,0,0,156,208)
  charts(current);$('seek').value=pos
  $('time').value=song?pos.toFixed(2)+' / '+songLength().toFixed(2)+' s':(back?'← ':'')+body.toFixed(2)+' / '+duration.toFixed(2)+' s'
  $('before').textContent=raw?'A · Original':'B · Sync';$('before').setAttribute('aria-pressed',String(raw))
@@ -577,7 +588,7 @@ function paint(){
 }
 function stop(){
  sequence++
- webActive=false;output?.node.disconnect();output=null
+ scenes.pause();webActive=false;output?.node.disconnect();output=null
  media.pause()
  cancelAnimationFrame(raf);raf=0;v.pause();limit=0
  for(const n of nodes){try{n.stop()}catch{}n.disconnect()}nodes=[]
@@ -589,7 +600,7 @@ function stop(){
 }
 function jump(t){stop();pass=0;back=false;pos=Math.min(lengthNow(),Math.max(0,t));paint()}
 function videoPlay(){
- if(!original||$('view').value!=='video')return
+ if(!original||$('view').value!=='video'||songMode()&&sections[activeSection(pos)]?.scene)return
  v.currentTime=bodyTime();if(back)v.pause();else v.play().catch(()=>{})
 }
 async function run(record=false,until=0,previewEnd=0){

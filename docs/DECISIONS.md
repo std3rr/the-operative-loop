@@ -1,5 +1,11 @@
 # Decision log
 
+## Studio 3.1 · Visual sources per occurrence
+
+Scene selection is independent of gesture routing and phrase identity. Preserve the song transport on every cut. A local video is muted and follows elapsed time within the section. Keep only the current and upcoming scene videos loaded. Save file metadata and scene settings locally, then ask for the files again on reload. Face tracking is opt-in. The manual crop works without a model.
+
+The demo exercises three rendering paths. Tests cover section boundaries, clip offset and repeat behavior, saved face routes, muted playback and releasing video resources. Device-level decoding and tracking performance require a real browser check.
+
 ## Studio 3.0.1 · ZIP playback
 
 Prefer the decoded buffer in Web Audio on both phones and desktops. Keep a second local WAV path for a direct comparison. Use the context clock for Performer and Canvas and keep the A/B transport on the video clock. Measure output just before the destination. Never advance the song automatically to avoid silence. Expose that jump as an explicit action.

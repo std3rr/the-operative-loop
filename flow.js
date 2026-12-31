@@ -69,7 +69,7 @@ const Flow=(()=>{
    }
    edge.setAttribute('d',path);edge.setAttribute('stroke','#68bcaf');edge.setAttribute('stroke-width',2);edge.setAttribute('fill','none')
    svg.append(edge);layer.append(svg)
-   rows.forEach((s,i)=>node(i*146+168,8,122,labels[i]+'\n'+s.start.toFixed(1)+' s',colors[i],()=>{part=-1;pick(i);draw(true)},i===index))
+   rows.forEach((s,i)=>node(i*146+168,8,122,labels[i]+'\n'+s.start.toFixed(1)+' s'+(s.scene?' · '+Scenes.label(s,tr):''),colors[i],()=>{part=-1;pick(i);draw(true)},i===index))
    node(cx,86,174,(open?'▾ ':'▸ ')+(row.method?modes[row.method]:tr('Kroppsdelar|Body parts')),'#89ead0',()=>{if(part<0)open=!open;else open=true;part=-1;draw(true)},part<0)
    if(open)names.forEach((name,j)=>{
     const r=routes[index][j]
