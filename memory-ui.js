@@ -221,6 +221,7 @@ function showPart(index){
 function renderForm(){
  const enabled=filling()&&sections.length
  $('formPanel').hidden=!enabled
+ if(!enabled)$('faceRack').hidden=true
  clips=enabled?Sections.layout(sections,frames,lo,hi,songLength()):[]
  partIndex=-1
  if(!enabled)return

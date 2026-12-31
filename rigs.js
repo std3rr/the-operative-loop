@@ -140,6 +140,7 @@ uniform sampler2D skin,hairTex;
 uniform vec4 brows,eyes,lips,oval,irisInfo;
 uniform vec3 expressionScore,voiceShape;
 uniform vec2 eyeScore;
+uniform float sneer;
 uniform vec2 res,filmSize;
 uniform float filmTime;
 uniform vec4 face,body,light;
@@ -187,6 +188,8 @@ vec3 perform(vec2 st){
  q+=down*2.6*(expressionScore.x*eyeL.y*spot(eyeL,lidSize)+expressionScore.y*eyeR.y*spot(eyeR,lidSize));
  float corner=spot(vec2(abs(mouth.x)-.48*lips.z,mouth.y+.055*w),w*vec2(.245,.235));
  q+=expressionScore.z*corner*w*(.113*down-.046*sign(mouth.x)*axis);
+ float wrinkle=spot(mouth-vec2(-.085*w,-.24*w),w*vec2(.34,.24));
+ q+=down*.092*w*sneer*wrinkle;
  vec3 c=texture2D(skin,q/scale).rgb;
  if(aperture>.001){
   float rx=lips.z*(.33+.10*spread);

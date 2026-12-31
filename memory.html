@@ -164,6 +164,15 @@
 #pulseStrip span:nth-child(4n+1){box-shadow:inset 0 0 0 1px #65d8c1}
 #pulseStrip span.now{background:#83f0cc;color:#061a18}
 #gridNote{display:block;color:#ffcb84;margin:8px 0}
+#faceRack{border:1px solid #48516d;border-radius:14px;padding:12px;background:#101c2a;margin:16px 0;scroll-margin-top:38svh}
+#faceRack h2{color:#dbbdff}
+#faceRack select,#faceRack input{width:100%;min-width:0;font-size:16px;accent-color:#c3a3ff}
+#faceRack label{display:block;padding:6px 0}
+#faceRows>div{display:grid;grid-template-columns: minmax(94px, .82fr) minmax(0,1.3fr);gap:6px;align-items:center;border-top:1px solid #314555;margin-top:12px;padding-top:12px}
+#faceRows strong{font-size:14px}
+#faceRows output,#faceRack output{color:#ceb4ff;font-size:13px}
+#faceRows .steps button.now{outline:2px solid #ffc073;outline-offset:-2px}
+#faceRows .steps button.on{background:#cbb3ff;border-color:#cbb3ff}
 #logicBox{margin:12px 0;background:#101e2b;border:1px solid #355168;border-radius:14px;padding:12px}
 #logicBox select,#logicBox button{width:100%;margin:4px 0}
 #logicBox summary{color:#83f0cc;cursor:pointer}
@@ -309,6 +318,7 @@
 <div id="sceneCloseHead" hidden><label><span data-t="Följ huvudet · zoom|Follow head · zoom"></span> <output id="sceneHeadValue"></output><input type="range" min="1" max="7" step=".1" value="1" id="sceneHeadZoom"></label>
 <small data-t="Öppna Huvud i trädet för att koppla mun, pupiller och bryn.|Open Head in the tree to route mouth, pupils and brows."></small></div>
 <div id="sceneMouth" hidden>
+<button type="button" id="openFaceRack" data-t="Ögon, bryn och grunduttryck ↓|Eyes, brows and expression ↓"></button>
 <div class="row"><label><input id="sceneLip" type="checkbox" checked> HeadAudio</label><output id="sceneViseme" aria-live="off"></output></div>
 <label><span data-t="Tidigare munrörelse|Mouth advance"></span> <output id="sceneDelayVal"></output><input type="range" min="-200" max="200" step="10" id="sceneDelay" value="0"></label>
 <small data-t="Välj ett separat sångspår för lokal läppsynk. Justera om munnen ligger före eller efter rösten.|Select an isolated vocal for local lip sync. Adjust if the mouth leads or trails the voice."></small><button id="scenePreset" data-t="Fördela spår automatiskt|Auto-assign tracks"></button><small data-t="Utgår från spårnamn. Saknade instrument får pulser och saknad röst får mixen.|Uses track names. Missing instruments use grid pulses and missing vocals use the mix."></small><label><span data-t="Uttryck|Expression"></span> <output id="sceneStrengthVal"></output><input type="range" id="sceneStrength" min="0" max="140" step="1"></label>
@@ -384,6 +394,18 @@
 <small data-t="Välj sedan spåret på en kroppsdel eller i canvasen. Endast rörelsen påverkas.|Then select the track on a limb or in Canvas. Only motion is affected."></small></details>
 <small data-t="Välj kroppsdel och ljud. Vita streck är slag. Färgade punkter är gester. Dra reglaget för att flytta dem.|Choose a part and sound. White lines are hits. Coloured dots are gestures. Slide to move them."></small>
 <small data-t="Anslag väljs per kroppsdel. Prova vänster arm på 1, 3, 5 och höger på 2, 4, 6.|Choose hits per body part. Try left arm on 1, 3, 5 and right on 2, 4, 6."></small><div id="lanes"></div>
+<div id="faceRack" hidden>
+<div class="row"><h2 data-t="Ansiktsspår|Face tracks"></h2><small id="faceSection"></small></div>
+<label><span data-t="Grunduttryck|Base expression"></span>
+<select id="faceMood">
+<option value="neutral" data-t="Neutral|Neutral"></option><option value="stink">Stink Face</option>
+<option value="curious" data-t="Skeptisk|Skeptical"></option><option value="delight" data-t="Leende|Smile"></option>
+<option value="glare" data-t="Intensiv|Glare"></option><option value="shock" data-t="Förvånad|Surprised"></option>
+<option value="dreamy" data-t="Drömmande|Dreamy"></option></select></label>
+<label><span data-t="Grundstyrka|Base intensity"></span> <output id="moodValue"></output>
+<input id="moodDepth" type="range" min="0" max="100" step="1"></label>
+<small data-t="Välj ett instrument eller tryck på en tom rad för puls. Dra åt vänster för motsatt rörelse. Mönstret gäller den här sektionen.|Choose an instrument or tap an empty row for a pulse. Slide left to reverse the movement. Patterns apply to this section."></small>
+<div id="faceRows"></div></div>
 <div id="lesson">
 <h2 id="learnt"></h2>
 <div id="pocket"><canvas id="mini" width="240" height="320"></canvas><div><button id="miniPlay" class="primary" aria-label="Play / Pause">▶</button><button id="miniAB">A/B</button><output id="miniTime"></output></div></div>
@@ -403,5 +425,5 @@
 <small data-t="Varje hittad gest sparas i banken. Spara hela tagningen lokalt för att minnas den efter omladdning.|Detected gestures go into the bank. Save one take locally to remember it after reload."></small>
 <div class="row" style="margin-top:10px"><button id="save" data-t="Spara minne|Save memory"></button><button id="load" data-t="Återkalla|Recall"></button></div>
 </section></main>
-<script src="video-save.js"></script><script src="transitions.js"></script><script src="archive.js"></script><script src="vision.js"></script><script src="body.js"></script><script src="dancer.js"></script><script src="retarget.js"></script><script src="dance-photo.js?v=370"></script><script src="choreography.js"></script><script src="memory.js"></script><script src="monitor.js?v=301"></script><script src="anticipation.js"></script><script src="sections.js"></script><script src="song.js"></script><script src="learning.js"></script><script src="rigs.js?v=340"></script><script src="tracking.js"></script><script src="canvas-actor.js"></script><script src="canvas-doll.js?v=370"></script><script src="lip-sync.js?v=340"></script><script src="batch.js"></script><script src="section-export.js?v=342"></script><script src="scenes.js?v=370"></script><script src="flow.js?v=370"></script><script src="elastic.js?v=351"></script><script src="elastic-mp4.js?v=350"></script><script src="elastic-ui.js?v=351"></script><script src="memory-ui.js?v=370"></script>
+<script src="video-save.js"></script><script src="transitions.js"></script><script src="archive.js"></script><script src="vision.js"></script><script src="body.js"></script><script src="dancer.js"></script><script src="retarget.js"></script><script src="dance-photo.js?v=380"></script><script src="choreography.js"></script><script src="memory.js"></script><script src="monitor.js?v=301"></script><script src="anticipation.js"></script><script src="sections.js"></script><script src="song.js"></script><script src="learning.js"></script><script src="rigs.js?v=380"></script><script src="tracking.js"></script><script src="canvas-actor.js?v=380"></script><script src="canvas-doll.js?v=380"></script><script src="lip-sync.js?v=340"></script><script src="batch.js"></script><script src="section-export.js?v=342"></script><script src="scenes.js?v=380"></script><script src="flow.js?v=380"></script><script src="elastic.js?v=351"></script><script src="elastic-mp4.js?v=350"></script><script src="elastic-ui.js?v=351"></script><script src="memory-ui.js?v=380"></script>
 </html>

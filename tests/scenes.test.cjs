@@ -15,3 +15,13 @@ test('framing stays inside wide and tall videos at the edges',()=>{
   a.equal(r.w/r.h,.75)
  }
 })
+test('a base expression adds asymmetric lids and brows without replacing speech',()=>{
+ const clean=[.72,.1,0,0,0,0,0]
+ const base=Scenes.expression({mood:'stink'},clean)
+ a.ok(base[5]>base[6]);a.ok(base[2]<base[4]);a.ok(base[7]<0)
+ a.equal(base[0],.72)
+ a.deepEqual(Scenes.expression({mood:'stink',moodDepth:0},clean).slice(0,7),clean)
+ const hit=Scenes.expression({mood:'stink',faceDepth:{2:-50}},[.72,.1,.6,0,0,0,0])
+ a.ok(hit[2]<base[2]);a.equal(hit[4],base[4])
+ a.equal(Scenes.expression({},[0,0,null,null,null,0,0])[2],null)
+})

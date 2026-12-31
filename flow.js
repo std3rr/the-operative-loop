@@ -139,8 +139,7 @@ const Flow=(()=>{
   const p=periods[pattern]||1,x=Math.max(0,t-(pattern==='even'?1:0))
   return Math.floor(x/p)+Math.min(1,x%p)
  }
- function onHit(hits,start,t,pattern,grid){
-  if(!pattern||pattern==='all')return true
+ function hitIndex(hits,start,t,grid){
   function lower(time,include){
    let a=0,b=hits.length
    while(a<b){
@@ -150,8 +149,12 @@ const Flow=(()=>{
    }
    return a
   }
-  if(grid){const i=lower(t,true)-1;return i>=0&&hits[i]>=start&&accepts(slot(hits[i],grid),pattern)}
-  return accepts(lower(t,true)-lower(start,false)-1,pattern)
+  const i=lower(t,true)-1
+  if(i<0||hits[i]<start)return -1
+  return grid?slot(hits[i],grid):i-lower(start,false)
+ }
+ function onHit(hits,start,t,pattern,grid){
+  return !pattern||pattern==='all'||accepts(hitIndex(hits,start,t,grid),pattern)
  }
  function route(row,i,l,count,n){
   const link=row.links?.[i]||{}
@@ -325,6 +328,6 @@ const Flow=(()=>{
    draw(focus)
   }
  }
- return {detect,slot,steps,combine,thumbnail,zoom,route,mount,patterns,cadence,filterHits,beat,options,onHit}
+ return {hitIndex,detect,slot,steps,combine,thumbnail,zoom,route,mount,patterns,cadence,filterHits,beat,options,onHit}
 })()
 if(typeof module!=='undefined')module.exports=Flow

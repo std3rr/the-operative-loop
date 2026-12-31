@@ -1,5 +1,9 @@
 # The Operative Loop
 
+## Studio 3.8 · Face tracks
+
+In [Canvas](memory.html#canvas), choose a dancer, puppet, portrait, tracked face or drawn face. Use Eyes, brows and expression to jump to Face tracks below the limb lanes. Choose Stink Face and adjust the base intensity. Tap an unassigned eyelid pad to start with a quarter-note pulse, or choose an instrument or logic track. Each section remembers its own settings.
+
 ## Studio 3.7 · Pulse and expression
 
 Import an audio ZIP in [Canvas](memory.html#canvas). Motion tracks estimates BPM and a downbeat for steady 4/4. The eight pads span two bars, including silent beats. Choose Pulse 1/4 to trigger every selected beat or pick an instrument to gate its detected attacks. Pause and use Set 1 here to correct the estimate.

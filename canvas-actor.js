@@ -40,7 +40,7 @@ const Actor=(()=>{
   const canvas=document.createElement('canvas'),gl=canvas.getContext('webgl',{alpha:false,antialias:false})
   if(!gl)throw Error('WebGL')
   const prog=program(gl,vertex,rigFragment),loc=id=>gl.getUniformLocation(prog,id)
-  const u=Object.fromEntries(['actor','skin','hairTex','res','filmSize','brows','eyes','lips','oval','irisInfo','face','body','voiceShape'].map(k=>[k,loc(k)]))
+  const u=Object.fromEntries(['actor','skin','hairTex','res','filmSize','brows','eyes','lips','oval','irisInfo','face','body','voiceShape','eyeScore','expressionScore','sneer'].map(k=>[k,loc(k)]))
   gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer())
   gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([0,0,2,0,0,2]),gl.STATIC_DRAW)
   const attr=gl.getAttribLocation(prog,'point')
@@ -62,6 +62,10 @@ const Actor=(()=>{
    gl.uniform4f(u.irisInfo,anchors[16],anchors[17],0,1)
    const [,eye,left,head,right]=values
    gl.uniform4f(u.face,left*amount,right*amount,eye*amount,eye*amount)
+   const l=(values[5]||0)*amount,r=(values[6]||0)*amount
+   gl.uniform2f(u.eyeScore,Math.max(0,-l),Math.max(0,-r))
+   gl.uniform3f(u.expressionScore,Math.max(0,l),Math.max(0,r),(values[7]||0)*amount)
+   gl.uniform1f(u.sneer,(values[8]||0)*amount)
    gl.uniform4f(u.body,0,0,0,0)
    gl.uniform3f(u.voiceShape,shape.open*amount,shape.wide*amount,head*amount)
    gl.drawArrays(gl.TRIANGLES,0,3)

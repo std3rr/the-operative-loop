@@ -1,5 +1,9 @@
 # Decision log
 
+## Studio 3.8 · Face tracks
+
+Store the new eye lanes at indices 5 and 6, keeping existing face route indices intact. Reuse the same trigger masks, beat grid and sources as the head tree. Compute the base expression plus signed lane responses at song time. Speech aperture remains separate. The photo and tracked-face shader uses local image deformation, including a nose lift. Drawn faces and 3D puppets approximate the same cues with geometric controls. Old scenes default to neutral. No new models or media assets are required.
+
 ## Studio 3.7 · Pulse and expression
 
 Scan 60–200 BPM for weighted circular concentration of onset phase. Favor percussion, score four possible downbeats using onset energy and backbeat evidence, and flag ambiguous accents. This estimates a repeating phase under a constant 4/4 assumption. Weak or sparse input leaves the grid manual. Corrections persist with the score.

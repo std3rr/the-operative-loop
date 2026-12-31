@@ -37,6 +37,26 @@ const Scenes=(()=>{
   while(i>=0&&hits[i]>t)i--
   return i<0?0:Math.exp((hits[i]-t)*8)
  }
+ // Pupil size, left brow, right brow, left lid closure, right closure, smile, nose lift.
+ const moods={
+  neutral:[0,0,0,0,0,0,0],
+  stink:[-.15,-.54,-.22,.78,.46,-.76,.94],
+  curious:[.22,.86,-.18,-.22,.31,.25,.04],
+  delight:[.18,.34,.34,.36,.36,.94,.18],
+  glare:[-.24,-.62,-.62,.35,.35,-.42,.16],
+  shock:[.75,.93,.93,-.7,-.7,-.1,0],
+  dreamy:[.14,.02,.08,.72,.69,.32,0]
+ }
+ function expression(row,source){
+  const v=source.slice(),m=moods[row.mood]||moods.neutral,k=(row.moodDepth??80)/100
+  for(const [j,key] of [1,2,4,5,6].entries()){
+   const offset=m[j]*k
+   if(source[key]==null&&key<5&&!offset)continue
+   v[key]=clamp((source[key]||0)*(row.faceDepth?.[key]??100)/100+offset,-1,1.25)
+  }
+  v[7]=m[5]*k;v[8]=m[6]*k
+  return v
+ }
  function face(g,w,h,p,values,t,shape){
   const [energy,eyes,left,head,right]=values
   const tilt=clamp(head==null?(p[12][0]-p[13][0])*4:head*.45,-.48,.48)
@@ -48,9 +68,15 @@ const Scenes=(()=>{
   const blink=Math.min(1,Math.abs(Math.sin(t*.92+.7))*15)
   for(const d of [-1,1]){
    const x=d*83,drive=d<0?left:right,brow=drive==null?(p[d<0?2:5][1]-p[13][1])*68-energy*12:-32*drive
-   oval(x,-33,56,2+blink*34,'#e1fff6')
-   oval(x+tilt*24,-33,16+eyes*9,blink*(19+eyes*9),'#091721')
-   g.fillStyle='#ffbe85';g.fillRect(x-48,-108+clamp(brow,-32,20),96,12)
+   const lid=blink*clamp(1-(values[d<0?5:6]||0),.02,1.4)
+   oval(x,-33,56,2+lid*34,'#e1fff6')
+   oval(x+tilt*24,-33,16+eyes*9,lid*(19+eyes*9),'#091721')
+   g.save();g.translate(x,-108+clamp(brow,-32,20));g.rotate(d*values[8]*-.24)
+   g.fillStyle='#ffbe85';g.fillRect(-48,0,96,12);g.restore()
+  }
+  if(values[7]){
+   g.strokeStyle='#ffb57d';g.lineWidth=7;g.beginPath();g.moveTo(-78,109-values[7]*38)
+   g.quadraticCurveTo(0,109+values[7]*38,78,109-values[7]*38);g.stroke()
   }
   oval(0,109,66+shape.wide*21,10+shape.open*55,'#ffb57d')
   oval(0,109,56+shape.wide*21,3+shape.open*49,'#07141c')
@@ -93,9 +119,66 @@ const Scenes=(()=>{
    const row=active();if(!row)return
    row.headZoom=+e.target.value;get('HeadValue').value=row.headZoom+'×';paint()
   }
+  let faceLights=[]
+  function faceRows(row,tracks){
+   faceLights=[]
+   const panel=$('faceRack')
+   panel.hidden=!(bodyHead(row)||facial(row))
+   if(panel.hidden)return
+   $('faceSection').textContent=get('Title').textContent
+   $('faceMood').value=row.mood||'neutral'
+   $('moodDepth').value=row.moodDepth??80
+   $('moodValue').value=$('moodDepth').value+'%'
+   $('faceMood').onchange=e=>{row.mood=e.target.value;paint()}
+   $('moodDepth').oninput=e=>{row.moodDepth=+e.target.value;$('moodValue').value=row.moodDepth+'%';paint()}
+   $('faceRows').replaceChildren(...[5,6,2,4,1].map(j=>{
+    const title=tr(j===5?'Vänster öga|Left eye':j===6?'Höger öga|Right eye':features[j])
+    const lane=document.createElement('div'),label=document.createElement('strong')
+    label.textContent=title
+    function control(tag,name){
+     const el=document.createElement(tag)
+     el.setAttribute('aria-label',title+' · '+tr(name))
+     return el
+    }
+    const source=control('select','Ljud|Sound'),pads=control('div','Åtta steg|Eight steps')
+    const meter=control('output','Styrka|Depth'),depth=control('input','Styrka|Depth')
+    const choice=row.faceTracks?.[j]??(j===1?-1:-2)
+    source.replaceChildren(...(j===1?[]:[new Option(tr(j>=5?'Vila|Rest':'Rörelse|Motion'),'-2')]),new Option(tr('Hela mixen|Full mix'),'-1'),...tracks.map((s,i)=>new Option((i+1)+' · '+s.name,String(i))))
+    source.value=String(choice)
+    const patch=(key,value)=>{row[key]??={};row[key][j]=value}
+    source.onchange=e=>{patch('faceTracks',+e.target.value);update()}
+    pads.className='steps'
+    Flow.steps(pads,choice===-2?'00000000':row.faceCadence?.[j]||'all',tr,value=>{
+     if(choice===-2)patch('faceTracks',0)
+     patch('faceCadence',value);update()
+    })
+    if(choice!==-2){
+     const hits=(tracks[choice]||tracks[0]).hits
+     let prior=-1
+     faceLights.push(t=>{
+      const i=Flow.hitIndex(hits,row.start,t,tracks[0].grid)%8
+      if(prior===i)return
+      if(prior>=0)pads.children[prior].classList.toggle('now',false)
+      if(i>=0)pads.children[i].classList.toggle('now',true)
+      prior=i
+     })
+    }
+    depth.type='range';depth.min=-120;depth.max=120;depth.step=5;depth.value=row.faceDepth?.[j]??100
+    function readout(){
+     const v=+depth.value
+     meter.value=tr(v===0?'Av|Off':j===1?(v>0?'Större|Larger':'Mindre|Smaller'):j>=5?(v>0?'Knip|Squint':'Öppna|Widen'):(v>0?'Höj|Raise':'Sänk|Lower'))+' '+Math.abs(v)+'%'
+    }
+    depth.oninput=()=>{patch('faceDepth',+depth.value);readout();paint()}
+    readout()
+    lane.append(label,source,pads,meter,depth)
+    return lane
+   }))
+  }
+  $('openFaceRack').onclick=()=>$('faceRack').scrollIntoView?.({block:'start'})
   function show(row,tracks){
    if(!row)return
    if(!files.has(row.file))get('Thumb').getContext('2d').clearRect(0,0,240,get('Thumb').height)
+   faceRows(row,tracks)
    const video=usesFile(row)
    get('Type').value=row.scene||''
    if($('stage').style)$('stage').style.touchAction=row.scene==='doll'?'pan-y':''
@@ -225,6 +308,7 @@ const Scenes=(()=>{
   }
   function pause(){for(const a of players.values())a.v.pause();current=null;focus=null}
   function draw(g,w,h,row,next,pos,playing,p,monitor,tracks,background=false,inPoint=row?.start,photo){
+   if(!background&&row===active())for(const light of faceLights)light(pos)
    for(const k of players.keys())if((k!==row&&k!==next)||!usesFile(k)||!k.file)release(k)
    const a=usesFile(row)&&row.file&&load(row)
    if(usesFile(next)&&next.file){
@@ -254,11 +338,11 @@ const Scenes=(()=>{
     return false
    }
    function animate(src,anchors,W,H,body=false){
-    const values=features.map((_,j)=>{
+    const values=expression(row,features.concat([null,null]).map((_,j)=>{
      const track=row.faceTracks?.[j]??(j===0?row.voice??-1:j===1?-1:-2)
      if(j>0&&track!==-2&&!Flow.onHit((tracks[track]||tracks[0]).hits,row.start,pos,row.faceCadence?.[j],tracks[0].grid))return 0
      return track===-2?null:level(tracks[track],pos,monitor,tracks[0])
-    })
+    }))
     const i=row.faceTracks?.[0]??row.voice??-1
     const buf=tracks[i]?.buf
     const lips=row.lip!==false&&LipSync.shape(tracks[i]?.visemes,pos+(row.delay||0)/1000)
@@ -373,6 +457,6 @@ const Scenes=(()=>{
   }
   return {show,draw,pause,ready,prepare,restore,available:r=>files.has(r.file)}
  }
- return {time,crop,create,label,usesFile,features,level,facial,preset,bodyHead}
+ return {time,crop,create,label,usesFile,features,level,facial,preset,bodyHead,expression}
 })()
 if(typeof module!=='undefined')module.exports=Scenes

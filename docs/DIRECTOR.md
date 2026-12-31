@@ -1,5 +1,11 @@
 # Counterpulse
 
+## Studio 3.8 · Face tracks
+
+Face tracks has five eight-step lanes for left and right eye closure, left and right eyebrow lift and shared pupil dilation. Choose the input before programming the pattern, or tap a resting row to start with only the tapped step. A gold outline follows each lane’s most recent hit. Negative intensity reverses an accent. Zero removes the accent while retaining the base mood. The base intensity is independent of these signed controls. The scene expression slider remains the master.
+
+Try Stink Face at 65%, kick on the left brow with negative intensity, snare on the right with positive intensity and just pad 8 on the left eye. Select a vocal for the mouth. Scrub or loop the same bar to verify the pattern. Switch to another section to create a different expression. Reopening the head tree shows the same pupil and brow sources.
+
 ## Studio 3.7 · Pulse and expression
 
 On ZIP or audio import, the grid reports a BPM estimate and the downbeat in seconds. Check the first and fifth indicators against two consecutive bars. If a pickup or a break confuses the estimate, pause on a clear downbeat and choose Set 1 here. Correct BPM separately if the grid drifts. Restore estimate resets both. Turn off sync to count each instrument's own hits per section.

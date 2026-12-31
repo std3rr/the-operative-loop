@@ -98,13 +98,16 @@ const Doll=(()=>{
    solid(add(add(q[14],mul(d,.78)),turn([0,0,.071],upper)),[.019,.019,.008],mint,d,upper)
    beam(13,12,.035,onyx)
    const [,eyes,left,nod,right]=head?.values||[0,0,0,0,0]
+   const smile=head?.values?.[7]||0
    const face=upper+.22*nod
    solid(q[12],[.071,.088,.074],ice,undefined,face)
    solid(add(q[12],turn([0,0,.046],face)),[.069,.042,.042],onyx,undefined,face)
    solid(add(q[12],turn([0,.024,.081],face)),[.019+.006*(head?.wide||0),.002+.012*(head?.open||0),.005],mint,undefined,face)
    for(const s of [-1,1]){
+    const lid=head?.values?.[s<0?5:6]||0
+    if(smile)solid(add(q[12],turn([s*.018,.024-.006*smile,.079],face)),[.009,.002,.004],mint,turn([s*smile*.6,1,0],face),face)
     solid(add(q[12],turn([s*.026,-.023-.009*(s<0?left:right),.081],face)),[.014,.0025,.005],shell,undefined,face)
-    solid(add(q[12],turn([s*.026,-.004,.085],face)),[.009+eyes*.004,.013+eyes*.004,.005],mint,undefined,face)
+    solid(add(q[12],turn([s*.026,-.004,.085],face)),[.009+eyes*.004,Math.max(.001,(.013+eyes*.004)*(1-lid)),.005],mint,undefined,face)
     solid(add(q[12],turn([s*.071,0,0],face)),[.014,.042,.042],shell,undefined,face)
    }
    return c
