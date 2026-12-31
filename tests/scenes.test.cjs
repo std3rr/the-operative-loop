@@ -39,3 +39,20 @@ test('bass attack and release are seekable, independent of display FPS and combi
  a.ok(v[0]>0&&v[6]>0&&v[6]<.5)
  a.equal(at(1.9)[6],at(1.9)[6])
 })
+test('anticipation peaks on the exact off-grid onset, then releases independently of seek order',()=>{
+ const track={hits:[1.037,1.19,3.737]},route={track:0,depth:80,advance:200,release:400}
+ const at=t=>Scenes.mixMood({moodRoutes:{stink:route}},[track],null,t)[6]
+ const near=(t,level)=>a.ok(Math.abs(at(t)-level*.94*.8)<1e-8,t+' → '+at(t))
+ near(.8,0);near(.937,.5);near(1.037,1);near(1.19,1);near(1.59,.1)
+ near(3.737,1);near(.937,.5)
+ a.ok(at(1.12)<at(1.037))
+ route.release=0;near(1.19,1);near(1.2,0)
+})
+test('two expressions anticipate different instruments and empty detections stay silent',()=>{
+ const routes={stink:{track:0,depth:100,advance:500},shock:{track:1,depth:100,advance:50}}
+ const amounts={}
+ const at=(time,hits)=>Scenes.mixMood({moodRoutes:routes},[{hits},{hits}],null,time,(k,v)=>amounts[k]=v)
+ at(.75,[1]);a.equal(amounts.shock,0);a.ok(Math.abs(amounts.stink-.5)<1e-8)
+ at(1,[1]);a.equal(amounts.stink,1);a.equal(amounts.shock,1)
+ at(1,[]);a.equal(amounts.shock,0);a.equal(amounts.stink,0)
+})

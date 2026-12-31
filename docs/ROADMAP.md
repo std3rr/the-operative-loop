@@ -1,5 +1,9 @@
 # From a distinction to a learning agent
 
+## Studio 3.10 · Anticipation
+
+Shipped per-expression anticipation, curve preview, and a shared still/video chooser. A 120 BPM test compares the meter at 400 and 500 ms during seeking and simulated section recording. Test the iOS picker with HEIC and MOV and compare fast accents against the exported frame cadence on device.
+
 ## Studio 3.9 · Expression dynamics and personal dancers
 
 Shipped instrument-driven expression layers, attack and release, plus temporary user photos for portraits and dancing cutouts. Verify on a phone with a front-facing photo, a cropped portrait, a long bass note and a snare accent. Check seek, export and reset. Future work includes occlusion handling and manual joint correction.

@@ -164,6 +164,10 @@
 #pulseStrip span:nth-child(4n+1){box-shadow:inset 0 0 0 1px #65d8c1}
 #pulseStrip span.now{background:#83f0cc;color:#061a18}
 #gridNote{display:block;color:#ffcb84;margin:8px 0}
+#moodCurve{width:100%;height:auto;display:block;margin:10px 0 4px;background:#091320;border-radius:9px}
+#moodPreview small{display:block;color:#b9c9df}
+#moodPreview #moodNext{color:#ffcb84}
+#faceRack #moodAttackWrap[hidden]{display:none}
 #moodActive button{width:100%;text-align:left;margin:4px 0;overflow-wrap:anywhere}
 #moodActive meter{display:block;width:100%;height:14px;accent-color:#83f0cc}
 #figureStatus{display:block;margin:6px 0;overflow-wrap:anywhere}
@@ -199,8 +203,7 @@
 <h1>Canvas<span style="color:#83f0cc">.</span></h1>
 <p data-t="Välj en låtdel i grafen. Byt scen under grafen eller tryck på en kroppsdel för att styra rörelsen. Demon är tyst. Välj ZIP för att höra din låt.|Pick a song section. Change the scene below the graph or tap a body part to adjust movement. The demo is silent. Load a ZIP to hear your song."></p>
 <div class="row" id="bar">
-<label class="btn primary"><span data-t="① Välj film|① Choose video"></span><input id="film" type="file" accept="video/*,.mov"></label>
-<label class="btn"><span data-t="Egen bild|Your image"></span><input id="figureFile" type="file" accept="image/*"></label>
+<label class="btn primary"><span data-t="① Välj bild eller film|① Choose image or video"></span><input id="film" type="file" accept="image/*,video/*,.mov,.heic,.heif"></label>
 <button id="figureReset" hidden data-t="Återställ dansaren|Restore dancer"></button>
 <button id="analyse"  disabled data-t="Hitta rörelser|Find gestures"></button>
 <label class="btn"><span data-t="② ZIP / ljudspår|② ZIP / audio"></span><input id="audio" type="file" accept=".zip,audio/*" multiple></label>
@@ -232,7 +235,7 @@
 <div class="row" id="elHandoff">
 <a class="btn primary" id="elOut" hidden></a>
 <a class="btn" href="https://app.klingai.com/" target="_blank" rel="noopener noreferrer" data-t="Öppna Kling|Open Kling"></a>
-<label class="btn"><span data-t="Läs in från Kling|Import from Kling"></span><input type="file" id="elReturn" accept="video/*,.mov"></label>
+<label class="btn"><span data-t="Läs in från Kling|Import from Kling"></span><input type="file" id="elReturn" accept="image/*,video/*,.mov,.heic,.heif"></label>
 <button id="elUse" hidden data-t="Använd i Canvas|Use in Canvas"></button></div>
 <div class="row"><label id="elHistoryRow" hidden><span data-t="Förberett klipp|Prepared clip"></span> <select id="elHistory"></select></label></div>
 <small id="elWhich" data-t="Tidskartan sparas automatiskt i den här webbläsaren.|Timing is saved automatically in this browser."></small>
@@ -242,7 +245,7 @@
 <div class="elGrid">
 <div>
 <b data-t="1 · Förbered rörelsen|1 · Prepare motion"></b>
-<div class="row"><label class="btn"><span data-t="Öppna originalfilm|Open source video"></span><input id="elSource" type="file" accept="video/*,.mov"></label>
+<div class="row"><label class="btn"><span data-t="Öppna originalfilm|Open source video"></span><input id="elSource" type="file" accept="image/*,video/*,.mov,.heic,.heif"></label>
 <button id="elLast" disabled data-t="Använd export|Use export"></button></div>
 <small id="elName" data-t="Välj en film på 3–30 s eller exportera en sektion ovan.|Choose a 3–30 s video or export a section above."></small>
 <label id="elPowerBox"><span data-t="Maximal töjning|Maximum stretch"></span> <output id="elPowerVal">2.5×</output>
@@ -331,7 +334,7 @@
 <small data-t="Tryck på en ansiktsdel i trädet för att koppla ett spår. Munnen reagerar på både klang och nivå.|Tap a face node to route a track. The mouth responds to both tone and level."></small><label><span data-t="Ljud till munnen|Mouth input"></span><select id="sceneVoice"></select></label></div>
 <div id="sceneVideo" hidden>
 <button id="sceneStart" data-t="Starta spårning · hämta modell|Start tracking · download model"></button>
-<label class="btn"><span data-t="Välj filmer · lokal spårning i Possession|Choose clips · local tracking in Possession"></span><input type="file" id="sceneAdd" accept="video/*,.mov" multiple></label>
+<label class="btn"><span data-t="Välj filmer · lokal spårning i Possession|Choose clips · local tracking in Possession"></span><input type="file" id="sceneAdd" accept="image/*,video/*,.mov,.heic,.heif" multiple></label>
 <select id="sceneClip" aria-label="Film / Video"></select>
 <div class="row"><label><span data-t="Start i filmen (s)|Clip start (s)"></span> <input type="number" step=".1" min="0" value="0" id="sceneOffset"></label>
 <label><input type="checkbox" id="sceneHold"> <span data-t="Frys sista bilden|Hold last frame"></span></label></div>
@@ -411,7 +414,15 @@
 <div id="moodControls">
 <label><span data-t="Styr uttrycket med|Drive expression with"></span><select id="moodSource"></select></label>
 <div id="moodTimes">
-<label>Attack <output id="moodAttackVal"></output><input type="range" min="0" max="2000" step="10" id="moodAttack"></label>
+<label><span data-t="Försprång|Anticipation"></span> <output id="moodAdvanceVal"></output><input type="range" min="0" max="2000" step="10" id="moodAdvance"></label>
+<div class="row"><button id="advance0" data-t="Av|Off"></button><button id="advance150">150 ms</button><button id="advance500">500 ms</button></div>
+<small data-t="Med försprång når minen sin topp på anslaget. Av följer ljudnivån med Attack.|Anticipation peaks on each hit. Off follows the sound level with Attack."></small>
+<div id="moodPreview" hidden>
+<canvas id="moodCurve" width="600" height="112" aria-hidden="true"></canvas>
+<small data-t="Mint · nu ／ Guld · anslag ／ Lila · styrka|Mint · now ／ Gold · hits ／ Purple · intensity"></small>
+<small id="moodNext"></small>
+</div>
+<label id="moodAttackWrap">Attack <output id="moodAttackVal"></output><input type="range" min="0" max="2000" step="10" id="moodAttack"></label>
 <label>Release <output id="moodReleaseVal"></output><input type="range" min="0" max="5000" step="10" id="moodRelease"></label></div>
 <label><span data-t="Grundstyrka|Base intensity"></span> <output id="moodValue"></output>
 <input id="moodDepth" type="range" min="0" max="100" step="1"></label>
@@ -438,5 +449,5 @@
 <small data-t="Varje hittad gest sparas i banken. Spara hela tagningen lokalt för att minnas den efter omladdning.|Detected gestures go into the bank. Save one take locally to remember it after reload."></small>
 <div class="row" style="margin-top:10px"><button id="save" data-t="Spara minne|Save memory"></button><button id="load" data-t="Återkalla|Recall"></button></div>
 </section></main>
-<script src="video-save.js"></script><script src="transitions.js"></script><script src="archive.js"></script><script src="vision.js"></script><script src="body.js"></script><script src="dancer.js"></script><script src="retarget.js"></script><script src="figure.js?v=390"></script><script src="dance-photo.js?v=390"></script><script src="choreography.js"></script><script src="memory.js"></script><script src="monitor.js?v=301"></script><script src="anticipation.js"></script><script src="sections.js"></script><script src="song.js"></script><script src="learning.js"></script><script src="rigs.js?v=390"></script><script src="tracking.js"></script><script src="canvas-actor.js?v=390"></script><script src="canvas-doll.js?v=390"></script><script src="lip-sync.js?v=340"></script><script src="batch.js"></script><script src="section-export.js?v=342"></script><script src="scenes.js?v=390"></script><script src="flow.js?v=390"></script><script src="elastic.js?v=351"></script><script src="elastic-mp4.js?v=350"></script><script src="elastic-ui.js?v=351"></script><script src="memory-ui.js?v=390"></script>
+<script src="video-save.js"></script><script src="transitions.js"></script><script src="archive.js"></script><script src="vision.js"></script><script src="body.js"></script><script src="dancer.js"></script><script src="retarget.js"></script><script src="figure.js?v=3100"></script><script src="dance-photo.js?v=3100"></script><script src="choreography.js"></script><script src="memory.js"></script><script src="monitor.js?v=301"></script><script src="anticipation.js"></script><script src="sections.js"></script><script src="song.js"></script><script src="learning.js"></script><script src="rigs.js?v=3100"></script><script src="tracking.js"></script><script src="canvas-actor.js?v=3100"></script><script src="canvas-doll.js?v=3100"></script><script src="lip-sync.js?v=340"></script><script src="batch.js"></script><script src="section-export.js?v=342"></script><script src="scenes.js?v=3100"></script><script src="flow.js?v=3100"></script><script src="elastic.js?v=351"></script><script src="elastic-mp4.js?v=350"></script><script src="elastic-ui.js?v=351"></script><script src="memory-ui.js?v=3100"></script>
 </html>

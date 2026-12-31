@@ -1,5 +1,11 @@
 # Decision log
 
+## Studio 3.10 · Anticipation
+
+Positive lead uses a smoothstep ramp ending at the source onset and exponential release reaching 10% at the chosen release time. Evaluate the stronger of the upcoming ramp and preceding tail to avoid early saturation. Use binary search in the sorted hit list and song time for repeatable seeking. The mix uses the existing local onset detector. Zero or absent lead preserves the original RMS response. No audio or mouth timing is advanced. Individual peaks are subject to competing expression weights, onset detection accuracy and display or export frame sampling.
+
+Dispatch the shared media picker by MIME type with extension fallback for untyped photos. Keep separate image and movie state so either input can be replaced without clearing the other.
+
 ## Studio 3.9 · Expression dynamics and personal dancers
 
 Measure each audio source in 10 ms RMS bins normalized to its active 95th percentile. Synthetic pulse and logic tracks drive 80 ms gates. Cache the one-pole envelope by source and settings. Attack and release specify time to cover 90% of a step change. Sample the curve by song time, including after seeks. Scale combined weights above one to preserve relative contributions. Keep the existing constant expression for older scores.

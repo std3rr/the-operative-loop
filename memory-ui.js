@@ -441,9 +441,8 @@ function setFigure(f){
  paint()
 }
 $('figureReset').onclick=()=>{setFigure(null);$('figureStatus').textContent=tr('Demodansaren är tillbaka.|Demo dancer restored.')}
-$('figureFile').onchange=async e=>{
- const file=e.target.files[0];if(!file||busy)return
- e.target.value='';stop();lock(true)
+async function openFigure(file){
+ stop();lock(true)
  const status=$('figureStatus')
  status.textContent=tr('Letar efter kropp och ansikte lokalt …|Finding body and face locally …')
  try{
@@ -1059,7 +1058,7 @@ $('repeat').onclick=()=>{const l=lanes[active];l.repeat=!l.repeat;l.learn=false;
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()})
 function lock(state){
  busy=state
- for(const id of ['film','figureFile','figureReset','audio','play','flowPlay','miniPlay','audible','retryAudio','record','demo','formDemo','load','save','listen','analyse'])$(id).disabled=state
+ for(const id of ['film','figureReset','audio','play','flowPlay','miniPlay','audible','retryAudio','record','demo','formDemo','load','save','listen','analyse'])$(id).disabled=state
  $('progress').hidden=!state
  if(!state){cueUI();$('analyse').disabled=!clipURL||!Number.isFinite(v.duration);bankUI()}
 }
@@ -1073,8 +1072,11 @@ function seekVideo(t){
  })
 }
 $('film').onchange=e=>{
- const file=e.target.files[0];if(!file)return
- e.target.value='';openMovie(file)
+ const file=e.target.files[0];if(!file||busy)return
+ e.target.value=''
+ const type=file.type||''
+ if(type.startsWith('image/')||(!type.startsWith('video/')&&/\.(?:avif|bmp|gif|heic|heif|jpe?g|jfif|png|tiff?|webp)$/i.test(file.name)))return openFigure(file)
+ return openMovie(file)
 }
 function openMovie(file){
  stop();original=false;$('view').value='photo';$('view').options[2].disabled=true

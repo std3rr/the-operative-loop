@@ -628,7 +628,7 @@ test('a photo can replace the dancer and return to the demo without changing sav
  env.Figure={load:async()=>({draw:()=>{},anchors:[.5]})}
  n.save.onclick()
  const original=store['director.memory.22']
- await n.figureFile.onchange({target:{files:[{name:'a.jpg'}]}})
+ await n.film.onchange({target:{files:[{name:'a.jpg'}]}})
  a.equal(n.figureReset.hidden,false)
  n.figureReset.onclick()
  a.equal(n.figureReset.hidden,true)
@@ -650,4 +650,60 @@ test('section mood sources keep separate attack and release after recall',()=>{
  n.formDemo.onclick();n.load.onclick()
  a.equal(n.moodActive.children.length,2)
  pick(n.faceMood,'stink');a.equal(n.moodRelease.value,820)
+})
+test('one chooser accepts photo and video and keeps the photo when loading a motion clip',async()=>{
+ const {env,n}=boot(true)
+ let images=0
+ env.Figure={load:async()=>{images++;return {draw:()=>{},anchors:[.5]}}}
+ env.URL={createObjectURL:()=> 'blob:movie'}
+ n.video.load=()=>{}
+ const pick=(name,type)=>n.film.onchange({target:{files:[{name,type}]}})
+ await pick('portrait','image/heic')
+ await pick('dance.MOV','')
+ a.equal(n.video.src,'blob:movie');a.equal(images,1)
+ a.equal(n.figureReset.hidden,false);a.equal(n.figureFile,undefined)
+})
+test('lead time follows the selected expression and is recalled separately',()=>{
+ const {n,store}=boot(true)
+ n.formDemo.onclick()
+ const pick=(el,value)=>el.onchange({target:{value}})
+ pick(n.faceMood,'stink');pick(n.moodSource,'0')
+ n.moodAdvance.oninput({target:{value:'230'}})
+ pick(n.faceMood,'shock');pick(n.moodSource,'1')
+ n.moodAdvance.oninput({target:{value:'60'}})
+ n.save.onclick()
+ const routes=JSON.parse(store['director.memory.22']).form.sections[0].moodRoutes
+ a.equal(routes.stink.advance,230);a.equal(routes.shock.advance,60)
+ n.formDemo.onclick();n.load.onclick()
+ pick(n.faceMood,'stink');a.equal(n.moodAdvance.value,230)
+ a.equal(n.moodAttackWrap.hidden,true)
+ n.moodAdvance.oninput({target:{value:'0'}})
+ a.equal(n.moodAttackWrap.hidden,false)
+})
+test('the 120 BPM pulse reaches the same mood depth on seek and in the section export clock',async()=>{
+ const {env,n,advance}=boot(true)
+ n.formDemo.onclick()
+ n.sceneType.onchange({target:{value:'face'}})
+ n.faceMood.onchange({target:{value:'stink'}})
+ n.moodSource.onchange({target:{value:'0'}})
+ n.moodAdvance.oninput({target:{value:'200'}})
+ const read=()=>n.moodActive.children[0].children[0].value
+ n.seek.oninput({target:{value:.4}})
+ const ramp=read()
+ a.ok(Math.abs(ramp-.4)<.00001)
+ n.seek.oninput({target:{value:.5}})
+ a.equal(read(),.8)
+ n.cutMode.value='one';n.cutPre.value=0;n.cutPost.value=0
+ n.stage.captureStream=()=>({getTracks:()=>[]})
+ Object.assign(env,{Blob,URL:{createObjectURL:()=> 'blob:test'}})
+ env.MediaRecorder=env.window.MediaRecorder=class{
+  mimeType='video/mp4'
+  start(){this.state='recording'}
+  stop(){this.state='inactive';this.ondataavailable({data:new Blob(['mock'])});this.onstop()}
+ }
+ const result=n.record.onclick()
+ await new Promise(r=>setImmediate(r))
+ advance(.4);a.ok(Math.abs(read()-ramp)<.00001)
+ advance(.1);a.equal(read(),.8)
+ advance(9);await result
 })

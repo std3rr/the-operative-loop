@@ -1,5 +1,9 @@
 # The Operative Loop
 
+## Studio 3.10 · Anticipation
+
+In [Canvas](memory.html#canvas), use Choose image or video for a local photo or a gesture reference film. A second selection can supply the other input. For music, use ZIP / audio. Under Face tracks, choose Stink Face, select a bass stem and tap 150 ms. Scrub across a gold onset marker to see the expression rise ahead of it. Add a different lead time for each mapped expression. Off restores level following with Attack and Release.
+
 ## Studio 3.9 · Expression dynamics and personal dancers
 
 In [Canvas](memory.html#canvas), choose Your image at the top to replace the bundled dancer locally. For motion, use one front-facing person including hands and feet. Restore dancer reverses the swap without resetting the song or movements. In Face tracks, choose Stink Face, select a bass stem and adjust attack and release. A second expression can follow a different stem in the same section.

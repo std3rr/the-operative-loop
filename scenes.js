@@ -86,12 +86,40 @@ const Scenes=(()=>{
   if(x<=input.length)return out[j]+((out[j+1]??out[j])-out[j])*(x-j)
   return release?out.at(-1)*Math.pow(.1,(input.length-x)*10/release):0
  }
+ // Timeline lookup works for scrubbing, variable frame rates and isolated exports.
+ const mixHits=new WeakMap()
+ function attacks(source){
+  if(!source)return []
+  if(source.hits)return source.hits
+  if(!source.samples)return []
+  if(!mixHits.has(source))mixHits.set(source,Memory.hits(source.samples,source.rate))
+  return mixHits.get(source)
+ }
+ function nextHit(hits,t){
+  let a=0,b=hits.length
+  while(a<b){
+   const i=(a+b)>>1
+   if(hits[i]<t)a=i+1
+   else b=i
+  }
+  return a
+ }
+ function prepareMood(hits,r,t){
+  const i=nextHit(hits,t),release=r.release??450
+  const gap=(hits[i]-t)*1000
+  const x=i<hits.length?clamp(1-gap/r.advance,0,1):0
+  const rise=x*x*(3-2*x)
+  const tail=i&&release?Math.pow(.1,(t-hits[i-1])*1000/release):0
+  // Keep the stronger of overlapping movements. Never add two accents into an early peak.
+  return Math.max(rise,tail)
+ }
  function mixMood(row,tracks,monitor,t,show){
   const v=moods.neutral.slice()
   let total=0
   for(const [name,r] of Object.entries(row.moodRoutes||{})){
    if(!moods[name]||name==='neutral')continue
-   const level=r.track===-2?1:envelope(r.track===-1?monitor:tracks[r.track],r,t)
+   const source=r.track===-1?monitor:tracks[r.track]
+   const level=r.track===-2?1:r.advance>0?prepareMood(attacks(source),r,t):envelope(source,r,t)
    const amount=level*r.depth/100
    total+=amount
    if(show)show(name,amount)
@@ -171,6 +199,26 @@ const Scenes=(()=>{
    const row=active();if(!row)return
    row.headZoom=+e.target.value;get('HeadValue').value=row.headZoom+'×';paint()
   }
+  function previewMood(source,r,t){
+   const hits=attacks(source),i=nextHit(hits,t)
+   const canvas=$('moodCurve'),g=canvas.getContext('2d'),w=canvas.width,h=canvas.height
+   const span=Math.max(2,r.advance/1000+1),left=t-.28*span
+   const x=s=>(s-left)*w/span
+   g.clearRect(0,0,w,h)
+   g.fillStyle='#ffcb84'
+   for(let j=nextHit(hits,left);j<hits.length&&hits[j]<left+span;j++)g.fillRect(x(hits[j]),5,2,h-10)
+   g.beginPath()
+   for(let k=0;k<=w;k+=3){
+    const s=left+k*span/w,y=h-7-(h-14)*prepareMood(hits,r,s)*r.depth/100
+    if(!k)g.moveTo(k,y);else g.lineTo(k,y)
+   }
+   g.lineWidth=4;g.strokeStyle='#cbb3ff';g.stroke()
+   g.fillStyle='#83f0cc';g.fillRect(x(t)-2,0,4,h)
+   const status=$('moodNext')
+   const text=!hits.length?tr('Inga anslag hittades. Prova ett annat spår.|No hits detected. Try a different track.'):
+    i===hits.length?tr('Inga fler anslag|No more hits'):tr('Nästa anslag · |Next hit · ')+hits[i].toFixed(3)+' s'
+   if(status.textContent!==text)status.textContent=text
+  }
   let moodMeter,faceLights=[]
   function faceRows(row,tracks){
    faceLights=[]
@@ -188,20 +236,33 @@ const Scenes=(()=>{
     $('moodTimes').hidden=mode< -1
     $('moodDepth').value=r?.depth??row.moodDepth??80
     $('moodValue').value=$('moodDepth').value+'%'
-    for(const [id,key,def] of [['Attack','attack',90],['Release','release',450]]){
+    function modeUI(ms){
+     $('moodAttackWrap').hidden=ms>0
+     $('moodPreview').hidden=!(ms>0)
+     $('moodAdvanceVal').value=ms>0?ms+' ms':tr('Av|Off')
+    }
+    modeUI(r?.advance??0)
+    for(const [id,key,def] of [['Advance','advance',0],['Attack','attack',90],['Release','release',450]]){
      $('mood'+id).value=r?.[key]??def
      $('mood'+id+'Val').value=$('mood'+id).value+' ms'
      $('mood'+id).oninput=e=>{
       if(!row.moodRoutes?.[name])return
       row.moodRoutes[name][key]=+e.target.value
-      $('mood'+id+'Val').value=e.target.value+' ms';paint()
+      $('mood'+id+'Val').value=e.target.value+' ms'
+      if(key==='advance')modeUI(+e.target.value)
+      paint()
+     }
+    }
+    for(const ms of [0,150,500]){
+     $('advance'+ms).onclick=()=>{
+      const el=$('moodAdvance');el.value=ms;el.oninput({target:el})
      }
     }
     $('moodSource').onchange=e=>{
      const track=+e.target.value
      row.moodRoutes??={}
      if(track===-3)delete row.moodRoutes[name]
-     else row.moodRoutes[name]={track,depth:+$('moodDepth').value,attack:+$('moodAttack').value,release:+$('moodRelease').value}
+     else row.moodRoutes[name]={track,depth:+$('moodDepth').value,advance:+$('moodAdvance').value,attack:+$('moodAttack').value,release:+$('moodRelease').value}
      editMood();paint()
     }
     $('moodDepth').oninput=e=>{
@@ -215,6 +276,7 @@ const Scenes=(()=>{
      const b=document.createElement('button'),bar=document.createElement('meter')
      const title=Array.from($('faceMood').options).find(o=>o?.value===key)?.textContent||key
      b.textContent=title+' · '+(binding.track===-2?tr('Konstant|Constant'):binding.track===-1?'Mix':tracks[binding.track]?.name||'—')
+     if(binding.advance>0&&binding.track!==-2)b.textContent+=' · '+binding.advance+' ms'
      b.onclick=()=>{row.mood=key;$('faceMood').value=key;editMood();paint()}
      bar.min=0;bar.max=1;bar.value=0;meters[key]=bar;b.append(bar);return b
     }))
@@ -437,6 +499,9 @@ const Scenes=(()=>{
     return false
    }
    function animate(src,anchors,W,H,body=false){
+    const selected=row.moodRoutes?.[row.mood]
+    if(!background&&row===active()&&selected?.advance>0&&selected.track>=-1)
+     previewMood(selected.track===-1?monitor:tracks[selected.track],selected,pos)
     const values=expression(row,features.concat([null,null]).map((_,j)=>{
      const track=row.faceTracks?.[j]??(j===0?row.voice??-1:j===1?-1:-2)
      if(j>0&&track!==-2&&!Flow.onHit((tracks[track]||tracks[0]).hits,row.start,pos,row.faceCadence?.[j],tracks[0].grid))return 0

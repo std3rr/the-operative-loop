@@ -1,5 +1,11 @@
 # Counterpulse
 
+## Studio 3.10 · Anticipation
+
+Anticipation is stored per expression and section. Choose a stem, mix, pulse or logic source. Set 0–2000 ms in steps of 10 ms or use a quick choice. With a positive lead the selected depth is the target at each detected hit. The curve shows the selected layer before mixing, with a mint playhead, gold hit markers and a purple response. Release controls the return to neutral. With zero lead the previous level follower and its Attack setting resume. Constant mappings have no hit controls.
+
+Try a 500 ms preparation on bass and 150 ms on snare. At high tempos overlapping ramps may leave little room to relax. Reduce the lead or release. Check the first hit after a cut because the previous scene may conceal the preparation. Selecting a film retains the local photo. Choose Find gestures to extract movement from the film.
+
 ## Studio 3.9 · Expression dynamics and personal dancers
 
 Try Stink Face at 80% with the bass, attack 90 ms and release 450 ms. A sustained bass note holds the expression. Shorten attack for sharper entries or extend release for a slower return. Select Surprised and a snare to layer another response. Use a meter button to return to a mapping, Off to remove it or Neutral to pause the stack. Constant keeps an expression active in silence. The ordinary eye and brow patterns and vocal mouth shapes remain available.
