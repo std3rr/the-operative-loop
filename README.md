@@ -1,5 +1,9 @@
 # The Operative Loop
 
+## Studio 3.20 · Meaning
+
+Open [Director Canvas](memory.html?v=3200#canvas) → Lyrics · Meaning. For a silent test choose Example, Build scenes from lines, then Play. For audio, load a ZIP with a lead vocal stem. Add one TXT phrase per line, repeating choruses in full. Paste or open the text, or include it in the ZIP. A unique highest priority file wins (LRC, SRT, named lyrics TXT, other TXT). Choose the vocal if necessary. Press Sync after pasting. Tap a card to seek, play the line, adjust by 100 ms or set it at the playhead. Save LRC before leaving. Apply to one selected section or rebuild the arrangement and fine-tune its nodes. Restore previous scenes returns to the pre-Meaning arrangement for this song in this tab. The regular save includes applied scenes and their lyric labels.
+
 ## Studio 3.19 · Shot Pairs
 
 Open memory.html → Video export → Batch. Select a full-body target, tap the face in the left preview and fine-tune the portrait. Use Dancer or 3D puppet for dual cameras. Choose As staged for one view per section. Record and save Canvas.zip. Pair each movie with the identically named JPG and TXT. Use edit.json trimIn and trimOut in seconds before joining the shots. This does not submit a generation.

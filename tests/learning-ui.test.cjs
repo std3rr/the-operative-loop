@@ -966,3 +966,33 @@ test('One Take zip links both cuts, seeks across the seam and undoes the placeme
  a.equal(files.at(-1),clips[1].file)
  n.sceneUndo.onclick();a.notEqual(n.sceneType.value,'clip')
 })
+test('Meaning maps a vocal WAV in a ZIP to lyric nodes, seeks, changes the take and restores it',async()=>{
+ const {env,n,store}=boot(true),Batch=require('../batch'),Mix=require('../monitor')
+ const samples=new Float32Array(10*16000)
+ for(const i of [1,4,8])samples.fill(.22,i*16000,(i+1)*16000)
+ const zip=await Batch.zip([['drums.wav',Mix.wav({rate:16000,samples:new Float32Array(samples.length)})],['Lead_Vocals.wav',Mix.wav({rate:16000,samples})],['Lyrics.txt',new Blob(['Stop the clock\nSing a note\nDancing'])]])
+ zip.name='song.zip'
+ Object.assign(env,{Blob,TextDecoder,URL:{createObjectURL:()=> 'blob:test',revokeObjectURL(){}}})
+ const buffer=out=>({length:out.length,duration:out.length/16000,sampleRate:16000,numberOfChannels:1,getChannelData:()=>out})
+ env.OfflineAudioContext=class{
+  async decodeAudioData(bytes){return buffer(Float32Array.from(new Int16Array(bytes,44),x=>x/32768))}
+  createBuffer(_,len){return buffer(new Float32Array(len))}
+ }
+ n.formDemo.onclick()
+ await n.audio.onchange({target:{files:[zip]}})
+ a.equal(n.lyVoice.value,'1')
+ a.equal(n.lyStrip.children.length,3,n.lyStatus.textContent)
+ n.lyStrip.children[1].onclick();a.equal(n.seek.value,4)
+ n.lyLater.onclick();n.lyAll.onclick()
+ a.equal(n.formBar.children.length,4)
+ a.equal(n.sceneHeadZoom.value,4.6)
+ a.equal(n.sceneType.value,'doll')
+ n.save.onclick()
+ const rows=JSON.parse(store['director.memory.22']).form.sections
+ a.equal(rows[2].voice,5);a.equal(rows[2].start,4.1)
+ n.lyUndo.onclick();a.equal(n.lyUndo.hidden,true)
+ n.formDemo.onclick();await n.lyDemo.onclick()
+ a.equal(n.lyStrip.children.length,5)
+ n.lyOne.onclick();a.equal(n.sceneMove.value,'stomp')
+ n.lyUndo.onclick();a.equal(n.sceneType.value,'')
+})

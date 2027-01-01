@@ -1,0 +1,21 @@
+const test=require('node:test'),a=require('node:assert/strict'),M=require('../meaning.js')
+test('lyrics preserve repetitions and cue times, skip structure and instructions',()=>{
+ a.deepEqual(M.parse('[Verse 1]\n[00:04.20][00:13.9]Hey\n[00:06]Go').map(x=>x.start),[4.2,6,13.9])
+ a.deepEqual(M.parse('1\n00:00:02,050 --> 00:00:03,000\nThe clock\nwill stop')[0],{text:'The clock will stop',start:2.05,end:3})
+ a.equal(M.parse('[Vers]\nSång\n[Chorus]\nSång').length,2)
+ a.throws(()=>M.parse('untimed\n[00:12]timed'))
+})
+test('real silences outweigh uneven text, no cues in the instrumental intro',()=>{
+ const samples=new Float32Array(10*16000)
+ for(const [s,e] of [[1,2],[4,5],[8,9]])samples.fill(.22,s*16000,e*16000)
+ const lines=M.align(M.parse('up high\nstop\nsing with me'),samples,16000)
+ lines.forEach((c,i)=>a.ok(Math.abs(c.start-[1,4,8][i])<.09))
+ a.throws(()=>M.align(M.parse('hey'),new Float32Array(1000),16000))
+})
+test('swedish and english route to actual cameras and moves',()=>{
+ a.equal(M.suggest('Open your mouth').zoom>1,true)
+ a.equal(M.suggest('mina fötter stampar').move,'stomp')
+ a.equal(M.suggest('spin again').move,'turn')
+ a.equal(M.suggest('SINGING').zoom>1,true)
+ a.equal(M.suggest('dancing').zoom,1)
+})

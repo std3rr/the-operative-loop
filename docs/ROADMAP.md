@@ -1,5 +1,9 @@
 # From a distinction to a learning agent
 
+## Studio 3.20 · Meaning
+
+Shipped offline phrase estimates, optional mouth-shape evidence, timed file import, editable lyric cards, LRC export and reversible staging. Next compare against hand-labelled starts from isolated lead vocals in both languages. Report median and worst error separately for dense and sparse passages. Verify file picking, timing, audio continuity and horizontal navigation on iPhone. No measured singing accuracy yet.
+
 ## Studio 3.19 · Shot Pairs
 
 Shipped local target crops, side-by-side previews, per-shot prompts and optional 3.6 s handles. Test one short section with both cameras on iPhone, compare the two image crops and trim the results to the same song interval. Measure tracking on matching versus mismatched subjects before attributing failures to cut speed. Imported footage with internal cuts still needs manual section boundaries.

@@ -184,7 +184,7 @@ function routeSong(){
    get variation(){return lane.variation}}
  }))
  fxPlan=Transitions.plan(sections,tracks,songLength(),$('bpm').value)
- graphData={length:songLength(),rows:sections,plan:fxPlan,routes,tracks,names:names.map(tr),labels:sections.map(title),colors:sections.map(r=>palette[r.type]),tr}
+ graphData={length:songLength(),rows:sections,plan:fxPlan,routes,tracks,names:names.map(tr),labels:sections.map(r=>r.lyric?r.lyric.slice(0,12):title(r)),colors:sections.map(r=>palette[r.type]),tr}
  graph?.(graphData,partIndex);director.refresh()
 }
 const director=Director318.mount($,tr,()=>({row:sections[partIndex],index:partIndex,rows:sections,duration:songLength(),tracks,names,title:sections[partIndex]?title(sections[partIndex]):'',routes:graphData?.routes[partIndex],edit:editFlow}),result=>{
@@ -236,6 +236,7 @@ $('sceneUndo').onclick=()=>{
  undoScene();clearUndo();sync();paint()
 }
 function setForm(rows,id){
+ lySong()
  clearUndo()
  logic=[];resetLogic=true;useEstimate(null)
  proposals=copyRows(rows);sections=copyRows(rows);identity=id
@@ -992,6 +993,7 @@ function sectionTime(){
  return Math.min(b-.00001,a+Math.min(u,2*span-u))
 }
 function paint(request){
+ if(!request)lyTick()
  const sampling=request==='twin'||request==='neural'
  const song=songMode()?lanes[0].plan.at(sectionTime()):null
  if(song){
@@ -1443,7 +1445,7 @@ $('seek').oninput=e=>jump(+e.target.value)
 $('view').onchange=()=>{if(raf&&$('view').value==='video')videoPlay();else v.pause();paint()}
 $('ghost').oninput=paint
 $('bpm').oninput=()=>{buildTracks();paint()}
-$('lang').onclick=()=>{en=!en;language()}
+$('lang').onclick=()=>{en=!en;language();lyView()}
 $('gesture').onchange=e=>{lanes[active].pick=e.target.selectedIndex;bankUI();sync();jump(Math.max(0,bank[active][lanes[active].pick].time-(filling()?lo:0)))}
 $('listen').onclick=()=>{const e=bank[active][lanes[active].pick];pos=e.start;run(false,e.end).catch(fail)}
 $('repeat').onclick=()=>{const l=lanes[active];l.repeat=!l.repeat;l.learn=false;raw=false;sync();bankUI();paint()}
@@ -1531,10 +1533,15 @@ $('audio').onchange=async e=>{
  if(!files.length)return
  stop();lock(true,true);$('progress').value=0
  try{
-  const decoder=new OfflineAudioContext(1,1,16000),items=[],result=[],failed=[]
+  const decoder=new OfflineAudioContext(1,1,16000),items=[],result=[],failed=[],texts=[]
   for(const f of files){
    if(/\.zip$/i.test(f.name)){
-    for(const entry of await zipEntries(f))if(!/\.mp4$/i.test(entry.name))items.push({name:entry.name,size:entry.size,bytes:()=>zipBytes(f,entry)})
+    for(const entry of await zipEntries(f,false,true)){
+     if(/\.(txt|lrc|srt)$/i.test(entry.name)){
+      if(entry.size<=400000&&!/(^|\/)(readme|license|credits|kling)\.txt$/i.test(entry.name))
+       texts.push({name:entry.name,read:async()=>new TextDecoder().decode(await zipBytes(f,entry))})
+     }else if(!/\.mp4$/i.test(entry.name))items.push({name:entry.name,size:entry.size,bytes:()=>zipBytes(f,entry)})
+    }
    }else items.push({name:f.name,size:f.size,bytes:()=>f.arrayBuffer()})
   }
   if(!items.length||items.length>12)throw Error(tr('Välj 1–12 spår.|Choose 1–12 tracks.'))
@@ -1564,6 +1571,16 @@ $('audio').onchange=async e=>{
   const rows=await Sections.detect(result.map(a=>a.buf.getChannelData(0)),async progress=>{
    $('progress').value=progress;await new Promise(r=>setTimeout(r,0))
   })
+  if(lyExample){lyExample=false;$('lyText').value=''}
+  const score=name=>/\.lrc$/i.test(name)?3:/\.srt$/i.test(name)?2:/lyric|låttext/i.test(name)?1:0
+  texts.sort((a,b)=>score(b.name)-score(a.name))
+  if(texts.length&&(!texts[1]||score(texts[0].name)>score(texts[1].name))){
+   try{
+    const txt=await texts[0].read()
+    Meaning.parse(txt)
+    $('lyText').value=txt;$('meaning').open=true
+   }catch{}
+  }
   failedImport=false;virtual=false;sounds=result;skipped=failed;rebuildMix()
   const voice=LipSync.vocal(result)
   if(voice>=0){
@@ -1578,6 +1595,7 @@ $('audio').onchange=async e=>{
   buildTracks(patterns.map((re,j)=>{const k=sounds.findIndex(a=>re.test(a.name));return 4+(k<0?j%sounds.length:k)}))
   jump(0);msg(rows.length===1?'Ingen tydlig upprepning. Dela låten manuellt under Justera låtens delar.|No clear repetition. Split the track under Edit song sections.':rows.length+tr(' föreslagna delar · tryck på en bokstav för att jämföra.| suggested sections · tap a letter to compare.'))
  }catch(e){failedImport=true;fail(e)}finally{lock(false)}
+ if(!failedImport&&$('lyText').value?.trim())await lySync()
 }
 $('demo').onclick=()=>{failedImport=false;virtual=false;setForm([],'');sounds=[];rebuildMix();tracksUI();init(M.demo(),.75,false);buildTracks(slots);paint();msg('Demo · 8 s')}
 const key='director.memory.22'
@@ -1670,6 +1688,163 @@ function makeShader(){
 function warp(a,b){
  try{shader??=makeShader();return shader(a,b)}
  catch{$('view').value='bones';msg('Filmvyn kräver WebGL. Visar leder.|Video view requires WebGL. Showing joints.');return v}
+}
+// The draft follows the audio clock independently of the current scene map.
+let lyExample=false,lyrics=[],lyIndex=0,lyLive=-1,lyBackup=null,lyToken=0,lyNodes=[],lySource=-1
+const lyMessage=s=>$('lyStatus').textContent=tr(s)
+const lyLocked=()=>busy||exporting||recorder?.state==='recording'
+function lyReset(){
+ lyToken++;lyrics=[];lyNodes=[];lyLive=-1;lyIndex=0
+ $('lyPlaying').hidden=true;$('lyPlaying').textContent='';$('lyPlan').hidden=true;$('lyStrip').replaceChildren();$('lySync').disabled=false
+}
+function lySong(){
+ lyReset();lyBackup=null;$('lyUndo').hidden=true
+ const voice=LipSync.vocal(sounds)
+ $('lyVoice').replaceChildren(new Option(tr('Välj sångspår|Select vocal stem'),-1),...sounds.map((s,i)=>new Option(s.name,i)))
+ $('lyVoice').value=String(voice)
+ lyMessage(voice>=0?'Sångspår hittat. Öppna text eller klistra in.|Vocal stem found. Open or paste lyrics.':'')
+}
+function lyTick(){
+ if(!lyrics.length)return
+ let i=lyrics.length-1
+ while(i>=0&&lyrics[i].start>pos+.00001)i--
+ if(i>=0&&lyrics[i].end!=null&&lyrics[i].end<=pos)i=-1
+ if(i===lyLive)return
+ lyNodes[lyLive]?.classList.toggle('live',false)
+ lyLive=i;lyNodes[i]?.classList.toggle('live',true)
+ $('lyPlaying').textContent=i<0?'':lyrics[i].text
+ $('lyPlaying').hidden=i<0
+ if(i>=0&&raf&&$('meaning').open)lyReveal(i)
+}
+function lyReveal(i){
+ const el=lyNodes[i],strip=$('lyStrip')
+ if(el)strip.scrollLeft=el.offsetLeft-strip.offsetLeft-10
+}
+function lyView(){
+ $('lyPlan').hidden=!lyrics.length
+ if(!lyrics.length)return
+ lyLive=-1
+ lyNodes=lyrics.map((l,i)=>{
+  const b=document.createElement('button')
+  b.className=l.zoom>1?'face':'body'
+  b.textContent=l.start.toFixed(2)+' s · '+tr(l.zoom>1?'Närbild|Close-up':'Helkropp|Body')+'\n'+l.text.slice(0,42)
+  b.setAttribute('aria-pressed',String(i===lyIndex))
+  b.onclick=()=>{
+   if(lyLocked())return
+   lyNodes[lyIndex].setAttribute('aria-pressed','false');lyIndex=i;b.setAttribute('aria-pressed','true')
+   jump(l.start);lyDescription()
+  }
+  return b
+ })
+ $('lyStrip').replaceChildren(...lyNodes)
+ lyDescription();lyTick()
+}
+function lyDescription(){
+ const l=lyrics[lyIndex]
+ $('lyCurrent').textContent=(lyIndex+1)+' / '+lyrics.length+'　'+l.start.toFixed(2)+' s · '+l.text
+ $('lyTip').textContent=tr(l.tip)+' · '+l.zoom+'×'
+}
+async function lySync(){
+ if(lyLocked())return
+ lyReset()
+ const token=lyToken,src=+$('lyVoice').value,track=sounds[src]
+ try{
+  let lines=Meaning.parse($('lyText').value||'')
+  if(!songLength()||!sections.length)return lyMessage('Öppna ZIP först.|Load a ZIP first.')
+  const timed=lines[0].start!=null
+  if(timed&&track)LipSync.start(track)
+  if(!timed){
+   if(!track)return lyMessage('Välj ett separat sångspår för text utan tider.|Choose an isolated vocal stem for untimed lyrics.')
+   $('lySync').disabled=true;lyMessage('Lyssnar efter fraser …|Finding phrases …')
+   await LipSync.start(track)
+   if(token!==lyToken)return
+   lines=Meaning.align(lines,track.buf.getChannelData(0),track.buf.sampleRate,track.visemes)
+  }
+  if(lines.at(-1).start>=songLength())throw Error('time')
+  if(!filling()){$('fillSong').checked=true;$('fillSong').onchange()}
+  lySource=track?src+4:-1
+  lyrics=lines.map((l,i)=>({...l,...Meaning.suggest(l.text,i)}))
+  lyView()
+  lyMessage(timed?'Filens tider används. Tryck på ett kort för att gå dit.|Using file timestamps. Tap a card to seek.':track.visemes?'Uppskattat från pauser, styrka och munljud. Kontrollera raderna.|Estimated from gaps, energy and mouth sounds. Check the lines.':'Uppskattat från pauser och styrka. Kontrollera raderna.|Estimated from pauses and energy. Check the lines.')
+ }catch(err){
+  lyMessage(err.message==='time'?'Kontrollera tidskoderna. Alla rader måste rymmas i låten.|Check timestamps. All lines must fit the song.':err.message==='silence'?'För lite sång. Välj ett annat spår eller använd tidskoder.|Too little vocal activity. Choose another stem or use timestamps.':'Välj 1–240 rader i TXT, LRC eller SRT.|Choose 1–240 lines in TXT, LRC or SRT.')
+ }finally{if(token===lyToken)$('lySync').disabled=false}
+}
+$('lySync').onclick=lySync
+$('lyText').oninput=()=>{lyExample=false;lyReset();lyMessage('Tryck på Synka när texten är klar.|Press Sync when ready.')}
+$('lyVoice').onchange=()=>{if($('lyText').value)return lySync()}
+$('lyFile').onchange=async e=>{
+ const file=e.target.files[0];e.target.value=''
+ if(!file||lyLocked())return
+ try{
+  if(file.size>400000)throw Error()
+  lyExample=false;$('lyText').value=await file.text();await lySync()
+ }catch{lyMessage('Kunde inte läsa textfilen.|Could not read the text file.')}
+}
+$('lyDemo').onclick=()=>{
+ if(lyLocked())return
+ if(!songLength())formDemo()
+ const len=songLength()
+ lyExample=true
+ $('lyText').value=['Stamp in the rain','Smile at the sky','Turn around','Sing it softly','Wave to the moon'].map((t,i)=>'[00:'+(i*Math.min(7,len/5)).toFixed(2).padStart(5,'0')+']'+t).join('\n')
+ return lySync()
+}
+for(const [id,d] of [['lyEarlier',-.1],['lyLater',.1],['lyNow',0]])$(id).onclick=()=>{
+ if(lyLocked()||!lyrics.length)return
+ const l=lyrics[lyIndex],start=Math.round((d?l.start+d:pos)*1000)/1000
+ if(start<0||start<=lyrics[lyIndex-1]?.start||start>=(lyrics[lyIndex+1]?.start??songLength()))return lyMessage('Behåll raderna i ordning.|Keep lines in order.')
+ l.start=start;delete l.end
+ if(d)jump(start)
+ lyView();lyReveal(lyIndex)
+ lyMessage('Utkast ändrat. Skapa scener igen för att använda tiderna.|Draft changed. Rebuild scenes to apply timing.')
+}
+function lyApply(all){
+ if(lyLocked()||!lyrics.length||!filling()||partIndex<0)return
+ if(all&&lyrics.some((l,i)=>i&&l.start-lyrics[i-1].start<.15))return lyMessage('Lämna minst 0,15 s mellan raderna.|Leave at least 0.15 s between lines.')
+ stop()
+ lyBackup??={rows:copyRows(sections),remember:$('remember').checked}
+ $('lyUndo').hidden=false
+ const scene=l=>({scene:'doll',look:'avatar',move:l.move,headZoom:l.zoom,mood:l.mood,moodDepth:78,moodRoutes:null,voice:lySource,lip:true,faceTracks:{...Scenes.preset(tracks),0:lySource},lyric:l.text})
+ if(all){
+  const families=new Map()
+  sections=lyrics.map(l=>{
+   const key=l.text.toLowerCase()
+   if(!families.has(key))families.set(key,families.size+1)
+   return {id:families.get(key),type:'other',start:l.start,...scene(l)}
+  })
+  if(sections[0].start>0)sections.unshift({start:0,id:0,type:'break',scene:'doll',look:'avatar',move:'swing',voice:lySource})
+  $('remember').checked=true;pos=lyrics[lyIndex].start
+ }else Object.assign(sections[partIndex],scene(lyrics[lyIndex]))
+ raw=false;commitForm()
+ lyMessage('Scener uppdaterade. Tryck på spela i canvasen.|Scenes updated. Press play in Canvas.')
+}
+$('lyListen').onclick=()=>{
+ if(lyLocked()||!lyrics.length)return
+ const l=lyrics[lyIndex]
+ jump(l.start)
+ return run(false,0,Math.min(songLength(),lyrics[lyIndex+1]?.start??songLength(),l.end!=null?l.end+.2:Infinity)).catch(fail)
+}
+$('lyOne').onclick=()=>lyApply(false)
+$('lyAll').onclick=()=>lyApply(true)
+$('lyUndo').onclick=()=>{
+ if(lyLocked()||!lyBackup)return
+ sections=lyBackup.rows;$('remember').checked=lyBackup.remember;lyBackup=null;$('lyUndo').hidden=true;commitForm()
+ lyMessage('Tidigare scener återställda.|Previous scenes restored.')
+}
+$('lySave').onclick=()=>{
+ const link=document.createElement('a')
+ const lines=lyrics.map(l=>{
+  const t=Math.round(l.start*100)
+  return '['+String(Math.floor(t/6000)).padStart(2,'0')+':'+(t%6000/100).toFixed(2).padStart(5,'0')+']'+l.text
+ })
+ link.download='Meaning.lrc';link.href=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/plain;charset=utf-8'}));link.click()
+ setTimeout(()=>URL.revokeObjectURL(link.href),60000)
+}
+
+$('lyOpen').onclick=()=>{
+ if(!songLength()&&!busy)formDemo()
+ if(songLength()&&!filling()&&!lyLocked()){$('fillSong').checked=true;$('fillSong').onchange()}
+ $('meaning').open=true;$('meaning').scrollIntoView?.({block:'center'})
 }
 init(M.demo(),.75,false);language()
 if(['#sections','#anticipation','#canvas'].includes(globalThis.location?.hash))formDemo()

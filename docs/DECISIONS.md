@@ -1,5 +1,9 @@
 # Decision log
 
+## Studio 3.20 · Meaning
+
+TXT alignment scores ordered segments of 40 ms vocal activity using line length, gaps, energy valleys and optional broad HeadAudio viseme counts. It estimates phrase starts without recognizing words. Backing voices, breaths and sustained notes can shift boundaries. LRC and SRT starts bypass inference. SRT ends guide line playback, while scenes run until the next cut. Local Swedish and English keyword rules suggest existing movements, expressions and camera zooms. Unmatched lines alternate body and portrait. Repeated lines share a family. Applying all creates a new section map with a separate instrumental lead-in. Draft timing changes require reapplication. No text or audio is uploaded for analysis and no external generation is requested.
+
 ## Studio 3.19 · Shot Pairs
 
 The motion performer and target identity are independent. One local target covers the whole batch, including both cast slots. Fit the full photo, or crop around a manually selected center using camera zoom and a portrait correction factor. This is a framing estimate, not face detection. Extend short shots inside the song using the existing forced scene clock, preserving edit points and speed. Keep the unpaired and quick export paths unchanged. No target is sent to a service or included in the repository.

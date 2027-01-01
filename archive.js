@@ -29,7 +29,7 @@ function zipFields(dir,pos,end,size,packed,at,disk){
  }
  throw Error('zip')
 }
-async function zipEntries(file,manifest=false){
+async function zipEntries(file,manifest=false,lyrics=false){
  const tail=new DataView(await file.slice(-65577).arrayBuffer())
  let i=tail.byteLength-22
  while(i>=0&&(tail.getUint32(i,true)!==0x06054b50||i+22+tail.getUint16(i+20,true)!==tail.byteLength))i--
@@ -54,7 +54,7 @@ async function zipEntries(file,manifest=false){
   const extra=p+46+u(28)
   if(extra+u(30)+u(32)>dir.byteLength)throw Error('zip')
   const name=new TextDecoder().decode(new Uint8Array(dir.buffer,p+46,u(28)))
-  if(manifest&&name==="edit.json"||/\.(wav|mp3|m4a|aac|ogg|flac|aiff?|opus|mp4)$/i.test(name)&&!/(^|\/)__MACOSX\/|(^|\/)\./.test(name)){
+  if(manifest&&name==="edit.json"||(/\.(wav|mp3|m4a|aac|ogg|flac|aiff?|opus|mp4)$/i.test(name)||lyrics&&/\.(lrc|srt|txt)$/i.test(name))&&!/(^|\/)__MACOSX\/|(^|\/)\./.test(name)){
    entries.push({name,flags:u(8),method:u(10),crc:v(16),...zipFields(dir,extra,extra+u(30),v(24),v(20),v(42),u(34))})
   }
   p+=46+u(28)+u(30)+u(32)
