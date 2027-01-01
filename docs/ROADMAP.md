@@ -1,5 +1,9 @@
 # From a distinction to a learning agent
 
+## Studio 3.19 · Shot Pairs
+
+Shipped local target crops, side-by-side previews, per-shot prompts and optional 3.6 s handles. Test one short section with both cameras on iPhone, compare the two image crops and trim the results to the same song interval. Measure tracking on matching versus mismatched subjects before attributing failures to cut speed. Imported footage with internal cuts still needs manual section boundaries.
+
 ## Studio 3.18 · Director Canvas
 
 Section nodes now open editable character, framing, routing and expression controls. One Take renders can be placed and undone. Automated checks cover isolated edits, the 30 fps boundary between two clips and layout rejection. Next, measure decode latency at split points on mobile Safari with a real multi-camera job. Compare the rendered jaw against the vocal timeline and evaluate full expression transfer.

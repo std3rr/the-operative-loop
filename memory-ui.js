@@ -822,7 +822,7 @@ const elastic=ElasticUI.mount($,tr,()=>{
  $('canvas').scrollIntoView?.({block:'start'});return true
 })
 let klingJobs=[],klingBlobs=[],takeURLs=[],takeTexts=[]
-const prompts=jobs=>new Blob([jobs.map(j=>j.file+'\n'+j.prompt).join('\n\n')],{type:'text/plain;charset=utf-8'})
+const prompts=jobs=>new Blob([jobs.map(j=>j.file+(j.target?' + '+j.target:'')+'\n'+j.prompt).join('\n\n')],{type:'text/plain;charset=utf-8'})
 $('promptFile').onclick=()=>{
  const link=document.createElement('a')
  link.href=URL.createObjectURL(prompts(klingJobs));link.download='Kling.txt';link.click()
@@ -843,6 +843,11 @@ function listTakes(){
   add(card,'small',job.from.toFixed(3)+' – '+job.to.toFixed(3)+' s · '+tr('Trimma |Trim ')+Math.round(job.trimIn*1000)+' / '+Math.round(job.trimOut*1000)+' ms')
   if(span<3||span>30)add(card,'small',tr('Kontrollera längden i Kling.|Check duration in Kling.'))
   const buttons=add(card,'div');buttons.className='row'
+  if(job.targetBlob){
+   const a=add(buttons,'a',tr('Spara JPG|Save JPG'));a.className='btn';a.download=job.target
+   a.href=URL.createObjectURL(job.targetBlob);takeURLs[klingJobs.length+i]=a.href
+   const img=add(a,'img');img.src=a.href;img.width=54;img.alt=job.target
+  }
   const details=add(card,'details');details.open=true
   add(details,'summary',tr('Visa prompt|Show prompt'))
   takeTexts[i]=add(details,'p',job.prompt)
@@ -1247,9 +1252,74 @@ for(const slot of ['A','B','Reset'])$('cast'+slot).onclick=()=>{
  $('castState').textContent=['A','B'].map(k=>k+(cast[k]?' ✓':' —')).join(' · ')
  cutInfo()
 }
+let pairSource=null,pairSeq=0
+function pairSettings(){
+ return {source:pairSource,x:+$('pairX').value/1000,y:+$('pairY').value/1000,size:+$('pairSize').value/100}
+}
+function drawTarget(c,settings,z){
+ const {source,x,y,size}=settings
+ const r=Cuts.rect(source.width,source.height,c.width,c.height,z>1?Math.max(1.01,z*size):1,x,y)
+ const ctx=c.getContext('2d')
+ ctx.fillStyle='#141b20';ctx.fillRect(0,0,c.width,c.height)
+ ctx.drawImage(source,r.x,r.y,r.w,r.h)
+ return r
+}
+function pairPreview(){
+ if(!pairSource)return
+ const settings=pairSettings()
+ drawTarget($('pairBody'),settings,1)
+ const row=sections[partIndex]
+ const zoom=['head','both'].includes($('takeMode').value)?+$('takeZoom').value:row?.headZoom>1?row.headZoom:5
+ drawTarget($('pairFace'),settings,zoom)
+}
+$('pairBody').onclick=e=>{
+ if(!pairSource)return
+ const c=$('pairBody'),b=c.getBoundingClientRect(),r=drawTarget(c,pairSettings(),1)
+ $('pairX').value=Math.round(1000*((e.clientX-b.left)*c.width/b.width-r.x)/r.w)
+ $('pairY').value=Math.round(1000*((e.clientY-b.top)*c.height/b.height-r.y)/r.h)
+ pairPreview()
+}
+for(const k of ['pairX','pairY','pairSize'])$(k).oninput=pairPreview
+$('pairExtend').onchange=cutInfo
+$('pairClear').onclick=()=>{
+ pairSeq++;pairSource=null;$('pairPanel').hidden=true;$('pairMsg').textContent='';$('pairImage').value='';cutInfo()
+}
+$('pairImage').onchange=async e=>{
+ const file=e.target.files[0];if(!file)return
+ $('pairClear').onclick()
+ const id=pairSeq,url=URL.createObjectURL(file)
+ $('pairMsg').textContent=tr('Läser bild …|Reading image …')
+ try{
+  const img=new Image();img.src=url;await img.decode()
+  if(id!==pairSeq)return
+  const c=document.createElement('canvas'),s=Math.min(1,2048/Math.max(img.naturalWidth,img.naturalHeight))
+  c.width=Math.max(1,Math.round(img.naturalWidth*s));c.height=Math.max(1,Math.round(img.naturalHeight*s))
+  c.getContext('2d').drawImage(img,0,0,c.width,c.height)
+  pairSource=c;$('pairMsg').textContent=file.name;$('pairPanel').hidden=false;cutInfo()
+ }catch{if(id===pairSeq)$('pairMsg').textContent=tr('Kan inte läsa bilden. Prova JPG.|Cannot read image. Try JPEG.')}
+ finally{URL.revokeObjectURL(url)}
+}
+async function pairFiles(jobs,entries,settings){
+ const cache=new Map(),c=document.createElement('canvas')
+ c.width=canvas.width;c.height=canvas.height
+ for(const job of jobs){
+  const z=Cuts.targetZoom(job)
+  if(!cache.has(z)){
+   drawTarget(c,settings,z)
+   const blob=await new Promise(resolve=>c.toBlob(resolve,'image/jpeg',.95))
+   if(!blob)throw Error(tr('Kunde inte skapa målbild.|Target image failed.'))
+   cache.set(z,blob)
+  }
+  const base=job.file.replace(/\.[^.]+$/,'')
+  job.target=base+'.jpg';job.promptFile=base+'.txt'
+  Object.defineProperty(job,'targetBlob',{value:cache.get(z)})
+  entries.push([job.target,job.targetBlob],[job.promptFile,new Blob([job.prompt],{type:'text/plain'})])
+ }
+}
 function cutList(){
  const jobs=Cuts.plan(sections,songLength(),$('cutPre').value,$('cutPost').value,+$('cutCap').value)
  const parts=$('cutMode').value==='one'?jobs.filter(x=>x.index===partIndex):jobs
+ if(pairSource&&$('pairExtend').checked)Cuts.extend(parts,songLength(),+$('cutCap').value)
  return Cuts.takes(parts,$('takeMode').value,$('takeZoom').value,$('castBoth').checked)
 }
 function cutInfo(){
@@ -1268,6 +1338,7 @@ function cutInfo(){
  $('capHint').textContent=pre+post>7000?tr('Kortare klipp kräver minst 1 s för själva scenen. Minska extratiden om en längd är grå.|Splitting reserves at least 1 s for the scene. Reduce handles to enable shorter limits.'):''
  $('takeScale').hidden=!['head','both'].includes($('takeMode').value)
  $('takeValue').textContent=($('takeZoom').value||4)+'×'
+ pairPreview()
  const jobs=cutList(),j=jobs[0]
  $('cutInfo').textContent=!j||!songMode()?tr('Öppna en låt med sektioner.|Open a sectioned song.'):
  (mode==='one'?title(sections[j.index])+' · ':'')+jobs.length+tr(' klipp · | clips · ')+
@@ -1281,7 +1352,8 @@ async function exportMovie(quick=false){
  finishFigure(photoJob)
  const cuts=quick||['one','all'].includes($('cutMode').value)
  const jobs=quick?Cuts.plan(sections,songLength(),$('cutPre').value,$('cutPost').value).filter(j=>j.index===partIndex):cuts?cutList():[]
- const here=pos,zip=!quick&&($('cutMode').value==='all'||jobs.length>1)
+ const pairing=cuts&&!quick&&pairSource?pairSettings():null
+ const here=pos,zip=!quick&&(pairing||$('cutMode').value==='all'||jobs.length>1)
  if(quick&&jobs.length&&(jobs[0].to-jobs[0].from>30||jobs[0].to-jobs[0].from<3))throw Error(tr('Välj en sektion på 3–30 s inklusive extratid.|Select a 3–30 s section including handles.'))
  if(cuts&&(!songMode()||!jobs.length))throw Error(tr('Välj en låt med sektioner.|Choose a sectioned song.'))
  stop();exporting=true
@@ -1324,6 +1396,7 @@ async function exportMovie(quick=false){
    return {blob:entries[0][1],job:jobs[0]}
   }
   const link=$('download')
+  if(pairing)await pairFiles(jobs,entries,pairing)
   if(zip)entries.push(['Kling.txt',prompts(jobs)])
   if(zip)entries.push(['edit.json',new Blob([JSON.stringify({targetFPS:30,seconds:jobs},null,2)])])
   const blob=zip?await Batch.zip(entries):entries[0][1]

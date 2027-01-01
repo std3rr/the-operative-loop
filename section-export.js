@@ -36,14 +36,33 @@ const Cuts=(()=>{
    ...cut,cast,camera,zoom:camera==='head'?Math.min(7,Math.max(1.5,+zoom||4)):camera==='body'?1:undefined
   }))))
  }
+ function targetZoom(job){
+  if(job.camera==='body')return 1
+  if(job.zoom>1)return job.zoom
+  return job.camera==='head'||['possess','face','portrait','close'].includes(job.scene)?5:1
+ }
+ function rect(iw,ih,W,H,z,x,y){
+  const scale=z<=1?Math.min(W/iw,H/ih):Math.max(W/iw,H/ih,z*H/ih)
+  const w=iw*scale,h=ih*scale
+  const offset=(v,size,center)=>v<=size?(size-v)/2:Math.min(0,Math.max(size-v,size/2-center*v))
+  return {x:offset(w,W,x),y:offset(h,H,y),w,h}
+ }
+ function extend(jobs,length,cap){
+  const duration=Math.min(3.6,length,cap||Infinity)
+  for(const j of jobs)if(j.to-j.from<duration){
+   j.from=Math.max(0,Math.min(length-duration,(j.from+j.to-duration)/2))
+   j.to=j.from+duration
+  }
+  return jobs
+ }
  function prompt(job){
-  const face=job.zoom>1||job.camera==='head'||job.camera!=='body'&&['possess','face','portrait','close'].includes(job.scene)
-  const focus=face?'Keep the head and shoulders framed. Preserve precise mouth shapes, eyebrow accents, blinks and subtle head turns.':
+  const face=targetZoom(job)>1
+  const focus=face?'Keep this portrait framing without pulling back. Preserve precise mouth shapes, eyebrow accents, blinks and subtle head turns.':
    job.scene==='film'?'Keep the order and timing of every gesture and facial expression.':
    'Match the full-body performance, including independent arm movements, foot contacts and knee accents.'
   return 'Use the subject image for identity, clothing and setting. Follow the entire motion clip at original speed, including the beginning and end. '+focus+
    ' Preserve tiny twitches, asymmetric accents, abrupt stops and mechanical reversals. Keep the framing stable. No extra gestures, smoothing, cuts or camera moves.'
  }
- return {plan,ms,fits,prompt,applyScene,takes}
+ return {rect,targetZoom,extend,plan,ms,fits,prompt,applyScene,takes}
 })()
 if(typeof module!=='undefined')module.exports=Cuts

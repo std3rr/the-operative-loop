@@ -1,5 +1,9 @@
 # Decision log
 
+## Studio 3.19 · Shot Pairs
+
+The motion performer and target identity are independent. One local target covers the whole batch, including both cast slots. Fit the full photo, or crop around a manually selected center using camera zoom and a portrait correction factor. This is a framing estimate, not face detection. Extend short shots inside the song using the existing forced scene clock, preserving edit points and speed. Keep the unpaired and quick export paths unchanged. No target is sent to a service or included in the repository.
+
 ## 3.18 · Separate editable controls from rendered footage
 
 Keep one section state shared by graph, compact inspector and detailed controls. Preserve song time when switching to rendered media. Link the selected camera by frame numbers in edit.json and reject gaps or changed section boundaries before committing any changes. The alternate approach of matching files by name alone loses timing when multiple cuts share one section. Retain the original checkpoint for future motion edits. A flattened clip can be reframed or tracked with Possession.

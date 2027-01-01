@@ -1,5 +1,9 @@
 # The Operative Loop
 
+## Studio 3.19 · Shot Pairs
+
+Open memory.html → Video export → Batch. Select a full-body target, tap the face in the left preview and fine-tune the portrait. Use Dancer or 3D puppet for dual cameras. Choose As staged for one view per section. Record and save Canvas.zip. Pair each movie with the identically named JPG and TXT. Use edit.json trimIn and trimOut in seconds before joining the shots. This does not submit a generation.
+
 ## Studio 3.18 · Director Canvas
 
 [Open Director Canvas](memory.html?v=3180#canvas). Tap a section, then Character, Camera, Instrument or Expression. Try routing alternate steps to the left and right brows. The close-up and live monitor show changes on the current section. The detailed editors remain available below.

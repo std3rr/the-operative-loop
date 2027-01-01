@@ -845,6 +845,47 @@ test('apply one scene, undo, then export both cameras for five sections',async()
  a.match(content,/eyebrow/);a.match(content,/foot contacts/)
  a.equal(n.sceneHeadZoom.value,2)
 })
+test('paired ZIP includes matching targets and prompts for each camera',async()=>{
+ const {env,n,advance}=boot(true)
+ n.formDemo.onclick()
+ n.sceneType.onchange({target:{value:'doll'}})
+ n.sceneHeadZoom.oninput({target:{value:'2'}})
+ n.sceneAll.onclick()
+ n.seek.oninput({target:{value:12}})
+ a.equal(n.sceneType.value,'doll')
+ a.equal(n.sceneHeadZoom.value,2)
+ n.sceneUndo.onclick()
+ a.notEqual(n.sceneType.value,'doll')
+ n.seek.oninput({target:{value:0}})
+ n.sceneAll.onclick()
+ n.setupPair.onclick();a.equal(n.cutMode.value,'all');a.equal(n.takeMode.value,'both');n.takeZoom.value=4
+ n.cutPre.value=400;n.cutPost.value=400;n.cutMode.oninput()
+ a.match(n.cutInfo.textContent,/10 /)
+ n.stage.captureStream=()=>({getTracks:()=>[]})
+ let archive
+ Object.assign(env,{Blob,TextEncoder,URL:{revokeObjectURL(){},createObjectURL:b=>{if(b.type==='application/zip')archive=b;return 'blob:zip'}}})
+ env.MediaRecorder=env.window.MediaRecorder=class{
+  mimeType='video/mp4'
+  start(){this.state='recording'}
+  stop(){this.state='inactive';this.ondataavailable({data:new Blob(['mock'])});this.onstop()}
+ }
+ env.Image=class{naturalWidth=1000;naturalHeight=1500;async decode(){}}
+ const old=env.document.createElement
+ env.document.createElement=tag=>tag==='canvas'?{...old(),toBlob:f=>f(new Blob(['jpg']))}:old()
+ n.pairX.value=500;n.pairY.value=250;n.pairSize.value=100
+ await n.pairImage.onchange({target:{files:[{name:'example.jpg'}]}})
+ a.equal(n.pairPanel.hidden,false)
+ const result=n.record.onclick()
+ for(let j=0;j<10;j++){await new Promise(r=>setImmediate(r));advance(10)}
+ await result
+ a.equal(n.takeList.children.length,10)
+ const content=await archive.text()
+ a.ok(content.includes('Canvas-05-01-head.mp4')&&content.includes('Canvas-05-01-body.mp4'))
+ for(const camera of ['head','body'])for(const ext of ['jpg','txt'])
+  a.ok(content.includes('Canvas-05-01-'+camera+'.'+ext))
+ a.match(content,/eyebrow/);a.match(content,/foot contacts/)
+ a.equal(n.sceneHeadZoom.value,2)
+})
 test('One Take builds a five-section two-camera job once, with no photo on model reuse',async()=>{
  const {env,n}=boot(true)
  n.formDemo.onclick()
