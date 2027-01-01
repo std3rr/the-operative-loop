@@ -17,6 +17,14 @@ const Cuts=(()=>{
   })
   return jobs
  }
+ function blocks(rows,length,before,after,cap=8){
+  if(!rows.length||!(length>0))return []
+  let index=0
+  return plan([{start:0}],length,before,after,cap||8).map(job=>{
+   while(index+1<rows.length&&rows[index+1].start<=job.start)index++
+   return {...job,index,scene:rows[index].scene||'default',continuous:true}
+  })
+ }
  function applyScene(rows,index,links){
   const keys='scene look move moveCadence spin twist yaw depth reach lift kickTrack turnTrack headZoom voice lip delay strength faceDepth faceTracks faceCadence mood moodDepth moodRoutes file filename offset hold follow x y zoom elasticFile'.split(' ')
   if(links)keys.push('links','method','cadence')
@@ -63,6 +71,6 @@ const Cuts=(()=>{
   return 'Use the subject image for identity, clothing and setting. Follow the entire motion clip at original speed, including the beginning and end. '+focus+
    ' Preserve tiny twitches, asymmetric accents, abrupt stops and mechanical reversals. Keep the framing stable. No extra gestures, smoothing, cuts or camera moves.'
  }
- return {rect,targetZoom,extend,plan,ms,fits,prompt,applyScene,takes}
+ return {rect,targetZoom,extend,blocks,plan,ms,fits,prompt,applyScene,takes}
 })()
 if(typeof module!=='undefined')module.exports=Cuts

@@ -1,5 +1,9 @@
 # From a distinction to a learning agent
 
+## Studio 3.20.1 · Continuous shots
+
+Test a single swing shot before sending a full batch. Compare arm visibility and timing with the same target. Check Safari recording times against edit.json.
+
 ## Studio 3.20 · Meaning
 
 Shipped offline phrase estimates, optional mouth-shape evidence, timed file import, editable lyric cards, LRC export and reversible staging. Next compare against hand-labelled starts from isolated lead vocals in both languages. Report median and worst error separately for dense and sparse passages. Verify file picking, timing, audio continuity and horizontal navigation on iPhone. No measured singing accuracy yet.

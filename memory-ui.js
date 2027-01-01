@@ -986,7 +986,7 @@ function buffer(i){
  return b
 }
 function sectionTime(){
- if(!forced)return pos
+ if(!forced||forced.continuous)return pos
  const a=sections[forced.index].start,b=sections[forced.index+1]?.start??songLength(),span=b-a
  if(span<=0)return pos
  const u=((pos-a)%(2*span)+2*span)%(2*span)
@@ -998,7 +998,7 @@ function paint(request){
  const song=songMode()?lanes[0].plan.at(sectionTime()):null
  if(song){
   if(sampling)partIndex=activeSection(pos)
-  else showPart(forced?.index??activeSection(pos))
+  else showPart(forced&&!forced.continuous?forced.index:activeSection(pos))
   back=song.back;pass=song.index
   const total=lanes[0].plan.parts.length
   $('passLabel').value='Pass '+(pass+1)+' / '+total
@@ -1027,7 +1027,7 @@ function paint(request){
   for(let i=0;i<p.length;i++)p[i]=p[i].map((x,j)=>prior[i][j]+w*(x-prior[i][j]))
  }
  if(song&&!raw)current.forEach((l,j)=>{if(l.original)for(const id of M.groups[j].slice(1))p[id]=base[id].slice()})
- const fx=forced?{index:forced.index,mix:1}:song&&fxPlan.length?Transitions.at(fxPlan,pos):null
+ const fx=forced?{index:forced.continuous?activeSection(pos):forced.index,mix:1}:song&&fxPlan.length?Transitions.at(fxPlan,pos):null
  const row=fx?sections[fx.index]:null
  const index=fx?.index
  if(request==='neural'){
@@ -1319,6 +1319,10 @@ async function pairFiles(jobs,entries,settings){
  }
 }
 function cutList(){
+ if($('cutMode').value==='all'&&$('takeMode').value==='joined'){
+  const jobs=Cuts.blocks(sections,songLength(),$('cutPre').value,$('cutPost').value,+$('cutCap').value)
+  return Cuts.takes(jobs,'body',1,$('castBoth').checked)
+ }
  const jobs=Cuts.plan(sections,songLength(),$('cutPre').value,$('cutPost').value,+$('cutCap').value)
  const parts=$('cutMode').value==='one'?jobs.filter(x=>x.index===partIndex):jobs
  if(pairSource&&$('pairExtend').checked)Cuts.extend(parts,songLength(),+$('cutCap').value)
@@ -1328,6 +1332,10 @@ function cutInfo(){
  const mode=$('cutMode').value
  $('cutPanel').hidden=mode!=='one'&&mode!=='all'
  if($('cutPanel').hidden)return
+ $('joinedBody').disabled=mode!=='all'
+ if(mode!=='all'&&$('takeMode').value==='joined')$('takeMode').value='body'
+ const joined=$('takeMode').value==='joined'
+ $('joinedHelp').hidden=!joined
  const [pre,post]=['cutPre','cutPost'].map(k=>{
   const ms=Cuts.ms($(k).value)
   const label=ms+' ms · '+(ms/1000).toFixed(3).replace('.',en?'.':',')+' s'
@@ -1337,7 +1345,9 @@ function cutInfo(){
  })
  for(const opt of $('cutCap').options)opt.disabled=!Cuts.fits(pre,post,+opt.value)
  if(!Cuts.fits(pre,post,+$('cutCap').value))$('cutCap').value='0'
- $('capHint').textContent=pre+post>7000?tr('Kortare klipp kräver minst 1 s för själva scenen. Minska extratiden om en längd är grå.|Splitting reserves at least 1 s for the scene. Reduce handles to enable shorter limits.'):''
+ $('cutCap').options[0].disabled=joined
+ if(joined&&!+$('cutCap').value)$('cutCap').value=pre+post<=7000?'8':'10'
+ $('capHint').textContent=joined&&pre+post>9000?tr('Minska extratiden till högst 9 s totalt.|Reduce handles to 9 s total or less.'):pre+post>7000?tr('Kortare klipp kräver minst 1 s för själva scenen. Minska extratiden om en längd är grå.|Splitting reserves at least 1 s for the scene. Reduce handles to enable shorter limits.'):''
  $('takeScale').hidden=!['head','both'].includes($('takeMode').value)
  $('takeValue').textContent=($('takeZoom').value||4)+'×'
  pairPreview()
@@ -1358,16 +1368,19 @@ async function exportMovie(quick=false){
  const here=pos,zip=!quick&&(pairing||$('cutMode').value==='all'||jobs.length>1)
  if(quick&&jobs.length&&(jobs[0].to-jobs[0].from>30||jobs[0].to-jobs[0].from<3))throw Error(tr('Välj en sektion på 3–30 s inklusive extratid.|Select a 3–30 s section including handles.'))
  if(cuts&&(!songMode()||!jobs.length))throw Error(tr('Välj en låt med sektioner.|Choose a sectioned song.'))
+ const joined=jobs[0]?.continuous
+ if(joined&&!Cuts.fits($('cutPre').value,$('cutPost').value,+$('cutCap').value||8))throw Error(tr('Minska extratiden.|Reduce handles.'))
  stop();exporting=true
  const token=sequence,entries=[]
  $('record').disabled=true
  try{
-  const rows=cuts?[...new Set(jobs.map(x=>sections[x.index]))]:songMode()?sections:[]
+  const rows=joined?sections:cuts?[...new Set(jobs.map(x=>sections[x.index]))]:songMode()?sections:[]
   for(const row of rows)if(Scenes.usesFile(row)&&!scenes.available(row))throw Error(tr('Välj videon för |Select video for ')+title(row))
-  for(const job of jobs){
+  for(const job of joined?sections.map((_,index)=>({...jobs[0],index})):jobs){
    const row=sections[job.index],view=row.scene||$('view').value
    if(job.camera&&job.camera!=='scene'&&!['avatar','doll','photo'].includes(view))
     throw Error(tr('Välj Dansare eller 3D-docka för |Choose Dancer or 3D puppet for ')+title(row))
+   if(joined&&$('castBoth').checked&&!cast.B)throw Error(tr('Välj karaktär B.|Select character B.'))
    if(job.cast&&(!cast[job.cast]||!(view==='avatar'||view==='doll'&&row.look==='avatar')))
     throw Error(tr('Välj 3D från bild för |Choose 3D from image for ')+title(row))
   }

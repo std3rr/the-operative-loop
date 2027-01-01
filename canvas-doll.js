@@ -140,7 +140,10 @@ const Doll=(()=>{
    lift=Math.max(0,Math.sin(2*a))**2;p[10][0]+=.09*lift
    p[11][1]-=.17*lift;arm(0,-.5,-1.65-lift)
   }else if(move==='swing'){
-   for(const j of [0,3])arm(j,.98*s,1.35*s+.27*c)
+   // Keep the trailing elbow outside the rib cage while the leading arm opens.
+   for(const [j,side] of [[0,-1],[3,1]]){
+    arm(j,side*.77+.5*s,side*1.04+.64*s+.18*c)
+   }
    yaw=26*s;twist=18*c
   }else if(move==='box'){
    arm(0,-.32,-2.62);arm(3,1.15-.6*c,1.7+.9*c)

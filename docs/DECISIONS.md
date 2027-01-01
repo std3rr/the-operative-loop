@@ -1,5 +1,9 @@
 # Decision log
 
+## Studio 3.20.1 · Continuous shots
+
+A lyric line changes choreography independently of the recording boundary. Continuous full-body shots use song time across rows, skip transition effects and divide the song evenly within the chosen cap including handles. Swing uses opposite outward arm offsets to keep the trailing elbow clear of the torso. This is a preset correction, not collision detection.
+
 ## Studio 3.20 · Meaning
 
 TXT alignment scores ordered segments of 40 ms vocal activity using line length, gaps, energy valleys and optional broad HeadAudio viseme counts. It estimates phrase starts without recognizing words. Backing voices, breaths and sustained notes can shift boundaries. LRC and SRT starts bypass inference. SRT ends guide line playback, while scenes run until the next cut. Local Swedish and English keyword rules suggest existing movements, expressions and camera zooms. Unmatched lines alternate body and portrait. Repeated lines share a family. Applying all creates a new section map with a separate instrumental lead-in. Draft timing changes require reapplication. No text or audio is uploaded for analysis and no external generation is requested.
