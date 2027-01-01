@@ -1,5 +1,9 @@
 # Media register
 
+## Studio 3.17 · Private characters
+
+A OneTake.safetensors checkpoint contains a reconstructable likeness. Keep it private alongside source photos. Loading it for a new job sends character data to the renderer. The checkpoint, generated clips, personal media and access tokens do not belong in this repository.
+
 ## Studio 3.15 · Neural Engine
 
 The GPU path sends a working JPEG and body parameters to the personal HF job only after consent. No personal inputs or credentials ship with Studio. lhm-job.py adapts the official public LHM container at runtime. Weights and upstream code remain external.

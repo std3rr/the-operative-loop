@@ -2,7 +2,12 @@
 const Neural=($,tr,prepare,showResult)=>{
  let id=null,timer=0,payload=null,loading=false,pending=false,owner='',movie,run=0
  const log=s=>$('hfState').textContent=tr(s)
+ let savedFor='',modelURL='',clipURLs=[]
  const errors={
+  camera:'Välj kamera i steg ③.|Choose a camera in step ③.',
+  length:'Max 600 s sammanlagd film. Välj färre kameror eller delar.|Limit 600 s combined output. Select fewer cameras or sections.',
+  song:'Välj en låt med sektioner eller prov i A.|Choose a sectioned song or sample A.',
+  changed:'Underlaget ändrades. Kontrollera inställningarna.|Inputs changed. Check settings.',
   session:'Anslut Hugging Face på nytt.|Reconnect Hugging Face.',
   scope:'Kontrollera läs- och hanteringsrätt för Jobs. Avbryt om porten blockeras.|Check Jobs read and manage access. Cancel if the port is blocked.',
   balance:'Kontrollera ditt HF-saldo.|Check your HF credits.',
@@ -10,7 +15,7 @@ const Neural=($,tr,prepare,showResult)=>{
   renew:'Förnya anslutningen före start.|Reconnect before starting.',
   active:'Kontrollera aktiva jobb hos Hugging Face.|Check active jobs on Hugging Face.',
   config:'Servern är inte konfigurerad.|Server setup missing.',
-  size:'För stort underlag. Avbryt jobbet.|Input too large. Cancel the job.',
+  size:'För stort underlag. Välj kortare avsnitt.|Input too large. Choose a shorter section.',
   job:'Sessionen har ändrats. Kontrollera HF Jobs.|Session changed. Check HF Jobs.',
   photo:'Välj helkroppsbild och Bild → 3D först.|Load a full-body photo and choose Image → 3D first.'
  }
@@ -32,7 +37,7 @@ const Neural=($,tr,prepare,showResult)=>{
  async function api(op,body){
   const r=await fetch('/api/neural/'+op,{method:'POST',headers:{'X-Studio-Action':'neural',...(id?{'X-Job-Id':id}:{})},body,cache:'no-store',redirect:'error'})
   if(!r.ok)throw Error((await r.json()).error)
-  return op==='result'?r.blob():r.json()
+  return op==='result'||op==='model'?r.blob():r.json()
  }
  function ui(){
   $('hfName').textContent=owner?'@'+owner:''
@@ -50,20 +55,58 @@ const Neural=($,tr,prepare,showResult)=>{
  function clear(){
   run++;clearTimeout(timer);payload=null;id=null;loading=false;pending=false;$('hfConsent').checked=false;ui()
  }
+ async function clips(blob){
+  const files=$('hfFiles');files.replaceChildren()
+  clipURLs.forEach(u=>URL.revokeObjectURL(u));clipURLs=[]
+  if(blob.type!=='application/zip'){showResult(blob);return}
+  for(const item of await zipEntries(blob)){
+   const a=document.createElement('a')
+   a.className='btn';a.textContent=item.name;a.href='#';a.download=item.name
+   a.onclick=async e=>{
+    e.preventDefault()
+    if(!a.dataset.ready){
+     const movie=new Blob([await zipBytes(blob,item)],{type:'video/mp4'})
+     a.href=URL.createObjectURL(movie);clipURLs.push(a.href);a.dataset.ready='1'
+     a.textContent=item.name+' ↓';showResult(movie)
+    }else{
+     const link=document.createElement('a');link.download=item.name;link.href=a.href;link.click()
+    }
+   }
+   const row=document.createElement('div'),copy=document.createElement('button')
+   row.className='row'
+   copy.textContent=tr('Kopiera prompt|Copy prompt')
+   const prompt='Keep identity and clothing from the photo. Preserve exact timing, stops and asymmetry. '+(item.name.endsWith('-head.mp4')?'Match head movement and jaw timing.':'Match all limb accents and foot contacts.')
+   copy.onclick=async()=>{
+    try{await navigator.clipboard.writeText(prompt);copy.textContent=tr('Kopierad ✓|Copied ✓')}
+    catch{const input=document.createElement('textarea');input.value=prompt;row.append(input);input.select()}
+   }
+   row.append(a,copy);files.append(row)
+  }
+ }
  async function poll(){
   if(!id||loading)return
   clearTimeout(timer)
   const n=run
   loading=true;ui()
   try{
-   const {phase,ended}=await api('status')
+   const {phase,ended,completed,total,model}=await api('status')
    if(n!==run)return
    if(phase.startsWith('ERROR_'))failure=diagnostic(phase)
    log(failure||labels[phase]||phase)
+   if(total)$('hfState').textContent+=' · '+completed+' / '+total
    if(ended){clear();return}
+   if(model&&savedFor!==id){
+    const file=await api('model')
+    if(n!==run)return
+    if(modelURL)URL.revokeObjectURL(modelURL)
+    savedFor=id;modelURL=URL.createObjectURL(file)
+    $('saveModel').href=modelURL;$('saveModel').hidden=false
+   }
    if(phase==='READY'){
     if(!payload){log('Underlaget saknas efter omladdning. Avbryt och starta om.|Input lost after reload. Cancel and restart.');return}
-    await api('input',payload);payload=null
+    if(payload.file)await api('weights',payload.file.slice(0,payload.file.size,'application/octet-stream'))
+    if(n!==run)return
+    await api('input',payload.body);payload=null
    }
    if(phase==='DONE'){
     const blob=await api('result')
@@ -71,9 +114,13 @@ const Neural=($,tr,prepare,showResult)=>{
     if(movie)URL.revokeObjectURL(movie)
     movie=URL.createObjectURL(blob)
     $('hfMovie').href=movie;$('hfMovie').hidden=false
-    showResult(blob)
+    const batch=blob.type==='application/zip'
+    $('hfMovie').download=batch?'OneTake.zip':'LHM.mp4'
+    $('hfMovie').textContent=tr('Spara |Save ')+$('hfMovie').download
     await api('finish')
-    clear();log('Klart · jämför A och B. Spara filmen innan sidan stängs.|Ready · compare A and B. Save before closing.')
+    clear()
+    log(batch?'Klart · spara ZIP. Tryck på ett klipp för B och igen för att hämta.|Ready · save ZIP. Tap a clip for B, tap again to download.':'Klart · jämför A och B. Spara filmen innan sidan stängs.|Ready · compare A and B. Save before closing.')
+    try{await clips(blob)}catch{log('Spara ZIP och öppna i Filer.|Save the ZIP and open it in Files.')}
     return
    }
    if(n===run)timer=setTimeout(poll,4500)
@@ -114,10 +161,10 @@ const Neural=($,tr,prepare,showResult)=>{
   try{
    payload=await prepare()
    if(!payload)throw Error('photo')
-   if(payload.length>2500000)throw Error('size')
+   if(payload.body.length>6000000)throw Error('size')
    if(!$('hfConsent').checked){clear();return}
    const r=await api('start','confirm-rtx-6000-600')
-   id=r.id;pending=false;$('hfConsent').checked=false;ui();poll()
+   id=r.id;$('saveModel').hidden=true;$('hfMovie').hidden=true;$('hfFiles').replaceChildren();pending=false;$('hfConsent').checked=false;ui();poll()
   }catch(e){clear();fail(e)}
  }
  $('hfCancel').onclick=async()=>{
@@ -130,6 +177,6 @@ const Neural=($,tr,prepare,showResult)=>{
  ui()
  if(typeof location!=='undefined'&&location.search?.includes('engine=1')){
   $('twin').open=true;$('hfPanel').open=true
-  setTimeout(()=>$('hfPanel').scrollIntoView?.({block:'center'}),100)
+  setTimeout(()=>$('twin').scrollIntoView?.({block:'start'}),100)
  }
 }

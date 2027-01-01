@@ -1,4 +1,19 @@
-# Neural Engine · 3.15
+# Neural Engine · 3.17
+
+## 3.17 · One Take
+
+1. Load a song and choose a character. A previous MP4 is a rendered view. Only the separate OneTake.safetensors file can skip reconstruction. It contains Gaussian appearance, query points, neutral transforms and shape for the pinned LHM implementation. The renderer still runs on a paid GPU.
+2. The demo has known face coordinates. On full-body photos the face may be too small to detect. Mark screen-left pupil, screen-right pupil and lip centre manually. Check the close-up in Canvas. Eye and brow effects run locally. The job receives approximate jaw motion from vocal cues or energy. A close-up uses a hip-relative estimate and can drift.
+3. Choose a sample, selected section or all sections. Select front, oblique or head views. Start with a short two-camera test. The personal HF job reconstructs once or loads the checkpoint, then renders the shared movement track for each camera. It uses body motion even where Canvas shows another video.
+4. Save the private model separately. For multiple views or sections open OneTake.zip and use edit.json to place the silent clips on the original soundtrack. Kling.txt contains prompts. There are no transition handles or baked transitions.
+
+### Decisions and limits
+
+Round boundaries on one 30 fps clock. Divide sections into balanced parts of at most 180 frames. The job accepts up to 200 input parts and 18,000 rendered frames across cameras. The 600 second job timeout includes startup and can expire before reaching those limits. Split long projects and reuse the checkpoint. Earlier single-sample instructions below refer to the legacy path.
+
+### Verification
+
+Run `node --test tests/learning-ui.test.cjs tests/neural.test.cjs` and `python -m unittest discover -s tests -p "test_*.py"` with NumPy and safetensors available. Local tests do not establish GPU compatibility. Check the same performance with fresh and reloaded character data before committing to a long render.
 
 ## 3.15.4 · Keep the working tab open
 

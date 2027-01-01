@@ -1,4 +1,4 @@
-const TwinUI=($,tr,figure,sample,stopStudio)=>{
+const TwinUI=($,tr,figure,sample,stopStudio,timeline)=>{
  const box=$('twin'),c=$('twinA'),g=c.getContext('2d'),v=$('twinB'),slider=$('twinSeek')
  let frames=Twin.demo(),index=0,raf=0,start=0,source,zip,ready=false,revision=0
  const message=s=>$('twinStatus').textContent=tr(s)
@@ -64,7 +64,7 @@ const TwinUI=($,tr,figure,sample,stopStudio)=>{
   source=null;v.hidden=true;$('twinEmpty').hidden=false
  }
  function replace(data){
-  resetVideo();invalidate();frames=data;seek(0)
+  resetVideo();invalidate();frames=data;$('shotScope').value='sample';estimate();seek(0)
   message(tr('Rörelse klar · |Motion ready · ')+(data.length/30).toFixed(2)+' s')
  }
  $('twinDemo').onclick=()=>{
@@ -116,16 +116,55 @@ const TwinUI=($,tr,figure,sample,stopStudio)=>{
    message('Privat ZIP med foto och rörelser. Kör separat på GPU.|Private ZIP with photo and motion. Render separately on GPU.')
   }catch{message('Kunde inte packa testet.|Packaging failed.')}
  }
+ let saved=null,lastSource=null
+ const cameras=()=>Session317.views.filter(k=>$('cam'+k).checked)
+ const scope=()=>$('shotScope').value||'sample'
+ function plan(){
+  const data=timeline()
+  return Session317.plan(data.rows,scope()==='sample'?frames.length/30:data.duration,scope(),data.active,cameras())
+ }
+ function estimate(){
+  $('hfConsent').checked=false;$('hfStart').disabled=true
+  $('modelInfo').textContent=saved?saved.name:figure()?.model?tr('Eget foto · ny modell|Custom photo · new model'):tr('Välj foto eller sparad modell|Choose a photo or saved model')
+  try{
+   const {cuts,n}=plan()
+   $('shotEstimate').textContent=cuts.length+tr(' delar × | parts × ')+cameras().length+tr(' kameror · | cameras · ')+(n/30).toFixed(2)+tr(' s film · 1 jobb| s video · 1 job')
+  }catch(e){$('shotEstimate').textContent=tr(e.message==='camera'?'Välj minst en kamera.|Select at least one camera.':e.message==='length'?'För långt. Välj färre kameror eller en sektion.|Too long. Select fewer cameras or a section.':'Ladda låt eller välj prov i A.|Load a song or choose sample A.')}
+ }
+ for(const k of ['Model','Face','Shot','Render'])$('node'+k).onclick=()=>{
+  for(const name of ['Model','Face','Shot','Render']){
+   $('node'+name).setAttribute('aria-expanded',String(name===k))
+   if(name!=='Render')$('pane'+name).hidden=name!==k
+  }
+  estimate()
+  if(k==='Render'){$('hfPanel').open=true;$('hfPanel').scrollIntoView?.({block:'center'})}
+ }
+ $('pick317').onclick=()=>$('film').click()
+ for(const k of ['shotScope',...Session317.views.map(k=>'cam'+k)])$(k).onchange=estimate
+ $('camfront').checked=true
+ $('new317').onclick=()=>{saved=null;$('new317').hidden=true;estimate()}
+ $('modelIn').onchange=async e=>{
+  const file=e.target.files[0];e.target.value=''
+  if(!file)return
+  try{saved=await Session317.validate(file);$('new317').hidden=false;estimate()}
+  catch{saved=null;estimate();$('modelInfo').textContent=tr('Ogiltig modell. Välj Studio 3.17 .safetensors.|Invalid model. Choose a Studio 3.17 .safetensors file.')}
+ }
  Neural($,tr,async()=>{
   const f=figure(),token=revision
-  if(!f?.src||!f.model)return null
-  const photo=f.src.toDataURL('image/jpeg',.96).split(',')[1]
-  const entries=Twin.entries(frames,f.model.lengths,null)
-  const poses=JSON.parse(await entries[1][1].text())
+  if(!stopStudio())throw Error('changed')
+  pause()
+  const reuse=saved,mode=scope(),views=cameras(),{cuts}=plan()
+  if(!reuse&&(!f?.src||!f.model))return null
+  const photo=reuse?undefined:f.src.toDataURL('image/jpeg',.96).split(',')[1]
+  const lengths=f?.model?.lengths
+  const poses=mode==='sample'?frames.map(frame=>Twin.convert(Doll.pose(...frame,lengths))):null
+  const single=poses&&views.length===1&&views[0]==='front'
+  if(!poses)await timeline().render(cuts,lengths)
+  else if(!single)cuts[0].frames=poses.map(p=>Session317.compact(p,0))
   if(revision!==token)return null
   // The same subject matte as the local puppet, at most 64 KiB before base64.
   let mask
-  const m=f.mask
+  const m=!reuse&&f.mask
   if(m?.bytes?.length===m?.width*m?.height&&m.width&&m.height){
    let raw='',count=0
    for(let y=0;y<256;y++)for(let x=0;x<256;x++){
@@ -135,10 +174,15 @@ const TwinUI=($,tr,figure,sample,stopStudio)=>{
    }
    if(count>655&&count<62260)mask=btoa(raw)
   }
-  return JSON.stringify({photo,poses,mask})
+  if(saved!==reuse||scope()!==mode||views.join()!==cameras().join())throw Error('changed')
+  return {file:reuse,body:JSON.stringify({photo,mask,reuse:!!reuse,...single?{poses}:{cuts,cameras:views}})}
  },loadMovie)
- box.ontoggle=()=>{if(box.open)render();else pause()}
- $('jumpTwin').onclick=()=>{box.open=true;$('hfPanel').open=true;render();box.scrollIntoView?.({block:'start'})}
+ box.ontoggle=()=>{if(box.open){render();estimate()}else pause()}
+ $('jumpTwin').onclick=()=>{box.open=true;$('hfPanel').open=true;estimate();render();box.scrollIntoView?.({block:'start'})}
  document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
- return ()=>{invalidate();if(box.open)render()}
+ return ()=>{
+  invalidate()
+  if(lastSource!==figure()?.src){lastSource=figure()?.src;saved=null;$('new317').hidden=true}
+  estimate();if(box.open)render()
+ }
 }

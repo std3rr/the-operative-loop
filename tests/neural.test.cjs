@@ -57,6 +57,11 @@ test('HF connection, explicit paid action, private input, result and shutdown st
  a.equal((await call('input',JSON.stringify({photo:'/9j/AAAA',poses:[{body_pose:Array(21)}]}),jobCookie)).status,200)
  a.equal(calls.at(-1)[0],'https://'+id+'--7861.hf.jobs/input')
  a.equal(calls.at(-1)[1].headers['X-Run-Key'],spec.secrets.STUDIO_RUN_KEY)
+ const batch={reuse:true,cameras:['front','head'],cuts:[{tick:0,section:2,frames:[Array(37).fill(0)]}]}
+ a.equal((await call('input',JSON.stringify(batch),jobCookie)).status,200)
+ a.equal((await call('input',JSON.stringify({...batch,cameras:['front','front']}),jobCookie)).status,400)
+ a.equal((await call('weights','sample',jobCookie,'another')).status,401)
+ a.equal((await call('model','{}',jobCookie,'another')).status,401)
  a.equal(await (await call('result','{}',jobCookie)).text(),'mp4')
  a.equal((await (await call('finish','{}',jobCookie)).json()).ended,true)
  a.equal((await (await call('cancel','{}',jobCookie)).json()).phase,'CANCELED')

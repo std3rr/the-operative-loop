@@ -1,5 +1,9 @@
 # From a distinction to a learning agent
 
+## Studio 3.17 · One Take
+
+One character per job, shared section timing, camera passes, private checkpoint reuse and manual facial anchors are implemented. The next acceptance test requires a real HF GPU. Compare front and head views before and after checkpoint reload, verify frame counts against edit.json, inspect face framing during crouches and measure peak memory on iPhone. Full eye and brow transfer to the neural renderer remains open.
+
 ## Studio 3.16 · Ensemble & Multicam
 
 Scene propagation, paired local head and body cameras, two separate avatar takes and a Kling clip list are available. Next measure actual frame drift across real-time passes on iPhone, compare skinning with different proportions and check memory during a long song. A shared stage, independent motion per character and novel cameras from a persistent LHM model remain open.

@@ -218,6 +218,8 @@ function showPart(index){
  if(index<0||index===partIndex||!clips[index])return
  partIndex=index;cutInfo()
  $('sceneTitle').textContent=tr('Scen · |Scene · ')+title(sections[index])+' · '+sections[index].start.toFixed(2)+'–'+clips[index].end.toFixed(2)+' s'
+ $('facePower').value=sections[index].strength??85
+ $('faceAmount').textContent=$('facePower').value+'%'
  scenes.show(sections[index],tracks)
  if(graphData)graph?.(graphData,index)
  const c=clips[index]
@@ -457,7 +459,63 @@ const twinChanged=TwinUI($,tr,()=>figure,()=>{
   }
   return data
  }finally{({pos,back,pass,partIndex}=prior);paint()}
-},()=>{if(busy||exporting||recorder?.state==='recording')return false;stop();return true})
+},()=>{if(busy||exporting||recorder?.state==='recording')return false;stop();return true},()=>{
+ const snapshot=sections
+ return {rows:sections,duration:songMode()?songLength():0,active:partIndex,
+  async render(cuts,lengths){
+   const prior={pos,back,pass,partIndex,raw}
+   try{
+    raw=false
+    const voices=new Set(sections.map(r=>tracks[r.faceTracks?.[0]??r.voice??-1]).filter(x=>x?.buf))
+    await Promise.all([...voices].map(t=>LipSync.start(t)))
+    if(snapshot!==sections||raf)throw Error('changed')
+    for(const cut of cuts){
+     cut.frames=[]
+     for(let i=0;i<cut.count;i++){
+      pos=(cut.tick+i)/30
+      const {frame,jaw}=paint('neural')
+      cut.frames.push(Session317.compact(Twin.convert(Doll.pose(...frame,lengths)),jaw))
+     }
+    }
+   }finally{({pos,back,pass,partIndex,raw}=prior);paint()}
+  }}
+})
+const refreshFace=Session317.faceUI($,tr,()=>figure,f=>{setFigure(f);$('face317').onclick()})
+refreshFace()
+$('face317').onclick=()=>{
+ const r=sections[partIndex]
+ if(!r){$('markStatus').textContent=tr('Öppna en låt eller sektionsdemon först.|Open a song or the sections demo first.');return}
+ if(figure&&!figure.model)r.scene='portrait'
+ else Object.assign(r,{scene:'doll',look:'avatar',headZoom:4})
+ r.faceTracks??=Scenes.preset(tracks)
+ raw=false;sync();paint()
+ $('sceneBox').scrollIntoView?.({block:'center'})
+}
+$('jumpFace').onclick=()=>{
+ $('twin').open=true;$('nodeFace').onclick();$('markOpen').onclick()
+ $('paneFace').scrollIntoView?.({block:'center'})
+}
+$('facePower').oninput=e=>{
+ const r=sections[partIndex]
+ if(!r)return
+ r.strength=+e.target.value;$('faceAmount').textContent=r.strength+'%'
+ $('sceneStrength').value=r.strength;$('sceneStrengthVal').value=r.strength+'%';paint()
+}
+$('goRack').onclick=()=>{
+ if($('faceRack').hidden)$('face317').onclick()
+ $('faceRack').scrollIntoView?.({block:'center'})
+}
+$('oddFace').onclick=()=>{
+ const r=sections[partIndex]
+ if(!r){$('face317').onclick();return}
+ const sources=Scenes.preset(tracks)
+ Object.assign(r,{scene:figure&&!figure.model?'portrait':'doll',look:'avatar',move:'lock',mood:'curious',
+  moodDepth:73,moodRoutes:null,headZoom:4,strength:115,faceTracks:{...sources,0:r.voice??sources[0],5:0,6:1},
+  faceCadence:{2:'odd',4:'even',5:'third',6:'fourth'}})
+ raw=false;sync();paint()
+ $('stage').scrollIntoView?.({block:'center'})
+ if(!raf)$('play').onclick()
+}
 const resetAngles=Angles.init($,tr,()=>figure,(f,auto=false)=>{
  if(busy||exporting||photoJob)throw Error('busy')
  const view=$('view').value
@@ -503,15 +561,16 @@ function useAvatar(){
  if(row){row.scene='doll';row.look='avatar';raw=false;sync()}
 
  $('figureStatus').textContent=tr(!figure?'3D · demodansare|3D · demo dancer':figure.manual?'3D · mall. Välj Passa in leder om punkterna hamnar fel.|3D · template. Use Fit joints to align the figure.':'3D · din silhuett. Dra i sidled för att vrida.|3D · your silhouette. Drag horizontally to turn.')
- if(figure&&!figure.anchors)$('figureStatus').textContent+=tr(' · Fler vinklar → Passa in ansikte| · More views → Align face')
+ if(figure&&!figure.anchors)$('figureStatus').textContent+=tr(' · Neural Engine → ② Ansikte → Markera ögon och mun| · Neural Engine → ② Face → Mark eyes and mouth')
  paint()
 }
 $('figure3D').onclick=useAvatar
 function setFigure(f){
  hideFit()
  if(f?.redrawFor)f.draw=f.redrawFor(f)
+ $('jumpFace').hidden=!f?.src
  $('figureFit').hidden=!f?.src
- figure=f;twinChanged();resetAngles();scenes.setFigure(f);photo=f?f.draw:demoPhoto
+ figure=f;refreshFace();twinChanged();resetAngles();scenes.setFigure(f);photo=f?f.draw:demoPhoto
  $('figureReset').hidden=!f
  if(f){
   $('view').value='photo'
@@ -896,7 +955,7 @@ function sectionTime(){
  return Math.min(b-.00001,a+Math.min(u,2*span-u))
 }
 function paint(request){
- const sampling=request==='twin'
+ const sampling=request==='twin'||request==='neural'
  const song=songMode()?lanes[0].plan.at(sectionTime()):null
  if(song){
   if(sampling)partIndex=activeSection(pos)
@@ -932,6 +991,13 @@ function paint(request){
  const fx=forced?{index:forced.index,mix:1}:song&&fxPlan.length?Transitions.at(fxPlan,pos):null
  const row=fx?sections[fx.index]:null
  const index=fx?.index
+ if(request==='neural'){
+  const r=sections[partIndex],i=r.faceTracks?.[0]??r.voice??-1
+  const {m,yaw,twist,reach,lift}=scenes.movement(r,pos,p,monitor,tracks,r.start)
+  const lip=r.lip!==false&&LipSync.shape(tracks[i]?.visemes,pos+(r.delay||0)/1000)
+  const open=i===-2?0:lip?lip.open:Scenes.level(tracks[i],pos,monitor,tracks[0])
+  return {frame:[m.p,yaw,twist,reach,lift],jaw:open*.31*(r.strength??85)/100}
+ }
  if(sampling){
   const r=row?.scene?row:$('view').value==='avatar'?{start:0,scene:'doll'}:null
   if(r?.scene!=='doll')return null

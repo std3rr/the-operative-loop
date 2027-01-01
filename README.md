@@ -1,5 +1,11 @@
 # The Operative Loop
 
+## Studio 3.17 · One Take
+
+[Open One Take](memory.html?v=3170&engine=1#canvas). Import a song and select a full-body photo. For close-ups, mark the two pupils from screen left to right and the centre of the mouth. Try the alternating eyebrow preset in Canvas. Pick a short sample and two cameras before attempting all sections.
+
+One Hugging Face Job can now render multiple camera passes from one reconstruction. Save the private character checkpoint separately from the rendered clips. Read the [Neural Engine guide](docs/NEURAL-ENGINE.md) for limits and differences between Canvas and GPU output.
+
 ## Studio 3.16 · Ensemble & Multicam
 
 [Open Canvas](memory.html?v=3160#canvas). Select a section, choose Dancer or 3D puppet, then Apply scene to all sections. Undo restores the previous scene settings. Body routing, beat patterns and movement methods are optional. Section boundaries, families and transitions remain independent.

@@ -845,3 +845,48 @@ test('apply one scene, undo, then export both cameras for five sections',async()
  a.match(content,/eyebrow/);a.match(content,/foot contacts/)
  a.equal(n.sceneHeadZoom.value,2)
 })
+test('One Take builds a five-section two-camera job once, with no photo on model reuse',async()=>{
+ const {env,n}=boot(true)
+ n.formDemo.onclick()
+ n.nodeShot.onclick()
+ n.shotScope.value='all';n.camhead.checked=true;n.shotScope.onchange()
+ a.match(n.shotEstimate.textContent,/9 .*2 .*72.00/)
+ const h={__metadata__:{studio:'LHM-500M-317'}}
+ for(const k of ['offset_xyz','opacity','rotation','shs','scaling','points','neutral','shape'])h[k]={dtype:'F32'}
+ const json=JSON.stringify(h),file=new Blob([new BigUint64Array([BigInt(json.length)]),json,'bytes'])
+ file.name='test.safetensors'
+ await n.modelIn.onchange({target:{files:[file]}})
+ const calls=[]
+ env.fetch=async (url,opt)=>{
+  const op=url.split('/').pop();calls.push([op,opt.body])
+  return {ok:true,json:async()=>({session:{name:'me'},start:{id:'abc'},status:{phase:'READY'}}[op]||{})}
+ }
+ env.setTimeout=()=>1
+ await n.hfCheck.onclick()
+ n.hfConsent.checked=true
+ await n.hfStart.onclick()
+ await new Promise(resolve=>setImmediate(resolve))
+ a.deepEqual(calls.map(x=>x[0]),['session','start','status','weights','input'],n.hfState.textContent)
+ const d=JSON.parse(calls.at(-1)[1])
+ a.equal(d.photo,undefined);a.equal(d.reuse,true)
+ a.equal(d.cuts.length,9);a.deepEqual(d.cameras,['front','head'])
+ a.equal(d.cuts.flatMap(x=>x.frames).length,1080)
+ a.ok(d.cuts.every(c=>c.frames.every(f=>f.length===37&&f.every(Number.isFinite))))
+})
+test('One Take face and camera nodes support mobile setup without submitting',()=>{
+ const {env,n}=boot(true)
+ n.formDemo.onclick()
+ n.nodeFace.onclick()
+ a.equal(n.paneFace.hidden,false)
+ n.face317.onclick()
+ a.equal(n.sceneHeadZoom.value,4)
+ n.facePower.oninput({target:{value:'125'}})
+ a.equal(n.sceneStrength.value,125)
+ n.nodeShot.onclick();n.camfront.checked=false;n.camfront.onchange()
+ a.match(n.shotEstimate.textContent,/kamera|camera/)
+ a.equal(n.hfStart.disabled,true)
+ const S=require('../session317')
+ const points=S.anchors([[.35,.3],[.65,.3],[.5,.51]],.75)
+ a.equal(points.length,18);a.equal(points[9],.51)
+ a.throws(()=>S.anchors([[.65,.3],[.35,.3],[.5,.51]],.75))
+})

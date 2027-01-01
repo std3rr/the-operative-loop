@@ -6,7 +6,7 @@ const neuralImage='registry.hf.space/3daigc-lhm@sha256:28e82c4c3eded577c5ffdb559
 const neuralCookie='__Secure-studio-hf'
 const neuralForm=(message,proof)=>`<!doctype html><html lang="sv"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Neural Engine · Hugging Face</title>
 <style>body{background:#07141e;color:#eef8fc;max-width:31rem;margin:6vh auto;padding:20px;font:16px/1.5 system-ui}a,small{color:#8ef0d2}h1{line-height:1.15}input,button{box-sizing:border-box;width:100%;margin:12px 0;padding:14px;border:1px solid #396276;border-radius:12px;font:inherit;color:white;background:#102634}button{background:#9df5d9;color:#102637;font-weight:650}strong{color:#ffcb8c}</style>
-<small>THE OPERATIVE STUDIO · 3.15.4</small><h1>Anslut Hugging Face</h1>
+<small>THE OPERATIVE STUDIO · 3.17</small><h1>Anslut Hugging Face</h1>
 <p>1. <a target="_blank" rel="noreferrer" href="${neuralSetup}">Skapa en Fine-grained-token</a> på ditt personliga konto.</p>
 <p>2. Välj <b>Custom</b> under Presets. Under <b>Jobs</b>, välj att starta och hantera egna jobb och läsåtkomst om den visas separat. Kontrollera att endast Jobs är valt. Inga repo- eller organisationsrättigheter behövs för anslutningstestet.</p>
 <strong>${message}</strong>
@@ -140,21 +140,36 @@ export async function neuralAPI(request,env,send=fetch,runner=''){
    const status=await proxy('status').catch(()=>null)
    if(!status||[404,502,503,504].includes(status.status))return reply(200,{phase:'STARTING'})
    if(!status.ok)return fail(status)
-   const stage=(await status.json()).phase
-   return reply(200,{phase:/^[A-Z_]{1,28}$/.test(stage)?stage:'STARTING'})
+   const {phase:stage,completed,total,model}=await status.json()
+   const progress=Number.isInteger(total)&&total>0&&total<=800&&Number.isInteger(completed)&&completed>=0&&completed<=total?{total,completed,model:model===true}:{}
+   return reply(200,{phase:/^[A-Z_]{1,28}$/.test(stage)?stage:'STARTING',...progress})
+  }
+  if(op==='weights'){
+   const size=+request.headers.get('Content-Length')
+   if(!size||size>64000000)return reply(413,{error:'size'})
+   const r=await proxy('weights',await request.arrayBuffer())
+   return r.ok?reply(200,{phase:'READY'}):fail(r)
   }
   if(op==='input'){
    const size=+request.headers.get('Content-Length')
-   if(!size||size>2600000)return reply(413,{error:'size'})
+   if(!size||size>6000000)return reply(413,{error:'size'})
    const body=await request.text(),data=JSON.parse(body)
-   if(body.length>2600000||!/^\/9j\/[a-zA-Z0-9+/=]+$/.test(data.photo)||!Array.isArray(data.poses)||!data.poses.length||data.poses.length>180||!data.poses.every(f=>f.body_pose?.length===21))return reply(400,{error:'input'})
+   if(body.length>6000000||!(data.reuse===true||/^\/9j\/[a-zA-Z0-9+/=]+$/.test(data.photo)))return reply(400,{error:'input'})
+   if('cuts' in data){
+    const {cuts,cameras}=data
+    if(!Array.isArray(cameras)||!cameras.length||cameras.length>4||new Set(cameras).size!==cameras.length||
+       !cameras.every(c=>['left','right','front','head'].includes(c))||!Array.isArray(cuts)||!cuts.length||cuts.length>200||
+       !cuts.every(x=>Number.isSafeInteger(x.tick)&&x.tick>=0&&Number.isSafeInteger(x.section)&&x.section>=0&&Array.isArray(x.frames)&&x.frames.length&&x.frames.length<=180&&
+       x.frames.every(f=>Array.isArray(f)&&f.length===37&&f.every(v=>Number.isFinite(v)&&Math.abs(v)<=12)))||
+       cuts.reduce((n,x)=>n+x.frames.length,0)*cameras.length>18000)return reply(400,{error:'input'})
+   }else if(!Array.isArray(data.poses)||!data.poses.length||data.poses.length>180||!data.poses.every(f=>f.body_pose?.length===21))return reply(400,{error:'input'})
    const r=await proxy('input',body)
    return r.ok?reply(200,{phase:'ACCEPTED'}):fail(r)
   }
-  if(op==='result'){
-   const r=await proxy('result')
-   if(!r.ok||r.headers.get('Content-Type')!=='video/mp4')return fail(r)
-   return new Response(r.body,{headers:{...headers,'Content-Type':'video/mp4'}})
+  if(op==='result'||op==='model'){
+   const r=await proxy(op),type=r.headers.get('Content-Type')
+   if(!r.ok||!(op==='model'?type==='application/octet-stream':['video/mp4','application/zip'].includes(type)))return fail(r)
+   return new Response(r.body,{headers:{...headers,'Content-Type':type}})
   }
   if(op==='finish'){
    const r=await proxy('finish')
