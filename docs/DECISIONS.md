@@ -1,5 +1,9 @@
 # Decision log
 
+## 3.18 · Separate editable controls from rendered footage
+
+Keep one section state shared by graph, compact inspector and detailed controls. Preserve song time when switching to rendered media. Link the selected camera by frame numbers in edit.json and reject gaps or changed section boundaries before committing any changes. The alternate approach of matching files by name alone loses timing when multiple cuts share one section. Retain the original checkpoint for future motion edits. A flattened clip can be reframed or tracked with Possession.
+
 ## Studio 3.16 · Ensemble & Multicam
 
 Make camera and performer export overrides temporary. Each take uses the same song intervals and handle settings. Rendering them sequentially avoids running four WebGL renderers on a phone. MediaRecorder can drop frames, so the common edit plan does not guarantee frame-identical recordings. Keep figures in the current tab and write only the slot letter to metadata. A cancelled batch retains completed clips in the list. Keep the existing manual Kling handoff and never submit an export for paid generation.

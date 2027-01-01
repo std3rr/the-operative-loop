@@ -185,8 +185,40 @@ function routeSong(){
  }))
  fxPlan=Transitions.plan(sections,tracks,songLength(),$('bpm').value)
  graphData={length:songLength(),rows:sections,plan:fxPlan,routes,tracks,names:names.map(tr),labels:sections.map(title),colors:sections.map(r=>palette[r.type]),tr}
- graph?.(graphData,partIndex)
+ graph?.(graphData,partIndex);director.refresh()
 }
+const director=Director318.mount($,tr,()=>({row:sections[partIndex],index:partIndex,rows:sections,duration:songLength(),tracks,names,title:sections[partIndex]?title(sections[partIndex]):'',routes:graphData?.routes[partIndex],edit:editFlow}),result=>{
+ if(busy||exporting||recorder?.state==='recording'||!songMode())return false
+ stop()
+ const old=[]
+ for(const [i,seq] of result){
+  const fields=scenes.register(seq),row=sections[i]
+  old.push([row,Object.fromEntries(Object.keys(fields).map(k=>[k,row[k]]))])
+  Object.assign(row,fields)
+ }
+ undoScene=()=>old.forEach(([r,data])=>Object.assign(r,data))
+ $('sceneUndo').hidden=false
+ raw=false;sync();jump(old[0][0].start)
+ return true
+},(r,fields,full)=>{
+ if(r!==sections[partIndex])return
+ Object.assign(r,fields);raw=false
+ if(full)sync()
+ paint()
+})
+$('dir318').openNode=director.open
+function openReturn(){
+ if(!songLength()&&!original&&!clipURL&&!busy)formDemo()
+ if(songLength()&&!filling()){$('fillSong').checked=true;$('fillSong').onchange()}
+ if($('dir318').hidden)$('fxDone').onclick()
+ if(!songMode())return msg('Ladda låtens ZIP innan du placerar filmen.|Load the song ZIP before placing the movie.')
+ director.open(0)
+}
+$('useTake').receive=async(blob,batch)=>{
+ await director.receive(blob,batch)
+ openReturn()
+}
+$('reuseFilm').onclick=()=>{openReturn();$('takeIn').click()}
 let undoScene=null
 function clearUndo(){
  undoScene=null;$('sceneUndo').hidden=true;$('sceneApplied').textContent=''
@@ -220,7 +252,7 @@ function showPart(index){
  $('sceneTitle').textContent=tr('Scen · |Scene · ')+title(sections[index])+' · '+sections[index].start.toFixed(2)+'–'+clips[index].end.toFixed(2)+' s'
  $('facePower').value=sections[index].strength??85
  $('faceAmount').textContent=$('facePower').value+'%'
- scenes.show(sections[index],tracks)
+ scenes.show(sections[index],tracks);director.refresh()
  if(graphData)graph?.(graphData,index)
  const c=clips[index]
  buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)))
@@ -579,7 +611,7 @@ function setFigure(f){
   }
  }
  Flow.setPhoto(f)
- if(graphData)graph?.(graphData,partIndex)
+ if(graphData)graph?.(graphData,partIndex);director.refresh()
  paint()
 }
 let photoJob=null
@@ -1038,6 +1070,7 @@ function paint(request){
  if(!$('fxPanel').hidden)$('fxLive').getContext('2d').drawImage(canvas,0,0,192,256)
  if(recorder?.state==='recording')$('exportProgress').value=pos-(forced?.from||0)
  if(row&&fx.mix===1)Flow.thumbnail(row,canvas,!!raf)
+ if(row)$('dirMonitor').getContext('2d').drawImage(canvas,0,0,216,288)
  if(row)$('sceneLive').getContext('2d').drawImage(canvas,0,0,156,208)
  charts(current);$('seek').value=pos
  $('time').value=song?pos.toFixed(2)+' / '+songLength().toFixed(2)+' s':(back?'← ':'')+body.toFixed(2)+' / '+duration.toFixed(2)+' s'

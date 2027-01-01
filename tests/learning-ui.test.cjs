@@ -890,3 +890,38 @@ test('One Take face and camera nodes support mobile setup without submitting',()
  a.equal(points.length,18);a.equal(points[9],.51)
  a.throws(()=>S.anchors([[.65,.3],[.35,.3],[.5,.51]],.75))
 })
+test('Director nodes edit only the chosen section and update the underlying instrument tree',()=>{
+ const {n,store}=boot(true)
+ n.formDemo.onclick()
+ n.sceneType.onchange({target:{value:'doll'}})
+ const open=i=>n.flowMap.children.filter(b=>b.className==='directorNode')[i].onclick()
+ open(1);n.dirFields.children[1].onclick()
+ a.equal(n.sceneHeadZoom.value,4)
+ open(2)
+ const choose=(i,v)=>{const s=n.dirFields.children[i].children[0];s.value=v;s.onchange()}
+ choose(0,'f4');choose(1,'2')
+ open(3);choose(0,'stink')
+ n.save.onclick()
+ const [a1,b]=JSON.parse(store['director.memory.22']).form.sections
+ a.equal(a1.mood,'stink');a.equal(a1.faceTracks[4],2)
+ a.notEqual(b.headZoom,4)
+ n.seek.oninput({target:{value:10}});a.equal(n.dirHeading.textContent.slice(0,1),'2')
+})
+test('One Take zip links both cuts, seeks across the seam and undoes the placement',async()=>{
+ const {n,env}=boot(true)
+ n.formDemo.onclick()
+ const files=[]
+ Object.assign(env,{Blob,File,TextEncoder,TextDecoder,URL:{createObjectURL:f=>{files.push(f.name);return 'blob:clip'},revokeObjectURL(){}}})
+ const create=env.document.createElement
+ env.document.createElement=tag=>tag==='video'?{load(){},pause(){},removeAttribute(){}}:create()
+ const clips=[0,1].map(i=>({section:1,camera:'head',tick:i*120,frames:120,file:'S01-T00'+(i+1)+'-head.mp4'}))
+ const zip=await vm.runInNewContext('Batch',env).zip([['edit.json',new Blob([JSON.stringify({fps:30,clips})])],...clips.map(c=>[c.file,new Blob(['movie'])])])
+ await n.useTake.receive(zip,true)
+ n.takeCam.value='head'
+ await n.takeHere.onclick()
+ a.equal(n.sceneType.value,'clip',n.dirStatus.textContent)
+ a.equal(files.at(-1),clips[0].file)
+ n.seek.oninput({target:{value:4.1}})
+ a.equal(files.at(-1),clips[1].file)
+ n.sceneUndo.onclick();a.notEqual(n.sceneType.value,'clip')
+})

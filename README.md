@@ -1,5 +1,11 @@
 # The Operative Loop
 
+## Studio 3.18 · Director Canvas
+
+[Open Director Canvas](memory.html?v=3180#canvas). Tap a section, then Character, Camera, Instrument or Expression. Try routing alternate steps to the left and right brows. The close-up and live monitor show changes on the current section. The detailed editors remain available below.
+
+Use Character → LHM · MP4 / ZIP to bring a completed shot or a camera pass back into the song. For new poses load the private character checkpoint in One Take. See the [round-trip guide](docs/NEURAL-ENGINE.md).
+
 ## Studio 3.17 · One Take
 
 [Open One Take](memory.html?v=3170&engine=1#canvas). Import a song and select a full-body photo. For close-ups, mark the two pupils from screen left to right and the centre of the mouth. Try the alternating eyebrow preset in Canvas. Pick a short sample and two cameras before attempting all sections.

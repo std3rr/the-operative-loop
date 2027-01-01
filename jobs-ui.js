@@ -56,6 +56,8 @@ const Neural=($,tr,prepare,showResult)=>{
   run++;clearTimeout(timer);payload=null;id=null;loading=false;pending=false;$('hfConsent').checked=false;ui()
  }
  async function clips(blob){
+  $('useTake').hidden=false
+  $('useTake').onclick=()=>$('useTake').receive(blob,blob.type==='application/zip')
   const files=$('hfFiles');files.replaceChildren()
   clipURLs.forEach(u=>URL.revokeObjectURL(u));clipURLs=[]
   if(blob.type!=='application/zip'){showResult(blob);return}
@@ -101,6 +103,8 @@ const Neural=($,tr,prepare,showResult)=>{
     if(modelURL)URL.revokeObjectURL(modelURL)
     savedFor=id;modelURL=URL.createObjectURL(file)
     $('saveModel').href=modelURL;$('saveModel').hidden=false
+    $('reuse318').hidden=false
+    $('reuse318').onclick=()=>$('reuse318').choose(new File([file],'OneTake.safetensors'))
    }
    if(phase==='READY'){
     if(!payload){log('Underlaget saknas efter omladdning. Avbryt och starta om.|Input lost after reload. Cancel and restart.');return}
@@ -119,7 +123,7 @@ const Neural=($,tr,prepare,showResult)=>{
     $('hfMovie').textContent=tr('Spara |Save ')+$('hfMovie').download
     await api('finish')
     clear()
-    log(batch?'Klart · spara ZIP. Tryck på ett klipp för B och igen för att hämta.|Ready · save ZIP. Tap a clip for B, tap again to download.':'Klart · jämför A och B. Spara filmen innan sidan stängs.|Ready · compare A and B. Save before closing.')
+    log(batch?'Klart · välj Till Canvas för placering. Spara ZIP före stängning.|Ready · choose To Canvas to place clips. Save ZIP before closing.':'Klart · jämför A och B. Spara filmen innan sidan stängs.|Ready · compare A and B. Save before closing.')
     try{await clips(blob)}catch{log('Spara ZIP och öppna i Filer.|Save the ZIP and open it in Files.')}
     return
    }

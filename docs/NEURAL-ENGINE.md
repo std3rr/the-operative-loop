@@ -1,4 +1,14 @@
-# Neural Engine · 3.17
+# Neural Engine · 3.18
+
+## 3.18 · Bringing your character back into Canvas
+
+- **OneTake.safetensors** holds the character-specific 3D Gaussian data and pose information. The pinned renderer is still required. Use Character → LHM · model → Load LHM model, or Reuse character after a job. The camera panel opens automatically. Choose the selected section or all sections and a camera, then review the paid job. Local preview A keeps the local character.
+- **LHM.mp4** is finished video. Choose To Canvas after rendering, or Character → LHM · MP4 / ZIP for a saved movie. Choose Use in selected section. Playback starts from the clip beginning and holds its last frame if needed.
+- **OneTake.zip** includes silent camera views and edit.json. Load the original song with the same section boundaries. Select a camera, then place just the current section or all matching sections. To cut between angles, place the front pass first and replace individual sections with the head pass. Undo restores the previous placement. A sample with different timing can be used as individual MP4 clips. Files are local to the tab and need relinking after reload.
+
+The import checks 30 fps coverage and allows 160 MB of extracted video per placement. It cannot verify song identity from timings. Audio comes from the current timeline. Use Possession for new face effects on video. For different body choreography, render again from the checkpoint. Face effects in Canvas are separate from neural jaw motion.
+
+Run `node --test tests/director318.test.cjs tests/learning-ui.test.cjs tests/neural.test.cjs`. The ZIP integration test uses mock video decoding. Check actual clip seams, device memory and GPU compatibility separately.
 
 ## 3.17 · One Take
 

@@ -227,7 +227,7 @@ const Flow=(()=>{
    const special=face||video
    const fxName=r=>tr(Transitions.names[r.fx?.type]||Transitions.names.cut)
    const modes={'':part<0?tr('Globala val|Global settings'):tr('Ärv sektion|Inherit section'),sync:tr('Synka|Sync'),still:tr('Original|Original'),repeat:tr('Repetera|Repeat'),learn:tr('Variera|Vary')}
-   width=336+(rows.length-1)*216;height=open?318:146
+   width=336+(rows.length-1)*216;height=transition?318:open?392:216
    layer.replaceChildren()
    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg')
    svg.setAttribute('width',width);svg.setAttribute('height',height)
@@ -238,11 +238,16 @@ const Flow=(()=>{
     else if(video)path+=' M'+cx+' 138V158h-82v18 M'+cx+' 158h82v18 M'+cx+' 158V242h-108v16 M'+cx+' 242v16'+(row.scene==='close'?' M'+cx+' 242h108v16':'')
     else path+=' M'+cx+' 138V158h-82v18 M'+cx+' 158h82v18 M'+cx+' 158V242h-108v16 M'+cx+' 242v16 M'+cx+' 242h108v16'
    }
+   if(!transition){
+    const y=height-72
+    path+=' M'+cx+' 74H'+(cx-165)+'V'+y+'H'+(cx+123)
+    for(const dx of [-123,-41,41,123])path+=' M'+(cx+dx)+' '+y+'v14'
+   }
    edge.setAttribute('d',path);edge.setAttribute('stroke','#68bcaf');edge.setAttribute('stroke-width',2);edge.setAttribute('fill','none')
    svg.append(edge);layer.append(svg)
    rows.forEach((s,i)=>{
     const duration=(rows[i+1]?.start??model.length)-s.start
-    const b=node(i*216+168,8,122,labels[i]+'\n'+duration.toFixed(2)+' s',colors[i],()=>{inside=false;edgeIndex=-1;part=-1;pick(i);draw(true)},i===index&&edgeIndex<0)
+    const b=node(i*216+168,8,122,labels[i]+'\n'+duration.toFixed(2)+' s',colors[i],()=>{inside=false;edgeIndex=-1;part=-1;pick(i);draw(true);$('dir318')?.openNode?.(0)},i===index&&edgeIndex<0)
     b.title=Scenes.label(s,tr)+' · '+s.start.toFixed(2)+'–'+(s.start+duration).toFixed(2)+' s'
     b.className='sceneNode';b.append(thumb(s))
    })
@@ -265,7 +270,7 @@ const Flow=(()=>{
    else node(cx,86,174,(open?'▾ ':'▸ ')+(special?Scenes.label(row,tr):row.method?modes[row.method]:tr('Kroppsdelar|Body parts')),'#89ead0',()=>{if(part<0)open=!open;else open=true;part=-1;draw(true)},part<0)
    if(open&&!special)names.forEach((name,j)=>{
     const r=routes[index][j]
-    node(cx+(j<2?j*164-82:(j-3)*108),j<2?176:258,j<2?150:104,(j===4&&Scenes.bodyHead(row)?name+' ▸':name)+'\n'+modes[r.method]+' · '+(r.track+1),'#7389af',()=>{if(j===4&&Scenes.bodyHead(row)){inside=true;part=0;draw(true);return}part=j;draw(false);$('flowProps').scrollIntoView?.({block:'nearest'})},part===j)
+    node(cx+(j<2?j*164-82:(j-3)*108),j<2?176:258,j<2?150:104,(j===4&&Scenes.bodyHead(row)?name+' ▸':name)+'\n'+modes[r.method]+' · '+(r.track+1),'#7389af',()=>{if(j===4&&Scenes.bodyHead(row)){inside=true;part=0;draw(true);return}part=j;draw(false);$('dir318')?.openNode?.(2,'b'+j)},part===j)
    })
    const props=face?Scenes.features:video?['Film|Clip','Start','Loop','Utsnitt|Framing',...(row.scene==='close'?['Spåra|Track']:[])]:names
    if(open&&special)props.forEach((name,j)=>{
@@ -274,7 +279,7 @@ const Flow=(()=>{
     const value=face?source:[row.filename?.slice(0,13)||tr('Välj|Select'),(row.offset||0)+' s',row.hold?tr('Frys|Hold'):'Loop',row.scene==='close'?(row.zoom||2)+'×':tr('Helbild|Full'),row.follow?'Auto':tr('Manuell|Manual')][j]
     node(cx+(j<2?j*164-82:(j-3)*108),j<2?176:258,j<2?150:104,tr(name)+'\n'+value,'#ac98e0',()=>{
      part=j;draw(false)
-     if(face)$('flowProps').scrollIntoView?.({block:'nearest'})
+     if(face)$('dir318')?.openNode?.(2,'f'+j)
      if(video){
       const id=['sceneClip','sceneOffset','sceneHold',row.scene==='close'?'sceneZoom':'sceneType','sceneFollow'][j]
       $(id).scrollIntoView?.({block:'nearest'});$(id).focus?.({preventScroll:true})
@@ -316,6 +321,11 @@ const Flow=(()=>{
      $('fxPanel').scrollIntoView?.({block:'nearest'})
     },edgeIndex===i)
     layer.children[layer.children.length-1].className='edgeNode'
+   })
+   $('dir318').hidden=transition
+   if(!transition)['Karaktär|Character','Kamera|Camera','Instrument','Uttryck|Expression'].forEach((label,i)=>{
+    const b=node(cx-123+82*i,height-58,78,tr(label),['#85edcc','#89caff','#ffd198','#c9a6ff'][i],()=>$('dir318').openNode(i),false)
+    b.style.fontSize='12px';b.className='directorNode'
    })
    if(focus)center()
   }

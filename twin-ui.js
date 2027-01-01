@@ -125,7 +125,8 @@ const TwinUI=($,tr,figure,sample,stopStudio,timeline)=>{
  }
  function estimate(){
   $('hfConsent').checked=false;$('hfStart').disabled=true
-  $('modelInfo').textContent=saved?saved.name:figure()?.model?tr('Eget foto · ny modell|Custom photo · new model'):tr('Välj foto eller sparad modell|Choose a photo or saved model')
+  $('activeModel').textContent=saved?tr('GPU · sparad karaktär • |GPU · saved character • ')+saved.name:''
+  $('modelInfo').textContent=saved?saved.name+tr(' · redo för ③ Kameror| · ready for ③ Cameras'):figure()?.model?tr('Eget foto · ny modell|Custom photo · new model'):tr('Välj foto eller sparad modell|Choose a photo or saved model')
   try{
    const {cuts,n}=plan()
    $('shotEstimate').textContent=cuts.length+tr(' delar × | parts × ')+cameras().length+tr(' kameror · | cameras · ')+(n/30).toFixed(2)+tr(' s film · 1 jobb| s video · 1 job')
@@ -143,10 +144,16 @@ const TwinUI=($,tr,figure,sample,stopStudio,timeline)=>{
  for(const k of ['shotScope',...Session317.views.map(k=>'cam'+k)])$(k).onchange=estimate
  $('camfront').checked=true
  $('new317').onclick=()=>{saved=null;$('new317').hidden=true;estimate()}
+ $('reuse318').choose=async file=>{
+  await $('modelIn').onchange({target:{files:[file]}})
+  if(!saved){$('nodeModel').onclick();$('paneModel').scrollIntoView?.({block:'center'})}
+ }
  $('modelIn').onchange=async e=>{
   const file=e.target.files[0];e.target.value=''
   if(!file)return
-  try{saved=await Session317.validate(file);$('new317').hidden=false;estimate()}
+  try{saved=await Session317.validate(file);$('new317').hidden=false;estimate()
+   $('nodeShot').onclick();$('paneShot').scrollIntoView?.({block:'center'})
+  }
   catch{saved=null;estimate();$('modelInfo').textContent=tr('Ogiltig modell. Välj Studio 3.17 .safetensors.|Invalid model. Choose a Studio 3.17 .safetensors file.')}
  }
  Neural($,tr,async()=>{

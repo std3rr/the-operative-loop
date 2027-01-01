@@ -1,5 +1,9 @@
 # From a distinction to a learning agent
 
+## Studio 3.18 · Director Canvas
+
+Section nodes now open editable character, framing, routing and expression controls. One Take renders can be placed and undone. Automated checks cover isolated edits, the 30 fps boundary between two clips and layout rejection. Next, measure decode latency at split points on mobile Safari with a real multi-camera job. Compare the rendered jaw against the vocal timeline and evaluate full expression transfer.
+
 ## Studio 3.17 · One Take
 
 One character per job, shared section timing, camera passes, private checkpoint reuse and manual facial anchors are implemented. The next acceptance test requires a real HF GPU. Compare front and head views before and after checkpoint reload, verify frame counts against edit.json, inspect face framing during crouches and measure peak memory on iPhone. Full eye and brow transfer to the neural renderer remains open.

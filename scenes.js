@@ -451,13 +451,21 @@ const Scenes=(()=>{
    a.v.pause();a.v.onloadeddata=a.v.onseeked=a.v.onerror=null
    a.v.removeAttribute('src');a.v.load();URL.revokeObjectURL(a.url);players.delete(id)
   }
-  function load(row){
-   const id=row.file
-   if(!files.has(id))return
+  const sequences=new Map()
+  function register(seq){
+   const id=key(seq[0].file)+'/'+sequences.size
+   files.set(id,seq[0].file);sequences.set(id,seq)
+   return {scene:'clip',file:id,elasticFile:id,filename:seq[0].file.name,offset:0,hold:true,x:.5,y:.5,zoom:2,follow:false}
+  }
+  function load(row,pos=row.start){
+   const seq=sequences.get(row.file)
+   const part=seq&&Director318.segment(seq,pos-row.start)
+   const id=part||row.file
+   if(!part&&!files.has(id))return
    if(players.has(row)&&players.get(row).id===id)return players.get(row)
    if(players.has(row))release(row)
-   const v=document.createElement('video'),url=URL.createObjectURL(files.get(id))
-   const a={id,v,url,failed:false,blocked:false}
+   const v=document.createElement('video'),url=URL.createObjectURL(part?.file||files.get(id))
+   const a={id,v,url,shift:part?(part.tick-seq[0].tick)/30:0,failed:false,blocked:false}
    players.set(row,a)
    v.muted=true;v.defaultMuted=true;v.playsInline=true;v.preload='auto'
    v.onloadeddata=v.onseeked=()=>{if(a.visible&&v.paused)paint()}
@@ -483,9 +491,9 @@ const Scenes=(()=>{
    const figure=take?.performer||currentFigure()
    if(!background&&row===active())for(const light of faceLights)light(pos)
    for(const k of players.keys())if((k!==row&&k!==next)||!usesFile(k)||!k.file)release(k)
-   const a=usesFile(row)&&row.file&&load(row)
+   const a=usesFile(row)&&row.file&&load(row,pos)
    if(usesFile(next)&&next.file){
-    const other=load(next)
+    const other=load(next,pos)
     if(other&&!background&&next.start>row.start){other.visible=false;other.v.pause()}
    }
    if(a)a.visible=true
@@ -560,7 +568,7 @@ const Scenes=(()=>{
    const v=a.v
    if(a.failed){note('Filmen kan inte spelas. Prova MP4.|Cannot play this clip. Try MP4.');return false}
    if(!Number.isFinite(v.duration)||v.duration<=0||v.readyState<2)return false
-   const t=time(row,row.elasticFile===row.file?pos:pos-inPoint+row.start,v.duration),hold=row.hold&&t>=v.duration-.041
+   const t=time(row,(row.elasticFile===row.file?pos:pos-inPoint+row.start)-a.shift,v.duration),hold=row.hold&&t>=v.duration-.041
    if(!v.seeking&&Math.abs(v.currentTime-t)>(playing&&!v.paused ? .1:.025))v.currentTime=t
    if(playing&&!hold&&v.paused&&!a.blocked)v.play().catch(e=>{if(e.name!=='AbortError')a.blocked=true})
    if((!playing||hold)&&!v.paused)v.pause()
@@ -635,7 +643,7 @@ const Scenes=(()=>{
    files.set(id,file)
    change({scene:'clip',file:id,elasticFile:id,filename:file.name,offset,hold:true},row)
   }
-  return {movement,setDemo:f=>{demoModel=f},setFigure:f=>{figure=f},show,draw,pause,ready,prepare,restore,available:r=>files.has(r.file)}
+  return {register,movement,setDemo:f=>{demoModel=f},setFigure:f=>{figure=f},show,draw,pause,ready,prepare,restore,available:r=>files.has(r.file)}
  }
  return {time,crop,create,label,usesFile,features,level,facial,preset,bodyHead,expression,mixMood}
 })()

@@ -1,5 +1,5 @@
 <!doctype html><html lang="sv"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Canvas · One Take 3.17</title>
+<title>Director Canvas · 3.18</title>
 <style>
 #flowMap button.sceneNode{display:flex;align-items:center;gap:5px;text-align:left;font-size:12px;line-height:18px;padding:3px}
 .sceneNode canvas{width:32px;height:43px;flex-shrink:0;background:#163447;border-radius:8px;order:-1}
@@ -215,14 +215,27 @@
 #shotViews{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 #shotScope{width:100%;font-size:16px;margin:6px 0}
 #hfFiles a{display:block;overflow-wrap:anywhere;margin:6px 0}
+#dir318{margin:10px 0;border-radius:16px;background:#102330;border:1px solid #335465;padding:10px}
+#dirTabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:9px 0}
+#dirTabs button{padding:0 2px;font-size:clamp(11px,3vw,15px);min-height:44px;min-width:0;border-radius:10px}
+#dirTabs [aria-pressed=true]{color:#05231f;background:#86edcc}
+#dirFields label,#dirFields small{display:block;margin:6px 0;font-size:14px}
+#dirFields input[type=range]{width:100%;margin:0;min-height:36px}
+#dirFields output,#dirHeading{color:#92efcd}
+#dirFields output{float:right}
+#dirFields>button{margin:3px;padding:8px;font-size:14px}
+#dirFields .steps{margin-top:8px}
+#dirStatus{display:block;overflow-wrap:anywhere}
+#dirMonitor{width:72px;height:96px;border-radius:8px;float:right;margin-left:10px}
+#dir318{display:flow-root}
 </style>
-<nav><a href="director.html">← Director</a><small>3.5　 /　 THE OPERATIVE STUDIO</small><button id="lang">EN</button></nav><div style="margin:10px 0 16px;display:flex;align-items:center;gap:14px"><span style="font:650 12px system-ui;letter-spacing:2px;color:#90ebcf">STUDIO</span>
+<nav><a href="director.html">← Director</a><small>3.18　 /　 THE OPERATIVE STUDIO</small><button id="lang">EN</button></nav><div style="margin:10px 0 16px;display:flex;align-items:center;gap:14px"><span style="font:650 12px system-ui;letter-spacing:2px;color:#90ebcf">STUDIO</span>
 <select data-studio-nav aria-label="Studio" style="flex:1;min-width:0;width:100%;height:46px;color:#e3fcf4;background:#122831;border:1px solid #396359;border-radius:12px;padding:0 12px;font:600 16px system-ui">
 <option value="studio.html">Studio · Visual Instruments</option>
 <option value="director.html">Director</option>
 <option value="director.html#perform">Director · Performer / ZIP</option>
 <option value="director.html#batch">Director · Batch</option>
-<option value="memory.html#canvas">Canvas · 3.5</option>
+<option value="memory.html#canvas">Director Canvas · 3.18</option>
 <option value="memory.html#sections">Canvas · Section Memory</option>
 <option value="memory.html#anticipation">Canvas · Anticipation</option>
 <option value="memory.html">Movement Memory</option>
@@ -256,11 +269,14 @@
 <button id="nodeFace" aria-expanded="false" data-t="② Ansikte|② Face"></button>
 <button id="nodeShot" aria-expanded="false" data-t="③ Kameror|③ Cameras"></button>
 <button id="nodeRender" aria-expanded="false" data-t="④ Rendera|④ Render"></button></div>
+<small id="activeModel" role="status"></small>
 <div class="nodeBody" id="paneModel">
 <div class="row"><button id="pick317" data-t="Välj helkroppsbild|Choose full-body photo"></button>
 <label class="btn"><span data-t="Ladda LHM-modell|Load LHM model"></span><input type="file" id="modelIn" accept=".safetensors"></label>
 <button id="new317" hidden data-t="Använd foto igen|Use photo again"></button></div>
 <output id="modelInfo" role="status"></output>
+<p data-t="En .safetensors-fil sparar din 3D-karaktär för LHM. Förhandsvisningen A är lokal och ändras inte. Välj ③ för rörelse och kameror, sedan ④ för en ny betald rendering. Har du redan MP4 eller OneTake.zip? Öppna den i Canvas utan GPU.|A .safetensors file stores your 3D character for LHM. Local preview A stays unchanged. Choose ③ for motion and cameras, then ④ for a new paid render. Already have MP4 or OneTake.zip? Open it in Canvas without a GPU."></p>
+<button id="reuseFilm" data-t="Öppna MP4 / ZIP i Canvas|Open MP4 / ZIP in Canvas"></button>
 <small data-t="Foto → bygg en gång på GPU. Spara sedan .safetensors för nya jobb. MP4 är en färdig film. A är alltid en lokal provdocka.|Photo → build once on GPU. Save .safetensors for later jobs. MP4 is a finished movie. A is always a local proxy."></small></div>
 <div class="nodeBody" id="paneFace" hidden>
 <div class="row"><button id="markOpen" data-t="Markera ögon och mun|Mark eyes and mouth"></button><button id="face317" data-t="Närbild i Canvas|Close-up in Canvas"></button></div>
@@ -304,6 +320,8 @@
 <button hidden id="hfCancel" data-t="Avbryt GPU-jobb|Cancel GPU job"></button><a class="btn" href="https://huggingface.co/jobs" id="hfJobs" target="_blank" rel="noreferrer">HF Jobs ↗</a>
 <a hidden class="btn" id="hfMovie" download="LHM.mp4"></a></div>
 <a id="saveModel" class="btn" hidden download="OneTake.safetensors" data-t="Spara privat LHM-modell|Save private LHM model"></a>
+<button id="reuse318" hidden data-t="Återanvänd karaktären · välj kameror|Reuse character · choose cameras"></button>
+<button id="useTake" class="primary" hidden data-t="Till Canvas · välj placering|To Canvas · choose placement"></button>
 <div id="hfFiles"></div>
 </details>
 </details>
@@ -432,9 +450,18 @@
 <div id="formPanel" hidden>
 <div class="row"><label><input id="remember" type="checkbox" checked> <b data-t="Minns sektioner|Remember sections"></b></label><output id="currentPart"></output></div>
 <div id="canvas">
-<div class="row"><b>Canvas · 3.5</b><button id="pinGraph" aria-pressed="false"></button><button id="klingQuick" class="primary">Kling</button><button id="exportFocus" data-t="Exportera video|Export video"></button></div>
+<div class="row"><b>Director Canvas · 3.18</b><button id="pinGraph" aria-pressed="false"></button><button id="klingQuick" class="primary">Kling</button><button id="exportFocus" data-t="Exportera video|Export video"></button></div>
 <div class="row"><button id="flowPlay" class="primary">▶</button><button id="flowMinus" aria-label="Zoom out">−</button><output id="flowScale">100%</output><button id="flowPlus" aria-label="Zoom in">+</button><button id="flowFit" data-t="Alla|Fit"></button><button id="flowHere" data-t="Fokus|Focus"></button></div>
 <div id="flowPort"><div id="flowMap"></div></div>
+<section id="dir318">
+<b id="dirHeading"></b><div id="dirTabs"></div>
+<canvas id="dirMonitor" width="216" height="288"></canvas><div id="dirFields"></div>
+<input hidden id="takeIn" type="file" accept=".zip,.mp4,video/mp4">
+<div id="takeActions" hidden style="clear:both">
+<select id="takeCam" aria-label="LHM camera"></select>
+<div class="row"><button id="takeHere" data-t="Använd i vald sektion|Use in selected section"></button>
+<button id="takeAll" data-t="Placera alla från ZIP|Place all from ZIP"></button></div></div>
+<small role="status" id="dirStatus"></small></section>
 <small data-t="Dra för att flytta · nyp för zoom · dubbeltryck på bakgrunden för fokus|Drag to pan · pinch to zoom · double-tap the background to focus"></small>
 <small data-t="Tryck på en orange nod mellan två scener för att välja övergång.|Tap an orange node between two scenes to edit the transition."></small>
 <div id="fxPanel" hidden>
@@ -592,5 +619,5 @@
 <small data-t="Varje hittad gest sparas i banken. Spara hela tagningen lokalt för att minnas den efter omladdning.|Detected gestures go into the bank. Save one take locally to remember it after reload."></small>
 <div class="row" style="margin-top:10px"><button id="save" data-t="Spara minne|Save memory"></button><button id="load" data-t="Återkalla|Recall"></button></div>
 </section></main>
-<script src="video-save.js"></script><script src="transitions.js"></script><script src="archive.js"></script><script src="vision.js?v=3150"></script><script src="body.js"></script><script src="dancer.js"></script><script src="retarget.js"></script><script src="avatar.js?v=3150"></script><script src="figure.js?v=3150"></script><script src="dance-photo.js?v=3150"></script><script src="choreography.js"></script><script src="memory.js"></script><script src="monitor.js?v=301"></script><script src="anticipation.js"></script><script src="sections.js"></script><script src="song.js"></script><script src="learning.js"></script><script src="rigs.js?v=3150"></script><script src="tracking.js"></script><script src="canvas-actor.js?v=3150"></script><script src="canvas-doll.js?v=3150"></script><script src="lip-sync.js?v=340"></script><script src="batch.js"></script><script src="section-export.js?v=3160"></script><script src="scenes.js?v=3160"></script><script src="flow.js?v=3150"></script><script src="elastic.js?v=351"></script><script src="elastic-mp4.js?v=350"></script><script src="elastic-ui.js?v=351"></script><script src="turn.js?v=3150"></script><script src="angles.js?v=3150"></script><script src="session317.js?v=3170"></script><script src="twin.js?v=3150"></script><script src="jobs-ui.js?v=3170"></script><script src="twin-ui.js?v=3170"></script><script src="memory-ui.js?v=3170"></script>
+<script src="video-save.js"></script><script src="transitions.js"></script><script src="archive.js?v=3180"></script><script src="vision.js?v=3150"></script><script src="body.js"></script><script src="dancer.js"></script><script src="retarget.js"></script><script src="avatar.js?v=3150"></script><script src="figure.js?v=3150"></script><script src="dance-photo.js?v=3150"></script><script src="choreography.js"></script><script src="memory.js"></script><script src="monitor.js?v=301"></script><script src="anticipation.js"></script><script src="sections.js"></script><script src="song.js"></script><script src="learning.js"></script><script src="rigs.js?v=3150"></script><script src="tracking.js"></script><script src="canvas-actor.js?v=3150"></script><script src="canvas-doll.js?v=3150"></script><script src="lip-sync.js?v=340"></script><script src="batch.js"></script><script src="section-export.js?v=3160"></script><script src="scenes.js?v=3180"></script><script src="flow.js?v=3180"></script><script src="elastic.js?v=351"></script><script src="elastic-mp4.js?v=350"></script><script src="elastic-ui.js?v=351"></script><script src="turn.js?v=3150"></script><script src="angles.js?v=3150"></script><script src="session317.js?v=3170"></script><script src="twin.js?v=3150"></script><script src="jobs-ui.js?v=3180"></script><script src="twin-ui.js?v=3180"></script><script src="director318.js?v=3180"></script><script src="memory-ui.js?v=3180"></script>
 </html>
